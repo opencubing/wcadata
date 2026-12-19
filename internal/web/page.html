@@ -146,8 +146,22 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
 th, td { padding: .6rem .5rem; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; overflow-wrap: break-word }
 thead th { position: sticky; top: 0; background: #fff; color: var(--dim); font-size: .875rem; font-weight: 400 }
 tbody th { font-weight: 400 }
-footer { color: var(--dim); font-size: .875rem }
-footer p { max-width: 65ch; padding-top: 1.25rem; border-top: 1px solid var(--line) }
+footer { position: relative; display: grid; gap: 3rem; margin-top: 6rem; padding-block: 3.5rem 1.75rem; background: #ffc61a; color: var(--ink); --ink: #4d2c00 }
+footer::before { content: ""; position: absolute; inset: -2.75rem 0 calc(100% - 1px); background: inherit; clip-path: polygon(0 0, 35% 0, calc(35% + 4.8rem) 100%, 0 100%) }
+footer :focus-visible { outline-color: var(--ink) }
+footer a { text-decoration: none }
+footer a:hover { text-decoration: underline }
+.brand { display: flex; gap: 1.25rem; align-items: center; font: clamp(2.5rem, 1.6rem + 2.4vw, 3.9rem)/.98 var(--serif); letter-spacing: -.02em }
+.brand:hover { text-decoration: none }
+.brand svg { fill: currentcolor; width: clamp(6rem, 15vw, 13rem) }
+.ask h2 { font-size: clamp(2rem, 1.5rem + 1.6vw, 2.9rem) }
+.ask a { display: inline-grid; place-items: center; height: 3rem; margin-top: 1.25rem; padding: 0 1.5rem; border-radius: 2rem; background: var(--ink); color: #fff }
+.ask a:hover { background: #6b3f00; text-decoration: none }
+footer nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 2rem 1.5rem }
+footer nav h2 { font: 600 1rem/1.45 Inter, "Inter Fallback", system-ui, sans-serif }
+footer ul { margin: .6rem 0 0; padding: 0; list-style: none }
+footer li a { display: block; padding: .3rem 0 }
+.legal { display: flex; flex-wrap: wrap; gap: .75rem 2rem; justify-content: space-between; font-size: .8125rem }
 
 @media (width >= 60rem) and (hover: hover) {
   .panel { display: block; visibility: hidden; position: absolute; inset: 3.75rem 0 auto; padding: .6rem max(1rem, 4%, (100% - 1440px) / 2) 0; pointer-events: none; transition: visibility 0s .08s }
@@ -170,6 +184,9 @@ footer p { max-width: 65ch; padding-top: 1.25rem; border-top: 1px solid var(--li
 @media (width >= 60rem) {
   .hero { grid-template-columns: 1fr 22rem; align-items: center; margin-block: 1rem 2.5rem }
   .cards { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  footer { grid-template-columns: 1fr 2fr; column-gap: 1.5rem }
+  .brand { flex-direction: column; grid-row: span 2; align-items: start; justify-content: space-between }
+  .legal { grid-column: 1 / -1 }
 }
 @media (width < 60rem) {
   header { column-gap: .5rem }
@@ -184,7 +201,7 @@ footer p { max-width: 65ch; padding-top: 1.25rem; border-top: 1px solid var(--li
 }
 </style>
 </head>
-<body>
+<body id="top">
 <header>
 <a class="home" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#2563eb" d="M13.1 1.6L21.2 6.2L15.8 11.6z"/><path fill="#0fa678" d="M21.6 7.7L21.6 17L14.3 15.1z"/><path fill="#ffc61a" d="M20.5 18.2L12.4 22.8L10.5 15.5z"/><path fill="#ff7a1a" d="M10.9 22.4L2.8 17.8L8.2 12.4z"/><path fill="#e5304a" d="M2.4 16.3L2.4 7L9.7 8.9z"/><path fill="#fff" d="M3.5 5.8L11.6 1.2L13.5 8.5z"/></svg>WCA Analysis</a>
 <nav aria-label="Main">
@@ -233,7 +250,29 @@ footer p { max-width: 65ch; padding-top: 1.25rem; border-top: 1px solid var(--li
 {{- end}}
 </main>
 <footer>
+<a class="brand" href="/"><svg viewBox="1.9 .7 20.2 22.6" aria-hidden="true"><path d="M13.1 1.6L21.2 6.2L15.8 11.6zM21.6 7.7L21.6 17L14.3 15.1zM20.5 18.2L12.4 22.8L10.5 15.5zM10.9 22.4L2.8 17.8L8.2 12.4zM2.4 16.3L2.4 7L9.7 8.9zM3.5 5.8L11.6 1.2L13.5 8.5z"/></svg><span>WCA<br>Analysis</span></a>
+{{- with .Level}}
+<div class="ask">
+<h2>How many people are as fast as you?</h2>
+<a href="{{.Path}}">{{.Text}}</a>
+</div>
+{{- end}}
+<nav aria-label="Footer">
+{{- range .Footer}}
+<div>
+<h2>{{.Name}}</h2>
+<ul>
+{{- range .Links}}
+<li><a href="{{.Path}}">{{.Text}}</a></li>
+{{- end}}
+</ul>
+</div>
+{{- end}}
+</nav>
+<div class="legal">
 <p>This information is based on competition results owned and maintained by the World Cube Association, published at <a href="https://worldcubeassociation.org/results">https://worldcubeassociation.org/results</a> as of {{.ExportDate}}.</p>
+<a href="#top">Back to top</a>
+</div>
 </footer>
 </body>
 </html>

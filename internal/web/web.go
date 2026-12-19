@@ -41,6 +41,7 @@ type page struct {
 	Section string
 	Menu    []menuItem
 	Level   *link
+	Footer  []group
 }
 
 const aboutPath = "/about"
@@ -74,8 +75,9 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 		return nil, err
 	}
 	menu, level := buildMenu(data, sections, eventPages, countryPages)
+	footer := buildFooter(menu, eventPages)
 	render := func(p page) ([]byte, error) {
-		p.Version, p.Site, p.Menu, p.Level = version, site, menu, level
+		p.Version, p.Site, p.Menu, p.Level, p.Footer = version, site, menu, level, footer
 		p.ExportDate = data.ExportDate.UTC().Format("January 2, 2006")
 		var buf bytes.Buffer
 		err := t.ExecuteTemplate(&buf, "page.html", p)

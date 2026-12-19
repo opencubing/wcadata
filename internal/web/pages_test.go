@@ -188,7 +188,7 @@ func TestMenuAndTabs(t *testing.T) {
 	}
 	for path, want := range map[string][]string{
 		"/": {`<a href="/events/333mbf">3x3x3 Multi-Blind</a>`, `<a href="/events#blindfolded">Blindfolded</a>`, `<a href="/countries/aland">Aland</a>`,
-			`<a href="/people#competitions">Most competitions</a>`, `<a href="/about#methodology">`, `<a href="/" aria-current="page">3x3x3</a>`, "More about 3x3x3", "Speed</h2>", "Level</h2>", "Growth</h2>"},
+			`<a href="/people#competitions">Most competitions</a>`, `<a href="/about#methodology">`, `<a href="/" aria-current="page">3x3x3</a>`, "More about 3x3x3", `<h2>Main events</h2>`, `<li><a href="/events/333">3x3x3</a></li>`, "Speed</h2>", "Level</h2>", "Growth</h2>"},
 		"/events": {`id="blindfolded"`, `id="popular"`},
 		"/about":  {"June 15, 2022", "Methodology"},
 	} {
