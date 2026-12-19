@@ -85,6 +85,7 @@ func TestSections(t *testing.T) {
 		"How many people start each year?":   "[[2020 2] [2021 0] [2022 0]]",
 		"Who fills the world top 100?":       "",
 		"Where is cubing growing fastest?":   "",
+		"Which events are growing?":          "",
 	})
 	sections, err := buildSections(s, nil)
 	if err != nil {
@@ -132,5 +133,20 @@ func TestGrowingCountries(t *testing.T) {
 	add(2, 215, 100)
 	checkCharts(t, sectionsSnapshot(520, dates, results), map[string]string{
 		"Where is cubing growing fastest?": "[[Aland +50% 100 150]]",
+	})
+}
+
+func TestEventCharts(t *testing.T) {
+	checkCharts(t, sectionsSnapshot(4, []uint32{20190301, 20191001, 20220101}, []testResult{
+		// Cube: two people in 2019, one of them twice, and three now.
+		{0, 0, 0, 900, 0, 0}, {0, 1, 0, 900, 0, 0}, {0, 1, 1, -1, 0, 0},
+		{0, 2, 0, 900, 0, 0}, {0, 2, 1, 900, 0, 0}, {0, 2, 2, 900, 0, 0}, {0, 2, 3, -2, 0, 0},
+		// Small: fewer people than before, and half of the results failed.
+		{1, 0, 0, -1, 0, 0}, {1, 0, 1, 900, 0, 0}, {1, 1, 2, -1, 0, 0}, {1, 2, 0, 900, 0, 0},
+		// Failed is no longer held.
+		{2, 0, 0, -1, 0, 0},
+	}), map[string]string{
+		"Which events are growing?":      "[[Cube +100% 2 4]]",
+		"Where do people fail the most?": "[[Small 50.0% 2 4] [Cube 16.7% 1 6]]",
 	})
 }
