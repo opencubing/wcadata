@@ -12,7 +12,7 @@ import (
 const (
 	minCountryPeople = 10
 	minEventPeople   = 20
-	menuCountries    = 17
+	menuCountries    = 11
 )
 
 type countryPage struct {
@@ -220,7 +220,7 @@ func groupCountries(data *snapshot.Snapshot, pages []*countryPage, limit int) []
 			g.More = &link{Path: "/countries#" + g.ID, Text: "All of " + g.Name}
 			continue
 		}
-		g.Links = append(g.Links, link{Path: p.Path, Text: p.Heading})
+		g.Links = append(g.Links, link{Path: p.Path, Text: p.Heading, Icon: p.Icon})
 	}
 	for _, g := range groups {
 		slices.SortFunc(g.Links, func(a, b link) int { return cmp.Compare(a.Text, b.Text) })

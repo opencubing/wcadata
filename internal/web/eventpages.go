@@ -81,7 +81,7 @@ func groupEvents(pages []*eventPage) []group {
 				family = i
 			}
 		}
-		groups[family].Links = append(groups[family].Links, link{Path: p.Path, Text: shortEvent(p.event)})
+		groups[family].Links = append(groups[family].Links, link{Path: p.Path, Text: shortEvent(p.event), Icon: p.Icon})
 	}
 	return slices.DeleteFunc(groups, func(g group) bool { return len(g.Links) == 0 })
 }

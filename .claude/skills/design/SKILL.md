@@ -52,6 +52,7 @@ Every page shows `internal/web/share-1.png`, of 1200 by 630 px, when someone sha
 - Wide charts take the full width and scroll sideways inside their card on a phone. The page itself never does.
 - Controls are 2.5rem high. Navigation is round, filters have small corners.
 - The menu is in the center of the header. A black capsule slides to the section under the pointer or the keyboard focus and goes back, in gray, to the current one. It uses CSS anchors; a browser without them paints each section instead, and it does not move for people who ask for less motion.
+- The panel of the menu is one sheet for all sections: it changes its height and its content slides to the same side as the capsule. Its links are tiles with the icon of the event, the flag or a small chart in large. Groups of up to six fill the sheet, and longer ones go in rows of six.
 - The menu opens in panels with a pointer that can hover or from the keyboard. On a phone each item leads to its section, which has the same links.
 - On a phone of 360 px the logo and "Find your level" fit on one line.
 
