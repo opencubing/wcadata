@@ -135,15 +135,15 @@ func countriesSnapshot() *snapshot.Snapshot {
 	return s
 }
 
-func TestStrongestCountries(t *testing.T) {
-	pages, err := buildStrongest(countriesSnapshot())
+func TestFastestCountries(t *testing.T) {
+	pages, err := buildFastest(countriesSnapshot())
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := map[string][][]string{
-		"/countries/strongest/333/single":   {{"Aland", "14.50", "10.00", "19.00", "12"}, {"Bland", "16.50", "12.00", "21.00", "10"}},
-		"/countries/strongest/333/average":  {{"Aland", "1:05", "1:00", "1:09", "12"}, {"Bland", "1:35", "1:30", "1:39", "10"}},
-		"/countries/strongest/333fm/single": {{"Aland", "24.5", "20", "29", "12"}, {"Bland", "24.5", "20", "29", "10"}},
+		"/countries/fastest/333/single":   {{"Aland", "14.50", "10.00", "19.00", "12"}, {"Bland", "16.50", "12.00", "21.00", "10"}},
+		"/countries/fastest/333/average":  {{"Aland", "1:05", "1:00", "1:09", "12"}, {"Bland", "1:35", "1:30", "1:39", "10"}},
+		"/countries/fastest/333fm/single": {{"Aland", "24.5", "20", "29", "12"}, {"Bland", "24.5", "20", "29", "10"}},
 	}
 	if len(pages) != len(want) {
 		t.Errorf("%d pages, want %d", len(pages), len(want))
@@ -157,7 +157,7 @@ func TestStrongestCountries(t *testing.T) {
 		}
 	}
 	// Moves have no averages, so the link from the average leads to the single.
-	if got := pages[1].Events[1].Path; got != "/countries/strongest/333fm/single" {
+	if got := pages[1].Events[1].Path; got != "/countries/fastest/333fm/single" {
 		t.Errorf("link to %s", got)
 	}
 }
@@ -193,8 +193,8 @@ func TestCountriesPage(t *testing.T) {
 		t.Fatal(err)
 	}
 	for path, want := range map[string][]string{
-		"/":                               {`href="/countries/strongest/333/average">Countries`, `href="/events">Events`, `href="/people">People`, `href="/trends">Trends`, `class="level" href="/level"`},
-		"/countries/strongest/333/single": {"Median of the 10 best 3x3x3 Cube singles", "in seconds", `class="column north-america"`, "Strongest countries in 3x3x3 Cube, by single"},
+		"/":                             {`href="/countries/fastest/333/average">Countries`, `href="/events">Events`, `href="/people">People`, `href="/trends">Trends`, `class="level" href="/level"`},
+		"/countries/fastest/333/single": {"Median of the 10 best 3x3x3 Cube singles", "in seconds", `class="column north-america"`, "Fastest countries in 3x3x3 Cube, by single"},
 	} {
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
@@ -205,7 +205,7 @@ func TestCountriesPage(t *testing.T) {
 		}
 	}
 	w := httptest.NewRecorder()
-	h.ServeHTTP(w, httptest.NewRequest("GET", "/countries/strongest/333fm/average", nil))
+	h.ServeHTTP(w, httptest.NewRequest("GET", "/countries/fastest/333fm/average", nil))
 	if w.Code != 404 {
 		t.Errorf("a page without data has status %d", w.Code)
 	}

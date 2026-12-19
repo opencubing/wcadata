@@ -22,9 +22,9 @@ type page struct {
 	Version    string
 	Canonical  string // empty when the page does not exist
 	ExportDate string
-	Home       *home      // only on the front page
-	Countries  *strongest // only on its pages
-	Single     *section   // only on pages with one chart
+	Home       *home    // only on the front page
+	Countries  *fastest // only on its pages
+	Single     *section // only on pages with one chart
 
 	Section string // text of the menu that is current
 	Menu    []link
@@ -38,7 +38,7 @@ func New(data *snapshot.Snapshot, version string) (http.Handler, error) {
 	if err != nil {
 		return nil, err
 	}
-	countries, err := buildStrongest(data)
+	countries, err := buildFastest(data)
 	if err != nil {
 		return nil, err
 	}
@@ -80,7 +80,7 @@ func New(data *snapshot.Snapshot, version string) (http.Handler, error) {
 		return nil, err
 	}
 	for _, p := range countries {
-		title := fmt.Sprintf("Strongest countries in %s, by %s", p.Event, kindName(p.kind))
+		title := fmt.Sprintf("Fastest countries in %s, by %s", p.Event, kindName(p.kind))
 		if pages[p.Path], err = render(page{Title: title, Canonical: p.Path, Section: "Countries", Countries: p}); err != nil {
 			return nil, err
 		}
