@@ -3,6 +3,7 @@
 
 # Editors
 .idea/
+.claude/launch.json
 
 # Terraform: the state may hold sensitive data. Back it up elsewhere.
 .terraform/
