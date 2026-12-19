@@ -1,0 +1,12 @@
+/bin/
+/data/
+
+# Editors
+.idea/
+
+# Terraform: the state may hold sensitive data. Back it up elsewhere.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
