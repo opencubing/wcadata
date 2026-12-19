@@ -30,8 +30,7 @@ func mapFile(path string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	// The address is outside the Go heap, so it cannot move. Reading it through
-	// a pointer avoids a false alarm of go vet.
+	// The address is outside the Go heap, so it cannot move. Reading it through a pointer avoids a false alarm of go vet.
 	return unsafe.Slice(*(**byte)(unsafe.Pointer(&address)), info.Size()), nil
 }
 

@@ -1,7 +1,6 @@
 package snapshot
 
-// Region limits a ranking to a continent or a country. The zero value is the
-// whole world.
+// The zero value is the whole world.
 type Region struct {
 	scope regionScope
 	index int
@@ -15,24 +14,17 @@ const (
 	country
 )
 
-// InContinent returns the region of a continent, by index.
 func InContinent(i int) Region { return Region{continent, i} }
 
-// InCountry returns the region of a country, by index.
 func InCountry(i int) Region { return Region{country, i} }
 
-// Entry is a line of a ranking.
 type Entry struct {
 	Rank   int
 	Result uint32
 }
 
-// Page returns up to limit entries of a ranking within a region, after the
-// first offset ones, and how many entries the region has. Equal values share a
-// rank, and the next one skips: 1, 2, 2, 4.
 func (s *Snapshot) Page(r Ranking, kind Kind, region Region, offset, limit int) (entries []Entry, total int) {
-	// An entry is in the region if its country is included and it does not have
-	// the flag that excludes it.
+	// An entry counts if its country is included and it lacks the flag that excludes it.
 	include := make([]bool, len(s.Countries))
 	for i, c := range s.Countries {
 		include[i] = region.scope == world ||

@@ -8,13 +8,12 @@ import (
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-// eventPage is the page of one event that is still held.
 type eventPage struct {
 	section
 	event snapshot.Event
 }
 
-// families group the events in the menu. Those that are in none go to the last.
+// Events in none of them go to the last.
 var families = []struct {
 	id, name string
 	events   []string
@@ -25,7 +24,6 @@ var families = []struct {
 	{"puzzles", "Other puzzles", nil},
 }
 
-// buildEventPages returns a page for each event with recent results.
 func buildEventPages(data *snapshot.Snapshot, uses []eventUse, countries []*fastest) ([]*eventPage, error) {
 	var pages []*eventPage
 	for i, e := range data.Events {
@@ -71,7 +69,6 @@ func buildEventPages(data *snapshot.Snapshot, uses []eventUse, countries []*fast
 	return pages, nil
 }
 
-// groupEvents lists the pages of the events by family.
 func groupEvents(pages []*eventPage) []group {
 	groups := make([]group, len(families))
 	for i, f := range families {
@@ -89,7 +86,6 @@ func groupEvents(pages []*eventPage) []group {
 	return slices.DeleteFunc(groups, func(g group) bool { return len(g.Links) == 0 })
 }
 
-// present returns the charts that could be drawn.
 func present(charts ...*chart) []*chart {
 	return slices.DeleteFunc(charts, func(c *chart) bool { return c == nil })
 }

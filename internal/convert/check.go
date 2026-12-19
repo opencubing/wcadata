@@ -8,16 +8,12 @@ import (
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-// RankTables are the export tables that CheckRanks reads, by snapshot.Kind.
+// By snapshot.Kind.
 var RankTables = []string{"ranks_single", "ranks_average"}
 
-// place is a position in the all-time rankings. The continent and country are
-// the current ones of the person, and their rank is 0 without a result for them.
+// The continent and country are the current ones. A rank is 0 without a result for them.
 type place struct{ value, world, continent, country int }
 
-// CheckRanks compares the all-time rankings of a snapshot with the official
-// ones: value, world, continent and country rank of each person and event. It
-// returns how many entries it compared and a description of each difference.
 func CheckRanks(dir string, s *snapshot.Snapshot) (compared int, differences []string, err error) {
 	events := map[string]int{}
 	for i, e := range s.Events {
@@ -69,7 +65,6 @@ func CheckRanks(dir string, s *snapshot.Snapshot) (compared int, differences []s
 	return compared, differences, nil
 }
 
-// places numbers an all-time ranking. Equal values share a place.
 func places(s *snapshot.Snapshot, event int, kind snapshot.Kind) (map[snapshot.PersonID]place, error) {
 	ranking, err := s.Ranking(event, kind, 0)
 	if err != nil {

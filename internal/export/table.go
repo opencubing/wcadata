@@ -10,16 +10,10 @@ import (
 	"slices"
 )
 
-// maxLine is the longest accepted row, in bytes. Competition descriptions are
-// free text.
+// Bytes. Competition descriptions are free text.
 const maxLine = 1 << 20
 
-// ReadTable calls fn for each row of a table saved by Download, with the values
-// of the given columns in that order. Columns are matched by header name.
-//
-// Values are the raw text of the export, where "NULL" means no value. They are
-// only valid until fn returns. The checksum is verified at the end of the file,
-// so rows already seen must be discarded if ReadTable returns an error.
+// Values are only valid until fn returns. The checksum comes last, so discard the rows already seen if there is an error.
 func ReadTable(dir, table string, columns []string, fn func(values [][]byte) error) error {
 	f, err := os.Open(tablePath(dir, table))
 	if err != nil {
@@ -47,7 +41,6 @@ func readRows(r io.Reader, columns []string, fn func(values [][]byte) error) err
 	}
 	header := bytes.Split(bytes.Clone(lines.Bytes()), []byte{'\t'})
 
-	// position[i] is the place of header field i in values, or -1.
 	position := make([]int, len(header))
 	found := 0
 	for i, name := range header {

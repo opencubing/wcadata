@@ -1,4 +1,3 @@
-// Package convert turns the tables of a WCA export into a snapshot.
 package convert
 
 import (
@@ -15,11 +14,8 @@ import (
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-// Tables are the export tables that Convert reads.
 var Tables = []string{"events", "continents", "countries", "persons", "competitions", "results"}
 
-// Convert builds a snapshot from the tables that export.Download saved in dir.
-// It fails on any row that it does not understand, rather than skip it.
 func Convert(dir string, exportDate time.Time) (*snapshot.Snapshot, error) {
 	s := &snapshot.Snapshot{}
 	s.ExportDate = exportDate
@@ -179,7 +175,6 @@ func readCompetitions(s *snapshot.Snapshot, dir string) (map[string]uint32, erro
 	return index, nil
 }
 
-// readResults returns the event of each result, in the order of the snapshot.
 func readResults(s *snapshot.Snapshot, dir string, countries map[string]uint16, events map[string]uint8, persons map[snapshot.PersonID]uint32, competitions map[string]uint32) ([]uint8, error) {
 	type result struct {
 		person, competition uint32
@@ -259,12 +254,9 @@ func readResults(s *snapshot.Snapshot, dir string, countries map[string]uint16, 
 	return resultEvent, nil
 }
 
-// worldRecord is how the export marks a world record. Other marks are those of
-// continents and countries.
 const worldRecord = "WR"
 
-// roundFlags tells the first round and the final from the others. Rounds with a
-// cutoff have their own identifiers.
+// Rounds with a cutoff have their own identifiers.
 func roundFlags(id []byte) (snapshot.Flags, error) {
 	switch string(id) {
 	case "1", "d":
@@ -286,7 +278,6 @@ func personID(v []byte) (snapshot.PersonID, error) {
 	return id, nil
 }
 
-// number parses a value that must fit in the int32 columns.
 func number(v []byte) (int, error) {
 	n, err := strconv.ParseInt(string(v), 10, 32)
 	return int(n), err

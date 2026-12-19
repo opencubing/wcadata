@@ -17,12 +17,9 @@ import (
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-// maxRankDifferences is the accepted share of differences with the official
-// rankings. These are not computed at the same time as the results of the same
-// export, and one correction moves everyone below it by a place.
+// The official rankings can lag behind the results of the same export.
 const maxRankDifferences = 0.01
 
-// syncData downloads the newest export and converts it, unless that is done.
 func syncData(ctx context.Context, args []string) error {
 	flags := flag.NewFlagSet("sync", flag.ExitOnError)
 	dir := flags.String("data", "data", "directory for exports and snapshots")

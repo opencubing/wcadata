@@ -11,25 +11,18 @@ import (
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-// practiceVisits are the competitions, counted from the first one of a person,
-// that the practice chart shows. Only people who reached the last one count, so
-// that every column is about the same people. Events where few did stop earlier.
+// Only people who reached the last one count, so every column is about the same people.
 var practiceVisits = []int{1, 2, 3, 5, 10, 15, 20, 30}
 
-// finalLimits split 3x3x3 finalists by their average in the first round, in
-// centiseconds. Other events are split in four equal groups.
+// Centiseconds, for 3x3x3. Other events are split in four equal groups.
 var finalLimits = []int{700, 800, 900, 1000, 1200, 1500, 2000}
 
-// minSample is how many people, or finals, a chart needs to say something.
 const minSample = 100
 
-// practice shows how the average of people changes with each competition.
 func practice(data *snapshot.Snapshot, event int) *chart {
 	from, to := data.EventResults(event)
 	people := len(data.PersonID)
 	// Results are sorted by competition, so the rounds of one come together.
-	// visit calls fn with each average and how many competitions its person
-	// has had an average in, with this one.
 	visit := func(fn func(person uint32, visits int, average int32)) {
 		visits, last := make([]int, people), make([]uint32, people) // last competition, plus one
 		for r := from; r < to; r++ {
@@ -58,7 +51,7 @@ func practice(data *snapshot.Snapshot, event int) *chart {
 			break
 		}
 	}
-	best := make([]map[uint32]int32, len(places)) // of each person
+	best := make([]map[uint32]int32, len(places))
 	for i := range best {
 		best[i] = map[uint32]int32{}
 	}
@@ -95,7 +88,6 @@ func practice(data *snapshot.Snapshot, event int) *chart {
 	return c
 }
 
-// worldRecords counts those that each person set.
 func worldRecords(data *snapshot.Snapshot) *chart {
 	records := make([]int, len(data.PersonID))
 	for i, f := range data.ResultFlags {
@@ -115,8 +107,6 @@ func worldRecords(data *snapshot.Snapshot) *chart {
 	return c
 }
 
-// slowerFinals shows how many finalists do worse in the final than in the first
-// round of the same competition.
 func slowerFinals(data *snapshot.Snapshot, event int) *chart {
 	type pair struct{ first, final int32 }
 	var pairs []pair
@@ -201,7 +191,6 @@ func slowerFinals(data *snapshot.Snapshot, event int) *chart {
 	return c
 }
 
-// ordinal writes the position of one of practiceVisits.
 func ordinal(n int) string {
 	switch n {
 	case 1:

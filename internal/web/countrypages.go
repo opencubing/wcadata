@@ -10,22 +10,17 @@ import (
 )
 
 const (
-	// minCountryPeople is how many people a country needs to have a page.
 	minCountryPeople = 10
-	// minEventPeople is how many of them an event needs to be compared.
-	minEventPeople = 20
-	// menuCountries is how many of each continent the menu shows.
-	menuCountries = 17
+	minEventPeople   = 20
+	menuCountries    = 17
 )
 
-// countryPage is the page of one country.
 type countryPage struct {
 	section
 	continent int
 }
 
-// buildCountryPages returns the pages of the countries, those with the most
-// people first. People belong to their current country.
+// People count for their current country.
 func buildCountryPages(data *snapshot.Snapshot, uses []eventUse, competitions []int) ([]*countryPage, error) {
 	first, years := chartYears(data)
 	if len(years) == 0 {
@@ -85,8 +80,6 @@ func buildCountryPages(data *snapshot.Snapshot, uses []eventUse, competitions []
 	return pages, nil
 }
 
-// bestEvents compares the people of each country with the world in each event.
-// A share of the country's own people does not depend on its size.
 func bestEvents(data *snapshot.Snapshot, uses []eventUse) ([]*chart, error) {
 	bars := make([][]bar, len(data.Countries))
 	for i, e := range data.Events {
@@ -140,8 +133,6 @@ func bestEvents(data *snapshot.Snapshot, uses []eventUse) ([]*chart, error) {
 	return charts, nil
 }
 
-// regularsByCountry returns the people of each country with the most
-// competitions.
 func regularsByCountry(data *snapshot.Snapshot, competitions []int) [][]bar {
 	var order []int
 	for p, n := range competitions {
@@ -159,14 +150,12 @@ func regularsByCountry(data *snapshot.Snapshot, competitions []int) [][]bar {
 	return bars
 }
 
-// groupCountries lists the pages by continent, by name. With a limit, only the
-// countries with the most people of each one.
 func groupCountries(data *snapshot.Snapshot, pages []*countryPage, limit int) []group {
 	groups := make([]group, len(data.Continents))
 	for i, c := range data.Continents {
 		groups[i] = group{ID: slug(c.Name), Name: c.Name}
 	}
-	for _, p := range pages { // those with the most people first
+	for _, p := range pages {
 		g := &groups[p.continent]
 		if limit > 0 && len(g.Links) == limit {
 			g.More = &link{Path: "/countries#" + g.ID, Text: "All of " + g.Name}
@@ -180,7 +169,6 @@ func groupCountries(data *snapshot.Snapshot, pages []*countryPage, limit int) []
 	return slices.DeleteFunc(groups, func(g group) bool { return len(g.Links) == 0 })
 }
 
-// countryID turns the name of a country into a part of an address.
 func countryID(name string) string {
 	name = strings.NewReplacer("ô", "o", "ü", "u", "ã", "a", "é", "e", "í", "i", "ç", "c", "å", "a").Replace(strings.ToLower(name))
 	var id strings.Builder

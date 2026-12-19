@@ -8,10 +8,7 @@ import (
 	"testing"
 )
 
-// The script runs with its paths under $T and with stand-ins for the system
-// commands. A release is a text file: the stand-in for curl "answers" with the
-// content of the current one, so a release is healthy if it holds its own name.
-// The stand-in for runuser is "wcadata sync", which fails while $T/offline exists.
+// The stand-in for curl answers with the content of the current release. The one for runuser is "wcadata sync", and fails while $T/offline exists.
 const harness = `
 set -u
 T=$(mktemp -d); export T
@@ -48,8 +45,7 @@ deploy() {
 }
 `
 
-// linuxBash returns a command that runs a script from stdin. On Windows it uses
-// WSL, because Git Bash does not create real symbolic links.
+// Git Bash does not create real symbolic links, so Windows needs WSL.
 func linuxBash(t *testing.T) *exec.Cmd {
 	t.Helper()
 	args := []string{"bash", "-s"}

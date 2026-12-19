@@ -1,6 +1,4 @@
-# Runs on the server as root: bash -s -- <release> <public address>
-# Installs /tmp/wcadata-<release>, gets the newest data, and goes back to the
-# previous release if the new one does not answer with its own version.
+# Runs as root: bash -s -- <release> <public address>
 set -euo pipefail
 
 release=$1
@@ -16,8 +14,7 @@ mkdir -p "$root/releases"
 install -d -o wcadata -g wcadata "$data"
 install -m 755 "$upload" "$root/releases/$release"
 
-# The running release keeps serving meanwhile, so leave it memory and CPU.
-# This script comes from stdin: nothing else may read it.
+# The running release needs memory and CPU. This script is stdin: nothing else may read it.
 if ! runuser -u wcadata -- env GOMEMLIMIT=500MiB nice "$root/releases/$release" sync -data "$data" </dev/null; then
   if ! compgen -G "$data/snapshots/*.snap" >/dev/null; then
     echo "there is no data to serve" >&2
@@ -87,7 +84,7 @@ if ! { activate "$root/releases/$release" && healthy; }; then
   exit 1
 fi
 
-# Release names are UTC timestamps: keep the five newest.
+# Release names are UTC timestamps.
 ls -1 "$root/releases" | sort -r | tail -n +6 | while read -r old; do
   rm -f "$root/releases/$old"
 done

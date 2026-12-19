@@ -13,7 +13,7 @@ func TestReadRows(t *testing.T) {
 	tests := []struct {
 		name, input string
 		columns     []string
-		want        []string // values joined with "|"
+		want        []string
 		wantErr     string
 	}{
 		{"requested order", "a\tb\tc\n1\t2\t3\n", []string{"c", "a"}, []string{"3|1"}, ""},
@@ -58,7 +58,6 @@ func TestReadRowsStopsOnCallbackError(t *testing.T) {
 	}
 }
 
-// FuzzReadRows compares the reader with a direct split of each line.
 func FuzzReadRows(f *testing.F) {
 	f.Add("1\t2\t3\n4\t5\t6\n")
 	f.Add("\t\t\n\n")
@@ -92,7 +91,6 @@ func FuzzReadRows(f *testing.F) {
 }
 
 func BenchmarkReadRows(b *testing.B) {
-	// Same columns as the results table of the export, with made-up rows.
 	var data bytes.Buffer
 	data.WriteString("id\tpos\tbest\taverage\tcompetition_id\tround_type_id\tevent_id\tperson_name\tperson_id\tformat_id\tregional_single_record\tregional_average_record\tperson_country_id\n")
 	const rows = 100_000

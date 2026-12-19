@@ -11,7 +11,6 @@ import (
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-// eventYears is like chartYears, from the first year of an event.
 func eventYears(data *snapshot.Snapshot, event int) (first int, names []string) {
 	first, names = chartYears(data)
 	from, to := data.EventResults(event)
@@ -25,10 +24,8 @@ func eventYears(data *snapshot.Snapshot, event int) (first int, names []string) 
 	return first, names
 }
 
-// minYearPeople is how many people a year needs to show how fast they were.
 const minYearPeople = 10
 
-// speedChart compares the best person of each year with the rest.
 func speedChart(data *snapshot.Snapshot, event int) (*chart, error) {
 	e := data.Events[event]
 	first, years := eventYears(data, event)
@@ -50,7 +47,6 @@ func speedChart(data *snapshot.Snapshot, event int) (*chart, error) {
 	for totals[0] < minYearPeople {
 		first, years, rankings, totals = first+1, years[1:], rankings[1:], totals[1:]
 	}
-	// at returns the result of a year in a position that starts at 0.
 	at := func(year, position int) float64 {
 		entries, _ := data.Page(rankings[year], snapshot.Single, snapshot.Region{}, position, 1)
 		if len(entries) == 0 {
@@ -108,13 +104,11 @@ func speedChart(data *snapshot.Snapshot, event int) (*chart, error) {
 	return c, nil
 }
 
-// levelWidths are the sizes of a group of results in the level chart. For times
-// they are seconds.
+// Seconds for times, and moves or points for the rest.
 var levelWidths = []float64{1, 2, 5, 10, 15, 20, 30, 60, 120, 300, 600, 1200}
 
-// levelChart counts people by their best result.
 func levelChart(data *snapshot.Snapshot, event int) (*chart, error) {
-	const last = 12 // the column that holds everything from its start on
+	const last = 12
 	e := data.Events[event]
 	kind, err := usualKind(data, event)
 	if err != nil {
@@ -156,7 +150,7 @@ func levelChart(data *snapshot.Snapshot, event int) (*chart, error) {
 
 	// Points and moves are whole numbers, so a group ends before the next one.
 	whole := e.Format == "multi" || e.Format == "number" && kind == snapshot.Single
-	open := start+float64(columns)*width <= highest // the last column has no end
+	open := start+float64(columns)*width <= highest
 	names := make([]string, columns)
 	var labels []label
 	for i := range names {
@@ -179,7 +173,6 @@ func levelChart(data *snapshot.Snapshot, event int) (*chart, error) {
 			names[i] = text + " to " + s.axis(to) + s.suffix()
 		}
 		if i%2 == 0 {
-			// A long name under the last column moves to the left to fit.
 			middle := min(plotLeft+x*(chartWidth-4-plotLeft)/float64(columns), chartWidth-float64(len(text))*capDigit/2)
 			labels = append(labels, label{round(middle), chartHeight - 6, text})
 		}
@@ -200,8 +193,7 @@ func levelChart(data *snapshot.Snapshot, event int) (*chart, error) {
 	return c, nil
 }
 
-// peopleByYear returns a bit for each year in which each person had one of the
-// results in a range. The lowest bit is the first year.
+// A bit for each year. The lowest one is the first.
 func peopleByYear(data *snapshot.Snapshot, from, to, first int) []uint64 {
 	competed := make([]uint64, len(data.PersonID))
 	for i := from; i < to; i++ {
@@ -212,14 +204,12 @@ func peopleByYear(data *snapshot.Snapshot, from, to, first int) []uint64 {
 	return competed
 }
 
-// addYears adds the years of a person to the counts of each year.
 func addYears(counts []int, competed uint64) {
 	for ; competed != 0; competed &= competed - 1 {
 		counts[bits.TrailingZeros64(competed)]++
 	}
 }
 
-// growthChart counts the people who competed in an event each year.
 func growthChart(data *snapshot.Snapshot, event int) *chart {
 	first, years := eventYears(data, event)
 	if len(years) == 0 {
@@ -236,7 +226,6 @@ func growthChart(data *snapshot.Snapshot, event int) *chart {
 	return c
 }
 
-// labelYears writes every fifth year under a chart that has a band per year.
 func labelYears(c *chart, first int) {
 	for i, b := range c.Bands {
 		if y := first + i; y%5 == 0 {
@@ -245,7 +234,6 @@ func labelYears(c *chart, first int) {
 	}
 }
 
-// yearBars draws a bar for the number of things of each year.
 func yearBars(title, note, color string, years []string, counts []int, things string) *chart {
 	var bars []bar
 	for i, n := range counts {

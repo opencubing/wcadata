@@ -25,12 +25,11 @@
 <style>
 @font-face { font-family: Newsreader; font-display: swap; src: url(/fonts/newsreader-v26.woff2) format("woff2") }
 @font-face { font-family: Inter; font-weight: 400 600; font-display: swap; src: url(/fonts/inter-v21.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD }
-/* Newsreader drawn for small sizes, with only the letters of "WCA Analysis". The
-   ascent and descent leave the capitals in the middle of the line. */
+/* Only has the letters of "WCA Analysis". The overrides center the capitals. */
 @font-face { font-family: Logo; font-display: swap; src: url(/fonts/logo-2.woff2) format("woff2"); ascent-override: 86%; descent-override: 14% }
-/* The letters of names like Łukasz. Only pages with them get this file. */
+/* Only pages with letters like Ł get this file. */
 @font-face { font-family: Inter; font-weight: 400 600; font-display: swap; src: url(/fonts/inter-ext-v21.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF }
-/* As wide as the real ones, so that nothing moves when they arrive. */
+/* As wide as the real fonts, so nothing moves when they arrive. */
 @font-face { font-family: "Newsreader Fallback"; src: local("Georgia"); size-adjust: 101.4% }
 @font-face { font-family: "Inter Fallback"; src: local("Arial"); size-adjust: 107.12%; ascent-override: 90.44%; descent-override: 22.52%; line-gap-override: 0% }
 :root {
@@ -150,8 +149,6 @@ tbody th { font-weight: 400 }
 footer { color: var(--dim); font-size: .875rem }
 footer p { max-width: 65ch; padding-top: 1.25rem; border-top: 1px solid var(--line) }
 
-/* The panels open with a pointer that can hover or from the keyboard. On a phone
-   the menu leads to the page of the section, which has the same links. */
 @media (width >= 60rem) and (hover: hover) {
   .panel { display: block; visibility: hidden; position: absolute; inset: 3.75rem 0 auto; padding: .6rem max(1rem, 4%, (100% - 1440px) / 2) 0; pointer-events: none; transition: visibility 0s .08s }
   .item:hover .panel, .item:has(:focus-visible) .panel { visibility: visible }

@@ -23,16 +23,13 @@ func TestCards(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// 150 people in 2020: too few for a 100th, and half of them are below 10.75.
 	for _, tt := range []struct {
 		c    *chart
 		want string
 	}{
 		{speed, "[[2020 9.00 10.09 10.75] [2021 none none none] [2022 none none none]]"},
-		// Only one person has an average, so it counts singles.
 		{level, "[[9 to 10 seconds 1] [10 to 11 seconds 149]]"},
 		{growthChart(s, 0), "[[2020 150] [2021 0] [2022 0]]"},
-		// The other event started in 2022.
 		{growthChart(s, 1), "[[2022 1]]"},
 	} {
 		if got := fmt.Sprint(tt.c.Rows); got != tt.want {

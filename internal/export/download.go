@@ -15,15 +15,11 @@ import (
 )
 
 const (
-	// stallTimeout ends a request that has stopped sending data.
 	stallTimeout = 30 * time.Second
-	// maxFailures is how many requests in a row may fail without progress.
-	maxFailures = 5
+	maxFailures  = 5
 )
 
-// Download saves the given tables of the ZIP at url as <dir>/<table>.tsv.gz.
-// It requests only their part of the ZIP and skips the tables already in dir,
-// so dir must belong to a single export. ReadTable verifies the content.
+// The tables already in dir are skipped, so it must belong to a single export.
 func Download(ctx context.Context, client *http.Client, url, dir string, tables []string) error {
 	var missing []string
 	for _, table := range tables {
@@ -44,13 +40,12 @@ func Download(ctx context.Context, client *http.Client, url, dir string, tables 
 	return a.download(dir, missing)
 }
 
-// archive reads parts of a remote ZIP.
 type archive struct {
 	ctx        context.Context
 	client     *http.Client
 	url        string
 	size       int64
-	retryDelay time.Duration // doubles with each failure in a row
+	retryDelay time.Duration
 }
 
 func openArchive(ctx context.Context, client *http.Client, url string) (*archive, error) {
@@ -68,8 +63,7 @@ func openArchive(ctx context.Context, client *http.Client, url string) (*archive
 	if res.StatusCode != http.StatusOK || res.ContentLength <= 0 {
 		return nil, fmt.Errorf("find export: %s, %d bytes", res.Status, res.ContentLength)
 	}
-	// The public address redirects to the newest export. Keep the final one, so
-	// that every part comes from the same file.
+	// The public address redirects to the newest export. Keep one, so that every part comes from the same file.
 	final := res.Request.URL.String()
 	if err := requireHTTPS(final); err != nil {
 		return nil, err
@@ -105,8 +99,7 @@ func tablePath(dir, table string) string {
 	return filepath.Join(dir, table+".tsv.gz")
 }
 
-// save stores a ZIP entry as a gzip file. Both formats hold the same deflate
-// stream, so wrapping it avoids compressing again.
+// ZIP and gzip hold the same deflate stream, so nothing is compressed again.
 func (a *archive) save(f *zip.File, path string) (err error) {
 	if f.Method != zip.Deflate {
 		return fmt.Errorf("unexpected compression method %d", f.Method)
@@ -148,7 +141,6 @@ func (a *archive) save(f *zip.File, path string) (err error) {
 	return os.Rename(out.Name(), path)
 }
 
-// ReadAt implements io.ReaderAt, which archive/zip uses to read the index.
 func (a *archive) ReadAt(p []byte, offset int64) (int, error) {
 	if offset >= a.size {
 		return 0, io.EOF
@@ -164,7 +156,6 @@ func (a *archive) ReadAt(p []byte, offset int64) (int, error) {
 	return int(n), nil
 }
 
-// sliceWriter fills a slice up to its capacity.
 type sliceWriter struct{ p []byte }
 
 func (w *sliceWriter) Write(b []byte) (int, error) {
@@ -175,11 +166,8 @@ func (w *sliceWriter) Write(b []byte) (int, error) {
 	return len(b), nil
 }
 
-// permanentError marks a failure that a retry cannot fix.
 type permanentError struct{ error }
 
-// copyRange writes size bytes from offset to w, and continues where it was
-// after a network failure.
 func (a *archive) copyRange(w io.Writer, offset, size int64) error {
 	if offset < 0 || size < 0 || offset > a.size-size {
 		return fmt.Errorf("range %d+%d is outside the export", offset, size)
@@ -212,7 +200,6 @@ func (a *archive) copyRange(w io.Writer, offset, size int64) error {
 	return nil
 }
 
-// copyOnce makes one request and returns how many bytes reached w.
 func (a *archive) copyOnce(w io.Writer, offset, size int64) (int64, error) {
 	ctx, cancel := context.WithCancel(a.ctx)
 	defer cancel()

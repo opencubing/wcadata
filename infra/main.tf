@@ -1,7 +1,7 @@
 terraform {
   required_version = ">= 1.11"
 
-  # The bucket and the profile are given to "terraform init": see the README.
+  # The bucket and the profile are given to "terraform init": see infra/README.md.
   backend "s3" {
     key          = "terraform.tfstate"
     region       = "us-east-1"
@@ -25,8 +25,6 @@ provider "aws" {
 locals {
   instance_type = "t4g.small" # 2 vCPU ARM, 2 GB
 }
-
-# --- Network -------------------------------------------------------------------
 
 # Not every zone offers every instance type.
 data "aws_ec2_instance_type_offerings" "web" {
@@ -72,8 +70,6 @@ resource "aws_route_table_association" "public" {
   route_table_id = aws_route_table.public.id
 }
 
-# --- Firewall --------------------------------------------------------------
-
 data "aws_ec2_managed_prefix_list" "cloudfront" {
   name = "com.amazonaws.global.cloudfront.origin-facing"
 }
@@ -109,8 +105,6 @@ resource "aws_vpc_security_group_egress_rule" "all" {
   cidr_ipv4         = "0.0.0.0/0"
   ip_protocol       = "-1"
 }
-
-# --- Server --------------------------------------------------------------
 
 data "aws_ssm_parameter" "ami" {
   name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64"
@@ -156,8 +150,6 @@ resource "aws_eip" "web" {
 
   depends_on = [aws_internet_gateway.main]
 }
-
-# --- CDN -------------------------------------------------------------------
 
 resource "aws_cloudfront_cache_policy" "web" {
   name        = var.names.cache_policy

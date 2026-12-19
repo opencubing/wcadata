@@ -1,6 +1,4 @@
-# The bucket that stores the state of ../ (infra). It is a separate
-# configuration because Terraform cannot keep a state in a bucket that the same
-# state creates. Its own state stays local: if lost, import the bucket again.
+# Terraform cannot keep a state in a bucket that the same state creates. This one stays local: if lost, import the bucket again.
 
 terraform {
   required_version = ">= 1.11"
@@ -36,7 +34,7 @@ provider "aws" {
 }
 
 resource "aws_s3_bucket" "state" {
-  # AWS adds a unique suffix. Objects are encrypted by default.
+  # Objects are encrypted by default.
   bucket_prefix = var.bucket_prefix
 
   lifecycle {

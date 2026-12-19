@@ -1,6 +1,3 @@
-// Command deploy builds the site for the server and installs it over SSH.
-//
-//	go run ./cmd/deploy
 package main
 
 import (

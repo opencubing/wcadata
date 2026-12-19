@@ -16,8 +16,7 @@ type testResult struct {
 	flags                                       snapshot.Flags
 }
 
-// sectionsSnapshot is exported on June 15, 2022. Persons with an even index are
-// from Aland and the rest from Bland.
+// Persons with an even index are from Aland and the rest from Bland.
 func sectionsSnapshot(persons int, dates []uint32, results []testResult) *snapshot.Snapshot {
 	s := &snapshot.Snapshot{CompetitionDate: dates}
 	s.ExportDate = time.Date(2022, 6, 15, 0, 0, 0, 0, time.UTC)
@@ -50,7 +49,6 @@ func sectionsSnapshot(persons int, dates []uint32, results []testResult) *snapsh
 	return s
 }
 
-// crowd repeats the results with other people, for the charts that need many.
 // The number of persons must be even to keep their countries.
 func crowd(copies, persons int, results []testResult) []testResult {
 	var all []testResult
@@ -63,8 +61,7 @@ func crowd(copies, persons int, results []testResult) []testResult {
 	return all
 }
 
-// checkCharts compares the tables of the charts whose titles are in want. An
-// empty table means that the chart must not exist.
+// An empty table means that the chart must not exist.
 func checkCharts(t *testing.T, s *snapshot.Snapshot, want map[string]string) {
 	t.Helper()
 	sections, err := buildSections(s, nil, eventUses(s), competitionCounts(s))
@@ -88,7 +85,6 @@ func checkCharts(t *testing.T, s *snapshot.Snapshot, want map[string]string) {
 }
 
 func TestSections(t *testing.T) {
-	// P0 has two events in the first competition.
 	s := sectionsSnapshot(3, []uint32{20200101, 20220101}, []testResult{
 		{0, 0, 0, 599, 599, 0}, {0, 0, 1, 1200, 1200, 0}, {0, 1, 0, 600, 600, 0}, {1, 0, 0, 900, 900, 0}, {2, 0, 1, -1, -1, 0},
 	})
@@ -108,7 +104,6 @@ func TestSections(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// An average of exactly 12 seconds is not under 12.
 	level := fmt.Sprint(sections[len(sections)-1].Charts[0].Rows)
 	if want := "[[Under 6 50.0% 1] [Under 8 50.0% 1] [Under 10 50.0% 1] [Under 12 50.0% 1] [Under 15 100.0% 2]"; !strings.HasPrefix(level, want) {
 		t.Errorf("level: got %s, want %s", level, want)
@@ -119,7 +114,7 @@ func TestTopCountries(t *testing.T) {
 	var results []testResult
 	for p := range 120 {
 		average := 1000 + p
-		if p%2 == 1 && p > 60 { // 30 of Bland are fast
+		if p%2 == 1 && p > 60 {
 			average = 5000
 		}
 		results = append(results, testResult{0, 0, p, 900, average, 0})
@@ -133,8 +128,7 @@ func TestTopCountries(t *testing.T) {
 }
 
 func TestGrowingCountries(t *testing.T) {
-	// Aland goes from 100 to 150 new people, and Bland from 100 to 100. Who
-	// started on the day of the export one year ago belongs to the year before.
+	// Who started on the day of the export one year ago belongs to the year before.
 	dates := []uint32{20200615, 20210615, 20210616}
 	var results []testResult
 	add := func(competition, first, people int) {
@@ -142,10 +136,10 @@ func TestGrowingCountries(t *testing.T) {
 			results = append(results, testResult{0, competition, first + 2*i, 900, 0, 0})
 		}
 	}
-	add(0, 0, 7) // too early to count
+	add(0, 0, 7)
 	add(1, 14, 100)
 	add(1, 15, 100)
-	add(2, 14, 3) // not new any more
+	add(2, 14, 3)
 	add(2, 214, 150)
 	add(2, 215, 100)
 	checkCharts(t, sectionsSnapshot(520, dates, results), map[string]string{
@@ -155,12 +149,9 @@ func TestGrowingCountries(t *testing.T) {
 
 func TestEventCharts(t *testing.T) {
 	checkCharts(t, sectionsSnapshot(4, []uint32{20190301, 20191001, 20220101}, []testResult{
-		// Cube: two people in 2019, one of them twice, and three now.
 		{0, 0, 0, 900, 0, 0}, {0, 1, 0, 900, 0, 0}, {0, 1, 1, -1, 0, 0},
 		{0, 2, 0, 900, 0, 0}, {0, 2, 1, 900, 0, 0}, {0, 2, 2, 900, 0, 0}, {0, 2, 3, -2, 0, 0},
-		// Small: fewer people than before, and half of the results failed.
 		{1, 0, 0, -1, 0, 0}, {1, 0, 1, 900, 0, 0}, {1, 1, 2, -1, 0, 0}, {1, 2, 0, 900, 0, 0},
-		// Failed is no longer held.
 		{2, 0, 0, -1, 0, 0},
 	}), map[string]string{
 		"Which events are growing?":      "[[Cube +100% 2 4]]",
@@ -173,7 +164,6 @@ func TestPractice(t *testing.T) {
 	var results []testResult
 	for c := range 31 {
 		dates = append(dates, 20200101+uint32(c))
-		// P0 and P1 reach 30 competitions with an average. P0 failed the first.
 		if c > 0 {
 			results = append(results, testResult{0, c, 0, 900, 4000 - 100*c, 0}, testResult{0, c, 0, 900, 3900 - 100*c, 0})
 		} else {

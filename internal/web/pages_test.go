@@ -9,8 +9,6 @@ import (
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-// pagesSnapshot has 40 persons, half from Aland, with recent results in an event
-// of each format. Magic is no longer held.
 func pagesSnapshot() *snapshot.Snapshot {
 	var results []testResult
 	for p := range 40 {
@@ -73,11 +71,10 @@ func TestEventPages(t *testing.T) {
 	}
 }
 
-// Most people are in the first columns, and the last one holds the others.
 func TestLevelChartOpenEnd(t *testing.T) {
 	var results []testResult
 	for p := range 100 {
-		average := 6000 + 600*p // from one to more than ten minutes
+		average := 6000 + 600*p
 		if p >= 95 {
 			average = 200_000
 		}
@@ -108,7 +105,6 @@ func TestCountryPages(t *testing.T) {
 	if want := "20 people have competed, 50.0% of the world. It is number 1 of all countries by people."; p.Intro != want {
 		t.Errorf("intro %q", p.Intro)
 	}
-	// Persons 0 and 2 are among the best 4 of the 40.
 	if got := fmt.Sprint(p.Charts[0].Rows); !strings.Contains(got, "[3x3x3 Cube 10.0% 2 20]") {
 		t.Errorf("best events %s", got)
 	}
@@ -157,7 +153,6 @@ func TestMenuAndTabs(t *testing.T) {
 	}
 }
 
-// A slow result of the early years must not set the scale of the others.
 func TestSpeedChartStart(t *testing.T) {
 	results := []testResult{{0, 0, 0, 900_000, 0, 0}}
 	for p := range 10 {

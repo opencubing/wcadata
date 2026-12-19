@@ -14,13 +14,11 @@ import (
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-// fixture is a made-up export. Spaces separate fields, and "~" is a space
-// inside one.
+// Spaces separate fields, and "~" is a space inside one.
 var fixture = map[string]string{
 	"continents": "id name\n_E East\n_W West",
 	"countries":  "id iso2 name continent_id\nAland AA A~Land _E\nBland BB B~Land _E\nCland CC C~Land _W",
 	"events":     "id format name rank\n333mbf multi Multi 180\n333 time Cube 10\n333fm number Moves 80",
-	// Dee moved from Cland to Aland.
 	"persons": "name gender wca_id sub_id country_id\n" +
 		"Dee f 2001DEED01 1 Aland\n" +
 		"Old~Dee f 2001DEED01 2 Cland\n" +
@@ -28,7 +26,6 @@ var fixture = map[string]string{
 		"Bob m 2002BOBB01 1 Bland\n" +
 		"Cat f 2003CATT01 1 Cland\n" +
 		"Eve f 2003EVEE01 1 Aland",
-	// Out of order, and the last one has no results yet.
 	"competitions": "id name year month day\nC2 Second 2021 1 5\nC1 First 2020 12 31\nC3 Third 2021 6 1\nC4 Future 2030 1 1",
 	"results": "person_id competition_id event_id best average person_country_id round_type_id regional_single_record regional_average_record\n" +
 		"2001ANNN01 C2 333 900 1100 Aland 2 NULL NULL\n" +
@@ -75,8 +72,6 @@ func writeExport(t *testing.T, tables map[string]string) string {
 	return dir
 }
 
-// list describes each entry of a ranking as "person value competition country",
-// with a mark if it is not the best of the person in the world or continent.
 func list(t *testing.T, s *snapshot.Snapshot, event string, kind snapshot.Kind, year int) []string {
 	t.Helper()
 	i := slices.IndexFunc(s.Events, func(e snapshot.Event) bool { return e.ID == event })
@@ -146,7 +141,7 @@ func TestConvert(t *testing.T) {
 		year  int
 		want  []string
 	}{
-		// Bob's 900 came before Ann's. Eve never finished a solve.
+		// Bob's 900 came before Ann's.
 		{"333", snapshot.Single, 0, []string{"Cat 800 C1 CC", "Bob 900 C1 BB", "Ann 900 C2 AA", "Dee 950 C1 CC", "Dee 970 C2 AA !world"}},
 		{"333", snapshot.Average, 0, []string{"Ann 1100 C2 AA", "Cat 1100 C3 CC"}},
 		{"333", snapshot.Single, 2020, []string{"Cat 800 C1 CC", "Bob 900 C1 BB", "Dee 950 C1 CC", "Ann 1000 C1 AA"}},
