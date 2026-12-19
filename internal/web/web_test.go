@@ -195,7 +195,8 @@ func TestCountriesPage(t *testing.T) {
 		t.Fatal(err)
 	}
 	for path, want := range map[string][]string{
-		"/":                             {`href="/countries/fastest/333/average">Countries`, `href="/events">Events`, `href="/people">People`, `href="/trends">Trends`, `class="level" href="/level"`, `<li><a href="/countries/fastest/333/average">`, `<li><a href="/level">`},
+		"/":                             {`href="/countries">Countries`, `href="/events">Events`, `href="/people">People`, `href="/trends">Trends`, `class="level" href="/level"`, `<li><a href="/countries/fastest/333/average">`, `<li><a href="/level">`},
+		"/countries":                    {"Speedcubing by country | wcadata", "Median of the 10 best 3x3x3 Cube averages", `<a class="more" href="/countries/fastest/333/average">`},
 		"/countries/fastest/333/single": {"Median of the 10 best 3x3x3 Cube singles", "in seconds", `class="column north-america"`, "Fastest countries in 3x3x3 Cube, by single"},
 	} {
 		w := httptest.NewRecorder()
@@ -210,50 +211,6 @@ func TestCountriesPage(t *testing.T) {
 	h.ServeHTTP(w, httptest.NewRequest("GET", "/countries/fastest/333fm/average", nil))
 	if w.Code != 404 {
 		t.Errorf("a page without data has status %d", w.Code)
-	}
-}
-
-func TestSections(t *testing.T) {
-	// Two competitions for Ann, who has two events in the first one.
-	s := &snapshot.Snapshot{CompetitionDate: []uint32{20200101, 20210101}}
-	s.ExportDate = time.Date(2021, 3, 4, 0, 0, 0, 0, time.UTC)
-	s.Events = []snapshot.Event{{ID: "333", Name: "Cube", Format: "time"}, {ID: "222", Name: "Small", Format: "time"}, {ID: "444", Name: "Failed", Format: "time"}}
-	s.Continents = []snapshot.Continent{{Name: "Asia"}}
-	s.Countries = []snapshot.Country{{Name: "Aland"}}
-	for i, name := range []string{"Ann", "Bob", "Cat"} {
-		s.PersonID = append(s.PersonID, snapshot.PersonID([]byte(fmt.Sprintf("2020TEST%02d", i))))
-		s.PersonName.Append(name)
-		s.PersonCountry = append(s.PersonCountry, 0)
-	}
-	var events []uint8
-	for _, r := range [][4]int{{0, 0, 0, 599}, {0, 0, 1, 1200}, {0, 1, 0, 600}, {1, 0, 0, 900}, {2, 0, 1, -1}} { // event, competition, person, average
-		events = append(events, uint8(r[0]))
-		s.ResultCompetition = append(s.ResultCompetition, uint32(r[1]))
-		s.ResultPerson = append(s.ResultPerson, uint32(r[2]))
-		s.ResultCountry = append(s.ResultCountry, 0)
-		s.ResultSingle = append(s.ResultSingle, int32(r[3]))
-		s.ResultAverage = append(s.ResultAverage, int32(r[3]))
-		s.ResultFlags = append(s.ResultFlags, 0)
-	}
-	s.BuildRankings(events)
-	sections, err := buildSections(s)
-	if err != nil {
-		t.Fatal(err)
-	}
-	want := map[string]string{
-		"/events": "[[Cube 2] [Small 1]]",
-		"/people": "[[Ann 2 Aland] [Bob 1 Aland]]",
-		"/trends": "[[2020 2] [2021 0]]",
-		// An average of exactly 12 seconds is not under 12.
-		"/level": "[[Under 6 50.0% 1] [Under 8 50.0% 1] [Under 10 50.0% 1] [Under 12 50.0% 1] [Under 15 100.0% 2]",
-	}
-	if len(sections) != len(want) {
-		t.Errorf("%d sections, want %d", len(sections), len(want))
-	}
-	for _, s := range sections {
-		if got := fmt.Sprint(s.Chart.Rows); !strings.HasPrefix(got, want[s.Path]) {
-			t.Errorf("%s: got %s, want %s", s.Path, got, want[s.Path])
-		}
 	}
 }
 

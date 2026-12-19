@@ -162,13 +162,11 @@ func (p *fastest) draw(data *snapshot.Snapshot) *chart {
 	countries := p.countries[:min(len(p.countries), maxBars)]
 	unit := valueUnit(p.event, p.kind, countries[len(countries)-1].median)
 	var bars []bar
-	used := map[int]bool{}
+	var indexes []int
 	for _, c := range countries {
-		country := data.Countries[c.country]
-		used[country.Continent] = true
+		indexes = append(indexes, c.country)
 		bars = append(bars, bar{
-			Name:  country.Name,
-			Color: slug(data.Continents[country.Continent].Name),
+			Name:  data.Countries[c.country].Name,
 			Value: c.median * unit.scale,
 			Text:  unit.format(c.median),
 			Tip: []string{
@@ -185,11 +183,7 @@ func (p *fastest) draw(data *snapshot.Snapshot) *chart {
 		fmt.Sprintf("Median of the %d best %s %ss of each country, in %s. Lower is better.", p.group, p.event.Name, kindName(p.kind), unit.name),
 		bars, unit.step(highest), unit.axis)
 	c.Head = []string{"Country", "Median", "Best", "Number " + strconv.Itoa(p.group), "People"}
-	for i, continent := range data.Continents {
-		if used[i] {
-			c.Legend = append(c.Legend, legend{slug(continent.Name), continent.Name})
-		}
-	}
+	c.colorByContinent(data, indexes)
 	return c
 }
 

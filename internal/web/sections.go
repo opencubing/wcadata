@@ -9,11 +9,11 @@ import (
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-// section is a page with one chart that the menu leads to.
+// section is a page of charts that the menu leads to.
 type section struct {
 	Path, Name     string // Name is the text of the menu
 	Heading, Intro string
-	Chart          *chart
+	Charts         []*chart
 }
 
 // levelPath is the section that the menu shows as a button.
@@ -22,27 +22,76 @@ const levelPath = "/level"
 // levelLimits are the averages, in seconds, that cubers set as goals.
 var levelLimits = []int{6, 8, 10, 12, 15, 20, 25, 30, 40, 60}
 
-// buildSections returns the sections that have something to show.
-func buildSections(data *snapshot.Snapshot) ([]*section, error) {
+// buildSections returns the sections that have something to show. The one of
+// countries starts with the chart of lead, which may be nil.
+func buildSections(data *snapshot.Snapshot, lead *fastest) ([]*section, error) {
 	events, err := popularEvents(data)
 	if err != nil {
 		return nil, err
 	}
-	level, err := levelShares(data)
-	if err != nil {
-		return nil, err
+	countries := &section{Path: "/countries", Name: "Countries", Heading: "Speedcubing by country",
+		Intro: "Which countries are the fastest, who has the best people and where the most are starting."}
+	if lead != nil {
+		c := *lead.Chart
+		c.Title = "Which countries are the fastest?"
+		c.More = &link{Path: lead.Path, Text: "See all events"}
+		countries.Charts = append(countries.Charts, &c)
 	}
+	people := &section{Path: "/people", Name: "People", Heading: "The people who compete",
+		Intro:  "Some people make competitions a way of life. These are the ones with the most.",
+		Charts: []*chart{mostCompetitions(data)}}
+	level := &section{Path: levelPath, Name: "Find your level", Heading: "How good is your time?",
+		Intro: "Look for your average and see how many people are as fast."}
+	if cube := slices.IndexFunc(data.Events, func(e snapshot.Event) bool { return e.ID == "333" }); cube >= 0 {
+		top, err := topCountries(data, cube)
+		if err != nil {
+			return nil, err
+		}
+		shares, err := levelShares(data, cube)
+		if err != nil {
+			return nil, err
+		}
+		countries.Charts = append(countries.Charts, top)
+		level.Charts = append(level.Charts, shares)
+	}
+	countries.Charts = append(countries.Charts, growingCountries(data))
 	all := []*section{
-		{"/events", "Events", "Which events do people choose?",
-			"Almost everyone solves the 3x3x3. This shows how many go on to the other events.", events},
-		{"/people", "People", "Who has competed the most?",
-			"Some people make competitions a way of life. These are the ones with the most.", mostCompetitions(data)},
-		{"/trends", "Trends", "How many people start each year?",
-			"Each person counts once, in the year of their first competition.", newcomers(data)},
-		{levelPath, "Find your level", "How good is your time?",
-			"Look for your average and see how many people are as fast.", level},
+		countries,
+		{Path: "/events", Name: "Events", Heading: "Speedcubing by event",
+			Intro:  "Almost everyone solves the 3x3x3. This shows how many go on to the other events.",
+			Charts: []*chart{events}},
+		people,
+		{Path: "/trends", Name: "Trends", Heading: "How speedcubing changes",
+			Intro:  "How many people arrive each year.",
+			Charts: []*chart{newcomers(data)}},
+		level,
 	}
-	return slices.DeleteFunc(all, func(s *section) bool { return s.Chart == nil }), nil
+	for _, s := range all {
+		s.Charts = slices.DeleteFunc(s.Charts, func(c *chart) bool { return c == nil })
+	}
+	return slices.DeleteFunc(all, func(s *section) bool { return len(s.Charts) == 0 }), nil
+}
+
+// careers returns the first and the last competition of each person. Those
+// without results have the number of competitions as the first one.
+func careers(data *snapshot.Snapshot) (debut, last []uint32) {
+	debut, last = make([]uint32, len(data.PersonID)), make([]uint32, len(data.PersonID))
+	for i := range debut {
+		debut[i] = uint32(len(data.CompetitionDate))
+	}
+	// Competitions are sorted by date, so the first one has the lowest index.
+	for i, p := range data.ResultPerson {
+		c := data.ResultCompetition[i]
+		debut[p], last[p] = min(debut[p], c), max(last[p], c)
+	}
+	return debut, last
+}
+
+// yearsAgo returns the day of the export some years earlier, as YYYYMMDD. It may
+// be a February 29 that did not exist, which still compares well with others.
+func yearsAgo(data *snapshot.Snapshot, years int) uint32 {
+	y, m, d := data.ExportDate.UTC().Date()
+	return uint32((y-years)*10000 + int(m)*100 + d)
 }
 
 // popularEvents counts the people with a valid result in each event.
@@ -69,7 +118,7 @@ func popularEvents(data *snapshot.Snapshot) (*chart, error) {
 	for _, e := range events {
 		bars = append(bars, countBar(e.name, e.people, "people"))
 	}
-	c := countChart("Most popular events", "People with at least one valid result in each event.", "orange", bars)
+	c := countChart("Which events are the most popular?", "People with at least one valid result in each event.", "orange", bars)
 	c.Head = []string{"Event", "People"}
 	return c, nil
 }
@@ -103,24 +152,8 @@ func mostCompetitions(data *snapshot.Snapshot) *chart {
 		}
 	}
 
-	people := make([]int, len(competitions))
-	for i := range people {
-		people[i] = i
-	}
-	slices.SortFunc(people, func(a, b int) int {
-		return cmp.Or(cmp.Compare(competitions[b], competitions[a]), cmp.Compare(a, b))
-	})
-	var bars []bar
-	for _, p := range people[:min(len(people), maxBars)] {
-		if competitions[p] == 0 {
-			break
-		}
-		country := data.Countries[data.PersonCountry[p]].Name
-		b := countBar(data.PersonName.At(p), competitions[p], "competitions")
-		b.Tip, b.Row = append(b.Tip, country), []string{country}
-		bars = append(bars, b)
-	}
-	c := countChart("Most competitions", "Competitions in which each person has taken part.", "green", bars)
+	bars := personBars(data, competitions, "competitions")
+	c := countChart("Who has competed the most?", "Competitions in which each person has taken part.", "green", bars)
 	c.Head = []string{"Person", "Competitions", "Country"}
 	return c
 }
@@ -131,14 +164,7 @@ func newcomers(data *snapshot.Snapshot) *chart {
 	if len(years) == 0 {
 		return nil
 	}
-	// Competitions are sorted by date, so the first one has the lowest index.
-	debut := make([]uint32, len(data.PersonID))
-	for i := range debut {
-		debut[i] = uint32(len(data.CompetitionDate))
-	}
-	for i, p := range data.ResultPerson {
-		debut[p] = min(debut[p], data.ResultCompetition[i])
-	}
+	debut, _ := careers(data)
 	counts := make([]int, len(years))
 	for _, c := range debut {
 		if int(c) == len(data.CompetitionDate) {
@@ -152,17 +178,13 @@ func newcomers(data *snapshot.Snapshot) *chart {
 	for i, n := range counts {
 		bars = append(bars, countBar(years[i], n, "new people"))
 	}
-	c := countChart("New competitors", "People who competed for the first time in each year."+unfinishedYear(data), "blue", bars)
+	c := countChart("How many people start each year?", "People who competed for the first time in each year."+unfinishedYear(data), "blue", bars)
 	c.Head = []string{"Year", "New people"}
 	return c
 }
 
 // levelShares shows which part of the people has a best average under each limit.
-func levelShares(data *snapshot.Snapshot) (*chart, error) {
-	cube := slices.IndexFunc(data.Events, func(e snapshot.Event) bool { return e.ID == "333" })
-	if cube < 0 {
-		return nil, nil
-	}
+func levelShares(data *snapshot.Snapshot, cube int) (*chart, error) {
 	ranking, err := data.Ranking(cube, snapshot.Average, 0)
 	if err != nil {
 		return nil, err
@@ -186,21 +208,70 @@ func levelShares(data *snapshot.Snapshot) (*chart, error) {
 	var bars []bar
 	for i, n := range under {
 		share := 100 * float64(n) / float64(total)
-		text := fmt.Sprintf("%.1f%%", share)
-		if n > 0 && share < 0.05 {
-			text = "<0.1%"
-		}
+		text := percent(share, n)
 		bars = append(bars, bar{
 			Name: "Under " + strconv.Itoa(levelLimits[i]), Value: share, Text: text,
 			Tip: []string{text + " of people", formatCount(n) + " people"},
 			Row: []string{formatCount(n)},
 		})
 	}
-	c := barChart("How you compare", fmt.Sprintf("Share of the %s people with a %s average whose best is under each time, in seconds.",
-		formatCount(total), data.Events[cube].Name), bars, 20, func(v float64) string { return strconv.Itoa(int(v)) + "%" })
-	c.Color = "orange"
+	c := percentChart("How you compare", fmt.Sprintf("Share of the %s people with a %s average whose best is under each time, in seconds.",
+		formatCount(total), data.Events[cube].Name), "orange", bars)
 	c.Head = []string{"Average in seconds", "Share", "People"}
 	return c, nil
+}
+
+// largest returns the indexes of the highest counts, without zeros.
+func largest(counts []int) []int {
+	order := make([]int, len(counts))
+	for i := range order {
+		order[i] = i
+	}
+	slices.SortStableFunc(order, func(a, b int) int { return descending(counts[a], counts[b]) })
+	order = order[:min(len(order), maxBars)]
+	return slices.DeleteFunc(order, func(i int) bool { return counts[i] == 0 })
+}
+
+// descending compares two numbers for a sort that puts the highest first.
+func descending[T cmp.Ordered](a, b T) int { return cmp.Compare(b, a) }
+
+// personBars are the people with the highest counts.
+func personBars(data *snapshot.Snapshot, counts []int, things string) []bar {
+	var bars []bar
+	for _, p := range largest(counts) {
+		country := data.Countries[data.PersonCountry[p]].Name
+		b := countBar(data.PersonName.At(p), counts[p], things)
+		b.Tip, b.Row = append(b.Tip, country), []string{country}
+		bars = append(bars, b)
+	}
+	return bars
+}
+
+// percent writes the share that a count is of a total.
+func percent(share float64, count int) string {
+	if count > 0 && share < 0.05 {
+		return "<0.1%"
+	}
+	return fmt.Sprintf("%.1f%%", share)
+}
+
+// growthBar is a bar for a count that went up.
+func growthBar(name string, growth float64, before int, when string, after int, since string) bar {
+	text := fmt.Sprintf("+%.0f%%", growth)
+	return bar{Name: name, Value: growth, Text: text,
+		Tip: []string{text, formatCount(after) + " " + since, formatCount(before) + " " + when},
+		Row: []string{formatCount(before), formatCount(after)}}
+}
+
+// percentChart compares percentages.
+func percentChart(title, note, color string, bars []bar) *chart {
+	highest := 0.0
+	for _, b := range bars {
+		highest = max(highest, b.Value)
+	}
+	c := barChart(title, note, bars, max(1, axisStep(highest)), func(v float64) string { return formatCount(int(v)) + "%" })
+	c.Color = color
+	return c
 }
 
 // countBar is a bar for a number of things.
