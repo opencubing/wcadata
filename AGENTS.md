@@ -1,6 +1,6 @@
 # Working rules
 
-wcadata is a public, read-only analytics site for World Cube Association (WCA) results. Its purpose is charts and analysis that the WCA site does not offer, so it has no ranking pages. It must be extremely fast and cost under $20 a month to host.
+WCA Analysis (`wcadata` in the code) is a public, read-only analytics site for World Cube Association (WCA) results. Its purpose is charts and analysis that the WCA site does not offer, so it has no ranking pages. It must be extremely fast and cost under $20 a month to host.
 
 Read [docs/architecture.md](docs/architecture.md) before changing how data flows, how pages are cached or what runs in AWS.
 

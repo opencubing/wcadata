@@ -213,7 +213,7 @@ func TestCountriesPage(t *testing.T) {
 	}
 	for path, want := range map[string][]string{
 		"/":                             {`href="/countries">Countries`, `href="/events">Events`, `href="/people">People`, `href="/trends">Trends`, `class="level" href="/level"`, `<li><a href="/countries/fastest/333/average">`, `<li><a href="/level">`},
-		"/countries":                    {"Speedcubing by country | wcadata", "Median of the 10 best 3x3x3 Cube averages", `<a class="more" href="/countries/fastest/333/average">`},
+		"/countries":                    {"Speedcubing by country | WCA Analysis", "Median of the 10 best 3x3x3 Cube averages", `<a class="more" href="/countries/fastest/333/average">`},
 		"/countries/fastest/333/single": {"Median of the 10 best 3x3x3 Cube singles", "in seconds", `class="column north-america"`, "Fastest countries in 3x3x3 Cube, by single"},
 	} {
 		w := httptest.NewRecorder()
