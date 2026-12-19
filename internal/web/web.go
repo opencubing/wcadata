@@ -59,6 +59,10 @@ func New(data *snapshot.Snapshot, version string) (http.Handler, error) {
 	if err != nil {
 		return nil, err
 	}
+	countryPages, err := buildCountryPages(data, uses, competitions)
+	if err != nil {
+		return nil, err
+	}
 	menu, level := buildMenu(sections)
 	render := func(p page) ([]byte, error) {
 		p.Version, p.Menu, p.Level = version, menu, level
@@ -89,8 +93,11 @@ func New(data *snapshot.Snapshot, version string) (http.Handler, error) {
 		all = append(all, page{Title: title, Canonical: p.Path, Section: "Countries", Countries: p})
 	}
 	for _, s := range sections {
-		if s.Path == "/events" {
+		switch s.Path {
+		case "/events":
 			s.Index = groupEvents(eventPages)
+		case "/countries":
+			s.Index = groupCountries(data, countryPages)
 		}
 		for _, g := range s.Index {
 			s.Pills = append(s.Pills, link{Path: "#" + g.ID, Text: g.Name})
@@ -99,6 +106,9 @@ func New(data *snapshot.Snapshot, version string) (http.Handler, error) {
 	}
 	for _, p := range eventPages {
 		all = append(all, page{Title: p.Heading + " statistics", Canonical: p.Path, Section: p.Name, Charts: &p.section})
+	}
+	for _, p := range countryPages {
+		all = append(all, page{Title: p.Heading + " speedcubing statistics", Canonical: p.Path, Section: p.Name, Charts: &p.section})
 	}
 	pages := make(map[string][]byte, len(all))
 	for _, p := range all {
