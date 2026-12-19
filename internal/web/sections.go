@@ -2,6 +2,7 @@ package web
 
 import (
 	"cmp"
+	"fmt"
 	"slices"
 
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
@@ -25,6 +26,8 @@ func buildSections(data *snapshot.Snapshot) ([]*section, error) {
 			"Almost everyone solves the 3x3x3. This shows how many go on to the other events.", events},
 		{"/people", "People", "Who has competed the most?",
 			"Some people make competitions a way of life. These are the ones with the most.", mostCompetitions(data)},
+		{"/trends", "Trends", "How many people start each year?",
+			"Each person counts once, in the year of their first competition.", newcomers(data)},
 	}
 	return slices.DeleteFunc(all, func(s *section) bool { return s.Chart == nil }), nil
 }
@@ -109,6 +112,38 @@ func mostCompetitions(data *snapshot.Snapshot) *chart {
 	return c
 }
 
+// newcomers counts people by the year of their first competition.
+func newcomers(data *snapshot.Snapshot) *chart {
+	first, years := chartYears(data)
+	if len(years) == 0 {
+		return nil
+	}
+	// Competitions are sorted by date, so the first one has the lowest index.
+	debut := make([]uint32, len(data.PersonID))
+	for i := range debut {
+		debut[i] = uint32(len(data.CompetitionDate))
+	}
+	for i, p := range data.ResultPerson {
+		debut[p] = min(debut[p], data.ResultCompetition[i])
+	}
+	counts := make([]int, len(years))
+	for _, c := range debut {
+		if int(c) == len(data.CompetitionDate) {
+			continue // a person without results
+		}
+		if y := int(data.CompetitionDate[c]/10000) - first; y >= 0 {
+			counts[y]++
+		}
+	}
+	var bars []bar
+	for i, n := range counts {
+		bars = append(bars, countBar(years[i], n, "new people"))
+	}
+	c := countChart("New competitors", "People who competed for the first time in each year."+unfinishedYear(data), "blue", bars)
+	c.Head = []string{"Year", "New people"}
+	return c
+}
+
 // countBar is a bar for a number of things.
 func countBar(name string, n int, things string) bar {
 	return bar{Name: name, Value: float64(n), Text: formatCount(n), Tip: []string{formatCount(n) + " " + things}}
@@ -123,4 +158,12 @@ func countChart(title, note, color string, bars []bar) *chart {
 	c := barChart(title, note, bars, max(1, axisStep(highest)), func(v float64) string { return compact(int(v)) })
 	c.Color = color
 	return c
+}
+
+// unfinishedYear warns that the last year of a chart is still growing.
+func unfinishedYear(data *snapshot.Snapshot) string {
+	if data.LastYear != data.ExportDate.UTC().Year() {
+		return ""
+	}
+	return fmt.Sprintf(" %d is not over yet.", data.LastYear)
 }
