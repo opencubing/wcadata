@@ -1,4 +1,4 @@
-# wcadata
+# WCA Analysis
 
 World Cube Association analytics. A Go binary on EC2 behind CloudFront, with no database.
 

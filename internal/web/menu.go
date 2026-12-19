@@ -46,7 +46,7 @@ func buildMenu(data *snapshot.Snapshot, sections []*section, events []*eventPage
 		menu = append(menu, item)
 	}
 	return append(menu, menuItem{Path: aboutPath, Text: "About", Links: []link{
-		{Path: aboutPath, Text: "About wcadata"},
+		{Path: aboutPath, Text: "About WCA Analysis"},
 		{Path: aboutPath + "#methodology", Text: "Methodology"},
 		{Path: aboutPath + "#data", Text: "Data"},
 	}}), level

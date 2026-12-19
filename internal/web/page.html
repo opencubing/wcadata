@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <meta name="version" content="{{.Version}}">
-<title>{{.Title}} | wcadata</title>
+<title>{{.Title}} | WCA Analysis</title>
 {{- with .Canonical}}
 <link rel="canonical" href="{{.}}">
 {{- end}}
@@ -30,7 +30,7 @@ h2 { margin: 0; font-size: 1.9rem }
 p { margin: 0 }
 
 header { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: .75rem 2.5rem; align-items: center }
-.home { display: flex; gap: .55rem; align-items: center; height: 2.5rem; padding: 0 1rem 0 .7rem; border-radius: 2rem; background: #000; color: #fff; font-weight: 600; text-decoration: none }
+.home { display: flex; white-space: nowrap; gap: .55rem; align-items: center; height: 2.5rem; padding: 0 1rem 0 .7rem; border-radius: 2rem; background: #000; color: #fff; font-weight: 600; text-decoration: none }
 .home svg { width: 1.6rem }
 header nav { display: flex; border-radius: 2rem; background: var(--fill) }
 .item > a { display: grid; place-items: center; height: 2.5rem; padding: 0 1rem; border-radius: 2rem; text-decoration: none }
@@ -151,9 +151,10 @@ footer p { max-width: 65ch; padding-top: 1.25rem; border-top: 1px solid var(--li
   .cards { grid-template-columns: repeat(3, minmax(0, 1fr)) }
 }
 @media (width < 60rem) {
+  header { column-gap: .5rem }
   .level { order: 1 }
   header nav { order: 2 }
-  .item > a { padding: 0 .6rem; font-size: .9rem }
+  .item > a { padding: 0 clamp(.3rem, 2vw, .6rem); font-size: .875rem }
   .card { max-width: 36rem }
 }
 @media (width < 40rem) {
@@ -163,7 +164,7 @@ footer p { max-width: 65ch; padding-top: 1.25rem; border-top: 1px solid var(--li
 </head>
 <body>
 <header>
-<a class="home" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#2563eb" d="M13.1 1.6L21.2 6.2L15.8 11.6z"/><path fill="#0fa678" d="M21.6 7.7L21.6 17L14.3 15.1z"/><path fill="#ffc61a" d="M20.5 18.2L12.4 22.8L10.5 15.5z"/><path fill="#ff7a1a" d="M10.9 22.4L2.8 17.8L8.2 12.4z"/><path fill="#e5304a" d="M2.4 16.3L2.4 7L9.7 8.9z"/><path fill="#fff" d="M3.5 5.8L11.6 1.2L13.5 8.5z"/></svg>wcadata</a>
+<a class="home" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#2563eb" d="M13.1 1.6L21.2 6.2L15.8 11.6z"/><path fill="#0fa678" d="M21.6 7.7L21.6 17L14.3 15.1z"/><path fill="#ffc61a" d="M20.5 18.2L12.4 22.8L10.5 15.5z"/><path fill="#ff7a1a" d="M10.9 22.4L2.8 17.8L8.2 12.4z"/><path fill="#e5304a" d="M2.4 16.3L2.4 7L9.7 8.9z"/><path fill="#fff" d="M3.5 5.8L11.6 1.2L13.5 8.5z"/></svg>WCA Analysis</a>
 <nav aria-label="Main">
 {{- range $item := .Menu}}
 <div class="item"><a href="{{.Path}}"{{if eq .Text $.Section}} aria-current="true"{{end}}>{{.Text}}</a>
