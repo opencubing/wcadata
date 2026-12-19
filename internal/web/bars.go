@@ -1,7 +1,6 @@
 package web
 
 import (
-	"math"
 	"strings"
 )
 
@@ -37,7 +36,7 @@ func barChart(title, note string, bars []bar, step float64, axis func(float64) s
 		longest = max(longest, len([]rune(shorten(b.Name))))
 		widest = max(widest, len([]rune(b.Name)))
 	}
-	top := max(1, math.Ceil(highest/step)) * step
+	top := axisTop(highest, step)
 	slot := max(barMinSlot, barMinPlot/float64(len(bars)))
 	width := barPlotLeft + int(slot*float64(len(bars))) + 6
 	c := &chart{

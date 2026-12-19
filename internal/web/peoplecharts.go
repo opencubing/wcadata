@@ -1,21 +1,27 @@
 package web
 
 import (
+	"cmp"
 	"fmt"
-	"math"
+	"maps"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
 // practiceVisits are the competitions, counted from the first one of a person,
 // that the practice chart shows. Only people who reached the last one count, so
-// that every column is about the same people.
+// that every column is about the same people. Events where few did stop earlier.
 var practiceVisits = []int{1, 2, 3, 5, 10, 15, 20, 30}
 
-// finalLimits split finalists by their average in the first round, in seconds.
-var finalLimits = []int{7, 8, 9, 10, 12, 15, 20}
+// finalLimits split 3x3x3 finalists by their average in the first round, in
+// centiseconds. Other events are split in four equal groups.
+var finalLimits = []int{700, 800, 900, 1000, 1200, 1500, 2000}
+
+// minSample is how many people, or finals, a chart needs to say something.
+const minSample = 100
 
 // practice shows how the average of people changes with each competition.
 func practice(data *snapshot.Snapshot, event int) *chart {
@@ -40,40 +46,50 @@ func practice(data *snapshot.Snapshot, event int) *chart {
 	}
 	total := make([]int, people)
 	visit(func(p uint32, visits int, _ int32) { total[p] = visits })
-	best := make([]map[uint32]int32, len(practiceVisits)) // of each person
+	places := practiceVisits
+	for ; len(places) > 4; places = places[:len(places)-1] {
+		reached := 0
+		for _, n := range total {
+			if n >= places[len(places)-1] {
+				reached++
+			}
+		}
+		if reached >= minSample {
+			break
+		}
+	}
+	best := make([]map[uint32]int32, len(places)) // of each person
 	for i := range best {
 		best[i] = map[uint32]int32{}
 	}
 	visit(func(p uint32, visits int, average int32) {
-		i := slices.Index(practiceVisits, visits)
-		if i < 0 || total[p] < practiceVisits[len(practiceVisits)-1] {
+		i := slices.Index(places, visits)
+		if i < 0 || total[p] < places[len(places)-1] {
 			return
 		}
 		if old, ok := best[i][p]; !ok || average < old {
 			best[i][p] = average
 		}
 	})
-	if len(best[0]) == 0 {
+	if len(best[0]) < minSample {
 		return nil
 	}
-	var bars []bar
-	highest := 0.0
+	medians := make([]float64, len(places))
 	for i, averages := range best {
-		values := make([]int32, 0, len(averages))
-		for _, v := range averages {
-			values = append(values, v)
-		}
-		slices.Sort(values)
-		median := float64(values[(len(values)-1)/2]+values[len(values)/2]) / 200
-		highest = max(highest, median)
-		name := ordinal(practiceVisits[i])
-		text := fmt.Sprintf("%.2f", math.Round(median*100)/100)
-		bars = append(bars, bar{Name: name, Value: median, Text: text, Tip: []string{text + " seconds", name + " competition"}})
+		values := slices.Sorted(maps.Values(averages))
+		medians[i] = float64(values[(len(values)-1)/2]+values[len(values)/2]) / 2
+	}
+	slowest := slices.Max(medians)
+	s := scaleOf(data.Events[event], snapshot.Average, slowest)
+	var bars []bar
+	for i, m := range medians {
+		name, text := ordinal(places[i]), s.text(s.value(m))
+		bars = append(bars, bar{Name: name, Value: s.value(m), Text: text, Tip: []string{text + s.suffix(), name + " competition"}})
 	}
 	c := barChart("How much does practice help?",
-		fmt.Sprintf("Median %s average, in seconds, at each competition of the %s people who went to %d or more. Lower is better.",
-			data.Events[event].Name, formatCount(len(best[0])), practiceVisits[len(practiceVisits)-1]),
-		bars, axisStep(highest), func(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) })
+		fmt.Sprintf("Median %s average, in %s, at each competition of the %s people who went to %d or more. Lower is better.",
+			data.Events[event].Name, s.name, formatCount(len(best[0])), places[len(places)-1]),
+		bars, s.step(s.value(slowest)), s.axis)
 	c.Color = "green"
 	c.Head = []string{"Competition", "Median average"}
 	return c
@@ -102,10 +118,10 @@ func worldRecords(data *snapshot.Snapshot) *chart {
 // slowerFinals shows how many finalists do worse in the final than in the first
 // round of the same competition.
 func slowerFinals(data *snapshot.Snapshot, event int) *chart {
-	finals, slower := make([]int, len(finalLimits)+1), make([]int, len(finalLimits)+1)
+	type pair struct{ first, final int32 }
+	var pairs []pair
 	first := make([]int32, len(data.PersonID))
 	in := make([]uint32, len(data.PersonID)) // competition of first, plus one
-	total := 0
 	from, to := data.EventResults(event)
 	for start := from; start < to; {
 		competition := data.ResultCompetition[start]
@@ -118,46 +134,70 @@ func slowerFinals(data *snapshot.Snapshot, event int) *chart {
 		}
 		for r := start; r < end; r++ {
 			p, average := data.ResultPerson[r], data.ResultAverage[r]
-			if data.ResultFlags[r]&snapshot.FinalRound == 0 || average <= 0 || in[p] != competition+1 {
-				continue
-			}
-			group := 0
-			for group < len(finalLimits) && int(first[p]) >= finalLimits[group]*100 {
-				group++
-			}
-			total++
-			finals[group]++
-			if average > first[p] {
-				slower[group]++
+			if data.ResultFlags[r]&snapshot.FinalRound != 0 && average > 0 && in[p] == competition+1 {
+				pairs = append(pairs, pair{first[p], average})
 			}
 		}
 		start = end
 	}
-	if total == 0 {
+	if len(pairs) < minSample {
 		return nil
 	}
+	slices.SortFunc(pairs, func(a, b pair) int { return cmp.Compare(a.first, b.first) })
+	limits := finalLimits
+	if data.Events[event].ID != "333" {
+		limits = nil
+		for quarter := 1; quarter < 4; quarter++ {
+			// Whole seconds, or whole moves, which are stored the same way.
+			limit := (int(pairs[len(pairs)*quarter/4].first) + 50) / 100 * 100
+			if len(limits) == 0 || limit > limits[len(limits)-1] {
+				limits = append(limits, limit)
+			}
+		}
+	}
+	finals, slower := make([]int, len(limits)+1), make([]int, len(limits)+1)
+	for _, p := range pairs {
+		group := 0
+		for group < len(limits) && int(p.first) >= limits[group] {
+			group++
+		}
+		finals[group]++
+		if p.final > p.first {
+			slower[group]++
+		}
+	}
+	s := scaleOf(data.Events[event], snapshot.Average, float64(limits[len(limits)-1]))
+	limit := func(i int) string { return s.axis(s.value(float64(limits[i]))) }
+	suffix := strings.Replace(s.suffix(), " seconds", " s", 1)
 	var bars []bar
 	for i, n := range finals {
 		if n == 0 {
 			continue
 		}
-		name := fmt.Sprintf("Under %d s", finalLimits[0])
-		if i == len(finalLimits) {
-			name = fmt.Sprintf("%d s or more", finalLimits[i-1])
-		} else if i > 0 {
-			name = fmt.Sprintf("%d to %d s", finalLimits[i-1], finalLimits[i])
+		var name string
+		switch i {
+		case 0:
+			name = "Under " + limit(0) + suffix
+		case len(limits):
+			name = limit(i-1) + suffix + " or more"
+		default:
+			name = limit(i-1) + " to " + limit(i) + suffix
 		}
 		share := 100 * float64(slower[i]) / float64(n)
 		text := percent(share, slower[i])
 		bars = append(bars, bar{
 			Name: name, Value: share, Text: text,
-			Tip: []string{text + " slower", formatCount(slower[i]) + " finals", "of " + formatCount(n)},
+			Tip: []string{text + " worse", formatCount(slower[i]) + " finals", "of " + formatCount(n)},
 			Row: []string{formatCount(slower[i]), formatCount(n)},
 		})
 	}
-	c := percentChart("Is the final slower than the first round?",
+	title := "Is the final slower than the first round?"
+	if data.Events[event].Format != "time" {
+		title = "Is the final worse than the first round?"
+	}
+	c := percentChart(title,
 		fmt.Sprintf("Share of finalists whose %s average got worse in the final, grouped by their first round.", data.Events[event].Name), "green", bars)
-	c.Head = []string{"First round", "Share", "Slower", "Finals"}
+	c.Head = []string{"First round", "Share", "Worse", "Finals"}
 	return c
 }
 

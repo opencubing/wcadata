@@ -54,7 +54,7 @@
 {{- range $i, $line := .Lines}}
 <path class="line line{{$i}}" d="{{.Path}}"/>
 <circle class="dot{{$i}}" cx="{{.X}}" cy="{{.Y}}" r="4"/>
-<text x="{{.LabelX}}" y="{{.Y}}" dy="4">{{.Value}} <tspan class="axis">{{.Name}}</tspan></text>
+<text x="{{.LabelX}}" y="{{.LabelY}}" dy="4">{{.Value}} <tspan class="axis">{{.Name}}</tspan></text>
 {{- end}}
 {{- range .Bands}}
 <g class="band"><rect class="hit" x="{{.X}}" y="{{$c.Top}}" width="{{.Width}}" height="{{$c.PlotHeight}}"/>

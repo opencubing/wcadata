@@ -27,7 +27,7 @@ var groupSizes = []int{100, 50, 25, 10}
 // here shows its full name.
 var shortNames = map[string]string{
 	"222": "2x2", "333": "3x3", "444": "4x4", "555": "5x5", "666": "6x6", "777": "7x7",
-	"333bf": "3BLD", "444bf": "4BLD", "555bf": "5BLD", "333fm": "FMC", "333oh": "OH",
+	"333bf": "3BLD", "444bf": "4BLD", "555bf": "5BLD", "333mbf": "MBLD", "333fm": "FMC", "333oh": "OH",
 	"clock": "Clock", "minx": "Mega", "pyram": "Pyra", "skewb": "Skewb", "sq1": "SQ-1", "fto": "FTO",
 	"333ft": "Feet", "magic": "Magic", "mmagic": "M. Magic",
 }
@@ -208,14 +208,17 @@ func valueUnit(e snapshot.Event, kind snapshot.Kind, highest float64) unit {
 	}
 	return unit{"minutes and seconds", 0.01,
 		func(v float64) string { return clock(v / 100) }, clock,
-		func(highest float64) float64 {
-			for _, step := range []float64{15, 30, 60, 120, 300, 600, 1200} {
-				if highest <= 5*step {
-					return step
-				}
-			}
-			return 3600
-		}}
+		clockStep}
+}
+
+// clockStep is axisStep for seconds that are written as m:ss.
+func clockStep(highest float64) float64 {
+	for _, step := range []float64{15, 30, 60, 120, 300, 600, 1200} {
+		if highest <= 5*step {
+			return step
+		}
+	}
+	return 3600
 }
 
 // clock writes seconds as m:ss.

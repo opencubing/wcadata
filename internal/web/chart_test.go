@@ -37,17 +37,27 @@ func TestColumnChart(t *testing.T) {
 
 func TestLineChartGap(t *testing.T) {
 	c := lineChart("T", "", "", []string{"2003", "2004", "2005"}, []series{{"Best", []float64{0, 10, 8}}, {"Last", []float64{20, 0, 18}}},
-		func(v float64) string { return compact(int(v)) })
+		scale{text: timeText, axis: timeText, step: axisStep})
 	if path := c.Lines[0].Path; strings.Count(path, "M") != 1 || strings.Count(path, "L") != 1 {
 		t.Errorf("a line must start at its first value: %s", path)
 	}
 	if path := c.Lines[1].Path; strings.Count(path, "M") != 2 {
 		t.Errorf("a line must not cross years without data: %s", path)
 	}
-	if got := c.Rows[0]; !slices.Equal(got, []string{"2003", "none", "20"}) {
+	if got := c.Rows[0]; !slices.Equal(got, []string{"2003", "none", "20.00"}) {
 		t.Errorf("table row %v", got)
 	}
 	if n := len(c.Bands[1].Points); n != 1 {
 		t.Errorf("%d points in 2004, want 1", n)
+	}
+}
+
+// The value over the last column must not go out of the chart.
+func TestColumnChartCapFits(t *testing.T) {
+	values := make([]int, 18)
+	values[17] = 6490
+	c := columnChart("T", "", "", make([]string, 18), values, "People")
+	if right := c.Cap.X + float64(len(c.Cap.Text))*capDigit/2; right > chartWidth {
+		t.Errorf("the label ends at %g of %d", right, chartWidth)
 	}
 }
