@@ -193,7 +193,7 @@ func TestCountriesPage(t *testing.T) {
 		t.Fatal(err)
 	}
 	for path, want := range map[string][]string{
-		"/":                               {`href="/countries/strongest/333/average">Countries`, `href="/events">Events`},
+		"/":                               {`href="/countries/strongest/333/average">Countries`, `href="/events">Events`, `href="/people">People`},
 		"/countries/strongest/333/single": {"Median of the 10 best 3x3x3 Cube singles", "in seconds", `class="column north-america"`, "Strongest countries in 3x3x3 Cube, by single"},
 	} {
 		w := httptest.NewRecorder()
@@ -239,6 +239,7 @@ func TestSections(t *testing.T) {
 	}
 	want := map[string]string{
 		"/events": "[[Cube 2] [Small 1]]",
+		"/people": "[[Ann 2 Aland] [Bob 1 Aland]]",
 	}
 	if len(sections) != len(want) {
 		t.Errorf("%d sections, want %d", len(sections), len(want))

@@ -23,6 +23,8 @@ func buildSections(data *snapshot.Snapshot) ([]*section, error) {
 	all := []*section{
 		{"/events", "Events", "Which events do people choose?",
 			"Almost everyone solves the 3x3x3. This shows how many go on to the other events.", events},
+		{"/people", "People", "Who has competed the most?",
+			"Some people make competitions a way of life. These are the ones with the most.", mostCompetitions(data)},
 	}
 	return slices.DeleteFunc(all, func(s *section) bool { return s.Chart == nil }), nil
 }
@@ -54,6 +56,57 @@ func popularEvents(data *snapshot.Snapshot) (*chart, error) {
 	c := countChart("Most popular events", "People with at least one valid result in each event.", "orange", bars)
 	c.Head = []string{"Event", "People"}
 	return c, nil
+}
+
+// mostCompetitions compares the people who have been to the most competitions.
+func mostCompetitions(data *snapshot.Snapshot) *chart {
+	if len(data.ResultPerson) == 0 {
+		return nil
+	}
+	// Results are sorted by event first. Going through them by competition
+	// counts each person once without a set of seven million pairs.
+	next := make([]uint32, len(data.CompetitionDate)+1)
+	for _, c := range data.ResultCompetition {
+		next[c+1]++
+	}
+	for i := 1; i < len(next); i++ {
+		next[i] += next[i-1]
+	}
+	byCompetition := make([]uint32, len(data.ResultPerson))
+	for i, c := range data.ResultCompetition {
+		byCompetition[next[c]] = uint32(i)
+		next[c]++
+	}
+	competitions := make([]int, len(data.PersonID))
+	last := make([]uint32, len(data.PersonID)) // competition counted last, plus one
+	for _, i := range byCompetition {
+		p, c := data.ResultPerson[i], data.ResultCompetition[i]+1
+		if last[p] != c {
+			last[p] = c
+			competitions[p]++
+		}
+	}
+
+	people := make([]int, len(competitions))
+	for i := range people {
+		people[i] = i
+	}
+	slices.SortFunc(people, func(a, b int) int {
+		return cmp.Or(cmp.Compare(competitions[b], competitions[a]), cmp.Compare(a, b))
+	})
+	var bars []bar
+	for _, p := range people[:min(len(people), maxBars)] {
+		if competitions[p] == 0 {
+			break
+		}
+		country := data.Countries[data.PersonCountry[p]].Name
+		b := countBar(data.PersonName.At(p), competitions[p], "competitions")
+		b.Tip, b.Row = append(b.Tip, country), []string{country}
+		bars = append(bars, b)
+	}
+	c := countChart("Most competitions", "Competitions in which each person has taken part.", "green", bars)
+	c.Head = []string{"Person", "Competitions", "Country"}
+	return c
 }
 
 // countBar is a bar for a number of things.
