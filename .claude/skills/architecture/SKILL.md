@@ -1,3 +1,8 @@
+---
+name: architecture
+description: How the data flows, how pages are rendered and cached, what runs in AWS, the performance budgets and the reasons behind each choice. Read it before changing packages, the snapshot, routes, caching, the infrastructure or the deploy, and before adding a dependency or a service.
+---
+
 # Architecture
 
 Sections marked **planned** are agreed but not built yet. Remove the mark when they are.
@@ -48,6 +53,18 @@ Snapshots carry a format version, also in their name, so a release only sees the
 - The site serves its own fonts from `/fonts/`. Their names carry a version, so browsers keep them for a year.
 - `/healthz` returns the running release and is never cached.
 - The firewall only accepts web traffic from CloudFront. The hop from CloudFront to the server is plain HTTP, which is acceptable only while all content is public.
+
+## Performance budgets
+
+| What | Limit |
+|---|---|
+| Server time for an uncached page, p99 | 5 ms |
+| JavaScript per page, compressed | 10 KB |
+| CSS per page, compressed | 15 KB |
+| LCP, mid-range phone on 4G | 1 s |
+| Server and conversion together, resident memory | 1.5 GB |
+
+A change that breaks a budget needs the user's agreement.
 
 ## Deploy
 

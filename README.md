@@ -2,7 +2,7 @@
 
 World Cube Association analytics. A Go binary on EC2 behind CloudFront, with no database.
 
-See [AGENTS.md](AGENTS.md) for the working rules and [docs/architecture.md](docs/architecture.md) for how it fits together.
+See [AGENTS.md](AGENTS.md) for the working rules and [architecture](.claude/skills/architecture/SKILL.md) for how it fits together.
 
 ## Development
 
