@@ -53,7 +53,7 @@
 <path class="column{{with .Color}} {{.}}{{end}}" d="{{.Path}}"/>
 {{- end}}
 {{- range .Values}}
-<text class="middle" x="{{.X}}" y="{{.Y}}">{{.Text}}</text>
+<text class="middle value" x="{{.X}}" y="{{.Y}}">{{.Text}}</text>
 {{- end}}
 {{- range .Names}}
 <text class="end" transform="translate({{.X}} {{.Y}}) rotate(-45)">{{.Text}}</text>
