@@ -1,0 +1,78 @@
+package snapshot
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestOpenRejectsBadFiles(t *testing.T) {
+	s := &Snapshot{
+		PersonID:          []PersonID{PersonID([]byte("2001ANNN01"))},
+		PersonCountry:     []uint16{0},
+		CompetitionDate:   []uint32{20200101},
+		ResultPerson:      []uint32{0},
+		ResultCountry:     []uint16{0},
+		ResultCompetition: []uint32{0},
+		ResultSingle:      []int32{900},
+		ResultAverage:     []int32{0},
+	}
+	s.Events = []Event{{ID: "333"}}
+	s.Countries = []Country{{ISO2: "AA"}}
+	s.PersonName.Append("Ann")
+	s.CompetitionID.Append("C1")
+	s.CompetitionName.Append("First")
+	s.BuildRankings([]uint8{0})
+	path := filepath.Join(t.TempDir(), "good.snap")
+	if err := s.Write(path); err != nil {
+		t.Fatal(err)
+	}
+	good, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	tests := []struct{ name, data, wantErr string }{
+		{"good", string(good), ""},
+		{"empty", "", "empty"},
+		{"other file", "<!doctype html>.........", "not a snapshot"},
+		{"other version", strings.Replace(string(good), "\n\x01", "\n\x63", 1), "format version 99"},
+		{"cut header", string(good[:40]), "truncated header"},
+		{"cut columns", string(good[:len(good)-8]), "truncated"},
+		{"other column", strings.Replace(string(good), `"result single"`, `"result double"`, 1), "misplaced"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "x.snap")
+			if err := os.WriteFile(path, []byte(tt.data), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			s, err := Open(path)
+			if tt.wantErr == "" {
+				if err != nil {
+					t.Fatal(err)
+				}
+				if name := s.PersonName.At(0); name != "Ann" {
+					t.Errorf("name = %q", name)
+				}
+				s.Close()
+				return
+			}
+			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
+				t.Errorf("got error %v, want %q", err, tt.wantErr)
+			}
+		})
+	}
+}
+
+func TestWriteRejectsIncompleteColumns(t *testing.T) {
+	dir := t.TempDir()
+	s := &Snapshot{ResultPerson: []uint32{0}}
+	if err := s.Write(filepath.Join(dir, "x.snap")); err == nil {
+		t.Error("a snapshot with missing columns was written")
+	}
+	if left, _ := os.ReadDir(dir); len(left) != 0 {
+		t.Errorf("left %v", left)
+	}
+}
