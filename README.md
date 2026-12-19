@@ -1,74 +1,44 @@
-# WCA Analysis
+![WCA Analysis. How fast is the world solving? A chart made of cube stickers shows how many people have each 3x3x3 average. Half are between 10 and 30 seconds.](.github/hero.png)
 
-World Cube Association analytics. A Go binary on EC2 behind CloudFront, with no database.
+Charts that answer questions about speedcubing, from every official result of the World Cube Association (WCA). Which countries are the fastest? How much does practice help? How good is your time?
 
-See [AGENTS.md](AGENTS.md) for the working rules and [architecture](.claude/skills/architecture/SKILL.md) for how it fits together.
+It shows what rankings do not: comparisons, distributions and changes over time, for each event and country.
 
-## Development
+## How it works
 
-Get the newest WCA export, about 130 MB, and convert it into `data/`:
+```mermaid
+flowchart LR
+    A[WCA export] -->|sync| B[Snapshot file] --> C[Go server] --> D[CloudFront] --> E[Browser]
+```
+
+A single Go binary converts the public WCA export into a compact file, maps it into memory and renders every page when it starts. There is no database, no framework and no JavaScript: the charts are SVG drawn by the server, each with its data as a table.
+
+## Run it locally
+
+You need [Go](https://go.dev/dl/) 1.27 or later. Get the newest export, about 130 MB:
 
 ```powershell
 go run ./cmd/wcadata sync
 ```
 
-Then run the site at http://localhost:8080:
+Start the site at http://localhost:8080:
 
 ```powershell
 go run ./cmd/wcadata
 ```
 
-## Create the infrastructure
+## Documentation
 
-You need Terraform, AWS credentials and an SSH key at `~/.ssh/id_ed25519.pub`. If the key has a passphrase, load it into `ssh-agent`.
+| Document | What it covers |
+|---|---|
+| [Product](.claude/skills/product/SKILL.md) | What the site is for and what it leaves out |
+| [Design](.claude/skills/design/SKILL.md) | Color, type, layout and charts |
+| [Architecture](.claude/skills/architecture/SKILL.md) | Data, cache, performance budgets and decisions |
+| [Infrastructure](infra/README.md) | Create the AWS resources and deploy |
+| [Code](.claude/skills/code/SKILL.md) | Style, good practices and tests |
+| [Working rules](AGENTS.md) | Commands, permissions and rules of the WCA data |
+| [Contributing](CONTRIBUTING.md) | How to send a change |
 
-1. Copy `infra/terraform.tfvars.example` to `infra/terraform.tfvars` and set your public IP, AWS account ID and resource names.
-2. Create the bucket that stores the Terraform state, once per AWS account. Its configuration asks for the account ID and a name prefix, and prints the bucket name:
+## Data
 
-```powershell
-terraform -chdir=infra/state init
-```
-
-```powershell
-terraform -chdir=infra/state apply
-```
-
-3. Initialize with that bucket and your AWS CLI profile. Do the same on every new computer:
-
-```powershell
-terraform -chdir=infra init -backend-config="bucket=BUCKET" -backend-config="profile=PROFILE"
-```
-
-4. Apply:
-
-```powershell
-terraform -chdir=infra apply
-```
-
-`apply` shows the changes and asks for confirmation. AWS starts charging from that point.
-
-The state lives in the private bucket, with its previous versions. Keep the bucket name somewhere safe: it is not in the repo.
-
-AWS resources have no tags and their names say nothing. To see what each one is for:
-
-```powershell
-terraform -chdir=infra output dictionary
-```
-
-## Deploy
-
-```powershell
-go run ./cmd/deploy
-```
-
-It builds for Linux ARM, uploads the binary over SSH, gets the newest WCA export on the server, restarts the service and checks that it answers. If that fails, it goes back to the previous release. Changes take up to a minute to show through CloudFront.
-
-If your IP changes, update `ssh_cidr` and run `apply` again.
-
-## Remove everything
-
-```powershell
-terraform -chdir=infra destroy
-```
-
-The state bucket is protected and stays. Delete it by hand if you no longer need it.
+This is not an official WCA site. It is based on competition results owned and maintained by the World Cube Association, published at https://worldcubeassociation.org/results. The image above uses the export of December 19, 2026.
