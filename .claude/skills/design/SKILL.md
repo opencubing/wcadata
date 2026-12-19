@@ -1,0 +1,74 @@
+---
+name: design
+description: How the site looks and behaves - color, type, logo, layout, phones, charts and accessibility. Read it before changing HTML, CSS, SVG, fonts or the logo, before drawing a new chart, and when reviewing how a page looks.
+---
+
+# Design
+
+Calm and editorial: white page, black text, thin serif titles, and color only in the data. The styles live in `internal/web/page.html` and the chart template in `internal/web/home.html`. They are the truth for exact values; this file explains the choices.
+
+## Rules
+
+- The server renders complete HTML. Pages must be readable and filters must work without JavaScript.
+- Plain CSS and plain browser APIs, no framework. Add JavaScript only for something HTML and CSS cannot do. Today there is none.
+- Every view has its own stable URL. Reject unknown filter values instead of ignoring them: each accepted variant is one more page to cache.
+- Semantic HTML, real tables for tabular data, keyboard access, visible focus, WCAG AA contrast.
+- Light theme only.
+- Use `html/template`. Never mark export data as safe HTML.
+
+## Color
+
+- Color identifies a topic or a series. Controls, links and the menu stay black and gray.
+- Cards have one color per topic: blue for speed, orange for level, green for growth. In the sections, orange is for events and levels, green for people and blue for trends.
+- Countries take the color of their continent, with a legend.
+- Lines of one chart are steps of the same hue, darkest for the fastest.
+- Use the existing variables and classes before adding a color.
+
+## Type
+
+- Newsreader for titles, never bold. Inter for everything else, up to weight 600. The files are ours, in `internal/web/fonts`, with their licenses.
+- Numbers use tabular figures, so columns line up.
+- The logo has its own file, `logo-*.woff2`: Newsreader drawn for small sizes, with only the letters of "WCA Analysis". The large cut looks weak there. If the name changes, the file must be made again.
+- Browsers keep a font for a year. Give a changed file a new name, or people will keep seeing the old one.
+- Sentence case everywhere. No labels in capitals.
+
+## Logo
+
+Six pieces in the colors of the cube turn around an empty center. It goes at the left of the name, in a black pill. The tab icon is the same drawing on black. Do not make it closer to the WCA logo or to a 3x3x3 grid: it must not look like a copy or an official mark.
+
+## Layout
+
+- The content is at most 1440 px wide.
+- Three cards per row, one under `60rem`.
+- Wide charts take the full width and scroll sideways inside their card on a phone. The page itself never does.
+- Controls are 2.5rem high. Navigation is round, filters have small corners.
+- The menu opens in panels with a pointer that can hover or from the keyboard. On a phone each item leads to its section, which has the same links.
+- On a phone of 360 px the logo and "Find your level" fit on one line.
+
+## Charts
+
+- SVG drawn by the server, with "Show as table" under it: the same data, complete.
+- Use `barChart`, `columnChart` or `lineChart` before writing another kind. Their helpers round, label and place tooltips.
+- Bars start at zero. One vertical axis per chart.
+- Bars are in order of value, highest first, unless the horizontal axis has its own order, such as years. A chart of speed puts the fastest first.
+- Wide charts write the value over each bar. Small ones write only the highest.
+- Every bar or point has a tooltip. Nothing is only in the tooltip: the table has it too.
+- Long names are cut under the bar and complete in the tooltip and the table.
+- A thin grid in gray, at most five steps, with round numbers.
+
+## Check before showing it
+
+1. Look at the page in the browser at 1440 px and at 360 px wide.
+2. No text is cut or touches another: values over the bars, axis labels, the last label, tooltips.
+3. The page does not scroll sideways at 360 px.
+4. The menu and the tooltips work, and the focus is visible with the keyboard.
+5. Compare the biggest and the emptiest case: an event with minutes, one with few people, a country with a long name.
+
+## Decisions
+
+| Decision | Why |
+|---|---|
+| Own fonts instead of those of the system | The site looks the same everywhere, for 70 KB on the first visit |
+| Newsreader and Inter | Free licenses, an elegant title and numbers that are easy to read |
+| 1440 px at most | Wider pages felt empty and too stretched |
+| No JavaScript | The menu, tooltips and tables work with HTML and CSS |
