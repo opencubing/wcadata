@@ -13,7 +13,7 @@ import (
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-//go:embed page.html home.html countries.html
+//go:embed page.html home.html countries.html section.html
 var templates embed.FS
 
 // page is what the templates show.
@@ -24,6 +24,7 @@ type page struct {
 	ExportDate string
 	Home       *home      // only on the front page
 	Countries  *strongest // only on its pages
+	Single     *section   // only on pages with one chart
 
 	Section string // text of the menu that is current
 	Menu    []link
@@ -40,6 +41,10 @@ func New(data *snapshot.Snapshot, version string) (http.Handler, error) {
 	if err != nil {
 		return nil, err
 	}
+	sections, err := buildSections(data)
+	if err != nil {
+		return nil, err
+	}
 	menu := []link{{Path: "/", Text: "Overview"}}
 	if len(countries) > 0 {
 		lead := countries[0] // the menu leads to the most popular event
@@ -49,6 +54,9 @@ func New(data *snapshot.Snapshot, version string) (http.Handler, error) {
 			}
 		}
 		menu = append(menu, link{Path: lead.Path, Text: "Countries"})
+	}
+	for _, s := range sections {
+		menu = append(menu, link{Path: s.Path, Text: s.Name})
 	}
 	render := func(p page) ([]byte, error) {
 		p.Version, p.Menu = version, menu
@@ -68,6 +76,11 @@ func New(data *snapshot.Snapshot, version string) (http.Handler, error) {
 	for _, p := range countries {
 		title := fmt.Sprintf("Strongest countries in %s, by %s", p.Event, kindName(p.kind))
 		if pages[p.Path], err = render(page{Title: title, Canonical: p.Path, Section: "Countries", Countries: p}); err != nil {
+			return nil, err
+		}
+	}
+	for _, s := range sections {
+		if pages[s.Path], err = render(page{Title: s.Chart.Title, Canonical: s.Path, Section: s.Name, Single: s}); err != nil {
 			return nil, err
 		}
 	}
