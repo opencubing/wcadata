@@ -22,6 +22,9 @@ const levelPath = "/level"
 // levelLimits are the averages, in seconds, that cubers set as goals.
 var levelLimits = []int{6, 8, 10, 12, 15, 20, 25, 30, 40, 60}
 
+// retentionYears are the years after the first competition that the chart shows.
+var retentionYears = []int{1, 2, 3, 4, 5, 7}
+
 // buildSections returns the sections that have something to show. The one of
 // countries starts with the chart of lead, which may be nil.
 func buildSections(data *snapshot.Snapshot, lead *fastest) ([]*section, error) {
@@ -64,8 +67,8 @@ func buildSections(data *snapshot.Snapshot, lead *fastest) ([]*section, error) {
 			Charts: []*chart{events, growingEvents(data, uses), failedRounds(data, uses)}},
 		people,
 		{Path: "/trends", Name: "Trends", Heading: "How speedcubing changes",
-			Intro:  "How many people arrive each year.",
-			Charts: []*chart{newcomers(data)}},
+			Intro:  "How many people arrive, and how many of them stay.",
+			Charts: []*chart{newcomers(data), retention(data)}},
 		level,
 	}
 	for _, s := range all {
@@ -182,6 +185,49 @@ func newcomers(data *snapshot.Snapshot) *chart {
 	}
 	c := countChart("How many people start each year?", "People who competed for the first time in each year."+unfinishedYear(data), "blue", bars)
 	c.Head = []string{"Year", "New people"}
+	return c
+}
+
+// retention shows how many people still compete some years after they started.
+func retention(data *snapshot.Snapshot) *chart {
+	// Someone who started later has not had time to reach the last column.
+	const firstStart = 2010
+	lastStart := data.ExportDate.UTC().Year() - retentionYears[len(retentionYears)-1] - 1
+	debut, last := careers(data)
+	total := 0
+	stayed := make([]int, len(retentionYears))
+	for p, c := range debut {
+		if int(c) == len(data.CompetitionDate) {
+			continue // a person without results
+		}
+		start, end := int(data.CompetitionDate[c]), int(data.CompetitionDate[last[p]])
+		if y := start / 10000; y < firstStart || y > lastStart {
+			continue
+		}
+		total++
+		for i, n := range retentionYears {
+			if end >= start+n*10000 {
+				stayed[i]++
+			}
+		}
+	}
+	if total == 0 {
+		return nil
+	}
+	var bars []bar
+	for i, n := range stayed {
+		name := strconv.Itoa(retentionYears[i]) + " years later"
+		if retentionYears[i] == 1 {
+			name = "1 year later"
+		}
+		share := 100 * float64(n) / float64(total)
+		text := percent(share, n)
+		bars = append(bars, bar{Name: name, Value: share, Text: text,
+			Tip: []string{text + " of people", formatCount(n) + " people"}, Row: []string{formatCount(n)}})
+	}
+	c := percentChart("Who keeps competing?", fmt.Sprintf("Share of the %s people who started from %d to %d and still competed that long after, or later.",
+		formatCount(total), firstStart, lastStart), "blue", bars)
+	c.Head = []string{"Since the first competition", "Share", "People"}
 	return c
 }
 
