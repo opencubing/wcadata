@@ -29,6 +29,7 @@ func buildSections(data *snapshot.Snapshot, lead *fastest) ([]*section, error) {
 	if err != nil {
 		return nil, err
 	}
+	uses := eventUses(data)
 	countries := &section{Path: "/countries", Name: "Countries", Heading: "Speedcubing by country",
 		Intro: "Which countries are the fastest, who has the best people and where the most are starting."}
 	if lead != nil {
@@ -58,8 +59,8 @@ func buildSections(data *snapshot.Snapshot, lead *fastest) ([]*section, error) {
 	all := []*section{
 		countries,
 		{Path: "/events", Name: "Events", Heading: "Speedcubing by event",
-			Intro:  "Almost everyone solves the 3x3x3. This shows how many go on to the other events.",
-			Charts: []*chart{events}},
+			Intro:  "Almost everyone solves the 3x3x3. This is what happens in the others.",
+			Charts: []*chart{events, growingEvents(data, uses), failedRounds(data, uses)}},
 		people,
 		{Path: "/trends", Name: "Trends", Heading: "How speedcubing changes",
 			Intro:  "How many people arrive each year.",
