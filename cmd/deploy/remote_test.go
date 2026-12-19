@@ -11,6 +11,7 @@ import (
 // The script runs with its paths under $T and with stand-ins for the system
 // commands. A release is a text file: the stand-in for curl "answers" with the
 // content of the current one, so a release is healthy if it holds its own name.
+// The stand-in for runuser is "wcadata sync", which fails while $T/offline exists.
 const harness = `
 set -u
 T=$(mktemp -d); export T
@@ -18,17 +19,31 @@ trap 'rm -rf "$T"' EXIT
 mkdir "$T/bin" "$T/up" "$T/etc"
 for c in useradd journalctl systemctl sleep; do printf '#!/bin/bash\n' > "$T/bin/$c"; done
 printf '#!/bin/bash\ncat "$T/opt/current"\n' > "$T/bin/curl"
+cat > "$T/bin/runuser" <<'END_OF_SYNC'
+#!/bin/bash
+[ ! -e "$T/offline" ] && mkdir -p "$T/data/snapshots" && touch "$T/data/snapshots/1.snap"
+END_OF_SYNC
+# Only root can give files to another user.
+cat > "$T/bin/install" <<'END_OF_INSTALL'
+#!/bin/bash
+if [ "$1" = -d ]; then mkdir -p "${@: -1}"; else /usr/bin/install "$@"; fi
+END_OF_INSTALL
 chmod +x "$T"/bin/*
 PATH=$T/bin:$PATH
 cat > "$T/remote.sh" <<'END_OF_REMOTE'
 %s
 END_OF_REMOTE
+# The unit that each deploy finds names the release that was running.
 deploy() {
+  if [ "$3" = offline ]; then touch "$T/offline"; else rm -f "$T/offline"; fi
+  if [ -e "$T/etc/wcadata.service" ]; then echo "of $(basename "$(readlink "$T/opt/current")")" > "$T/etc/wcadata.service"; fi
   printf %%s "$2" > "$T/up/$1"
   bash -s -- "$1" < "$T/remote.sh" >/dev/null 2>&1
   code=$?
   current=$(readlink "$T/opt/current") && current=$(basename "$current")
-  echo "exit=$code current=$current releases=$(ls "$T/opt/releases" | xargs) uploads=$(ls "$T/up" | xargs)"
+  unit=new
+  if grep -q '^of ' "$T/etc/wcadata.service" 2>/dev/null; then unit=$(cut -c4- "$T/etc/wcadata.service"); fi
+  echo "exit=$code unit=$unit current=$current releases=$(ls "$T/opt/releases" | xargs) uploads=$(ls "$T/up" | xargs)"
 }
 `
 
@@ -49,15 +64,16 @@ func linuxBash(t *testing.T) *exec.Cmd {
 }
 
 func TestRemoteScript(t *testing.T) {
-	steps := []struct{ name, release, content, want string }{
-		{"first release broken", "r0", "broken", "exit=1 current= releases= uploads="},
-		{"first release", "r1", "r1", "exit=0 current=r1 releases=r1 uploads="},
-		{"second release", "r2", "r2", "exit=0 current=r2 releases=r1 r2 uploads="},
-		{"broken release goes back", "r3", "broken", "exit=1 current=r2 releases=r1 r2 uploads="},
-		{"fix after going back", "r4", "r4", "exit=0 current=r4 releases=r1 r2 r4 uploads="},
-		{"fourth kept", "r5", "r5", "exit=0 current=r5 releases=r1 r2 r4 r5 uploads="},
-		{"fifth kept", "r6", "r6", "exit=0 current=r6 releases=r1 r2 r4 r5 r6 uploads="},
-		{"oldest removed", "r7", "r7", "exit=0 current=r7 releases=r2 r4 r5 r6 r7 uploads="},
+	steps := []struct{ name, release, content, network, want string }{
+		{"no data", "r0", "r0", "offline", "exit=1 unit=new current= releases= uploads="},
+		{"first release broken", "r0", "broken", "online", "exit=1 unit=new current= releases= uploads="},
+		{"first release", "r1", "r1", "online", "exit=0 unit=new current=r1 releases=r1 uploads="},
+		{"second release", "r2", "r2", "online", "exit=0 unit=new current=r2 releases=r1 r2 uploads="},
+		{"broken release goes back", "r3", "broken", "online", "exit=1 unit=r2 current=r2 releases=r1 r2 uploads="},
+		{"fix after going back", "r4", "r4", "online", "exit=0 unit=new current=r4 releases=r1 r2 r4 uploads="},
+		{"fourth kept, without network", "r5", "r5", "offline", "exit=0 unit=new current=r5 releases=r1 r2 r4 r5 uploads="},
+		{"fifth kept", "r6", "r6", "online", "exit=0 unit=new current=r6 releases=r1 r2 r4 r5 r6 uploads="},
+		{"oldest removed", "r7", "r7", "online", "exit=0 unit=new current=r7 releases=r2 r4 r5 r6 r7 uploads="},
 	}
 
 	remote := strings.ReplaceAll(remoteScript, "\r\n", "\n")
@@ -65,6 +81,7 @@ func TestRemoteScript(t *testing.T) {
 		{"/opt/wcadata", "$T/opt"},
 		{"/etc/systemd/system", "$T/etc"},
 		{"/tmp/wcadata-", "$T/up/"},
+		{"/var/lib/wcadata", "$T/data"},
 	} {
 		if !strings.Contains(remote, path[0]) {
 			t.Fatalf("remote.sh no longer uses %s: update this test", path[0])
@@ -73,7 +90,7 @@ func TestRemoteScript(t *testing.T) {
 	}
 	script := fmt.Sprintf(harness, remote)
 	for _, s := range steps {
-		script += fmt.Sprintf("deploy %s %s\n", s.release, s.content)
+		script += fmt.Sprintf("deploy %s %s %s\n", s.release, s.content, s.network)
 	}
 
 	cmd := linuxBash(t)
