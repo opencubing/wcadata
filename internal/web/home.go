@@ -151,11 +151,7 @@ func growthChart(data *snapshot.Snapshot) *chart {
 			counts[y] += int(bits >> y & 1)
 		}
 	}
-	note := "People who competed each year, in any event."
-	if last := data.LastYear; last == data.ExportDate.UTC().Year() {
-		note += fmt.Sprintf(" %d is not over yet.", last)
-	}
-	c := columnChart("Growth", note, "green", years, counts, "People")
+	c := columnChart("Growth", "People who competed each year, in any event."+unfinishedYear(data), "green", years, counts, "People")
 	c.Head[0] = "Year"
 	labelYears(c, first)
 	return c
