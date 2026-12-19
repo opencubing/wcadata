@@ -65,8 +65,13 @@ func buildHomes(data *snapshot.Snapshot, events []*eventPage, highlights []highl
 
 func chartYears(data *snapshot.Snapshot) (first int, names []string) {
 	first = max(firstChartYear, data.FirstYear)
-	for y := first; y <= data.LastYear; y++ {
-		names = append(names, strconv.Itoa(y))
+	return first, yearNames(first, data.LastYear-first+1)
+}
+
+func yearNames(first, count int) []string {
+	var names []string
+	for i := range count {
+		names = append(names, strconv.Itoa(first+i))
 	}
-	return first, names
+	return names
 }

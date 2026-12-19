@@ -3,6 +3,7 @@ package web
 import (
 	"fmt"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
@@ -105,15 +106,68 @@ func TestCountryPages(t *testing.T) {
 	if want := "20 people have competed, 50.0% of the world. It is number 1 of all countries by people."; p.Intro != want {
 		t.Errorf("intro %q", p.Intro)
 	}
+	checkPage(t, p, map[string]string{
+		"Speed":                            "[[2022 10.00 11.80 12.00]]",
+		"Level":                            "[[11 to 12 seconds 5] [12 to 13 seconds 5] [13 to 14 seconds 5] [14 to 15 seconds 5]]",
+		"Growth":                           "[[2020 20] [2021 0] [2022 20]]",
+		"How many people start each year?": "[[2020 20] [2021 0] [2022 0]]",
+		"Who keeps competing?":             "",
+	})
 	if got := fmt.Sprint(p.Charts[0].Rows); !strings.Contains(got, "[3x3x3 Cube 10.0% 2 20]") {
 		t.Errorf("best events %s", got)
-	}
-	if got := fmt.Sprint(p.Charts[1].Rows); got != "[[2020 20] [2021 0] [2022 20]]" {
-		t.Errorf("people by year %s", got)
 	}
 	if got := fmt.Sprint(p.Charts[2].Rows); !strings.HasPrefix(got, "[[P0 2] [P2 2]") {
 		t.Errorf("most competitions %s", got)
 	}
+}
+
+// An empty table means that the chart must not exist.
+func checkPage(t *testing.T, p *countryPage, want map[string]string) {
+	t.Helper()
+	got := map[string]string{}
+	for _, c := range slices.Concat(p.Cards, p.Charts) {
+		got[c.Title] = fmt.Sprint(c.Rows)
+		if len(c.Head) != len(c.Rows[0]) {
+			t.Errorf("%s, %s: %d headings for %d cells", p.Heading, c.Title, len(c.Head), len(c.Rows[0]))
+		}
+	}
+	for title, rows := range want {
+		if got[title] != rows {
+			t.Errorf("%s, %s:\n got %s\nwant %s", p.Heading, title, got[title], rows)
+		}
+	}
+}
+
+func TestCountryPeopleOverTime(t *testing.T) {
+	var results []testResult
+	for p := range 200 {
+		if p%2 == 0 {
+			results = append(results, testResult{0, 0, p, 900, 0, 0}, testResult{0, 2, p, 900, 0, 0})
+		} else {
+			results = append(results, testResult{0, 1, p, 900, 0, 0})
+		}
+	}
+	dates := []uint32{20100501, 20120101, 20220101}
+	build := func(results []testResult) []*countryPage {
+		s := sectionsSnapshot(200, dates, slices.Clone(results))
+		pages, err := buildCountryPages(s, eventUses(s), competitionCounts(s))
+		if err != nil || len(pages) != 2 {
+			t.Fatalf("%d pages, %v", len(pages), err)
+		}
+		return pages
+	}
+	pages := build(results)
+	checkPage(t, pages[0], map[string]string{
+		"Level": "",
+		"Who keeps competing?": "[[1 year later 100.0% 100 50.0%] [2 years later 100.0% 100 50.0%] [3 years later 100.0% 100 50.0%] " +
+			"[4 years later 100.0% 100 50.0%] [5 years later 100.0% 100 50.0%] [7 years later 100.0% 100 50.0%]]",
+	})
+	years := " [2013 0] [2014 0] [2015 0] [2016 0] [2017 0] [2018 0] [2019 0] [2020 0] [2021 0] [2022 0]]"
+	checkPage(t, pages[1], map[string]string{
+		"Growth":                           "[[2012 100]" + years,
+		"How many people start each year?": "[[2012 100]" + years,
+	})
+	checkPage(t, build(results[:len(results)-1])[1], map[string]string{"Who keeps competing?": ""})
 }
 
 func TestCountryID(t *testing.T) {

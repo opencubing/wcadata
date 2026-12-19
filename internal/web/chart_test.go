@@ -26,6 +26,10 @@ func TestColumnChart(t *testing.T) {
 	if c.Cap.Text != "1,000" || c.Cap.X != c.Bands[1].Middle {
 		t.Errorf("cap %+v", c.Cap)
 	}
+	const capHeight = 10
+	if c.Cap.Y < capHeight {
+		t.Errorf("the label over the tallest column starts at %g, above the chart", c.Cap.Y-capHeight)
+	}
 	if middle := (c.Grid[2].Y + c.Grid[3].Y) / 2; c.y(500, 1000) != middle {
 		t.Errorf("column at %g, want %g", c.y(500, 1000), middle)
 	}

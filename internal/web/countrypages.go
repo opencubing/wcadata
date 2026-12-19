@@ -50,6 +50,12 @@ func buildCountryPages(data *snapshot.Snapshot, uses []eventUse, competitions []
 		return nil, err
 	}
 	regulars := regularsByCountry(data, competitions)
+	speeds, levels, err := cubeCards(data, first, len(years))
+	if err != nil {
+		return nil, err
+	}
+	starts := startsByCountry(data, first, len(years))
+	world, stayed := retainedPeople(data)
 
 	var pages []*countryPage
 	used := map[string]bool{"fastest": true} // addresses that are taken
@@ -64,7 +70,14 @@ func buildCountryPages(data *snapshot.Snapshot, uses []eventUse, competitions []
 		}
 		used[id] = true
 		color := slug(data.Continents[country.Continent].Name)
-		growth := yearBars("How many people compete each year?", "People of this country who competed, in any event."+unfinishedYear(data), color, years, byYear[c], "people")
+		var growth, newcomers, staying *chart
+		if from := slices.IndexFunc(byYear[c], func(n int) bool { return n > 0 }); from >= 0 {
+			growth = growthColumns("People of this country who competed each year, in any event."+unfinishedYear(data), first+from, byYear[c][from:])
+			newcomers = newcomerBars(data, "People of this country who competed for the first time in each year.", color, first+from, starts[c][from:])
+		}
+		if stayed[c].people >= minSample {
+			staying = retentionBars(data, stayed[c], color, &world)
+		}
 		regular := countChart("Who has competed the most?", "Competitions in which each person has taken part.", color, regulars[c])
 		regular.Head = []string{"Person", "Competitions"}
 		if best[c] != nil {
@@ -74,10 +87,54 @@ func buildCountryPages(data *snapshot.Snapshot, uses []eventUse, competitions []
 			Path: "/countries/" + id, Name: "Countries", Heading: country.Name,
 			Intro: fmt.Sprintf("%s people have competed, %s of the world. It is number %d of all countries by people.",
 				formatCount(people[c]), percent(100*float64(people[c])/float64(total), people[c]), place+1),
-			Charts: present(best[c], growth, regular),
+			Cards:  present(speeds[c], levels[c], growth),
+			Charts: present(best[c], newcomers, staying, regular),
 		}})
 	}
 	return pages, nil
+}
+
+func cubeCards(data *snapshot.Snapshot, first, years int) (speeds, levels []*chart, err error) {
+	speeds, levels = make([]*chart, len(data.Countries)), make([]*chart, len(data.Countries))
+	cube := slices.IndexFunc(data.Events, func(e snapshot.Event) bool { return e.ID == "333" })
+	if cube < 0 {
+		return speeds, levels, nil
+	}
+	singles := make([][][]int32, len(data.Countries))
+	for c := range singles {
+		singles[c] = make([][]int32, years)
+	}
+	for y := range years {
+		ranking, err := data.Ranking(cube, snapshot.Single, first+y)
+		if err != nil {
+			return nil, nil, err
+		}
+		for c, results := range resultsByCountry(data, ranking, snapshot.Single) {
+			singles[c][y] = results
+		}
+	}
+	ranking, err := data.Ranking(cube, snapshot.Average, 0)
+	if err != nil {
+		return nil, nil, err
+	}
+	for c, averages := range resultsByCountry(data, ranking, snapshot.Average) {
+		speeds[c] = speedLines(data.Events[cube], first, singles[c])
+		if len(averages) >= minCountryPeople {
+			levels[c] = levelColumns(data.Events[cube], snapshot.Average, averages)
+		}
+	}
+	return speeds, levels, nil
+}
+
+func resultsByCountry(data *snapshot.Snapshot, ranking snapshot.Ranking, kind snapshot.Kind) [][]int32 {
+	results := make([][]int32, len(data.Countries))
+	for i, result := range ranking.Result {
+		if ranking.WorldBest(i) {
+			c := data.PersonCountry[data.ResultPerson[result]]
+			results[c] = append(results[c], data.Values(kind)[result])
+		}
+	}
+	return results
 }
 
 func bestEvents(data *snapshot.Snapshot, uses []eventUse) ([]*chart, error) {

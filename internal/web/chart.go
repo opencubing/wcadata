@@ -14,7 +14,7 @@ const (
 	chartWidth  = 360
 	chartHeight = 230
 	plotLeft    = 38
-	plotTop     = 12
+	plotTop     = 18
 	plotBottom  = chartHeight - 24
 
 	tooltipWidth = 128

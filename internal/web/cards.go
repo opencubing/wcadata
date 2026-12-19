@@ -27,44 +27,53 @@ func eventYears(data *snapshot.Snapshot, event int) (first int, names []string) 
 const minYearPeople = 10
 
 func speedChart(data *snapshot.Snapshot, event int) (*chart, error) {
-	e := data.Events[event]
 	first, years := eventYears(data, event)
-	rankings, totals := make([]snapshot.Ranking, len(years)), make([]int, len(years))
-	most := 0
+	results := make([][]int32, len(years))
 	for i := range years {
 		ranking, err := data.Ranking(event, snapshot.Single, first+i)
 		if err != nil {
 			return nil, err
 		}
-		rankings[i] = ranking
-		_, totals[i] = data.Page(ranking, snapshot.Single, snapshot.Region{}, 0, 0)
-		most = max(most, totals[i])
+		results[i] = worldResults(data, ranking, snapshot.Single)
+	}
+	return speedLines(data.Events[event], first, results), nil
+}
+
+func worldResults(data *snapshot.Snapshot, ranking snapshot.Ranking, kind snapshot.Kind) []int32 {
+	var results []int32
+	for i, result := range ranking.Result {
+		if ranking.WorldBest(i) {
+			results = append(results, data.Values(kind)[result])
+		}
+	}
+	return results
+}
+
+// results has the best single of each person in each year from first, in order.
+func speedLines(e snapshot.Event, first int, results [][]int32) *chart {
+	most := 0
+	for _, r := range results {
+		most = max(most, len(r))
 	}
 	if most < minYearPeople {
-		return nil, nil
+		return nil
 	}
 	// The first years of some events are the slow attempts of very few.
-	for totals[0] < minYearPeople {
-		first, years, rankings, totals = first+1, years[1:], rankings[1:], totals[1:]
+	for len(results[0]) < minYearPeople {
+		first, results = first+1, results[1:]
 	}
-	at := func(year, position int) float64 {
-		entries, _ := data.Page(rankings[year], snapshot.Single, snapshot.Region{}, position, 1)
-		if len(entries) == 0 {
-			return 0
-		}
-		return float64(data.ResultSingle[entries[0].Result])
-	}
+	years := yearNames(first, len(results))
 	best := series{"Best", make([]float64, len(years))}
 	if e.Format == "time" {
 		best.name = "Fastest"
 	}
 	median := series{"Median", make([]float64, len(years))}
 	slowest := 0.0
-	for i := range years {
-		if totals[i] < minYearPeople {
+	for i, r := range results {
+		if len(r) < minYearPeople {
 			continue
 		}
-		best.values[i], median.values[i] = at(i, 0), at(i, totals[i]/2)
+		best.values[i], median.values[i] = float64(r[0]), float64(r[len(r)/2])
 		slowest = max(slowest, median.values[i])
 	}
 	all := []series{best}
@@ -73,10 +82,10 @@ func speedChart(data *snapshot.Snapshot, event int) (*chart, error) {
 			continue
 		}
 		s := series{formatCount(place) + "th", make([]float64, len(years))}
-		for i, total := range totals {
+		for i, r := range results {
 			// With fewer people, this place says how many there were and not how fast.
-			if total >= 2*place {
-				s.values[i] = at(i, place-1)
+			if len(r) >= 2*place {
+				s.values[i] = float64(r[place-1])
 			}
 		}
 		all = append(all, s)
@@ -101,15 +110,13 @@ func speedChart(data *snapshot.Snapshot, event int) (*chart, error) {
 	c := lineChart(title, fmt.Sprintf("Best %s single of each person in the year, in %s. %s", e.Name, s.name, better), "blue", years, all, s)
 	c.Head[0] = "Year"
 	labelYears(c, first)
-	return c, nil
+	return c
 }
 
 // Seconds for times, and moves or points for the rest.
 var levelWidths = []float64{1, 2, 5, 10, 15, 20, 30, 60, 120, 300, 600, 1200}
 
 func levelChart(data *snapshot.Snapshot, event int) (*chart, error) {
-	const last = 12
-	e := data.Events[event]
 	kind, err := usualKind(data, event)
 	if err != nil {
 		return nil, err
@@ -118,18 +125,19 @@ func levelChart(data *snapshot.Snapshot, event int) (*chart, error) {
 	if err != nil {
 		return nil, err
 	}
-	var results []float64
-	for i, result := range ranking.Result {
-		if ranking.WorldBest(i) {
-			results = append(results, float64(data.Values(kind)[result]))
-		}
+	return levelColumns(data.Events[event], kind, worldResults(data, ranking, kind)), nil
+}
+
+// stored has the best result of each person, in order.
+func levelColumns(e snapshot.Event, kind snapshot.Kind, stored []int32) *chart {
+	const last = 12
+	if len(stored) == 0 {
+		return nil
 	}
-	if len(results) == 0 {
-		return nil, nil
-	}
-	s := scaleOf(e, kind, results[len(results)*4/5])
-	for i, v := range results {
-		results[i] = s.value(v)
+	s := scaleOf(e, kind, float64(stored[len(stored)*4/5]))
+	results := make([]float64, len(stored))
+	for i, v := range stored {
+		results[i] = s.value(float64(v))
 	}
 	slices.Sort(results) // points go the other way
 
@@ -190,7 +198,7 @@ func levelChart(data *snapshot.Snapshot, event int) (*chart, error) {
 	c := columnChart("Level", "People by their best "+e.Name+" "+kindName(kind)+groups+".", "orange", names, counts, "People")
 	c.Head[0] = "Best " + kindName(kind)
 	c.Labels = labels
-	return c, nil
+	return c
 }
 
 // A bit for each year. The lowest one is the first.
@@ -220,15 +228,23 @@ func growthChart(data *snapshot.Snapshot, event int) *chart {
 	for _, competed := range peopleByYear(data, from, to, first) {
 		addYears(counts, competed)
 	}
-	c := columnChart("Growth", "People who competed in "+data.Events[event].Name+" each year."+unfinishedYear(data), "green", years, counts, "People")
+	return growthColumns("People who competed in "+data.Events[event].Name+" each year."+unfinishedYear(data), first, counts)
+}
+
+func growthColumns(note string, first int, counts []int) *chart {
+	c := columnChart("Growth", note, "green", yearNames(first, len(counts)), counts, "People")
 	c.Head[0] = "Year"
 	labelYears(c, first)
 	return c
 }
 
 func labelYears(c *chart, first int) {
+	every := 5
+	if len(c.Bands) <= 6 {
+		every = 1
+	}
 	for i, b := range c.Bands {
-		if y := first + i; y%5 == 0 {
+		if y := first + i; y%every == 0 {
 			c.Labels = append(c.Labels, label{b.Middle, chartHeight - 6, strconv.Itoa(y)})
 		}
 	}
