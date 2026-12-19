@@ -61,7 +61,7 @@ terraform -chdir=infra output dictionary
 go run ./cmd/deploy
 ```
 
-It builds for Linux ARM, uploads the binary over SSH, restarts the service and checks that it answers. If that fails, it goes back to the previous release. Changes take up to a minute to show through CloudFront.
+It builds for Linux ARM, uploads the binary over SSH, gets the newest WCA export on the server, restarts the service and checks that it answers. If that fails, it goes back to the previous release. Changes take up to a minute to show through CloudFront.
 
 If your IP changes, update `ssh_cidr` and run `apply` again.
 
