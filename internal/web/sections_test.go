@@ -67,7 +67,7 @@ func crowd(copies, persons int, results []testResult) []testResult {
 // empty table means that the chart must not exist.
 func checkCharts(t *testing.T, s *snapshot.Snapshot, want map[string]string) {
 	t.Helper()
-	sections, err := buildSections(s, nil)
+	sections, err := buildSections(s, nil, eventUses(s), competitionCounts(s))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -104,7 +104,7 @@ func TestSections(t *testing.T) {
 		"How much does practice help?":              "",
 		"Is the final slower than the first round?": "",
 	})
-	sections, err := buildSections(s, nil)
+	sections, err := buildSections(s, nil, eventUses(s), competitionCounts(s))
 	if err != nil {
 		t.Fatal(err)
 	}

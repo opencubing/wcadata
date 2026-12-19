@@ -1,41 +1,42 @@
 package web
 
 import (
-	"slices"
+	"fmt"
 	"strings"
 	"testing"
 )
 
-func TestHomeCharts(t *testing.T) {
-	h, err := buildHome(testSnapshot())
-	if err != nil {
-		t.Fatal(err)
-	}
+func TestHomeSummary(t *testing.T) {
+	h := buildHomes(testSnapshot(), nil, nil)["/"]
 	if want := "151 official results of 151 people in 2 competitions"; !strings.Contains(h.Summary, want) {
 		t.Errorf("no %q in %q", want, h.Summary)
 	}
-	row := func(chart int, name string) []string {
-		for _, r := range h.Charts[chart].Rows {
-			if r[0] == name {
-				return r
-			}
-		}
-		return nil
+}
+
+func TestCards(t *testing.T) {
+	s := testSnapshot()
+	speed, err := speedChart(s, 0)
+	if err != nil {
+		t.Fatal(err)
 	}
-	// 150 people in 2020: nobody is 1,000th, and half of them are below 10.75.
+	level, err := levelChart(s, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// 150 people in 2020: too few for a 100th, and half of them are below 10.75.
 	for _, tt := range []struct {
-		chart int
-		want  []string
+		c    *chart
+		want string
 	}{
-		{0, []string{"2020", "9.00", "none", "10.75"}},
-		{0, []string{"2021", "none", "none", "none"}},
-		{1, []string{"10 to 15 seconds", "1"}},
-		{2, []string{"2020", "150"}},
-		{2, []string{"2021", "0"}},
-		{2, []string{"2022", "1"}},
+		{speed, "[[2020 9.00 10.09 10.75] [2021 none none none] [2022 none none none]]"},
+		// Only one person has an average, so it counts singles.
+		{level, "[[9 to 10 seconds 1] [10 to 11 seconds 149]]"},
+		{growthChart(s, 0), "[[2020 150] [2021 0] [2022 0]]"},
+		// The other event started in 2022.
+		{growthChart(s, 1), "[[2022 1]]"},
 	} {
-		if got := row(tt.chart, tt.want[0]); !slices.Equal(got, tt.want) {
-			t.Errorf("%s: got %v, want %v", h.Charts[tt.chart].Title, got, tt.want)
+		if got := fmt.Sprint(tt.c.Rows); got != tt.want {
+			t.Errorf("%s: got %s, want %s", tt.c.Title, got, tt.want)
 		}
 	}
 }

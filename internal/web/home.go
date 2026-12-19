@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -12,17 +13,25 @@ import (
 // one is the 1982 world championship.
 const firstChartYear = 2003
 
-// home is what the front page shows.
+// tabEvents are the events with the most people. The first one is that of the
+// front page.
+var tabEvents = []string{"333", "222", "pyram", "444", "333oh"}
+
+// home is what the front page shows, for one of the events in its tabs.
 type home struct {
 	Summary    string
 	Highlights []highlight
-	Charts     []*chart
+	Tabs       []link
+	Cards      []*chart
+	More       *link // the page of the event
 }
 
 // highlight is a page that the front page recommends.
 type highlight struct{ Path, Title, Text string }
 
-func buildHome(data *snapshot.Snapshot) (*home, error) {
+// buildHomes returns the front page and its variants by address. They share the
+// charts with the pages of the events.
+func buildHomes(data *snapshot.Snapshot, events []*eventPage, highlights []highlight) map[string]*home {
 	held := make([]bool, len(data.CompetitionDate))
 	for _, c := range data.ResultCompetition {
 		held[c] = true
@@ -33,27 +42,31 @@ func buildHome(data *snapshot.Snapshot) (*home, error) {
 			competitions++
 		}
 	}
-	h := &home{Summary: fmt.Sprintf("Charts and analysis of speedcubing, from %s official results of %s people in %s competitions.",
-		formatCount(len(data.ResultPerson)), formatCount(len(data.PersonID)), formatCount(competitions))}
+	summary := fmt.Sprintf("Charts and analysis of speedcubing, from %s official results of %s people in %s competitions.",
+		formatCount(len(data.ResultPerson)), formatCount(len(data.PersonID)), formatCount(competitions))
 
-	cube := slices.IndexFunc(data.Events, func(e snapshot.Event) bool { return e.ID == "333" })
-	if cube < 0 || data.LastYear < firstChartYear {
-		return h, nil
+	homes := map[string]*home{"/": {Summary: summary, Highlights: highlights}}
+	var tabs []link
+	for _, id := range tabEvents {
+		i := slices.IndexFunc(events, func(p *eventPage) bool { return p.event.ID == id })
+		if i < 0 {
+			continue
+		}
+		path := "/" + id
+		if len(tabs) == 0 {
+			path = "/"
+		}
+		name := shortEvent(events[i].event)
+		tabs = append(tabs, link{Path: path, Text: strings.TrimPrefix(name, "3x3x3 ")})
+		homes[path] = &home{Summary: summary, Highlights: highlights, Cards: events[i].Cards, More: &link{Path: events[i].Path, Text: "More about " + name}}
 	}
-	speed, err := speedChart(data, cube)
-	if err != nil {
-		return nil, err
+	for path, h := range homes {
+		for _, t := range tabs {
+			t.Current = t.Path == path
+			h.Tabs = append(h.Tabs, t)
+		}
 	}
-	averages, err := data.Ranking(cube, snapshot.Average, 0)
-	if err != nil {
-		return nil, err
-	}
-	h.Charts = append(h.Charts, speed)
-	if len(averages.Result) > 0 {
-		h.Charts = append(h.Charts, levelChart(data, averages, cube))
-	}
-	h.Charts = append(h.Charts, growthChart(data))
-	return h, nil
+	return homes
 }
 
 // chartYears returns the first year that charts show, and the names of all.
@@ -63,95 +76,4 @@ func chartYears(data *snapshot.Snapshot) (first int, names []string) {
 		names = append(names, strconv.Itoa(y))
 	}
 	return first, names
-}
-
-// labelYears writes every fifth year under a chart that has a band per year.
-func labelYears(c *chart, first int) {
-	for i, b := range c.Bands {
-		if y := first + i; y%5 == 0 {
-			c.Labels = append(c.Labels, label{b.Middle, chartHeight - 6, strconv.Itoa(y)})
-		}
-	}
-}
-
-// speedChart compares the fastest person of each year with the rest.
-func speedChart(data *snapshot.Snapshot, event int) (*chart, error) {
-	const place = 1000
-	first, years := chartYears(data)
-	fastest := series{"Fastest", make([]float64, len(years))}
-	thousandth := series{formatCount(place) + "th", make([]float64, len(years))}
-	median := series{"Median", make([]float64, len(years))}
-	for i := range years {
-		ranking, err := data.Ranking(event, snapshot.Single, first+i)
-		if err != nil {
-			return nil, err
-		}
-		// at returns the seconds of the person in a position, starting at 0.
-		at := func(position int) float64 {
-			entries, _ := data.Page(ranking, snapshot.Single, snapshot.Region{}, position, 1)
-			if len(entries) == 0 {
-				return 0
-			}
-			return float64(data.ResultSingle[entries[0].Result]) / 100
-		}
-		_, total := data.Page(ranking, snapshot.Single, snapshot.Region{}, 0, 0)
-		fastest.values[i], median.values[i] = at(0), at(total/2)
-		// With fewer people, this place says how many there were and not how fast.
-		if total >= 2*place {
-			thousandth.values[i] = at(place - 1)
-		}
-	}
-	c := lineChart("Speed", "Best "+data.Events[event].Name+" single of each person in the year, in seconds. Lower is faster.", "blue",
-		years, []series{fastest, thousandth, median}, scaleOf(data.Events[event], snapshot.Single, 0))
-	c.Head[0] = "Year"
-	labelYears(c, first)
-	return c, nil
-}
-
-// levelChart counts people by their best average.
-func levelChart(data *snapshot.Snapshot, ranking snapshot.Ranking, event int) *chart {
-	const (
-		width = 5  // seconds in each column
-		last  = 12 // the column that holds everything from a minute on
-	)
-	counts := make([]int, last+1)
-	for i, result := range ranking.Result {
-		if ranking.WorldBest(i) {
-			counts[min(int(data.ResultAverage[result])/(width*100), last)]++
-		}
-	}
-	names := make([]string, last+1)
-	for i := range last {
-		names[i] = fmt.Sprintf("%d to %d seconds", i*width, (i+1)*width)
-	}
-	names[last] = "1 minute or more"
-	c := columnChart("Level", "People by their best "+data.Events[event].Name+" average, in groups of 5 seconds.", "orange", names, counts, "People")
-	c.Head[0] = "Best average"
-	c.Labels = append(c.Labels, label{c.Bands[last].Middle, chartHeight - 6, "60+"})
-	for i := 0; i < last; i += 2 {
-		c.Labels = append(c.Labels, label{c.Bands[i].X, chartHeight - 6, strconv.Itoa(i * width)})
-	}
-	return c
-}
-
-// growthChart counts the people who competed each year, in any event.
-func growthChart(data *snapshot.Snapshot) *chart {
-	first, years := chartYears(data)
-	competed := make([]uint64, len(data.PersonID)) // a bit per year
-	for i, p := range data.ResultPerson {
-		y := int(data.CompetitionDate[data.ResultCompetition[i]]/10000) - first
-		if y >= 0 {
-			competed[p] |= 1 << y
-		}
-	}
-	counts := make([]int, len(years))
-	for _, bits := range competed {
-		for y := range counts {
-			counts[y] += int(bits >> y & 1)
-		}
-	}
-	c := columnChart("Growth", "People who competed each year, in any event."+unfinishedYear(data), "green", years, counts, "People")
-	c.Head[0] = "Year"
-	labelYears(c, first)
-	return c
 }

@@ -3,6 +3,7 @@ package web
 
 import (
 	"bytes"
+	"cmp"
 	"embed"
 	"fmt"
 	"html/template"
@@ -21,10 +22,11 @@ type page struct {
 	Title      string
 	Version    string
 	Canonical  string // empty when the page does not exist
+	path       string // if it is not the canonical one
 	ExportDate string
-	Home       *home    // only on the front page
+	Home       *home    // only on the front page and its variants
 	Countries  *fastest // only on its pages
-	Charts     *section // only on the sections
+	Charts     *section // only on the pages of charts
 
 	Section string // text of the menu that is current
 	Menu    []link
@@ -48,19 +50,16 @@ func New(data *snapshot.Snapshot, version string) (http.Handler, error) {
 			lead = p
 		}
 	}
-	sections, err := buildSections(data, lead)
+	uses, competitions := eventUses(data), competitionCounts(data)
+	sections, err := buildSections(data, lead, uses, competitions)
 	if err != nil {
 		return nil, err
 	}
-	menu := []link{{Path: "/", Text: "Overview"}}
-	var level *link
-	for _, s := range sections {
-		if l := (link{Path: s.Path, Text: s.Name}); s.Path == levelPath {
-			level = &l
-		} else {
-			menu = append(menu, l)
-		}
+	eventPages, err := buildEventPages(data, uses, countries)
+	if err != nil {
+		return nil, err
 	}
+	menu, level := buildMenu(sections)
 	render := func(p page) ([]byte, error) {
 		p.Version, p.Menu, p.Level = version, menu, level
 		p.ExportDate = data.ExportDate.UTC().Format("January 2, 2006")
@@ -68,28 +67,42 @@ func New(data *snapshot.Snapshot, version string) (http.Handler, error) {
 		err := t.ExecuteTemplate(&buf, "page.html", p)
 		return buf.Bytes(), err
 	}
-	h, err := buildHome(data)
-	if err != nil {
-		return nil, err
-	}
+
+	var highlights []highlight
 	if level != nil {
-		h.Highlights = append(h.Highlights, highlight{level.Path, level.Text, "See how many people are as fast as you in the 3x3x3"})
+		highlights = append(highlights, highlight{level.Path, level.Text, "See how many people are as fast as you in the 3x3x3"})
 	}
 	if lead != nil {
-		h.Highlights = append(h.Highlights, highlight{lead.Path, "Fastest countries", "Compare the best people of each country, event by event"})
+		highlights = append(highlights, highlight{lead.Path, "Fastest countries", "Compare the best people of each country, event by event"})
 	}
-	pages := map[string][]byte{}
-	if pages["/"], err = render(page{Title: "Speedcubing charts and analysis", Canonical: "/", Section: "Overview", Home: h}); err != nil {
-		return nil, err
+	var all []page
+	for path, h := range buildHomes(data, eventPages, highlights) {
+		p := page{Title: "Speedcubing charts and analysis", path: path, Canonical: path, Section: "Overview", Home: h}
+		if path != "/" {
+			// The page of the event has the same charts and more.
+			p.Canonical = h.More.Path
+		}
+		all = append(all, p)
 	}
 	for _, p := range countries {
 		title := fmt.Sprintf("Fastest countries in %s, by %s", p.Event, kindName(p.kind))
-		if pages[p.Path], err = render(page{Title: title, Canonical: p.Path, Section: "Countries", Countries: p}); err != nil {
-			return nil, err
-		}
+		all = append(all, page{Title: title, Canonical: p.Path, Section: "Countries", Countries: p})
 	}
 	for _, s := range sections {
-		if pages[s.Path], err = render(page{Title: s.Heading, Canonical: s.Path, Section: s.Name, Charts: s}); err != nil {
+		if s.Path == "/events" {
+			s.Index = groupEvents(eventPages)
+		}
+		for _, g := range s.Index {
+			s.Pills = append(s.Pills, link{Path: "#" + g.ID, Text: g.Name})
+		}
+		all = append(all, page{Title: s.Heading, Canonical: s.Path, Section: s.Name, Charts: s})
+	}
+	for _, p := range eventPages {
+		all = append(all, page{Title: p.Heading + " statistics", Canonical: p.Path, Section: p.Name, Charts: &p.section})
+	}
+	pages := make(map[string][]byte, len(all))
+	for _, p := range all {
+		if pages[cmp.Or(p.path, p.Canonical)], err = render(p); err != nil {
 			return nil, err
 		}
 	}

@@ -69,7 +69,7 @@ func TestPages(t *testing.T) {
 		want    []string
 		wantNot []string
 	}{
-		{"/", 200, []string{`rel="canonical" href="/"`, ">Speed<", ">Level<", ">Growth<", "151 people", "as of March 4, 2022", `content="v1"`}, []string{"<script>", "NaN", "Inf"}},
+		{"/", 200, []string{`rel="canonical" href="/"`, "151 people", "as of March 4, 2022", `content="v1"`}, []string{"<script>", "NaN", "Inf"}},
 		{"/rankings/333/single", 404, nil, nil},
 		{"/missing", 404, []string{"Page not found", `href="/"`, "as of March 4, 2022"}, []string{"canonical"}},
 	}
@@ -164,26 +164,43 @@ func TestFastestCountries(t *testing.T) {
 	}
 }
 
-// Every link of the site must lead to a page.
+// Every link of the site must lead to a page, and to a place that is in it.
 func TestLinks(t *testing.T) {
-	h, err := New(countriesSnapshot(), "v1")
-	if err != nil {
-		t.Fatal(err)
-	}
-	links := regexp.MustCompile(`(?:href|action)="(/[^"]*)"`)
-	seen, queue := map[string]bool{"/": true}, []string{"/"}
-	for len(queue) > 0 {
-		path := queue[0]
-		queue = queue[1:]
-		w := httptest.NewRecorder()
-		h.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
-		if w.Code != 200 {
-			t.Errorf("%s: status %d", path, w.Code)
+	for name, data := range map[string]*snapshot.Snapshot{"countries": countriesSnapshot(), "events": pagesSnapshot()} {
+		h, err := New(data, "v1")
+		if err != nil {
+			t.Fatal(err)
 		}
-		for _, m := range links.FindAllStringSubmatch(w.Body.String(), -1) {
-			if to := strings.ReplaceAll(m[1], "&amp;", "&"); !seen[to] {
-				seen[to] = true
+		links := regexp.MustCompile(`(?:href|action)="([/#][^"]*)"`)
+		bodies, queue := map[string]string{}, []string{"/"}
+		anchors := map[string]bool{}
+		for len(queue) > 0 {
+			path := queue[0]
+			queue = queue[1:]
+			if _, seen := bodies[path]; seen {
+				continue
+			}
+			w := httptest.NewRecorder()
+			h.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+			if w.Code != 200 {
+				t.Errorf("%s %s: status %d", name, path, w.Code)
+			}
+			bodies[path] = w.Body.String()
+			for _, m := range links.FindAllStringSubmatch(bodies[path], -1) {
+				to, anchor, found := strings.Cut(m[1], "#")
+				if to == "" {
+					to = path
+				}
+				if found {
+					anchors[to+"#"+anchor] = true
+				}
 				queue = append(queue, to)
+			}
+		}
+		for a := range anchors {
+			path, id, _ := strings.Cut(a, "#")
+			if !strings.Contains(bodies[path], ` id="`+id+`"`) {
+				t.Errorf("%s: no %s", name, a)
 			}
 		}
 	}
