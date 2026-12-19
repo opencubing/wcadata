@@ -1,4 +1,3 @@
-// Package export downloads the public WCA results export and reads its tables.
 package export
 
 import (
@@ -12,22 +11,16 @@ import (
 	"time"
 )
 
-// LatestURL is the WCA endpoint that describes the newest export.
 const LatestURL = "https://www.worldcubeassociation.org/api/v0/export/public"
 
-// majorVersion is the export format this package understands.
 const majorVersion = "2"
 
-// Info describes a published export.
 type Info struct {
 	Date    time.Time
 	Version string
-	// TSVURL is the address of the ZIP with one TSV file per table.
-	TSVURL string
+	TSVURL  string
 }
 
-// Latest asks for the newest export. It fails if the major format version is
-// not the one this package understands.
 func Latest(ctx context.Context, client *http.Client, url string) (Info, error) {
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()

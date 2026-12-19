@@ -9,28 +9,22 @@ import (
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-// firstChartYear is the first year with regular competitions. The only earlier
-// one is the 1982 world championship.
+// The only earlier competition is the 1982 world championship.
 const firstChartYear = 2003
 
-// tabEvents are the events with the most people. The first one is that of the
-// front page.
+// The first one is that of the front page.
 var tabEvents = []string{"333", "222", "pyram", "444", "333oh"}
 
-// home is what the front page shows, for one of the events in its tabs.
 type home struct {
 	Summary    string
 	Highlights []highlight
 	Tabs       []link
 	Cards      []*chart
-	More       *link // the page of the event
+	More       *link
 }
 
-// highlight is a page that the front page recommends.
 type highlight struct{ Path, Title, Text string }
 
-// buildHomes returns the front page and its variants by address. They share the
-// charts with the pages of the events.
 func buildHomes(data *snapshot.Snapshot, events []*eventPage, highlights []highlight) map[string]*home {
 	held := make([]bool, len(data.CompetitionDate))
 	for _, c := range data.ResultCompetition {
@@ -69,7 +63,6 @@ func buildHomes(data *snapshot.Snapshot, events []*eventPage, highlights []highl
 	return homes
 }
 
-// chartYears returns the first year that charts show, and the names of all.
 func chartYears(data *snapshot.Snapshot) (first int, names []string) {
 	first = max(firstChartYear, data.FirstYear)
 	for y := first; y <= data.LastYear; y++ {

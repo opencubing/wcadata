@@ -9,18 +9,14 @@ import (
 	"unsafe"
 )
 
-// A file is: magic, format version and JSON size (both uint32), the JSON
-// header, and the columns. Each part starts at a multiple of 8 bytes. Columns
-// are the memory of the slices, little-endian as in every platform we use.
+// Magic, format version and JSON size (uint32), JSON header, columns. Each part starts at a multiple of 8 bytes, little-endian.
 const (
 	magic         = "wcadata\n"
 	formatVersion = 2 // raise it with any change to the columns or their meaning
 	prefixSize    = len(magic) + 8
 )
 
-// Path returns where the snapshot of an export is stored. The name has the
-// format version, so that an older release never picks a file it cannot read.
-// With "*" as the export it is the pattern of all that this release reads.
+// The name has the format version, so an older release never picks a file it cannot read.
 func Path(dir, export string) string {
 	return filepath.Join(dir, "snapshots", fmt.Sprintf("%s.v%d.snap", export, formatVersion))
 }
@@ -30,13 +26,12 @@ type header struct {
 	Columns []columnInfo
 }
 
-// columnInfo places a column, counting from the end of the header.
+// Offset counts from the end of the header.
 type columnInfo struct {
 	Name         string
 	Offset, Size int
 }
 
-// column gives access to the bytes of a slice, whatever its type.
 type column struct {
 	name string
 	get  func() []byte
@@ -86,7 +81,6 @@ func (s *Snapshot) columns() []column {
 
 func align(n int) int { return (n + 7) &^ 7 }
 
-// Write saves the snapshot. The file appears at path only when it is complete.
 func (s *Snapshot) Write(path string) (err error) {
 	if err := s.check(); err != nil {
 		return err
@@ -136,8 +130,7 @@ func (s *Snapshot) Write(path string) (err error) {
 	return os.Rename(f.Name(), path)
 }
 
-// Open maps a snapshot file into memory. It checks the structure of the file
-// but not every value, which would read all of it.
+// Checking every value would read the whole file.
 func Open(path string) (*Snapshot, error) {
 	data, err := mapFile(path)
 	if err != nil {
@@ -151,8 +144,7 @@ func Open(path string) (*Snapshot, error) {
 	return s, nil
 }
 
-// Close releases the memory. Nothing taken from the snapshot may be used later,
-// except strings.
+// Nothing taken from the snapshot may be used later, except strings.
 func (s *Snapshot) Close() error {
 	if s.mapped == nil {
 		return nil
@@ -196,7 +188,6 @@ func (s *Snapshot) load(data []byte) error {
 	return s.check()
 }
 
-// check verifies that the columns of each table have the same length.
 func (s *Snapshot) check() error {
 	persons, competitions, results := len(s.PersonID), len(s.CompetitionDate), len(s.ResultPerson)
 	for _, c := range []struct {

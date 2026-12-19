@@ -20,8 +20,7 @@ func TestFormatCount(t *testing.T) {
 	}
 }
 
-// made-up data: 150 persons of Aland with 3x3x3 singles, all equal from the
-// 100th on, in 2020, and one of Cland with multi-blind in 2022.
+// 150 persons of Aland with 3x3x3 singles, all equal from the 100th on, and one of Cland with multi-blind.
 func testSnapshot() *snapshot.Snapshot {
 	s := &snapshot.Snapshot{CompetitionDate: []uint32{20201231, 20220105}}
 	s.ExportDate = time.Date(2022, 3, 4, 5, 6, 7, 0, time.UTC)
@@ -99,9 +98,7 @@ func TestPages(t *testing.T) {
 	}
 }
 
-// countriesSnapshot has a 3x3x3 single of one second more per person, from 10
-// seconds in Aland and 12 in Bland, and too few people in Cland. Aland also has
-// averages of one to two minutes. Nobody in Dland finished.
+// One second more per person, from 10 seconds in Aland and 12 in Bland. Too few people in Cland, and nobody finished in Dland.
 func countriesSnapshot() *snapshot.Snapshot {
 	s := testSnapshot()
 	s = &snapshot.Snapshot{CompetitionDate: s.CompetitionDate, CompetitionID: s.CompetitionID, CompetitionName: s.CompetitionName}
@@ -165,7 +162,6 @@ func TestFastestCountries(t *testing.T) {
 	}
 }
 
-// Every link of the site must lead to a page, and to a place that is in it.
 func TestLinks(t *testing.T) {
 	for name, data := range map[string]*snapshot.Snapshot{"countries": countriesSnapshot(), "events": pagesSnapshot()} {
 		h, err := New(data, "v1", "https://example.com")

@@ -8,13 +8,10 @@ import (
 )
 
 const (
-	topPeople = 100 // who count as the best of the world
-	// minNewcomers is how many people must have started in a country for its
-	// growth to mean something.
+	topPeople    = 100
 	minNewcomers = 100
 )
 
-// topCountries counts the people of each country among the best of an event.
 func topCountries(data *snapshot.Snapshot, event int) (*chart, error) {
 	kind, err := usualKind(data, event)
 	if err != nil {
@@ -45,16 +42,14 @@ func topCountries(data *snapshot.Snapshot, event int) (*chart, error) {
 	return c, nil
 }
 
-// growingCountries compares the people who started in the last twelve months
-// with those of the twelve before. Whole years would leave little to compare
-// each January.
+// Whole years would leave little to compare each January.
 func growingCountries(data *snapshot.Snapshot) *chart {
 	debut, _ := careers(data)
 	year, before := yearsAgo(data, 1), yearsAgo(data, 2)
 	recent, earlier := make([]int, len(data.Countries)), make([]int, len(data.Countries))
 	for p, c := range debut {
 		if int(c) == len(data.CompetitionDate) {
-			continue // a person without results
+			continue
 		}
 		switch date := data.CompetitionDate[c]; {
 		case date > year:
@@ -87,7 +82,6 @@ func growingCountries(data *snapshot.Snapshot) *chart {
 	return c
 }
 
-// colorByContinent gives each bar the color of the continent of its country.
 func (c *chart) colorByContinent(data *snapshot.Snapshot, countries []int) {
 	used := make([]bool, len(data.Continents))
 	for i, country := range countries {

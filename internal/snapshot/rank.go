@@ -5,8 +5,6 @@ import (
 	"slices"
 )
 
-// BuildRankings fills the rankings and EventStart from the other columns and the
-// event of each result.
 func (s *Snapshot) BuildRankings(resultEvent []uint8) {
 	results := len(s.ResultPerson)
 	year := func(result int) int {
@@ -28,8 +26,7 @@ func (s *Snapshot) BuildRankings(resultEvent []uint8) {
 	}
 	var persons []uint32
 	var order []uint64
-	// The few persons with results for several countries need more than one
-	// entry. best has the one of their current country, and others the rest.
+	// best has the entry of the current country of a person, and others the rest.
 	type personCountry struct {
 		person  uint32
 		country uint16
@@ -42,9 +39,7 @@ func (s *Snapshot) BuildRankings(resultEvent []uint8) {
 	seenWorld := map[uint32]bool{}
 	seenContinent := map[personContinent]bool{}
 
-	// rank adds the ranking of the results in [from, to). Value and result are
-	// packed in one number, so that sorting by it puts the best value first and
-	// the earliest result first among equals.
+	// Value and result share one number: sorting puts the best value first, and the earliest among equals.
 	rank := func(values []int32, from, to int) {
 		persons, order = persons[:0], order[:0]
 		clear(others)

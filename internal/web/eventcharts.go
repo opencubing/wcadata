@@ -7,11 +7,9 @@ import (
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-// baseYear is the last year before the pandemic stopped competitions, which is
-// the fair one to compare with.
+// The last year before the pandemic stopped competitions.
 const baseYear = 2019
 
-// eventUse is how people take part in an event.
 type eventUse struct {
 	base, recent   int // people in baseYear and in the last twelve months
 	rounds, failed int // results with an attempt, and those without a valid one
@@ -46,7 +44,6 @@ func eventUses(data *snapshot.Snapshot) []eventUse {
 	return uses
 }
 
-// growingEvents compares the people of each event with those before the pandemic.
 func growingEvents(data *snapshot.Snapshot, uses []eventUse) *chart {
 	var bars []bar
 	for i, u := range uses {
@@ -65,8 +62,6 @@ func growingEvents(data *snapshot.Snapshot, uses []eventUse) *chart {
 	return c
 }
 
-// failedRounds compares how often people leave a round without a result. It
-// skips the events that are no longer held.
 func failedRounds(data *snapshot.Snapshot, uses []eventUse) *chart {
 	var bars []bar
 	for i, u := range uses {
@@ -90,7 +85,6 @@ func failedRounds(data *snapshot.Snapshot, uses []eventUse) *chart {
 	return c
 }
 
-// sortBars puts the highest first and keeps the order of equal ones.
 func sortBars(bars []bar) {
 	slices.SortStableFunc(bars, func(a, b bar) int { return descending(a.Value, b.Value) })
 }

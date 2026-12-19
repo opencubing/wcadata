@@ -4,31 +4,28 @@ import (
 	"strings"
 )
 
-// Wide bar charts are drawn in these units. The names under the bars are turned
-// 45 degrees, so that twenty countries fit side by side.
+// SVG units. The names under the bars are turned 45 degrees.
 const (
-	barMinSlot    = 48  // room for a bar and the space around it
-	barMinPlot    = 880 // fewer bars spread over this width
+	barMinSlot    = 48
+	barMinPlot    = 880
 	barMaxWidth   = 56
-	barPlotLeft   = 78 // the first name needs room at its left
+	barPlotLeft   = 78
 	barPlotTop    = 24
 	barPlotBottom = 280
 	barNameLength = 22  // characters
 	barNameHeight = 4.7 // of each character, once turned
-	barTipWidth   = 210 // at least
-	barTipLetter  = 8   // width of a bold character, with room for wider scripts
+	barTipWidth   = 210
+	barTipLetter  = 8 // width of a bold character, with room for wider scripts
 )
 
-// bar is a column with its own name.
 type bar struct {
 	Name  string
 	Value float64
-	Text  string   // the value for people
-	Tip   []string // more lines for the tooltip
-	Row   []string // the rest of its row in the table
+	Text  string
+	Tip   []string
+	Row   []string
 }
 
-// barChart draws bars in the given order on an axis that starts at zero.
 func barChart(title, note string, bars []bar, step float64, axis func(float64) string) *chart {
 	highest, longest, widest := 0.0, 0, 0
 	for _, b := range bars {
@@ -61,8 +58,6 @@ func barChart(title, note string, bars []bar, step float64, axis func(float64) s
 	return c
 }
 
-// shorten cuts a name that does not fit under its bar. The tooltip and the table
-// have all of it.
 func shorten(name string) string {
 	runes := []rune(name)
 	if len(runes) <= barNameLength {

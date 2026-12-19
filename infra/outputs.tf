@@ -8,7 +8,6 @@ output "ssh_host" {
   value       = "ec2-user@${aws_eip.web.public_ip}"
 }
 
-# Resources have no tags and opaque names, so this is the way to tell them apart.
 output "dictionary" {
   description = "What each AWS resource is for."
   value = {

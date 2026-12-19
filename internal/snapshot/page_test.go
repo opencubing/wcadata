@@ -6,9 +6,7 @@ import (
 	"testing"
 )
 
-// rankingOf builds a snapshot with one event and one competition, where each
-// person has the given results as {person, country, value}. Country 0 and 1 are
-// in continent 0, and country 2 in continent 1.
+// Results are {person, country, value}. Countries 0 and 1 are in continent 0, and 2 in continent 1.
 func rankingOf(tb testing.TB, persons int, results [][3]int) (*Snapshot, Ranking) {
 	tb.Helper()
 	s := &Snapshot{
@@ -38,7 +36,6 @@ func TestPage(t *testing.T) {
 	s, ranking := rankingOf(t, 6, [][3]int{
 		{0, 0, 800},
 		{1, 1, 900}, {2, 2, 900}, {3, 0, 900},
-		// Person 4 changed country twice, once within the continent.
 		{4, 2, 950}, {4, 1, 960}, {4, 0, 970},
 		{5, 0, 980},
 	})
@@ -46,7 +43,7 @@ func TestPage(t *testing.T) {
 		name          string
 		region        Region
 		offset, limit int
-		want          string // rank:value of each entry
+		want          string
 		total         int
 	}{
 		{"world", Region{}, 0, 10, "[1:800 2:900 2:900 2:900 5:950 6:980]", 6},
@@ -73,8 +70,6 @@ func TestPage(t *testing.T) {
 	}
 }
 
-// The largest ranking has about 250,000 persons, and the last page is the
-// slowest.
 func BenchmarkPage(b *testing.B) {
 	const persons = 250_000
 	results := make([][3]int, persons)

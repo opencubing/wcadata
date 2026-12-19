@@ -9,27 +9,23 @@ import (
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-// section is a page of charts under one of the items of the menu.
 type section struct {
-	Path, Name     string // Name is the text of the menu
+	Path, Name     string
 	Heading, Intro string
-	Pills          []link   // to similar pages, or to the index
-	Cards          []*chart // small ones, side by side
+	Pills          []link
+	Cards          []*chart
 	Charts         []*chart
-	Index          []group // all the pages of the section, after the charts
+	Index          []group
 }
 
-// levelPath is the section that the menu shows as a button.
 const levelPath = "/level"
 
-// levelLimits are the averages, in seconds, that cubers set as goals.
+// Seconds.
 var levelLimits = []int{6, 8, 10, 12, 15, 20, 25, 30, 40, 60}
 
-// retentionYears are the years after the first competition that the chart shows.
 var retentionYears = []int{1, 2, 3, 4, 5, 7}
 
-// buildSections returns the sections that have something to show. The one of
-// countries starts with the chart of lead, which may be nil.
+// lead may be nil.
 func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, competitions []int) ([]*section, error) {
 	popular, err := popularEvents(data)
 	if err != nil {
@@ -81,7 +77,6 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 	return slices.DeleteFunc(all, func(s *section) bool { return len(s.Charts) == 0 }), nil
 }
 
-// add puts a chart in the page, unless there is none. The menu links to it.
 func (s *section) add(id, name string, c *chart) {
 	if c != nil {
 		c.ID, c.Name = id, name
@@ -89,8 +84,7 @@ func (s *section) add(id, name string, c *chart) {
 	}
 }
 
-// careers returns the first and the last competition of each person. Those
-// without results have the number of competitions as the first one.
+// Without results, debut is the number of competitions.
 func careers(data *snapshot.Snapshot) (debut, last []uint32) {
 	debut, last = make([]uint32, len(data.PersonID)), make([]uint32, len(data.PersonID))
 	for i := range debut {
@@ -104,14 +98,12 @@ func careers(data *snapshot.Snapshot) (debut, last []uint32) {
 	return debut, last
 }
 
-// yearsAgo returns the day of the export some years earlier, as YYYYMMDD. It may
-// be a February 29 that did not exist, which still compares well with others.
+// YYYYMMDD. A February 29 that did not exist still compares well.
 func yearsAgo(data *snapshot.Snapshot, years int) uint32 {
 	y, m, d := data.ExportDate.UTC().Date()
 	return uint32((y-years)*10000 + int(m)*100 + d)
 }
 
-// popularEvents counts the people with a valid result in each event.
 func popularEvents(data *snapshot.Snapshot) (*chart, error) {
 	type eventPeople struct {
 		name   string
@@ -140,10 +132,8 @@ func popularEvents(data *snapshot.Snapshot) (*chart, error) {
 	return c, nil
 }
 
-// competitionCounts returns in how many competitions each person took part.
 func competitionCounts(data *snapshot.Snapshot) []int {
-	// Results are sorted by event first. Going through them by competition
-	// counts each person once without a set of seven million pairs.
+	// Going by competition counts each person once, without a set of seven million pairs.
 	next := make([]uint32, len(data.CompetitionDate)+1)
 	for _, c := range data.ResultCompetition {
 		next[c+1]++
@@ -169,7 +159,6 @@ func competitionCounts(data *snapshot.Snapshot) []int {
 	return competitions
 }
 
-// mostCompetitions compares the people who have been to the most competitions.
 func mostCompetitions(data *snapshot.Snapshot, competitions []int) *chart {
 	bars := personBars(data, competitions, "competitions")
 	if len(bars) == 0 {
@@ -180,7 +169,6 @@ func mostCompetitions(data *snapshot.Snapshot, competitions []int) *chart {
 	return c
 }
 
-// competitors counts the people of each year, in any event.
 func competitors(data *snapshot.Snapshot) *chart {
 	first, years := chartYears(data)
 	if len(years) == 0 {
@@ -193,7 +181,6 @@ func competitors(data *snapshot.Snapshot) *chart {
 	return yearBars("How many people compete each year?", "People who competed in each year, in any event."+unfinishedYear(data), "blue", years, counts, "people")
 }
 
-// newcomers counts people by the year of their first competition.
 func newcomers(data *snapshot.Snapshot) *chart {
 	first, years := chartYears(data)
 	if len(years) == 0 {
@@ -203,7 +190,7 @@ func newcomers(data *snapshot.Snapshot) *chart {
 	counts := make([]int, len(years))
 	for _, c := range debut {
 		if int(c) == len(data.CompetitionDate) {
-			continue // a person without results
+			continue
 		}
 		if y := int(data.CompetitionDate[c]/10000) - first; y >= 0 {
 			counts[y]++
@@ -214,7 +201,6 @@ func newcomers(data *snapshot.Snapshot) *chart {
 	return c
 }
 
-// retention shows how many people still compete some years after they started.
 func retention(data *snapshot.Snapshot) *chart {
 	// Someone who started later has not had time to reach the last column.
 	const firstStart = 2010
@@ -224,7 +210,7 @@ func retention(data *snapshot.Snapshot) *chart {
 	stayed := make([]int, len(retentionYears))
 	for p, c := range debut {
 		if int(c) == len(data.CompetitionDate) {
-			continue // a person without results
+			continue
 		}
 		start, end := int(data.CompetitionDate[c]), int(data.CompetitionDate[last[p]])
 		if y := start / 10000; y < firstStart || y > lastStart {
@@ -257,7 +243,6 @@ func retention(data *snapshot.Snapshot) *chart {
 	return c
 }
 
-// levelShares shows which part of the people has a best average under each limit.
 func levelShares(data *snapshot.Snapshot, cube int) (*chart, error) {
 	ranking, err := data.Ranking(cube, snapshot.Average, 0)
 	if err != nil {
@@ -295,7 +280,6 @@ func levelShares(data *snapshot.Snapshot, cube int) (*chart, error) {
 	return c, nil
 }
 
-// largest returns the indexes of the highest counts, without zeros.
 func largest(counts []int) []int {
 	order := make([]int, len(counts))
 	for i := range order {
@@ -306,10 +290,8 @@ func largest(counts []int) []int {
 	return slices.DeleteFunc(order, func(i int) bool { return counts[i] == 0 })
 }
 
-// descending compares two numbers for a sort that puts the highest first.
 func descending[T cmp.Ordered](a, b T) int { return cmp.Compare(b, a) }
 
-// personBars are the people with the highest counts.
 func personBars(data *snapshot.Snapshot, counts []int, things string) []bar {
 	var bars []bar
 	for _, p := range largest(counts) {
@@ -321,7 +303,6 @@ func personBars(data *snapshot.Snapshot, counts []int, things string) []bar {
 	return bars
 }
 
-// percent writes the share that a count is of a total.
 func percent(share float64, count int) string {
 	if count > 0 && share < 0.05 {
 		return "<0.1%"
@@ -329,7 +310,6 @@ func percent(share float64, count int) string {
 	return fmt.Sprintf("%.1f%%", share)
 }
 
-// growthBar is a bar for a count that went up.
 func growthBar(name string, growth float64, before int, when string, after int, since string) bar {
 	text := fmt.Sprintf("+%.0f%%", growth)
 	return bar{Name: name, Value: growth, Text: text,
@@ -337,7 +317,6 @@ func growthBar(name string, growth float64, before int, when string, after int, 
 		Row: []string{formatCount(before), formatCount(after)}}
 }
 
-// percentChart compares percentages.
 func percentChart(title, note, color string, bars []bar) *chart {
 	highest := 0.0
 	for _, b := range bars {
@@ -348,12 +327,10 @@ func percentChart(title, note, color string, bars []bar) *chart {
 	return c
 }
 
-// countBar is a bar for a number of things.
 func countBar(name string, n int, things string) bar {
 	return bar{Name: name, Value: float64(n), Text: formatCount(n), Tip: []string{formatCount(n) + " " + things}}
 }
 
-// countChart compares numbers of things.
 func countChart(title, note, color string, bars []bar) *chart {
 	highest := 0.0
 	for _, b := range bars {
@@ -364,7 +341,6 @@ func countChart(title, note, color string, bars []bar) *chart {
 	return c
 }
 
-// unfinishedYear warns that the last year of a chart is still growing.
 func unfinishedYear(data *snapshot.Snapshot) string {
 	if data.LastYear != data.ExportDate.UTC().Year() {
 		return ""

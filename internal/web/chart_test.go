@@ -26,7 +26,6 @@ func TestColumnChart(t *testing.T) {
 	if c.Cap.Text != "1,000" || c.Cap.X != c.Bands[1].Middle {
 		t.Errorf("cap %+v", c.Cap)
 	}
-	// Half the value is half the height.
 	if middle := (c.Grid[2].Y + c.Grid[3].Y) / 2; c.y(500, 1000) != middle {
 		t.Errorf("column at %g, want %g", c.y(500, 1000), middle)
 	}
@@ -52,7 +51,6 @@ func TestLineChartGap(t *testing.T) {
 	}
 }
 
-// The value over the last column must not go out of the chart.
 func TestColumnChartCapFits(t *testing.T) {
 	values := make([]int, 18)
 	values[17] = 6490

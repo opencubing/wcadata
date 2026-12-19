@@ -1,7 +1,3 @@
-// Command wcadata serves the website, or updates its data:
-//
-//	wcadata [-addr host:port] [-data dir] [-url address]
-//	wcadata sync [-data dir] [-check]
 package main
 
 import (
@@ -22,7 +18,7 @@ import (
 	"github.com/bryanlundberg/wcadata/internal/web"
 )
 
-// version is set at build time by cmd/deploy.
+// cmd/deploy sets it at build time.
 var version = "dev"
 
 func main() {
@@ -86,7 +82,6 @@ func serve(ctx context.Context, args []string) error {
 	return srv.Shutdown(shutdown)
 }
 
-// openNewest opens the snapshot of the newest export.
 func openNewest(dir string) (*snapshot.Snapshot, error) {
 	// Names are UTC dates, and Glob sorts them.
 	paths, err := filepath.Glob(snapshot.Path(dir, "*"))

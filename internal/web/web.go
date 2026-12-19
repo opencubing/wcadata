@@ -1,4 +1,3 @@
-// Package web renders the pages of the site from a snapshot.
 package web
 
 import (
@@ -17,7 +16,7 @@ import (
 //go:embed page.html home.html countries.html section.html about.html
 var templates embed.FS
 
-// The names carry the version of each font because browsers keep them for good.
+// Browsers keep fonts for good: a changed file needs a new name.
 //
 //go:embed fonts/*.woff2
 var fonts embed.FS
@@ -27,28 +26,25 @@ var fonts embed.FS
 //go:embed share-1.png
 var shareImage []byte
 
-// page is what the templates show.
 type page struct {
 	Title      string
 	Version    string
 	Canonical  string // empty when the page does not exist
-	Site       string // where the site is, such as https://example.com
+	Site       string
 	path       string // if it is not the canonical one
 	ExportDate string
-	Home       *home    // only on the front page and its variants
-	Countries  *fastest // only on its pages
-	Charts     *section // only on the pages of charts
+	Home       *home
+	Countries  *fastest
+	Charts     *section
 	About      bool
 
-	Section string // text of the menu that is current
+	Section string
 	Menu    []menuItem
-	Level   *link // the button, or nil if there is no such page
+	Level   *link
 }
 
 const aboutPath = "/about"
 
-// New returns the handler of the site. Pages are the same for everyone, so they
-// are rendered here and not on each request.
 func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 	t, err := template.ParseFS(templates, "*.html")
 	if err != nil {
@@ -58,7 +54,7 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 	if err != nil {
 		return nil, err
 	}
-	var lead *fastest // the comparison of the most popular event
+	var lead *fastest
 	for _, p := range countries {
 		if lead == nil || p.event.ID == "333" && p.kind == snapshot.Average {
 			lead = p
@@ -187,9 +183,7 @@ func sendFile(w http.ResponseWriter, kind string, body []byte) {
 	w.Write(body)
 }
 
-// setCache makes browsers always revalidate. CloudFront keeps a page for a
-// minute, and then may serve it once more while it gets the new one, so data
-// and releases show up without invalidations.
+// CloudFront may serve a page once more after its minute, while it gets the new one.
 func setCache(h http.Header) {
 	h.Set("Cache-Control", "public, max-age=0, s-maxage=60, stale-while-revalidate=600")
 }

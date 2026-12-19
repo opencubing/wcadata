@@ -15,8 +15,6 @@ import (
 	"time"
 )
 
-// makeZip returns an export with a small table and one of about 500 KB that
-// barely compresses.
 func makeZip(t *testing.T) (file []byte, big string) {
 	t.Helper()
 	random := rand.New(rand.NewPCG(1, 2))
@@ -98,8 +96,7 @@ func TestDownload(t *testing.T) {
 func TestDownloadFailures(t *testing.T) {
 	file, big := makeZip(t)
 	tests := []struct {
-		name string
-		// get answers a range request; serve is the working answer.
+		name    string
 		get     func(w http.ResponseWriter, r *http.Request, request int, serve http.HandlerFunc)
 		wantErr string
 	}{
@@ -168,7 +165,6 @@ func TestDownloadFailures(t *testing.T) {
 	}
 }
 
-// droppingWriter cuts the connection once it has sent some bytes.
 type droppingWriter struct {
 	http.ResponseWriter
 	left int

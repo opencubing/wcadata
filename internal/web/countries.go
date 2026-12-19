@@ -12,19 +12,13 @@ import (
 )
 
 const (
-	// maxBars is how many countries or people a chart compares.
-	maxBars = 20
-	// enoughCountries is how many must have a group of people to compare groups
-	// of that size.
+	maxBars         = 20
 	enoughCountries = 10
 )
 
-// groupSizes are how many people stand for each country. Events with few
-// competitors need a smaller group.
+// Events with few competitors need a smaller group.
 var groupSizes = []int{100, 50, 25, 10}
 
-// shortNames are the usual abbreviations of the events. An event that is not
-// here shows its full name.
 var shortNames = map[string]string{
 	"222": "2x2", "333": "3x3", "444": "4x4", "555": "5x5", "666": "6x6", "777": "7x7",
 	"333bf": "3BLD", "444bf": "4BLD", "555bf": "5BLD", "333mbf": "MBLD", "333fm": "FMC", "333oh": "OH",
@@ -32,7 +26,6 @@ var shortNames = map[string]string{
 	"333ft": "Feet", "magic": "Magic", "mmagic": "M. Magic",
 }
 
-// fastest is the comparison of countries for one event and kind of result.
 type fastest struct {
 	Path   string
 	Event  string
@@ -51,20 +44,17 @@ type link struct {
 	Current           bool
 }
 
-// countryLevel describes the best people of a country, in the units of the
-// export.
+// In the units of the export.
 type countryLevel struct {
 	country       int
-	median        float64 // of the group
-	fastest, last int32   // first and last of the group
-	people        int     // all who have a result
+	median        float64
+	fastest, last int32
+	people        int
 }
 
-// compareCountries orders countries by the median of their best people. It
-// returns none if there is too little to compare.
 func compareCountries(data *snapshot.Snapshot, ranking snapshot.Ranking, kind snapshot.Kind) (group int, countries []countryLevel) {
 	values := data.Values(kind)
-	best := make([][]int32, len(data.Countries)) // up to the largest group
+	best := make([][]int32, len(data.Countries))
 	people := make([]int, len(data.Countries))
 	for i, result := range ranking.Result {
 		c := ranking.Country(i)
@@ -99,7 +89,6 @@ func compareCountries(data *snapshot.Snapshot, ranking snapshot.Ranking, kind sn
 	return group, countries
 }
 
-// buildFastest returns a page for each event and kind that can be compared.
 func buildFastest(data *snapshot.Snapshot) ([]*fastest, error) {
 	var pages []*fastest
 	for i, e := range data.Events {
@@ -128,8 +117,6 @@ func buildFastest(data *snapshot.Snapshot) ([]*fastest, error) {
 	return pages, nil
 }
 
-// link fills the links to the other pages. Those to another event keep the kind
-// of result if they can.
 func (p *fastest) link(pages []*fastest) {
 	for _, to := range pages {
 		if to.event.ID == p.event.ID {
@@ -157,7 +144,6 @@ func kindName(kind snapshot.Kind) string {
 	return "single"
 }
 
-// draw makes the chart of the first countries.
 func (p *fastest) draw(data *snapshot.Snapshot) *chart {
 	countries := p.countries[:min(len(p.countries), maxBars)]
 	unit := valueUnit(p.event, p.kind, countries[len(countries)-1].median)
@@ -187,7 +173,6 @@ func (p *fastest) draw(data *snapshot.Snapshot) *chart {
 	return c
 }
 
-// unit is how a chart writes the values of an event.
 type unit struct {
 	name   string
 	scale  float64              // turns a value of the export into the axis unit
@@ -211,7 +196,6 @@ func valueUnit(e snapshot.Event, kind snapshot.Kind, highest float64) unit {
 		clockStep}
 }
 
-// clockStep is axisStep for seconds that are written as m:ss.
 func clockStep(highest float64) float64 {
 	for _, step := range []float64{15, 30, 60, 120, 300, 600, 1200} {
 		if highest <= 5*step {
@@ -221,11 +205,9 @@ func clockStep(highest float64) float64 {
 	return 3600
 }
 
-// clock writes seconds as m:ss.
 func clock(seconds float64) string {
 	s := int(math.Round(seconds))
 	return fmt.Sprintf("%d:%02d", s/60, s%60)
 }
 
-// slug turns a name into a class.
 func slug(name string) string { return strings.ReplaceAll(strings.ToLower(name), " ", "-") }

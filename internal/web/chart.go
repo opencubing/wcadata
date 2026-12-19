@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-// Charts are drawn in these units, which are about one pixel on a card.
+// SVG units, about one pixel on a card.
 const (
 	chartWidth  = 360
 	chartHeight = 230
@@ -18,33 +18,32 @@ const (
 	plotBottom  = chartHeight - 24
 
 	tooltipWidth = 128
-	tooltipLine  = 17 // height of a line of text
+	tooltipLine  = 17
 )
 
-// chart is an SVG chart ready for the template, with the same data as a table.
 type chart struct {
 	Title, Note string
-	ID, Name    string // anchor, and text of the link to it in the menu
-	Color       string // class that sets the color
-	Wide        bool   // scrolls sideways on small screens
+	ID, Name    string
+	Color       string
+	Wide        bool
 
 	Width, Height int
 	TipWidth      int
-	Left, Right   float64 // edges of the plot
+	Left, Right   float64
 	Top, Bottom   float64
 	Grid          []gridLine
-	Labels        []label // of the horizontal axis
+	Labels        []label
 	Columns       []column
-	Values        []label // on each column
-	Names         []label // under each column, turned
+	Values        []label
+	Names         []label
 	Legend        []legend
 	Lines         []line
-	Cap           *label // value of the tallest column
+	Cap           *label
 	Bands         []band
 
 	Head []string
 	Rows [][]string
-	More *link // a page with more of the same, or nil
+	More *link
 }
 
 type gridLine struct {
@@ -54,7 +53,7 @@ type gridLine struct {
 
 type column struct {
 	Path  string
-	Color string // empty for the color of the chart
+	Color string
 }
 
 type legend struct{ Color, Name string }
@@ -67,16 +66,15 @@ type label struct {
 type line struct {
 	Name, Value    string
 	Path           string
-	X, Y           float64 // last point
+	X, Y           float64
 	LabelX, LabelY float64
 }
 
-// band is a vertical strip of the plot that shows its values when pointed at.
 type band struct {
 	X, Width, Middle float64
 	TipX, TipHeight  float64
 	Tip              []label
-	Points           []point // of the lines, in the same order
+	Points           []point
 }
 
 type point struct {
@@ -84,7 +82,6 @@ type point struct {
 	Y    float64
 }
 
-// newChart sets up the plot for values from 0 to highest, divided into bands.
 func newChart(title, note, color string, right, highest, step float64, bands int, axis func(float64) string) *chart {
 	c := &chart{
 		Title: title, Note: note, Color: color,
@@ -104,21 +101,16 @@ func newChart(title, note, color string, right, highest, step float64, bands int
 	return c
 }
 
-// AxisX returns where the text of the vertical axis ends.
 func (c *chart) AxisX() float64 { return c.Left - 6 }
 
-// PlotHeight returns the height of the plot.
 func (c *chart) PlotHeight() float64 { return c.Bottom - c.Top }
 
-// y returns the height at which a value is drawn.
 func (c *chart) y(value, top float64) float64 {
 	return round(c.Bottom - value/top*(c.Bottom-c.Top))
 }
 
-// axisTop returns where an axis ends. It is never zero.
 func axisTop(highest, step float64) float64 { return max(1, math.Ceil(highest/step)) * step }
 
-// axisStep returns a round step that divides an axis in at most five parts.
 func axisStep(highest float64) float64 {
 	if highest <= 0 {
 		return 1
@@ -132,10 +124,8 @@ func axisStep(highest float64) float64 {
 	return 10 * unit
 }
 
-// setTip fills the tooltip of a band. The first text is the main one.
 func (c *chart) setTip(i int, texts ...string) {
 	b := &c.Bands[i]
-	// Beside the band, on the side with more room.
 	b.TipX = b.Middle + 8
 	if b.Middle > float64(c.Width)/2 {
 		b.TipX = b.Middle - 8 - float64(c.TipWidth)
@@ -147,10 +137,9 @@ func (c *chart) setTip(i int, texts ...string) {
 	}
 }
 
-// capDigit is the width of a digit over a column, rounded up.
+// Rounded up.
 const capDigit = 8
 
-// columnChart draws one column per value. Each has a name for its tooltip.
 func columnChart(title, note, color string, names []string, values []int, unit string) *chart {
 	highest := 0
 	for i, v := range values {
@@ -168,14 +157,12 @@ func columnChart(title, note, color string, names []string, values []int, unit s
 		c.Rows = append(c.Rows, []string{names[i], formatCount(v)})
 	}
 	text := formatCount(values[highest])
-	// Over the last column it moves to the left to fit.
 	middle := min(c.Bands[highest].Middle, chartWidth-float64(len(text))*capDigit/2)
 	c.Cap = &label{middle, c.y(float64(values[highest]), top) - 5, text}
 	c.Head = []string{"", unit}
 	return c
 }
 
-// columnPath draws a column with round corners at the top.
 func columnPath(middle, width, top, bottom float64) string {
 	r := min(4, width/2, bottom-top)
 	left, right := middle-width/2, middle+width/2
@@ -183,14 +170,12 @@ func columnPath(middle, width, top, bottom float64) string {
 		round(left), top, round(left+r), top, round(right-r), round(right), top, round(right), round(top+r), bottom)
 }
 
-// series is a line of values, where 0 means that there is none.
+// A value of 0 means that there is none.
 type series struct {
 	name   string
 	values []float64
 }
 
-// lineChart draws series that share the horizontal axis. Their names need room at
-// the right of the plot.
 func lineChart(title, note, color string, names []string, all []series, scale scale) *chart {
 	highest := 0.0
 	for _, s := range all {
@@ -237,7 +222,6 @@ func lineChart(title, note, color string, names []string, all []series, scale sc
 	return c
 }
 
-// spreadLabels moves the names of lines that end too close to each other.
 func (c *chart) spreadLabels() {
 	const apart = 15
 	order := make([]*line, len(c.Lines))
@@ -253,7 +237,6 @@ func (c *chart) spreadLabels() {
 	}
 }
 
-// compact writes a round number for an axis.
 func compact(n int) string {
 	if n >= 10_000 {
 		return strconv.FormatFloat(float64(n)/1000, 'f', -1, 64) + "K"
@@ -261,10 +244,9 @@ func compact(n int) string {
 	return formatCount(n)
 }
 
-// round keeps one decimal, which is enough for a drawing and keeps pages small.
+// One decimal keeps the pages small.
 func round(v float64) float64 { return math.Round(v*10) / 10 }
 
-// formatCount writes a number with thousands separators.
 func formatCount(n int) string {
 	s := strconv.Itoa(n)
 	for i := len(s) - 3; i > 0; i -= 3 {
