@@ -16,11 +16,15 @@ const (
 
 // topCountries counts the people of each country among the best of an event.
 func topCountries(data *snapshot.Snapshot, event int) (*chart, error) {
-	ranking, err := data.Ranking(event, snapshot.Average, 0)
+	kind, err := usualKind(data, event)
 	if err != nil {
 		return nil, err
 	}
-	entries, total := data.Page(ranking, snapshot.Average, snapshot.Region{}, 0, topPeople)
+	ranking, err := data.Ranking(event, kind, 0)
+	if err != nil {
+		return nil, err
+	}
+	entries, total := data.Page(ranking, kind, snapshot.Region{}, 0, topPeople)
 	if total < topPeople {
 		return nil, nil
 	}
@@ -35,7 +39,7 @@ func topCountries(data *snapshot.Snapshot, event int) (*chart, error) {
 		bars = append(bars, countBar(data.Countries[c].Name, people[c], "people"))
 	}
 	c := countChart("Who fills the world top 100?",
-		fmt.Sprintf("People of each country among the %d best %s averages.", topPeople, data.Events[event].Name), "", bars)
+		fmt.Sprintf("People of each country among the %d best %s %ss.", topPeople, data.Events[event].Name, kindName(kind)), "", bars)
 	c.Head = []string{"Country", "People"}
 	c.colorByContinent(data, countries)
 	return c, nil

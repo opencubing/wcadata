@@ -1,8 +1,10 @@
 package web
 
 import (
+	"cmp"
 	"fmt"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -62,9 +64,10 @@ type label struct {
 }
 
 type line struct {
-	Name, Value  string
-	Path         string
-	X, Y, LabelX float64 // last point and its label
+	Name, Value    string
+	Path           string
+	X, Y           float64 // last point
+	LabelX, LabelY float64
 }
 
 // band is a vertical strip of the plot that shows its values when pointed at.
@@ -81,14 +84,13 @@ type point struct {
 }
 
 // newChart sets up the plot for values from 0 to highest, divided into bands.
-func newChart(title, note, color string, right, highest float64, bands int, axis func(float64) string) *chart {
+func newChart(title, note, color string, right, highest, step float64, bands int, axis func(float64) string) *chart {
 	c := &chart{
 		Title: title, Note: note, Color: color,
 		Width: chartWidth, Height: chartHeight, TipWidth: tooltipWidth,
 		Left: plotLeft, Right: right, Top: plotTop, Bottom: plotBottom,
 	}
-	step := axisStep(highest)
-	top := math.Ceil(highest/step) * step
+	top := axisTop(highest, step)
 	for v := 0.0; v <= top; v += step {
 		y := c.y(v, top)
 		c.Grid = append(c.Grid, gridLine{Y: y, TextY: y + 4, Text: axis(v)})
@@ -111,6 +113,9 @@ func (c *chart) PlotHeight() float64 { return c.Bottom - c.Top }
 func (c *chart) y(value, top float64) float64 {
 	return round(c.Bottom - value/top*(c.Bottom-c.Top))
 }
+
+// axisTop returns where an axis ends. It is never zero.
+func axisTop(highest, step float64) float64 { return max(1, math.Ceil(highest/step)) * step }
 
 // axisStep returns a round step that divides an axis in at most five parts.
 func axisStep(highest float64) float64 {
@@ -141,6 +146,9 @@ func (c *chart) setTip(i int, texts ...string) {
 	}
 }
 
+// capDigit is the width of a digit over a column, rounded up.
+const capDigit = 8
+
 // columnChart draws one column per value. Each has a name for its tooltip.
 func columnChart(title, note, color string, names []string, values []int, unit string) *chart {
 	highest := 0
@@ -149,15 +157,19 @@ func columnChart(title, note, color string, names []string, values []int, unit s
 			highest = i
 		}
 	}
-	c := newChart(title, note, color, chartWidth-4, float64(values[highest]), len(values), func(v float64) string { return compact(int(v)) })
-	top := math.Ceil(float64(values[highest])/axisStep(float64(values[highest]))) * axisStep(float64(values[highest]))
+	step := max(1, axisStep(float64(values[highest])))
+	top := axisTop(float64(values[highest]), step)
+	c := newChart(title, note, color, chartWidth-4, top, step, len(values), func(v float64) string { return compact(int(v)) })
 	for i, v := range values {
 		b := c.Bands[i]
 		c.Columns = append(c.Columns, column{Path: columnPath(b.Middle, min(b.Width-2, 24), c.y(float64(v), top), c.Bottom)})
 		c.setTip(i, formatCount(v), names[i])
 		c.Rows = append(c.Rows, []string{names[i], formatCount(v)})
 	}
-	c.Cap = &label{c.Bands[highest].Middle, c.y(float64(values[highest]), top) - 5, formatCount(values[highest])}
+	text := formatCount(values[highest])
+	// Over the last column it moves to the left to fit.
+	middle := min(c.Bands[highest].Middle, chartWidth-float64(len(text))*capDigit/2)
+	c.Cap = &label{middle, c.y(float64(values[highest]), top) - 5, text}
 	c.Head = []string{"", unit}
 	return c
 }
@@ -176,17 +188,18 @@ type series struct {
 	values []float64
 }
 
-// lineChart draws series that share the horizontal axis. The last one must have
-// the highest values, and the names need room at the right of the plot.
-func lineChart(title, note, color string, names []string, all []series, format func(float64) string) *chart {
+// lineChart draws series that share the horizontal axis. Their names need room at
+// the right of the plot.
+func lineChart(title, note, color string, names []string, all []series, scale scale) *chart {
 	highest := 0.0
 	for _, s := range all {
 		for _, v := range s.values {
 			highest = max(highest, v)
 		}
 	}
-	c := newChart(title, note, color, chartWidth-86, highest, len(names), func(v float64) string { return strconv.Itoa(int(v)) })
-	top := math.Ceil(highest/axisStep(highest)) * axisStep(highest)
+	format, step := scale.text, scale.step(highest)
+	top := axisTop(highest, step)
+	c := newChart(title, note, color, chartWidth-86, top, step, len(names), scale.axis)
 	c.Head = []string{""}
 	for i, s := range all {
 		var path strings.Builder
@@ -202,10 +215,11 @@ func lineChart(title, note, color string, names []string, all []series, format f
 			command = "L"
 			c.Bands[j].Points = append(c.Bands[j].Points, point{i, l.Y})
 		}
-		l.Path, l.LabelX = path.String(), l.X+9
+		l.Path, l.LabelX, l.LabelY = path.String(), l.X+9, l.Y
 		c.Lines = append(c.Lines, l)
 		c.Head = append(c.Head, s.name)
 	}
+	c.spreadLabels()
 	for j, name := range names {
 		tip, row := []string{name}, []string{name}
 		for _, s := range all {
@@ -220,6 +234,22 @@ func lineChart(title, note, color string, names []string, all []series, format f
 		c.Rows = append(c.Rows, row)
 	}
 	return c
+}
+
+// spreadLabels moves the names of lines that end too close to each other.
+func (c *chart) spreadLabels() {
+	const apart = 15
+	order := make([]*line, len(c.Lines))
+	for i := range c.Lines {
+		order[i] = &c.Lines[i]
+	}
+	// From the bottom up, so that none goes under the axis.
+	slices.SortFunc(order, func(a, b *line) int { return cmp.Compare(b.Y, a.Y) })
+	for i, l := range order {
+		if i > 0 {
+			l.LabelY = min(l.LabelY, order[i-1].LabelY-apart)
+		}
+	}
 }
 
 // compact writes a round number for an axis.

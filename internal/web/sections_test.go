@@ -50,6 +50,19 @@ func sectionsSnapshot(persons int, dates []uint32, results []testResult) *snapsh
 	return s
 }
 
+// crowd repeats the results with other people, for the charts that need many.
+// The number of persons must be even to keep their countries.
+func crowd(copies, persons int, results []testResult) []testResult {
+	var all []testResult
+	for i := range copies {
+		for _, r := range results {
+			r.person += i * persons
+			all = append(all, r)
+		}
+	}
+	return all
+}
+
 // checkCharts compares the tables of the charts whose titles are in want. An
 // empty table means that the chart must not exist.
 func checkCharts(t *testing.T, s *snapshot.Snapshot, want map[string]string) {
@@ -171,7 +184,7 @@ func TestPractice(t *testing.T) {
 			results = append(results, testResult{0, c, 2, 900, 100, 0})
 		}
 	}
-	checkCharts(t, sectionsSnapshot(3, dates, results), map[string]string{
+	checkCharts(t, sectionsSnapshot(200, dates, crowd(50, 4, results)), map[string]string{
 		"How much does practice help?": "[[1st 29.00] [2nd 28.50] [3rd 28.00] [5th 27.00] [10th 24.50] [15th 22.00] [20th 19.50] [30th 14.50]]",
 	})
 }
@@ -187,7 +200,7 @@ func TestWorldRecords(t *testing.T) {
 
 func TestSlowerFinals(t *testing.T) {
 	first, final := snapshot.FirstRound, snapshot.FinalRound
-	checkCharts(t, sectionsSnapshot(4, []uint32{20200101, 20200201}, []testResult{
+	checkCharts(t, sectionsSnapshot(200, []uint32{20200101, 20200201}, crowd(50, 4, []testResult{
 		// The final may come first. An equal average is not slower.
 		{0, 0, 0, 600, 701, final}, {0, 0, 0, 600, 699, first},
 		{0, 0, 1, 600, 650, first}, {0, 0, 1, 600, 650, final},
@@ -195,8 +208,8 @@ func TestSlowerFinals(t *testing.T) {
 		{0, 0, 3, 600, 2000, first}, {0, 0, 3, 600, -1, final},
 		// The only round is a final, so the one of the other competition is not used.
 		{0, 1, 0, 600, 900, final},
-	}), map[string]string{
-		"Is the final slower than the first round?": "[[Under 7 s 50.0% 1 2] [7 to 8 s 0.0% 0 1]]",
+	})), map[string]string{
+		"Is the final slower than the first round?": "[[Under 7 s 50.0% 50 100] [7 to 8 s 0.0% 0 50]]",
 	})
 }
 

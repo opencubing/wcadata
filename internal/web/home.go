@@ -102,7 +102,7 @@ func speedChart(data *snapshot.Snapshot, event int) (*chart, error) {
 		}
 	}
 	c := lineChart("Speed", "Best "+data.Events[event].Name+" single of each person in the year, in seconds. Lower is faster.", "blue",
-		years, []series{fastest, thousandth, median}, func(v float64) string { return fmt.Sprintf("%.2f", v) })
+		years, []series{fastest, thousandth, median}, scaleOf(data.Events[event], snapshot.Single, 0))
 	c.Head[0] = "Year"
 	labelYears(c, first)
 	return c, nil
