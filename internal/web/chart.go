@@ -13,7 +13,7 @@ import (
 const (
 	chartWidth  = 360
 	chartHeight = 230
-	plotLeft    = 36
+	plotLeft    = 38
 	plotTop     = 12
 	plotBottom  = chartHeight - 24
 

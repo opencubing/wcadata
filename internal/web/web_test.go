@@ -276,3 +276,31 @@ func BenchmarkFrontPage(b *testing.B) {
 		h.ServeHTTP(httptest.NewRecorder(), r)
 	}
 }
+
+// The fonts that the pages ask for must exist, and only they are served.
+func TestFonts(t *testing.T) {
+	h, err := New(testSnapshot(), "v1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	get := func(path string) *httptest.ResponseRecorder {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+		return w
+	}
+	used := regexp.MustCompile(`/fonts/[a-z0-9-]+\.woff2`).FindAllString(get("/").Body.String(), -1)
+	if len(used) == 0 {
+		t.Error("the page uses no fonts")
+	}
+	for _, path := range used {
+		w := get(path)
+		if w.Code != 200 || w.Header().Get("Content-Type") != "font/woff2" || !strings.Contains(w.Header().Get("Cache-Control"), "immutable") {
+			t.Errorf("%s: status %d, headers %v", path, w.Code, w.Header())
+		}
+	}
+	for _, path := range []string{"/fonts/missing.woff2", "/fonts/inter-LICENSE.txt", "/fonts/..%2fpage.html"} {
+		if w := get(path); w.Code != 404 {
+			t.Errorf("%s: status %d, want 404", path, w.Code)
+		}
+	}
+}

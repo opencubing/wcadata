@@ -45,6 +45,7 @@ Snapshots carry a format version, also in their name, so a release only sees the
 - Pages are the same for everyone, so they are rendered once, when the server starts.
 - The cache key accepts the query parameters `region`, `year` and `page`, which no page reads yet. CloudFront drops the others. A new filter must be added in `infra/main.tf` and applied before deploying the code that uses it.
 - Pages have an `ETag` made of the release and the export, so revalidating an unchanged page does not send it again.
+- The site serves its own fonts from `/fonts/`. Their names carry a version, so browsers keep them for a year.
 - `/healthz` returns the running release and is never cached.
 - The firewall only accepts web traffic from CloudFront. The hop from CloudFront to the server is plain HTTP, which is acceptable only while all content is public.
 

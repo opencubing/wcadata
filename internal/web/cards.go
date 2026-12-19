@@ -179,7 +179,9 @@ func levelChart(data *snapshot.Snapshot, event int) (*chart, error) {
 			names[i] = text + " to " + s.axis(to) + s.suffix()
 		}
 		if i%2 == 0 {
-			labels = append(labels, label{round(plotLeft + x*(chartWidth-4-plotLeft)/float64(columns)), chartHeight - 6, text})
+			// A long name under the last column moves to the left to fit.
+			middle := min(plotLeft+x*(chartWidth-4-plotLeft)/float64(columns), chartWidth-float64(len(text))*capDigit/2)
+			labels = append(labels, label{round(middle), chartHeight - 6, text})
 		}
 	}
 

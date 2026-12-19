@@ -17,6 +17,11 @@ import (
 //go:embed page.html home.html countries.html section.html about.html
 var templates embed.FS
 
+// The names carry the version of each font because browsers keep them for good.
+//
+//go:embed fonts/*.woff2
+var fonts embed.FS
+
 // page is what the templates show.
 type page struct {
 	Title      string
@@ -140,6 +145,17 @@ func New(data *snapshot.Snapshot, version string) (http.Handler, error) {
 			return
 		}
 		send(w, http.StatusOK, body)
+	})
+	mux.HandleFunc("GET /fonts/{name}", func(w http.ResponseWriter, r *http.Request) {
+		body, err := fonts.ReadFile("fonts/" + r.PathValue("name"))
+		if err != nil {
+			send(w, http.StatusNotFound, missing)
+			return
+		}
+		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		w.Header().Set("Content-Type", "font/woff2")
+		w.Header().Set("Content-Length", strconv.Itoa(len(body)))
+		w.Write(body)
 	})
 	// cmd/deploy compares this body with the version it has just installed.
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {

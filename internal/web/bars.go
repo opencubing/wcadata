@@ -7,7 +7,7 @@ import (
 // Wide bar charts are drawn in these units. The names under the bars are turned
 // 45 degrees, so that twenty countries fit side by side.
 const (
-	barMinSlot    = 44  // room for a bar and the space around it
+	barMinSlot    = 48  // room for a bar and the space around it
 	barMinPlot    = 880 // fewer bars spread over this width
 	barMaxWidth   = 56
 	barPlotLeft   = 78 // the first name needs room at its left
@@ -15,7 +15,7 @@ const (
 	barPlotBottom = 280
 	barNameLength = 22  // characters
 	barNameHeight = 4.7 // of each character, once turned
-	barTipWidth   = 190 // at least
+	barTipWidth   = 210 // at least
 	barTipLetter  = 8   // width of a bold character, with room for wider scripts
 )
 
