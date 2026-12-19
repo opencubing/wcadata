@@ -95,6 +95,42 @@ func TestLevelChartOpenEnd(t *testing.T) {
 	}
 }
 
+func TestCountryPages(t *testing.T) {
+	s := pagesSnapshot()
+	pages, err := buildCountryPages(s, eventUses(s), competitionCounts(s))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(pages) != 2 || pages[0].Path != "/countries/aland" || pages[1].Path != "/countries/bland" {
+		t.Fatalf("%d pages", len(pages))
+	}
+	p := pages[0]
+	if want := "20 people have competed, 50.0% of the world. It is number 1 of all countries by people."; p.Intro != want {
+		t.Errorf("intro %q", p.Intro)
+	}
+	// Persons 0 and 2 are among the best 4 of the 40.
+	if got := fmt.Sprint(p.Charts[0].Rows); !strings.Contains(got, "[3x3x3 Cube 10.0% 2 20]") {
+		t.Errorf("best events %s", got)
+	}
+	if got := fmt.Sprint(p.Charts[1].Rows); got != "[[2020 20] [2021 0] [2022 20]]" {
+		t.Errorf("people by year %s", got)
+	}
+	if got := fmt.Sprint(p.Charts[2].Rows); !strings.HasPrefix(got, "[[P0 2] [P2 2]") {
+		t.Errorf("most competitions %s", got)
+	}
+}
+
+func TestCountryID(t *testing.T) {
+	for name, want := range map[string]string{
+		"Spain": "spain", "United States": "united-states", "Türkiye": "turkiye", "Côte d'Ivoire": "cote-divoire",
+		"Guinea-Bissau": "guinea-bissau", "Republic (North)": "republic-north", "中国": "",
+	} {
+		if got := countryID(name); got != want {
+			t.Errorf("countryID(%q) = %q, want %q", name, got, want)
+		}
+	}
+}
+
 func TestTabsAndIndex(t *testing.T) {
 	h, err := New(pagesSnapshot(), "v1")
 	if err != nil {

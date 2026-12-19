@@ -1,0 +1,189 @@
+package web
+
+import (
+	"cmp"
+	"fmt"
+	"slices"
+	"strings"
+
+	"github.com/bryanlundberg/wcadata/internal/snapshot"
+)
+
+const (
+	// minCountryPeople is how many people a country needs to have a page.
+	minCountryPeople = 10
+	// minEventPeople is how many of them an event needs to be compared.
+	minEventPeople = 20
+)
+
+// countryPage is the page of one country.
+type countryPage struct {
+	section
+	continent int
+}
+
+// buildCountryPages returns the pages of the countries, those with the most
+// people first. People belong to their current country.
+func buildCountryPages(data *snapshot.Snapshot, uses []eventUse, competitions []int) ([]*countryPage, error) {
+	first, years := chartYears(data)
+	if len(years) == 0 {
+		return nil, nil
+	}
+	people := make([]int, len(data.Countries))
+	byYear := make([][]int, len(data.Countries))
+	for c := range byYear {
+		byYear[c] = make([]int, len(years))
+	}
+	total := 0
+	for p, competed := range peopleByYear(data, 0, len(data.ResultPerson), first) {
+		if competitions[p] > 0 {
+			c := data.PersonCountry[p]
+			people[c]++
+			total++
+			addYears(byYear[c], competed)
+		}
+	}
+	order := make([]int, len(data.Countries))
+	for c := range order {
+		order[c] = c
+	}
+	slices.SortStableFunc(order, func(a, b int) int { return descending(people[a], people[b]) })
+	best, err := bestEvents(data, uses)
+	if err != nil {
+		return nil, err
+	}
+	regulars := regularsByCountry(data, competitions)
+
+	var pages []*countryPage
+	used := map[string]bool{"fastest": true} // addresses that are taken
+	for place, c := range order {
+		if people[c] < minCountryPeople {
+			break
+		}
+		country := data.Countries[c]
+		id := countryID(country.Name)
+		if id == "" || used[id] {
+			id = strings.ToLower(country.ISO2)
+		}
+		used[id] = true
+		color := slug(data.Continents[country.Continent].Name)
+		growth := yearBars("How many people compete each year?", "People of this country who competed, in any event."+unfinishedYear(data), color, years, byYear[c], "people")
+		regular := countChart("Who has competed the most?", "Competitions in which each person has taken part.", color, regulars[c])
+		regular.Head = []string{"Person", "Competitions"}
+		if best[c] != nil {
+			best[c].Color = color
+		}
+		pages = append(pages, &countryPage{continent: country.Continent, section: section{
+			Path: "/countries/" + id, Name: "Countries", Heading: country.Name,
+			Intro: fmt.Sprintf("%s people have competed, %s of the world. It is number %d of all countries by people.",
+				formatCount(people[c]), percent(100*float64(people[c])/float64(total), people[c]), place+1),
+			Charts: present(best[c], growth, regular),
+		}})
+	}
+	return pages, nil
+}
+
+// bestEvents compares the people of each country with the world in each event.
+// A share of the country's own people does not depend on its size.
+func bestEvents(data *snapshot.Snapshot, uses []eventUse) ([]*chart, error) {
+	bars := make([][]bar, len(data.Countries))
+	for i, e := range data.Events {
+		if uses[i].recent == 0 {
+			continue
+		}
+		kind, err := usualKind(data, i)
+		if err != nil {
+			return nil, err
+		}
+		ranking, err := data.Ranking(i, kind, 0)
+		if err != nil {
+			return nil, err
+		}
+		_, world := data.Page(ranking, kind, snapshot.Region{}, 0, 0)
+		all, top := make([]int, len(data.Countries)), make([]int, len(data.Countries))
+		position := 0
+		for j := range ranking.Result {
+			if !ranking.WorldBest(j) {
+				continue
+			}
+			c := ranking.Country(j)
+			all[c]++
+			if position++; 10*position <= world {
+				top[c]++
+			}
+		}
+		for c, n := range all {
+			if n < minEventPeople {
+				continue
+			}
+			share := 100 * float64(top[c]) / float64(n)
+			text := percent(share, top[c])
+			bars[c] = append(bars[c], bar{
+				Name: e.Name, Value: share, Text: text,
+				Tip: []string{text + " in the best 10%", formatCount(top[c]) + " of " + formatCount(n) + " people"},
+				Row: []string{formatCount(top[c]), formatCount(n)},
+			})
+		}
+	}
+	charts := make([]*chart, len(data.Countries))
+	for c, b := range bars {
+		if len(b) == 0 {
+			continue
+		}
+		sortBars(b)
+		charts[c] = percentChart("Which events are its best?",
+			"Share of its people in each event who are among the best 10% of the world. Over 10% is better than the world as a whole.", "", b)
+		charts[c].Head = []string{"Event", "Share", "In the best 10%", "People"}
+	}
+	return charts, nil
+}
+
+// regularsByCountry returns the people of each country with the most
+// competitions.
+func regularsByCountry(data *snapshot.Snapshot, competitions []int) [][]bar {
+	var order []int
+	for p, n := range competitions {
+		if n > 0 {
+			order = append(order, p)
+		}
+	}
+	slices.SortStableFunc(order, func(a, b int) int { return descending(competitions[a], competitions[b]) })
+	bars := make([][]bar, len(data.Countries))
+	for _, p := range order {
+		if c := data.PersonCountry[p]; len(bars[c]) < maxBars {
+			bars[c] = append(bars[c], countBar(data.PersonName.At(p), competitions[p], "competitions"))
+		}
+	}
+	return bars
+}
+
+// groupCountries lists the pages by continent, by name.
+func groupCountries(data *snapshot.Snapshot, pages []*countryPage) []group {
+	groups := make([]group, len(data.Continents))
+	for i, c := range data.Continents {
+		groups[i] = group{ID: slug(c.Name), Name: c.Name}
+	}
+	for _, p := range pages {
+		g := &groups[p.continent]
+		g.Links = append(g.Links, link{Path: p.Path, Text: p.Heading})
+	}
+	for _, g := range groups {
+		slices.SortFunc(g.Links, func(a, b link) int { return cmp.Compare(a.Text, b.Text) })
+	}
+	return slices.DeleteFunc(groups, func(g group) bool { return len(g.Links) == 0 })
+}
+
+// countryID turns the name of a country into a part of an address.
+func countryID(name string) string {
+	name = strings.NewReplacer("ô", "o", "ü", "u", "ã", "a", "é", "e", "í", "i", "ç", "c", "å", "a").Replace(strings.ToLower(name))
+	var id strings.Builder
+	for _, r := range name {
+		switch {
+		case r >= 'a' && r <= 'z':
+			id.WriteRune(r)
+		case (r == ' ' || r == '-') && id.Len() > 0 && !strings.HasSuffix(id.String(), "-"):
+			id.WriteByte('-')
+		}
+	}
+	return strings.TrimSuffix(id.String(), "-")
+}
