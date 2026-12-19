@@ -135,6 +135,8 @@ footer p { max-width: 65ch; padding-top: 1.25rem; border-top: 1px solid var(--li
 {{template "home" .}}
 {{- else if .Countries}}
 {{template "countries" .Countries}}
+{{- else if .Single}}
+{{template "section" .Single}}
 {{- else}}
 <div>
 <h1>Page not found</h1>
