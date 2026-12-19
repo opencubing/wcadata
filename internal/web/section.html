@@ -3,5 +3,7 @@
 <h1>{{.Heading}}</h1>
 <p>{{.Intro}}</p>
 </div>
-{{template "chart" .Chart}}
+{{- range .Charts}}
+{{template "chart" .}}
+{{- end}}
 {{end}}

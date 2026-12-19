@@ -41,6 +41,7 @@ type chart struct {
 
 	Head []string
 	Rows [][]string
+	More *link // a page with more of the same, or nil
 }
 
 type gridLine struct {

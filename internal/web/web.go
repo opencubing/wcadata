@@ -24,7 +24,7 @@ type page struct {
 	ExportDate string
 	Home       *home    // only on the front page
 	Countries  *fastest // only on its pages
-	Single     *section // only on pages with one chart
+	Charts     *section // only on the sections
 
 	Section string // text of the menu that is current
 	Menu    []link
@@ -42,20 +42,17 @@ func New(data *snapshot.Snapshot, version string) (http.Handler, error) {
 	if err != nil {
 		return nil, err
 	}
-	sections, err := buildSections(data)
+	var lead *fastest // the comparison of the most popular event
+	for _, p := range countries {
+		if lead == nil || p.event.ID == "333" && p.kind == snapshot.Average {
+			lead = p
+		}
+	}
+	sections, err := buildSections(data, lead)
 	if err != nil {
 		return nil, err
 	}
 	menu := []link{{Path: "/", Text: "Overview"}}
-	if len(countries) > 0 {
-		lead := countries[0] // the menu leads to the most popular event
-		for _, p := range countries {
-			if p.event.ID == "333" && p.kind == snapshot.Average {
-				lead = p
-			}
-		}
-		menu = append(menu, link{Path: lead.Path, Text: "Countries"})
-	}
 	var level *link
 	for _, s := range sections {
 		if l := (link{Path: s.Path, Text: s.Name}); s.Path == levelPath {
@@ -78,8 +75,8 @@ func New(data *snapshot.Snapshot, version string) (http.Handler, error) {
 	if level != nil {
 		h.Highlights = append(h.Highlights, highlight{level.Path, level.Text, "See how many people are as fast as you in the 3x3x3"})
 	}
-	if len(countries) > 0 {
-		h.Highlights = append(h.Highlights, highlight{menu[1].Path, "Fastest countries", "Compare the best people of each country, event by event"})
+	if lead != nil {
+		h.Highlights = append(h.Highlights, highlight{lead.Path, "Fastest countries", "Compare the best people of each country, event by event"})
 	}
 	pages := map[string][]byte{}
 	if pages["/"], err = render(page{Title: "Speedcubing charts and analysis", Canonical: "/", Section: "Overview", Home: h}); err != nil {
@@ -92,7 +89,7 @@ func New(data *snapshot.Snapshot, version string) (http.Handler, error) {
 		}
 	}
 	for _, s := range sections {
-		if pages[s.Path], err = render(page{Title: s.Chart.Title, Canonical: s.Path, Section: s.Name, Single: s}); err != nil {
+		if pages[s.Path], err = render(page{Title: s.Heading, Canonical: s.Path, Section: s.Name, Charts: s}); err != nil {
 			return nil, err
 		}
 	}
