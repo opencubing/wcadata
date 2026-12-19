@@ -12,13 +12,15 @@ import (
 // one is the 1982 world championship.
 const firstChartYear = 2003
 
-// home is what the front page shows. It only depends on the snapshot.
+// home is what the front page shows.
 type home struct {
-	Facts  []fact
-	Charts []*chart
+	Summary    string
+	Highlights []highlight
+	Charts     []*chart
 }
 
-type fact struct{ Value, Name string }
+// highlight is a page that the front page recommends.
+type highlight struct{ Path, Title, Text string }
 
 func buildHome(data *snapshot.Snapshot) (*home, error) {
 	held := make([]bool, len(data.CompetitionDate))
@@ -31,11 +33,8 @@ func buildHome(data *snapshot.Snapshot) (*home, error) {
 			competitions++
 		}
 	}
-	h := &home{Facts: []fact{
-		{formatCount(len(data.PersonID)), "Competitors"},
-		{formatCount(competitions), "Competitions"},
-		{formatCount(len(data.ResultPerson)), "Results"},
-	}}
+	h := &home{Summary: fmt.Sprintf("Charts and analysis of speedcubing, from %s official results of %s people in %s competitions.",
+		formatCount(len(data.ResultPerson)), formatCount(len(data.PersonID)), formatCount(competitions))}
 
 	cube := slices.IndexFunc(data.Events, func(e snapshot.Event) bool { return e.ID == "333" })
 	if cube < 0 || data.LastYear < firstChartYear {

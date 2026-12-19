@@ -2,13 +2,15 @@
 <div class="hero">
 <div>
 <h1>How fast is the world solving?</h1>
-<p>Charts and analysis of speedcubing, from every official World Cube Association result.</p>
+<p>{{.Home.Summary}}</p>
 </div>
-<dl>
-{{- range .Home.Facts}}
-<div><dt>{{.Name}}</dt><dd>{{.Value}}</dd></div>
+{{- with .Home.Highlights}}
+<ul class="highlights">
+{{- range .}}
+<li><a href="{{.Path}}"><span class="new">New</span><strong>{{.Title}}</strong><span>{{.Text}}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></a></li>
 {{- end}}
-</dl>
+</ul>
+{{- end}}
 </div>
 <div class="cards">
 {{- range .Home.Charts}}
