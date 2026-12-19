@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="version" content="{{.Version}}">
+<title>{{.Title}} | wcadata</title>
+{{- with .Canonical}}
+<link rel="canonical" href="{{.}}">
+{{- end}}
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 3'%3E%3Crect width='3' height='3' rx='.4' fill='%230b3fa8'/%3E%3Crect x='.6' y='.6' width='1.8' height='1.8' rx='.2' fill='%23ffd500'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light dark;
+  --blue: #0b3fa8;
+  --sticker: #2a58b8;
+  --yellow: #ffd500;
+  --ground: light-dark(#fff, #0c1733);
+  --text: light-dark(#000, #fff);
+  --dim: light-dark(#4a5672, #b4c0dc);
+  --line: light-dark(#d5ddef, #2a3a66);
+  --link: light-dark(#0b3fa8, #a9c3ff);
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--ground); color: var(--text); font: 1rem/1.4 system-ui, sans-serif }
+a { color: var(--link); text-underline-offset: .15em }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; box-shadow: 0 0 0 2px #000 }
+header, main, footer { padding: 1rem max(1rem, (100% - 60rem) / 2) }
+
+header { background: var(--blue) }
+.home { display: inline-block; margin-bottom: .75rem; color: #fff; font-size: 1.25rem; font-weight: 700; text-decoration: none }
+.events { display: flex; flex-wrap: wrap; gap: 4px }
+.events a { display: grid; place-items: center; min-width: 3.25rem; height: 2.75rem; padding: 0 .5rem; border-radius: 4px; background: var(--sticker); color: #fff; font-weight: 600; text-decoration: none }
+.events a:hover { background: #17336f }
+.events [aria-current] { background: var(--yellow); color: #000 }
+
+h1 { margin: 1rem 0 0; font-size: clamp(1.9rem, 1.3rem + 2.6vw, 3rem); line-height: 1.1; letter-spacing: -.02em }
+h1 + p { margin: .4rem 0 1.5rem; color: var(--dim) }
+
+.controls, form, .kinds, .pages { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem }
+.controls { justify-content: space-between; margin-bottom: 1rem }
+.kinds { gap: 0 }
+.kinds a, select, button { height: 2.75rem; padding: 0 .9rem; border: 1px solid var(--dim); border-radius: 4px; font: inherit }
+.kinds a { display: grid; place-items: center; text-decoration: none }
+.kinds a + a { margin-left: -1px; border-radius: 0 4px 4px 0 }
+.kinds a:first-child:not(:last-child) { border-radius: 4px 0 0 4px }
+.kinds [aria-current] { border-color: var(--blue); background: var(--blue); color: #fff }
+label { display: grid; gap: .2rem; color: var(--dim); font-size: .875rem }
+select { width: 13rem; max-width: 100%; background: var(--ground); color: var(--text); font-size: 1rem }
+label + label select { width: 7.5rem }
+button { border-color: var(--yellow); background: var(--yellow); color: #000; font-weight: 600; cursor: pointer }
+
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums }
+th, td { padding: .55rem .5rem; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; overflow-wrap: break-word }
+thead th { position: sticky; top: 0; background: var(--ground); color: var(--dim); font-size: .875rem; font-weight: 400 }
+tbody th { font-weight: 400 }
+small { display: block; color: var(--dim); font-size: .875rem }
+.rank { width: 1%; color: var(--dim); text-align: end }
+.value { width: 1%; padding-inline-end: 1.5rem; font-weight: 700; text-align: end; white-space: nowrap }
+thead .value, .value small { font-weight: 400 }
+.competition { width: 38% }
+.pages { justify-content: space-between; padding: 1rem .5rem }
+.pages span { color: var(--dim) }
+footer { color: var(--dim); font-size: .875rem }
+footer p { max-width: 65ch }
+
+@media (width < 40rem) {
+  .competition { width: 36%; font-size: .875rem }
+  th, td { padding-inline: .3rem }
+  .value { padding-inline-end: .6rem }
+  select { width: 10rem }
+}
+</style>
+<script type="speculationrules">{"prefetch": [{"where": {"href_matches": "/rankings/*"}, "eagerness": "moderate"}]}</script>
+</head>
+<body>
+<header>
+<a class="home" href="/">wcadata</a>
+<nav class="events" aria-label="Events">
+{{- range .Events}}
+<a href="{{.Path}}" title="{{.Title}}"{{if .Current}} aria-current="page"{{end}}>{{.Text}}</a>
+{{- end}}
+</nav>
+</header>
+<main>
+{{- if .Canonical}}
+<h1>{{.Event}}</h1>
+<p>{{.Summary}}</p>
+<div class="controls">
+{{- if .Kinds}}
+<nav class="kinds" aria-label="Result type">
+{{- range .Kinds}}
+<a href="{{.Path}}"{{if .Current}} aria-current="page"{{end}}>{{.Text}}</a>
+{{- end}}
+</nav>
+{{- end}}
+<form action="{{.Action}}">
+<label>Region
+<select name="region">
+<option value="">World</option>
+{{- $region := .Region}}
+<optgroup label="Continents">
+{{- range .Regions}}{{if .Continent}}
+<option value="{{.Slug}}"{{if eq .Slug $region}} selected{{end}}>{{.Name}}</option>
+{{- end}}{{end}}
+</optgroup>
+<optgroup label="Countries">
+{{- range .Regions}}{{if not .Continent}}
+<option value="{{.Slug}}"{{if eq .Slug $region}} selected{{end}}>{{.Name}}</option>
+{{- end}}{{end}}
+</optgroup>
+</select></label>
+<label>Year
+<select name="year">
+<option value="">All time</option>
+{{- $year := .Year}}
+{{- range .Years}}
+<option{{if eq . $year}} selected{{end}}>{{.}}</option>
+{{- end}}
+</select></label>
+<button>Show ranking</button>
+</form>
+</div>
+{{- if .Rows}}
+<table>
+<thead><tr><th class="rank" scope="col">Rank</th><th scope="col">Person</th><th class="value" scope="col">Result</th><th class="competition" scope="col">Competition</th></tr></thead>
+<tbody>
+{{- range .Rows}}
+<tr><td class="rank">{{.Rank}}</td><th scope="row"><a href="https://www.worldcubeassociation.org/persons/{{.WCAID}}">{{.Person}}</a><small>{{.Country}}</small></th><td class="value">{{.Value}}{{with .Detail}}<small>{{.}}</small>{{end}}</td><td class="competition"><a href="https://www.worldcubeassociation.org/competitions/{{.ID}}">{{.Competition}}</a><small>{{.Date}}</small></td></tr>
+{{- end}}
+</tbody>
+</table>
+<nav class="pages" aria-label="Pages">
+{{- if .Previous}}
+<a href="{{.Previous}}" rel="prev">Previous page</a>
+{{- end}}
+<span>{{.Range}}</span>
+{{- if .Next}}
+<a href="{{.Next}}" rel="next">Next page</a>
+{{- end}}
+</nav>
+{{- else}}
+<p>Nobody has a result here yet. Choose another region or year.</p>
+{{- end}}
+{{- else}}
+<h1>Page not found</h1>
+<p>This address does not match any ranking. Choose an event above to start again.</p>
+{{- end}}
+</main>
+<footer>
+<p>This information is based on competition results owned and maintained by the World Cube Association, published at <a href="https://worldcubeassociation.org/results">https://worldcubeassociation.org/results</a> as of {{.ExportDate}}.</p>
+</footer>
+</body>
+</html>
