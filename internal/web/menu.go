@@ -18,5 +18,5 @@ func buildMenu(sections []*section) (menu []link, level *link) {
 			menu = append(menu, l)
 		}
 	}
-	return menu, level
+	return append(menu, link{Path: aboutPath, Text: "About"}), level
 }
