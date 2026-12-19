@@ -41,7 +41,7 @@
 </ul>
 {{- end}}
 <div class="plot"{{if .Wide}} role="region" aria-label="{{.Title}} chart" tabindex="0"{{end}}>
-<svg viewBox="0 0 {{.Width}} {{.Height}}" role="img" aria-label="{{.Title}}. The table below has the same data.">
+<svg viewBox="0 0 {{.Width}} {{.Height}}" role="{{if .Linked}}group{{else}}img{{end}}" aria-label="{{.Title}}. The table below has the same data.">
 {{- $c := .}}
 {{- range .Grid}}
 <path class="grid" d="M{{$c.Left}} {{.Y}}H{{$c.Right}}"/><text class="axis end" x="{{$c.AxisX}}" y="{{.TextY}}">{{.Text}}</text>
@@ -50,7 +50,7 @@
 <text class="axis middle" x="{{.X}}" y="{{.Y}}">{{.Text}}</text>
 {{- end}}
 {{- range .Columns}}
-<path class="column{{with .Color}} {{.}}{{end}}" d="{{.Path}}"/>
+<path class="column{{with .Color}} {{.}}{{end}}{{if .Faint}} faint{{end}}" d="{{.Path}}"/>
 {{- end}}
 {{- range .Values}}
 <text class="middle value" x="{{.X}}" y="{{.Y}}">{{.Text}}</text>
@@ -66,15 +66,19 @@
 <circle class="dot{{$i}}" cx="{{.X}}" cy="{{.Y}}" r="4"/>
 <text x="{{.LabelX}}" y="{{.LabelY}}" dy="4">{{.Value}} <tspan class="axis">{{.Name}}</tspan></text>
 {{- end}}
-{{- range .Bands}}
-<g class="band"><rect class="hit" x="{{.X}}" y="{{$c.Top}}" width="{{.Width}}" height="{{$c.PlotHeight}}"/>
+{{- range $band := .Bands}}
+{{if .Path}}<a href="{{.Path}}" aria-label="{{.Text}}">{{end -}}
+<g class="band{{with .Color}} {{.}}{{end}}">
+{{- with .Icon}}<use class="icon" href="/icons-3.svg#{{.}}" x="{{$band.IconX}}" y="{{$c.IconY}}" width="24" height="24"/>{{end -}}
+<rect class="hit" x="{{.X}}" y="{{$c.Top}}" width="{{.Width}}" height="{{$c.PlotHeight}}"/>
 <g class="tip">
 {{- if .Points}}<path class="cross" d="M{{.Middle}} {{$c.Top}}V{{$c.Bottom}}"/>{{end}}
 {{- $middle := .Middle}}
 {{- range .Points}}<circle class="dot{{.Line}}" cx="{{$middle}}" cy="{{.Y}}" r="4"/>{{end -}}
-<rect class="box" x="{{.TipX}}" y="{{$c.Top}}" width="{{$c.TipWidth}}" height="{{.TipHeight}}" rx="6"/>
+<rect class="box" x="{{.TipX}}" y="{{.TipY}}" width="{{$c.TipWidth}}" height="{{.TipHeight}}" rx="6"/>
+{{- with .Icon}}<use class="icon" href="/icons-3.svg#{{.}}" x="{{$band.TipX}}" y="{{$band.TipY}}" width="14" height="14" transform="translate(12 11)"/>{{end}}
 {{- range .Tip}}<text x="{{.X}}" y="{{.Y}}">{{.Text}}</text>{{end -}}
-</g></g>
+</g></g>{{if .Path}}</a>{{end}}
 {{- end}}
 </svg>
 </div>

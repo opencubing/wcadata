@@ -91,12 +91,12 @@ main > * { min-width: 0 }
 .blue { --color: #257de0 }
 .orange { --color: #f47230 }
 .green { --color: #00b894 }
-.asia { --color: #257de0 }
-.europe { --color: #f47230 }
-.north-america { --color: #00b894 }
-.oceania { --color: #b0267a }
-.south-america { --color: #6b7a00 }
-.africa { --color: #c8b400 }
+.asia { --color: #e0a400 }
+.europe { --color: #257de0 }
+.north-america { --color: #d6263f }
+.oceania { --color: #12946b }
+.south-america { --color: #f080a8 }
+.africa { --color: #222 }
 .wide { max-width: none }
 .wide h2::before { display: none }
 .wide p { min-height: 0 }
@@ -107,23 +107,30 @@ main > * { min-width: 0 }
 .legend li { display: flex; gap: .45rem; align-items: center }
 .legend li::before { content: ""; width: .75rem; height: .75rem; border-radius: 2px; background: var(--color) }
 svg { display: block; width: 100%; font-size: 12px; font-variant-numeric: tabular-nums }
-.grid { stroke: #e8e8e8 }
+.grid { stroke: #d4d4d4; stroke-dasharray: 2 4 }
 .axis { fill: var(--dim); font-size: 11px }
 .end { text-anchor: end }
 .middle { text-anchor: middle }
 .column { fill: var(--color) }
+.faint { opacity: .45 }
+.icon { filter: drop-shadow(0 0 .6px #0009) }
+h1 .icon { display: inline-block; font-size: inherit; width: .72em; height: .72em; margin-right: .3em }
 .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
 .line0 { stroke: #0f4a96 } .line1 { stroke: #2370cd } .line2 { stroke: #84b9f3 }
 circle { stroke: #fff; stroke-width: 2 }
 .dot0 { fill: #0f4a96 } .dot1 { fill: #2370cd } .dot2 { fill: #84b9f3 }
 .hit { fill: transparent }
 .tip { visibility: hidden; pointer-events: none }
-.band:hover .tip { visibility: visible }
-.orange .band:hover .hit, .green .band:hover .hit, .wide .band:hover .hit { fill: #0000000d }
+.band:hover .tip, :focus-visible > .band .tip { visibility: visible }
+.band:hover .hit, :focus-visible > .band .hit { fill: #00000014 }
+.plot a:focus-visible { outline: none }
+:focus-visible > .band .hit { stroke: #257de0; stroke-width: 2 }
 .cross { stroke: #999 }
-.box { fill: #000 }
-.tip text { fill: #fff }
-.tip text:first-of-type { font-weight: 700 }
+.box { fill: #fff; stroke: var(--color) }
+.tip text:first-of-type { font-weight: 600 }
+.wide .tip text { fill: var(--dim) }
+.wide .tip text:first-of-type, .wide .tip text:nth-of-type(2) { fill: var(--text) }
+.wide .tip text:nth-of-type(2) { font-size: 20px }
 .card details { margin-top: auto; padding-top: .75rem; font-size: .9rem }
 .tabs { display: flex; justify-self: start; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: .3rem; border-radius: 2rem; background: var(--fill) }
 .tabs a { flex: none; padding: .55rem 1.25rem; border-radius: 2rem; color: #4d4d4d; text-decoration: none }

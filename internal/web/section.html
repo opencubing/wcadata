@@ -1,6 +1,6 @@
 {{define "section"}}
 <div class="intro">
-<h1>{{.Heading}}</h1>
+<h1>{{with .Icon}}<svg class="icon" aria-hidden="true"><use href="/icons-3.svg#{{.}}"/></svg>{{end}}{{.Heading}}</h1>
 <p>{{.Intro}}</p>
 </div>
 {{- with .Pills}}

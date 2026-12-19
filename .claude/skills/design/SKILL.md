@@ -20,7 +20,8 @@ Calm and editorial: white page, black text, thin serif titles, and color only in
 
 - Color identifies a topic or a series. Controls, links and the menu stay black and gray. The footer is the one exception: a block in the yellow of the cube, with everything on it in a dark shade of the same yellow, never black.
 - Cards have one color per topic: blue for speed, orange for level, green for growth. In the sections, orange is for events and levels, green for people and blue for trends.
-- Countries take the color of their continent, with a legend.
+- Countries, and people from several countries, take the color of their continent, with a legend. They are the usual ones of the Olympic rings: Europe blue, Asia yellow, Africa black, Oceania green, America red, with pink for the south so that both can be told apart. Check any change with a color blindness simulation.
+- A paler bar is one to read with care: a year that is not over, or a value under the reference of the chart. The note says which.
 - Lines of one chart are steps of the same hue, darkest for the fastest.
 - Use the existing variables and classes before adding a color.
 
@@ -60,6 +61,8 @@ Every page shows `internal/web/share-1.png`, of 1200 by 630 px, when someone sha
 - Bars start at zero. One vertical axis per chart.
 - Bars are in order of value, highest first, unless the horizontal axis has its own order, such as years. A chart of speed puts the fastest first.
 - Wide charts write the value over each bar. Small ones write only the highest.
+- A bar of a country or a person has its flag under it, and a bar of an event its icon. The event icons are our own drawings, in the colors of the logo: never take them from an icon package. They are in `internal/web/icons`, one file for all pages with a new name after each change.
+- The bar under the pointer gets a gray band and a white tooltip: name, value in large, and the rest in gray. A bar leads to the page of its country or event, and that of a person to their WCA profile.
 - Every bar or point has a tooltip. Nothing is only in the tooltip: the table has it too.
 - Long names are cut under the bar and complete in the tooltip and the table.
 - A thin grid in gray, at most five steps, with round numbers.

@@ -49,7 +49,9 @@ func growingEvents(data *snapshot.Snapshot, uses []eventUse) *chart {
 	for i, u := range uses {
 		if u.base > 0 && u.recent > u.base {
 			growth := 100 * float64(u.recent-u.base) / float64(u.base)
-			bars = append(bars, growthBar(data.Events[i].Name, growth, u.base, fmt.Sprintf("in %d", baseYear), u.recent, "in the last 12 months"))
+			b := growthBar(data.Events[i].Name, growth, u.base, fmt.Sprintf("in %d", baseYear), u.recent, "in the last 12 months")
+			b.Icon = data.Events[i].ID
+			bars = append(bars, b)
 		}
 	}
 	if len(bars) == 0 {
@@ -71,8 +73,8 @@ func failedRounds(data *snapshot.Snapshot, uses []eventUse) *chart {
 		share := 100 * float64(u.failed) / float64(u.rounds)
 		text := percent(share, u.failed)
 		bars = append(bars, bar{
-			Name: data.Events[i].Name, Value: share, Text: text,
-			Tip: []string{text + " of results", formatCount(u.failed) + " failed", formatCount(u.rounds) + " in total"},
+			Name: data.Events[i].Name, Value: share, Text: text, Icon: data.Events[i].ID,
+			Tip: []string{"of results", formatCount(u.failed) + " failed", formatCount(u.rounds) + " in total"},
 			Row: []string{formatCount(u.failed), formatCount(u.rounds)},
 		})
 	}

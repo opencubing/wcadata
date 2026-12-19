@@ -228,11 +228,12 @@ func growthChart(data *snapshot.Snapshot, event int) *chart {
 	for _, competed := range peopleByYear(data, from, to, first) {
 		addYears(counts, competed)
 	}
-	return growthColumns("People who competed in "+data.Events[event].Name+" each year."+unfinishedYear(data), first, counts)
+	return growthColumns(data, "People who competed in "+data.Events[event].Name+" each year.", first, counts)
 }
 
-func growthColumns(note string, first int, counts []int) *chart {
-	c := columnChart("Growth", note, "green", yearNames(first, len(counts)), counts, "People")
+func growthColumns(data *snapshot.Snapshot, note string, first int, counts []int) *chart {
+	c := columnChart("Growth", note+unfinishedYear(data), "green", yearNames(first, len(counts)), counts, "People")
+	c.Columns[len(c.Columns)-1].Faint = unfinishedYear(data) != ""
 	c.Head[0] = "Year"
 	labelYears(c, first)
 	return c
@@ -250,12 +251,13 @@ func labelYears(c *chart, first int) {
 	}
 }
 
-func yearBars(title, note, color string, years []string, counts []int, things string) *chart {
+func yearBars(data *snapshot.Snapshot, title, note, color string, years []string, counts []int, things string) *chart {
 	var bars []bar
 	for i, n := range counts {
 		bars = append(bars, countBar(years[i], n, things))
 	}
-	c := countChart(title, note, color, bars)
+	bars[len(bars)-1].Faint = unfinishedYear(data) != ""
+	c := countChart(title, note+unfinishedYear(data), color, bars)
 	c.Head = []string{"Year", "People"}
 	return c
 }

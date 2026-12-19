@@ -26,6 +26,11 @@ var fonts embed.FS
 //go:embed share-1.png
 var shareImage []byte
 
+// Browsers keep the icons for good: a changed file needs a new name.
+//
+//go:embed icons/icons-3.svg
+var icons []byte
+
 type page struct {
 	Title      string
 	Version    string
@@ -122,8 +127,16 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 	for _, p := range countryPages {
 		all = append(all, page{Title: p.Heading + " speedcubing statistics", Canonical: p.Path, Section: p.Name, Charts: &p.section})
 	}
+	paths := map[string]string{}
+	for _, p := range eventPages {
+		paths[p.Icon] = p.Path
+	}
+	for _, p := range countryPages {
+		paths[p.Icon] = p.Path
+	}
 	pages := make(map[string][]byte, len(all))
 	for _, p := range all {
+		p.linkBars(paths)
 		if pages[cmp.Or(p.path, p.Canonical)], err = render(p); err != nil {
 			return nil, err
 		}
@@ -161,6 +174,9 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 	mux.HandleFunc("GET /share-1.png", func(w http.ResponseWriter, r *http.Request) {
 		sendFile(w, "image/png", shareImage)
 	})
+	mux.HandleFunc("GET /icons-3.svg", func(w http.ResponseWriter, r *http.Request) {
+		sendFile(w, "image/svg+xml", icons)
+	})
 	// cmd/deploy compares this body with the version it has just installed.
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
@@ -168,6 +184,23 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 		w.Write([]byte(version))
 	})
 	return mux, nil
+}
+
+func (p page) linkBars(paths map[string]string) {
+	var charts []*chart
+	if p.Countries != nil {
+		charts = append(charts, p.Countries.Chart)
+	}
+	if p.Charts != nil {
+		charts = append(charts, p.Charts.Charts...)
+	}
+	for _, c := range charts {
+		for i := range c.Bands {
+			if b := &c.Bands[i]; b.Path == "" && b.Icon != "" {
+				b.Path = paths[b.Icon]
+			}
+		}
+	}
 }
 
 func send(w http.ResponseWriter, status int, body []byte) {

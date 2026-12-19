@@ -3,6 +3,7 @@ package web
 import (
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -33,12 +34,12 @@ func topCountries(data *snapshot.Snapshot, event int) (*chart, error) {
 	var countries []int
 	for _, c := range largest(people) {
 		countries = append(countries, c)
-		bars = append(bars, countBar(data.Countries[c].Name, people[c], "people"))
+		bars = append(bars, inCountry(data, c, countBar(data.Countries[c].Name, people[c], "people")))
 	}
 	c := countChart("Who fills the world top 100?",
 		fmt.Sprintf("People of each country among the %d best %s %ss.", topPeople, data.Events[event].Name, kindName(kind)), "", bars)
 	c.Head = []string{"Country", "People"}
-	c.colorByContinent(data, countries)
+	c.Legend = continentLegend(data, countries)
 	return c, nil
 }
 
@@ -73,25 +74,31 @@ func growingCountries(data *snapshot.Snapshot) *chart {
 	countries = countries[:min(len(countries), maxBars)]
 	var bars []bar
 	for _, c := range countries {
-		bars = append(bars, growthBar(data.Countries[c].Name, growth[c], earlier[c], "started the year before", recent[c], "in the last 12 months"))
+		bars = append(bars, inCountry(data, c, growthBar(data.Countries[c].Name, growth[c], earlier[c], "started the year before", recent[c], "in the last 12 months")))
 	}
 	c := percentChart("Where is cubing growing fastest?",
 		fmt.Sprintf("How many more people started in the last 12 months than in the 12 before. Only countries that grew, from at least %d people.", minNewcomers), "", bars)
 	c.Head = []string{"Country", "Growth", "Year before", "Last 12 months"}
-	c.colorByContinent(data, countries)
+	c.Legend = continentLegend(data, countries)
 	return c
 }
 
-func (c *chart) colorByContinent(data *snapshot.Snapshot, countries []int) {
+func inCountry(data *snapshot.Snapshot, country int, b bar) bar {
+	c := data.Countries[country]
+	b.Icon, b.Color = strings.ToLower(c.ISO2), slug(data.Continents[c.Continent].Name)
+	return b
+}
+
+func continentLegend(data *snapshot.Snapshot, countries []int) []legend {
 	used := make([]bool, len(data.Continents))
-	for i, country := range countries {
-		continent := data.Countries[country].Continent
-		c.Columns[i].Color = slug(data.Continents[continent].Name)
-		used[continent] = true
+	for _, c := range countries {
+		used[data.Countries[c].Continent] = true
 	}
+	var all []legend
 	for i, continent := range data.Continents {
 		if used[i] {
-			c.Legend = append(c.Legend, legend{slug(continent.Name), continent.Name})
+			all = append(all, legend{slug(continent.Name), continent.Name})
 		}
 	}
+	return all
 }

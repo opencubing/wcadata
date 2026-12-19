@@ -72,7 +72,7 @@ func buildCountryPages(data *snapshot.Snapshot, uses []eventUse, competitions []
 		color := slug(data.Continents[country.Continent].Name)
 		var growth, newcomers, staying *chart
 		if from := slices.IndexFunc(byYear[c], func(n int) bool { return n > 0 }); from >= 0 {
-			growth = growthColumns("People of this country who competed each year, in any event."+unfinishedYear(data), first+from, byYear[c][from:])
+			growth = growthColumns(data, "People of this country who competed each year, in any event.", first+from, byYear[c][from:])
 			newcomers = newcomerBars(data, "People of this country who competed for the first time in each year.", color, first+from, starts[c][from:])
 		}
 		if stayed[c].people >= minSample {
@@ -84,7 +84,7 @@ func buildCountryPages(data *snapshot.Snapshot, uses []eventUse, competitions []
 			best[c].Color = color
 		}
 		pages = append(pages, &countryPage{continent: country.Continent, section: section{
-			Path: "/countries/" + id, Name: "Countries", Heading: country.Name,
+			Path: "/countries/" + id, Name: "Countries", Heading: country.Name, Icon: strings.ToLower(country.ISO2),
 			Intro: fmt.Sprintf("%s people have competed, %s of the world. It is number %d of all countries by people.",
 				formatCount(people[c]), percent(100*float64(people[c])/float64(total), people[c]), place+1),
 			Cards:  present(speeds[c], levels[c], growth),
@@ -171,8 +171,8 @@ func bestEvents(data *snapshot.Snapshot, uses []eventUse) ([]*chart, error) {
 			share := 100 * float64(top[c]) / float64(n)
 			text := percent(share, top[c])
 			bars[c] = append(bars[c], bar{
-				Name: e.Name, Value: share, Text: text,
-				Tip: []string{text + " in the best 10%", formatCount(top[c]) + " of " + formatCount(n) + " people"},
+				Name: e.Name, Value: share, Text: text, Icon: e.ID, Faint: round(share) < 10,
+				Tip: []string{"in the best 10% of the world", formatCount(top[c]) + " of " + formatCount(n) + " people"},
 				Row: []string{formatCount(top[c]), formatCount(n)},
 			})
 		}
@@ -184,7 +184,7 @@ func bestEvents(data *snapshot.Snapshot, uses []eventUse) ([]*chart, error) {
 		}
 		sortBars(b)
 		charts[c] = percentChart("Which events are its best?",
-			"Share of its people in each event who are among the best 10% of the world. Over 10% is better than the world as a whole.", "", b)
+			"Share of its people in each event who are among the best 10% of the world. Paler bars are under 10%, worse than the world as a whole.", "", b)
 		charts[c].Head = []string{"Event", "Share", "In the best 10%", "People"}
 	}
 	return charts, nil
@@ -201,7 +201,9 @@ func regularsByCountry(data *snapshot.Snapshot, competitions []int) [][]bar {
 	bars := make([][]bar, len(data.Countries))
 	for _, p := range order {
 		if c := data.PersonCountry[p]; len(bars[c]) < maxBars {
-			bars[c] = append(bars[c], countBar(data.PersonName.At(p), competitions[p], "competitions"))
+			b := countBar(data.PersonName.At(p), competitions[p], "competitions")
+			b.Path = profile(data, p)
+			bars[c] = append(bars[c], b)
 		}
 	}
 	return bars

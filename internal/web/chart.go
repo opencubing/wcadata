@@ -54,6 +54,7 @@ type gridLine struct {
 type column struct {
 	Path  string
 	Color string
+	Faint bool
 }
 
 type legend struct{ Color, Name string }
@@ -72,9 +73,15 @@ type line struct {
 
 type band struct {
 	X, Width, Middle float64
-	TipX, TipHeight  float64
+	TipX, TipY       float64
+	TipHeight        float64
 	Tip              []label
 	Points           []point
+
+	Icon        string
+	IconX       float64
+	Color, Path string
+	Text        string
 }
 
 type point struct {
@@ -103,6 +110,12 @@ func newChart(title, note, color string, right, highest, step float64, bands int
 
 func (c *chart) AxisX() float64 { return c.Left - 6 }
 
+func (c *chart) IconY() float64 { return c.Bottom + 8 }
+
+func (c *chart) Linked() bool {
+	return slices.ContainsFunc(c.Bands, func(b band) bool { return b.Path != "" })
+}
+
 func (c *chart) PlotHeight() float64 { return c.Bottom - c.Top }
 
 func (c *chart) y(value, top float64) float64 {
@@ -130,7 +143,7 @@ func (c *chart) setTip(i int, texts ...string) {
 	if b.Middle > float64(c.Width)/2 {
 		b.TipX = b.Middle - 8 - float64(c.TipWidth)
 	}
-	b.TipX = round(b.TipX)
+	b.TipX, b.TipY = round(b.TipX), c.Top
 	b.TipHeight = float64(len(texts)*tooltipLine + 10)
 	for j, text := range texts {
 		b.Tip = append(b.Tip, label{b.TipX + 9, c.Top + float64((j+1)*tooltipLine), text})
