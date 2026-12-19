@@ -23,13 +23,18 @@ const (
 type chart struct {
 	Title, Note string
 	Color       string // class that sets the color
+	Wide        bool   // scrolls sideways on small screens
 
 	Width, Height int
+	TipWidth      int
 	Left, Right   float64 // edges of the plot
 	Top, Bottom   float64
 	Grid          []gridLine
 	Labels        []label // of the horizontal axis
-	Columns       []string
+	Columns       []column
+	Values        []label // on each column
+	Names         []label // under each column, turned
+	Legend        []legend
 	Lines         []line
 	Cap           *label // value of the tallest column
 	Bands         []band
@@ -42,6 +47,13 @@ type gridLine struct {
 	Y, TextY float64
 	Text     string
 }
+
+type column struct {
+	Path  string
+	Color string // empty for the color of the chart
+}
+
+type legend struct{ Color, Name string }
 
 type label struct {
 	X, Y float64
@@ -71,7 +83,7 @@ type point struct {
 func newChart(title, note, color string, right, highest float64, bands int, axis func(float64) string) *chart {
 	c := &chart{
 		Title: title, Note: note, Color: color,
-		Width: chartWidth, Height: chartHeight,
+		Width: chartWidth, Height: chartHeight, TipWidth: tooltipWidth,
 		Left: plotLeft, Right: right, Top: plotTop, Bottom: plotBottom,
 	}
 	step := axisStep(highest)
@@ -87,6 +99,12 @@ func newChart(title, note, color string, right, highest float64, bands int, axis
 	}
 	return c
 }
+
+// AxisX returns where the text of the vertical axis ends.
+func (c *chart) AxisX() float64 { return c.Left - 6 }
+
+// PlotHeight returns the height of the plot.
+func (c *chart) PlotHeight() float64 { return c.Bottom - c.Top }
 
 // y returns the height at which a value is drawn.
 func (c *chart) y(value, top float64) float64 {
@@ -112,8 +130,8 @@ func (c *chart) setTip(i int, texts ...string) {
 	b := &c.Bands[i]
 	// Beside the band, on the side with more room.
 	b.TipX = b.Middle + 8
-	if b.Middle > chartWidth/2 {
-		b.TipX = b.Middle - 8 - tooltipWidth
+	if b.Middle > float64(c.Width)/2 {
+		b.TipX = b.Middle - 8 - float64(c.TipWidth)
 	}
 	b.TipX = round(b.TipX)
 	b.TipHeight = float64(len(texts)*tooltipLine + 10)
@@ -134,7 +152,7 @@ func columnChart(title, note, color string, names []string, values []int, unit s
 	top := math.Ceil(float64(values[highest])/axisStep(float64(values[highest]))) * axisStep(float64(values[highest]))
 	for i, v := range values {
 		b := c.Bands[i]
-		c.Columns = append(c.Columns, columnPath(b.Middle, min(b.Width-2, 24), c.y(float64(v), top), c.Bottom))
+		c.Columns = append(c.Columns, column{Path: columnPath(b.Middle, min(b.Width-2, 24), c.y(float64(v), top), c.Bottom)})
 		c.setTip(i, formatCount(v), names[i])
 		c.Rows = append(c.Rows, []string{names[i], formatCount(v)})
 	}

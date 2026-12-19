@@ -97,9 +97,74 @@ func TestPages(t *testing.T) {
 	}
 }
 
+// countriesSnapshot has a 3x3x3 single of one second more per person, from 10
+// seconds in Aland and 12 in Bland, and too few people in Cland. Aland also has
+// averages of one to two minutes. Nobody in Dland finished.
+func countriesSnapshot() *snapshot.Snapshot {
+	s := testSnapshot()
+	s = &snapshot.Snapshot{CompetitionDate: s.CompetitionDate, CompetitionID: s.CompetitionID, CompetitionName: s.CompetitionName}
+	s.ExportDate = time.Date(2022, 3, 4, 5, 6, 7, 0, time.UTC)
+	s.Events = []snapshot.Event{{ID: "333", Name: "3x3x3 Cube", Format: "time"}, {ID: "333fm", Name: "Moves", Format: "number"}}
+	s.Continents = []snapshot.Continent{{Name: "Asia"}, {Name: "North America"}}
+	s.Countries = []snapshot.Country{{Name: "Aland"}, {Name: "Bland", Continent: 1}, {Name: "Cland"}, {Name: "Dland"}}
+	var events []uint8
+	for event := range 2 {
+		for country, people := range []int{12, 10, 9, 10} {
+			for i := range people {
+				person := len(s.PersonID)
+				s.PersonID = append(s.PersonID, snapshot.PersonID([]byte(fmt.Sprintf("2020TEST%02d", person%100))))
+				s.PersonName.Append("Someone")
+				s.PersonCountry = append(s.PersonCountry, uint16(country))
+				single, average := 1000+200*country+100*i, 6000+3000*country+100*i
+				if event == 1 {
+					single, average = 20+i, 0
+				}
+				if country == 3 {
+					single, average = -1, -1
+				}
+				s.ResultPerson = append(s.ResultPerson, uint32(person))
+				s.ResultCountry = append(s.ResultCountry, uint16(country))
+				s.ResultCompetition = append(s.ResultCompetition, 0)
+				s.ResultSingle = append(s.ResultSingle, int32(single))
+				s.ResultAverage = append(s.ResultAverage, int32(average))
+				events = append(events, uint8(event))
+			}
+		}
+	}
+	s.BuildRankings(events)
+	return s
+}
+
+func TestStrongestCountries(t *testing.T) {
+	pages, err := buildStrongest(countriesSnapshot())
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string][][]string{
+		"/countries/strongest/333/single":   {{"Aland", "14.50", "10.00", "19.00", "12"}, {"Bland", "16.50", "12.00", "21.00", "10"}},
+		"/countries/strongest/333/average":  {{"Aland", "1:05", "1:00", "1:09", "12"}, {"Bland", "1:35", "1:30", "1:39", "10"}},
+		"/countries/strongest/333fm/single": {{"Aland", "24.5", "20", "29", "12"}, {"Bland", "24.5", "20", "29", "10"}},
+	}
+	if len(pages) != len(want) {
+		t.Errorf("%d pages, want %d", len(pages), len(want))
+	}
+	for _, p := range pages {
+		if got := fmt.Sprint(p.Chart.Rows); got != fmt.Sprint(want[p.Path]) {
+			t.Errorf("%s:\n got %v\nwant %v", p.Path, got, want[p.Path])
+		}
+		if len(p.Events) != 2 {
+			t.Errorf("%s links to %d events, want 2", p.Path, len(p.Events))
+		}
+	}
+	// Moves have no averages, so the link from the average leads to the single.
+	if got := pages[1].Events[1].Path; got != "/countries/strongest/333fm/single" {
+		t.Errorf("link to %s", got)
+	}
+}
+
 // Every link of the site must lead to a page.
 func TestLinks(t *testing.T) {
-	h, err := New(testSnapshot(), "v1")
+	h, err := New(countriesSnapshot(), "v1")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -119,6 +184,30 @@ func TestLinks(t *testing.T) {
 				queue = append(queue, to)
 			}
 		}
+	}
+}
+
+func TestCountriesPage(t *testing.T) {
+	h, err := New(countriesSnapshot(), "v1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for path, want := range map[string][]string{
+		"/":                               {`href="/countries/strongest/333/average">Countries`},
+		"/countries/strongest/333/single": {"Median of the 10 best 3x3x3 Cube singles", "in seconds", `class="column north-america"`, "Strongest countries in 3x3x3 Cube, by single"},
+	} {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+		for _, text := range want {
+			if w.Code != 200 || !strings.Contains(w.Body.String(), text) {
+				t.Errorf("%s: status %d, no %q", path, w.Code, text)
+			}
+		}
+	}
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest("GET", "/countries/strongest/333fm/average", nil))
+	if w.Code != 404 {
+		t.Errorf("a page without data has status %d", w.Code)
 	}
 }
 

@@ -47,6 +47,13 @@ dl { display: grid; margin: 0 }
 dl div { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem 0; border-bottom: 1px solid var(--line) }
 dt { color: var(--dim) }
 dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums }
+.intro h1 { font-size: clamp(2.2rem, 1.5rem + 3vw, 3.75rem) }
+.intro p { max-width: 60ch; margin-top: .75rem; font-size: 1.1rem }
+.pills { display: flex; flex-wrap: wrap; gap: .4rem }
+.pills a { display: grid; place-items: center; height: 2.5rem; padding: 0 .85rem; border-radius: 8px; background: var(--fill); text-decoration: none }
+.pills a:hover { background: #dcdcdc }
+.pills [aria-current] { background: #000; color: #fff }
+.heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; margin-bottom: 1rem }
 
 .cards { display: grid; gap: 1rem; margin-bottom: 3rem }
 .card { display: flex; flex-direction: column; min-width: 0; padding: 1.1rem; border: 1px solid var(--line); border-radius: 10px }
@@ -56,6 +63,20 @@ dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums }
 .blue { --color: #257de0 }
 .orange { --color: #f47230 }
 .green { --color: #00b894 }
+.asia { --color: #257de0 }
+.europe { --color: #f47230 }
+.north-america { --color: #00b894 }
+.oceania { --color: #b0267a }
+.south-america { --color: #6b7a00 }
+.africa { --color: #c8b400 }
+.wide { max-width: none }
+.wide h2::before { display: none }
+.wide p { min-height: 0 }
+.wide .plot { overflow-x: auto }
+.wide svg { min-width: 52rem; font-size: 13px }
+.legend { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin: 0 0 .5rem; padding: 0; list-style: none; font-size: .9rem }
+.legend li { display: flex; gap: .45rem; align-items: center }
+.legend li::before { content: ""; width: .75rem; height: .75rem; border-radius: 2px; background: var(--color) }
 svg { display: block; width: 100%; font-size: 12px; font-variant-numeric: tabular-nums }
 .grid { stroke: #e8e8e8 }
 .axis { fill: var(--dim); font-size: 11px }
@@ -69,7 +90,7 @@ circle { stroke: #fff; stroke-width: 2 }
 .hit { fill: transparent }
 .tip { visibility: hidden; pointer-events: none }
 .band:hover .tip { visibility: visible }
-.orange .band:hover .hit, .green .band:hover .hit { fill: #0000000d }
+.orange .band:hover .hit, .green .band:hover .hit, .wide .band:hover .hit { fill: #0000000d }
 .cross { stroke: #999 }
 .box { fill: #000 }
 .tip text { fill: #fff }
@@ -92,6 +113,7 @@ footer p { max-width: 65ch; padding-top: 1.25rem; border-top: 1px solid var(--li
   .cards { grid-template-columns: repeat(3, minmax(0, 1fr)) }
 }
 @media (width < 60rem) {
+  header nav a { padding: 0 .6rem; font-size: .9rem }
   .card { max-width: 36rem }
 }
 @media (width < 40rem) {
@@ -103,12 +125,16 @@ footer p { max-width: 65ch; padding-top: 1.25rem; border-top: 1px solid var(--li
 <header>
 <a class="home" href="/"><svg viewBox="1 1 18 18" aria-hidden="true"><path fill="#fff" d="M1 1h5v5H1zM14 1h5v5h-5zM1 14h5v5H1z"/><path fill="#257de0" d="M7.5 1h5v5h-5zM14 7.5h5v5h-5z"/><path fill="#f47230" d="M1 7.5h5v5H1zM14 14h5v5h-5z"/><path fill="#00b894" d="M7.5 14h5v5h-5z"/><path fill="#ffd500" d="M7.5 7.5h5v5h-5z"/></svg>wcadata</a>
 <nav aria-label="Main">
-<a href="/"{{if .Home}} aria-current="page"{{end}}>Overview</a>
+{{- range .Menu}}
+<a href="{{.Path}}"{{if eq .Text $.Section}} aria-current="true"{{end}}>{{.Text}}</a>
+{{- end}}
 </nav>
 </header>
 <main>
 {{- if .Home}}
 {{template "home" .}}
+{{- else if .Countries}}
+{{template "countries" .Countries}}
 {{- else}}
 <div>
 <h1>Page not found</h1>

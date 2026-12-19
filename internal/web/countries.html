@@ -1,0 +1,22 @@
+{{define "countries"}}
+<div class="intro">
+<h1>Which countries are the fastest?</h1>
+<p>One champion does not make a strong country. This compares the best people of each one.</p>
+</div>
+<nav class="pills" aria-label="Events">
+{{- range .Events}}
+<a href="{{.Path}}" title="{{.Title}}"{{if .Current}} aria-current="page"{{end}}>{{.Text}}</a>
+{{- end}}
+</nav>
+<section>
+<div class="heading">
+<h2>{{.Event}}</h2>
+<nav class="pills" aria-label="Result type">
+{{- range .Kinds}}
+<a href="{{.Path}}"{{if .Current}} aria-current="page"{{end}}>{{.Text}}</a>
+{{- end}}
+</nav>
+</div>
+{{template "chart" .Chart}}
+</section>
+{{end}}

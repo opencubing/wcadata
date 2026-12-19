@@ -13,7 +13,7 @@ import (
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-//go:embed page.html home.html
+//go:embed page.html home.html countries.html
 var templates embed.FS
 
 // page is what the templates show.
@@ -22,7 +22,11 @@ type page struct {
 	Version    string
 	Canonical  string // empty when the page does not exist
 	ExportDate string
-	Home       *home // only on the front page
+	Home       *home      // only on the front page
+	Countries  *strongest // only on its pages
+
+	Section string // text of the menu that is current
+	Menu    []link
 }
 
 // New returns the handler of the site. Pages are the same for everyone, so they
@@ -32,8 +36,22 @@ func New(data *snapshot.Snapshot, version string) (http.Handler, error) {
 	if err != nil {
 		return nil, err
 	}
+	countries, err := buildStrongest(data)
+	if err != nil {
+		return nil, err
+	}
+	menu := []link{{Path: "/", Text: "Overview"}}
+	if len(countries) > 0 {
+		lead := countries[0] // the menu leads to the most popular event
+		for _, p := range countries {
+			if p.event.ID == "333" && p.kind == snapshot.Average {
+				lead = p
+			}
+		}
+		menu = append(menu, link{Path: lead.Path, Text: "Countries"})
+	}
 	render := func(p page) ([]byte, error) {
-		p.Version = version
+		p.Version, p.Menu = version, menu
 		p.ExportDate = data.ExportDate.UTC().Format("January 2, 2006")
 		var buf bytes.Buffer
 		err := t.ExecuteTemplate(&buf, "page.html", p)
@@ -43,9 +61,15 @@ func New(data *snapshot.Snapshot, version string) (http.Handler, error) {
 	if err != nil {
 		return nil, err
 	}
-	front, err := render(page{Title: "Speedcubing charts and analysis", Canonical: "/", Home: h})
-	if err != nil {
+	pages := map[string][]byte{}
+	if pages["/"], err = render(page{Title: "Speedcubing charts and analysis", Canonical: "/", Section: "Overview", Home: h}); err != nil {
 		return nil, err
+	}
+	for _, p := range countries {
+		title := fmt.Sprintf("Strongest countries in %s, by %s", p.Event, kindName(p.kind))
+		if pages[p.Path], err = render(page{Title: title, Canonical: p.Path, Section: "Countries", Countries: p}); err != nil {
+			return nil, err
+		}
 	}
 	missing, err := render(page{Title: "Page not found"})
 	if err != nil {
@@ -55,17 +79,19 @@ func New(data *snapshot.Snapshot, version string) (http.Handler, error) {
 	etag := fmt.Sprintf(`"%s-%d"`, version, data.ExportDate.Unix())
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
+		body, ok := pages[r.URL.Path]
+		if !ok {
+			send(w, http.StatusNotFound, missing)
+			return
+		}
 		w.Header().Set("ETag", etag)
 		if strings.Contains(r.Header.Get("If-None-Match"), etag) {
 			setCache(w.Header())
 			w.WriteHeader(http.StatusNotModified)
 			return
 		}
-		send(w, http.StatusOK, front)
-	})
-	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
-		send(w, http.StatusNotFound, missing)
+		send(w, http.StatusOK, body)
 	})
 	// cmd/deploy compares this body with the version it has just installed.
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
