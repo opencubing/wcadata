@@ -27,7 +27,7 @@ func buildMenu(data *snapshot.Snapshot, sections []*section, events []*eventPage
 		}
 		var charts []link
 		for _, c := range s.Charts {
-			charts = append(charts, link{Path: s.Path + "#" + c.ID, Text: c.Name})
+			charts = append(charts, link{Path: s.Path + "#" + c.ID, Text: c.Name, Icon: "chart-" + s.Path[1:]})
 		}
 		item := menuItem{Path: s.Path, Text: s.Name}
 		switch s.Path {

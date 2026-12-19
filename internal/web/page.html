@@ -171,33 +171,57 @@ footer li a { display: block; padding: .3rem 0 }
 .legal { display: flex; flex-wrap: wrap; gap: .75rem 2rem; justify-content: space-between; font-size: .8125rem }
 
 @media (width >= 60rem) and (hover: hover) {
-  .panel { display: block; visibility: hidden; position: absolute; inset: 3.75rem 0 auto; padding: .6rem max(1rem, 4%, (100% - 1440px) / 2) 0; pointer-events: none; transition: visibility 0s .08s }
-  .item:hover .panel, .item:has(:focus-visible) .panel { visibility: visible }
-  .item:hover > a, .item:has(:focus-visible) > a { background: #000; color: #fff }
-  @supports (anchor-name: --menu) {
-    header nav { isolation: isolate }
-    /* Held where it was when the pointer leaves a menu with no current section. */
-    header nav::before { content: ""; position: absolute; z-index: -1; position-anchor: --menu; inset: anchor(top, 1.25rem) anchor(right, 50%) anchor(bottom, 1.25rem) anchor(left, 50%); border-radius: 2rem; background: #000; opacity: 0; transition: opacity .2s, left 0s 9999s, right 0s 9999s }
-    header nav:has([aria-current], .item:hover, :focus-visible)::before { opacity: 1; transition: left .35s cubic-bezier(.3, 1.2, .4, 1), right .35s cubic-bezier(.3, 1.2, .4, 1), background-color .2s, opacity .2s }
-    header nav:not(:hover, :has(:focus-visible)):has([aria-current])::before { background: #dcdcdc }
-    .item > a { transition: color .2s }
-    .item:hover > a, .item:has(:focus-visible) > a { background: none }
-    .item:hover > a, nav:not(:hover) > .item:has(:focus-visible) > a, nav:not(:hover, :has(:focus-visible)) > .item > [aria-current] { anchor-name: --menu }
-    nav:hover > .item:not(:hover) > a { color: inherit }
-  }
-  .sheet { position: relative; padding: 1.5rem; border-radius: 1.75rem; background: var(--fill); box-shadow: 0 12px 32px #0000001f; pointer-events: auto }
+  .panel { display: block; visibility: hidden; position: absolute; inset: 3.75rem 0 auto; padding: .6rem max(1rem, 4%, (100% - 1440px) / 2) 0; pointer-events: none }
   /* Keeps the panel open on the way down from the menu. */
-  .sheet::before { content: ""; position: absolute; inset: -.7rem 0 100% }
-  .sheet:has(.group) { min-height: 18rem }
-  .sheet a { display: block; padding: .5rem .7rem; border-radius: 8px; color: #4d4d4d; text-decoration: none }
-  .sheet ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); align-content: start; margin: 0; padding: 0; list-style: none }
-  .sheet li a:hover { background: #dcdcdc; color: #000 }
+  .panel::before { content: ""; position: absolute; inset: 0 0 auto; height: .7rem }
+  .item:hover .panel, nav:not(:hover) > .item:has(:focus-visible) .panel { visibility: visible; pointer-events: auto }
+  .item:hover > a, nav:not(:hover) > .item:has(:focus-visible) > a { background: #000; color: #fff }
+  .sheet { padding: 1.5rem; border-radius: 1.75rem; background: var(--fill); box-shadow: 0 12px 32px #0000001f; overflow: clip }
+  .slide { position: relative }
+  .slide:has(.group) { min-height: 20rem }
+  .sheet a { color: #4d4d4d; text-decoration: none }
+  .sheet ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(30%, 1fr)); grid-auto-rows: 1fr; gap: .5rem; min-height: 9.5rem; margin: 0; padding: 0; list-style: none }
+  .group ul:has(> :nth-child(4):last-child) { grid-template-columns: 1fr 1fr }
+  .group ul:has(> :nth-child(5):last-child) { grid-template-columns: repeat(6, 1fr) }
+  .group ul:has(> :nth-child(5):last-child) li { grid-column: span 2 }
+  .group ul:has(> :nth-child(5):last-child) li:nth-child(n+4) { grid-column: span 3 }
+  .slide > ul { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr }
+  .sheet ul:has(> :nth-child(7)) { grid-template-columns: repeat(6, minmax(0, 1fr)) }
+  .sheet li a { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .6rem; height: 100%; padding: .6rem; border-radius: 1rem; background: #f7f7f7; font-size: 1.05rem; line-height: 1.2; text-align: center }
+  .sheet li a:hover, .sheet li a:focus-visible { background: #fff; color: #000 }
+  .sheet .icon { width: 5.75rem; height: 5.75rem; transition: scale .2s }
+  .sheet a:hover .icon { scale: 1.1 }
+  .sheet ul:has(> :nth-child(7)) a { font-size: .9rem }
+  .sheet ul:has(> :nth-child(7)) .icon { width: 4.25rem; height: 4.25rem }
   .sheet .all { color: #000; font-weight: 600 }
-  .group > a { width: 14rem; font-size: 1.15rem }
+  .group > a { display: block; width: 14rem; padding: .5rem .7rem; border-radius: 8px; font-size: 1.15rem }
   /* Over the whole right side, so that the way to a link stays in its group. */
-  .group ul { visibility: hidden; position: absolute; inset: 1.5rem 1.5rem 1.5rem 15.5rem; padding-left: 1.5rem; border-left: 1px solid #cfcfcf; transition: visibility 0s .08s }
+  .group ul { visibility: hidden; position: absolute; inset: 0 0 0 14rem; padding-left: 1.5rem; border-left: 1px solid #cfcfcf; transition: visibility 0s .08s }
   .group:hover ul, .group:has(:focus-visible) ul, .sheet:not(:has(.group:hover, .group :focus-visible)) .group:first-child ul { visibility: inherit }
   .group:hover > a, .group:has(:focus-visible) > a, .sheet:not(:has(.group:hover, .group :focus-visible)) .group:first-child > a { color: #000; font-weight: 600 }
+  @supports (anchor-name: --menu) {
+    /* One capsule and one sheet for the whole menu, which move to the open section. */
+    header nav { --move: .35s cubic-bezier(.3, 1.2, .4, 1); isolation: isolate }
+    header nav::before, header nav::after { content: ""; position: absolute; z-index: -1; opacity: 0 }
+    /* Held where it was when the pointer leaves a menu with no current section. */
+    header nav::before { position-anchor: --menu; inset: anchor(top, 1.25rem) anchor(right, 50%) anchor(bottom, 1.25rem) anchor(left, 50%); border-radius: 2rem; background: #000; transition: opacity .2s, left 0s 9999s, right 0s 9999s }
+    header nav:has([aria-current], .item:hover, :focus-visible)::before { opacity: 1; transition: left var(--move), right var(--move), background-color .2s, opacity .2s }
+    header nav:not(:hover, :has(:focus-visible)):has([aria-current])::before { background: #dcdcdc }
+    header nav::after { position-anchor: --sheet; top: anchor(top, 4.35rem); left: anchor(left, 4%); width: anchor-size(width, 92%); height: anchor-size(height, 12rem); border-radius: 1.75rem; background: var(--fill); box-shadow: 0 12px 32px #0000001f; pointer-events: none; transition: opacity .2s, top 0s .2s, left 0s .2s, width 0s .2s, height 0s .2s }
+    header nav:is(:hover, :has(:focus-visible))::after { opacity: 1; transition: opacity .2s, height .3s ease-out }
+    .item > a { transition: color .2s }
+    .item:hover > a, nav:not(:hover) > .item:has(:focus-visible) > a { background: none }
+    .item:hover > a, nav:not(:hover) > .item:has(:focus-visible) > a, nav:not(:hover, :has(:focus-visible)) > .item > [aria-current] { anchor-name: --menu }
+    .item:hover .sheet, nav:not(:hover) > .item:has(:focus-visible) .sheet { anchor-name: --sheet }
+    .sheet { background: none; box-shadow: none }
+    .panel { transition: visibility 0s .25s }
+    .item:hover .panel, nav:not(:hover) > .item:has(:focus-visible) .panel { transition: none }
+    /* Sections before the open one wait on the left, and those after it on the right. */
+    .slide { opacity: 0; transform: translateX(var(--side, 0)); transition: transform .35s cubic-bezier(.2, .8, .3, 1), opacity .25s }
+    nav:is(:hover, :has(:focus-visible)) > .item { --side: -30% }
+    .item:hover ~ .item, nav:not(:hover) > .item:has(:focus-visible) ~ .item { --side: 30% }
+    .item:hover .slide, nav:not(:hover) > .item:has(:focus-visible) .slide { opacity: 1; transform: none }
+  }
 }
 @media (width >= 60rem) {
   .hero { grid-template-columns: 1fr 22rem; align-items: center; margin-block: 1rem 2.5rem }
@@ -217,7 +241,7 @@ footer li a { display: block; padding: .3rem 0 }
   main { padding-block: 1.5rem }
 }
 @media (prefers-reduced-motion: reduce) {
-  header nav::before, .item > a { transition: none !important }
+  header nav::before, header nav::after, .item > a, .panel, .slide, .sheet .icon { transition: none !important }
 }
 </style>
 </head>
@@ -227,12 +251,12 @@ footer li a { display: block; padding: .3rem 0 }
 <nav aria-label="Main">
 {{- range $item := .Menu}}
 <div class="item"><a href="{{.Path}}"{{if eq .Text $.Section}} aria-current="true"{{end}}>{{.Text}}</a>
-<div class="panel"><div class="sheet">
+<div class="panel"><div class="sheet"><div class="slide">
 {{- range .Groups}}
 <div class="group"><a href="{{$item.Path}}{{with .ID}}#{{.}}{{end}}">{{.Name}}</a>
 <ul>
 {{- range .Links}}
-<li><a href="{{.Path}}">{{.Text}}</a></li>
+<li><a href="{{.Path}}">{{with .Icon}}<svg class="icon" aria-hidden="true"><use href="/icons-3.svg#{{.}}"/></svg>{{end}}{{.Text}}</a></li>
 {{- end}}
 {{- with .More}}
 <li><a class="all" href="{{.Path}}">{{.Text}}</a></li>
@@ -242,11 +266,11 @@ footer li a { display: block; padding: .3rem 0 }
 {{- with .Links}}
 <ul>
 {{- range .}}
-<li><a href="{{.Path}}">{{.Text}}</a></li>
+<li><a href="{{.Path}}">{{with .Icon}}<svg class="icon" aria-hidden="true"><use href="/icons-3.svg#{{.}}"/></svg>{{end}}{{.Text}}</a></li>
 {{- end}}
 </ul>
 {{- end}}
-</div></div></div>
+</div></div></div></div>
 {{- end}}
 </nav>
 {{- with .Level}}

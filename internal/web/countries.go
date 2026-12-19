@@ -41,6 +41,7 @@ type fastest struct {
 
 type link struct {
 	Path, Text, Title string
+	Icon              string
 	Current           bool
 }
 
