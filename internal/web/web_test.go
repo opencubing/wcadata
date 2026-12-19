@@ -193,7 +193,7 @@ func TestCountriesPage(t *testing.T) {
 		t.Fatal(err)
 	}
 	for path, want := range map[string][]string{
-		"/":                               {`href="/countries/strongest/333/average">Countries`, `href="/events">Events`, `href="/people">People`, `href="/trends">Trends`},
+		"/":                               {`href="/countries/strongest/333/average">Countries`, `href="/events">Events`, `href="/people">People`, `href="/trends">Trends`, `class="level" href="/level"`},
 		"/countries/strongest/333/single": {"Median of the 10 best 3x3x3 Cube singles", "in seconds", `class="column north-america"`, "Strongest countries in 3x3x3 Cube, by single"},
 	} {
 		w := httptest.NewRecorder()
@@ -241,6 +241,8 @@ func TestSections(t *testing.T) {
 		"/events": "[[Cube 2] [Small 1]]",
 		"/people": "[[Ann 2 Aland] [Bob 1 Aland]]",
 		"/trends": "[[2020 2] [2021 0]]",
+		// An average of exactly 12 seconds is not under 12.
+		"/level": "[[Under 6 50.0% 1] [Under 8 50.0% 1] [Under 10 50.0% 1] [Under 12 50.0% 1] [Under 15 100.0% 2]",
 	}
 	if len(sections) != len(want) {
 		t.Errorf("%d sections, want %d", len(sections), len(want))
