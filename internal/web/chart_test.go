@@ -1,0 +1,53 @@
+package web
+
+import (
+	"slices"
+	"strings"
+	"testing"
+)
+
+func TestAxisStep(t *testing.T) {
+	for highest, want := range map[float64]float64{0: 1, 4: 1, 5: 1, 6: 2, 41.2: 10, 100: 20, 101: 50, 82_345: 20_000} {
+		if got := axisStep(highest); got != want {
+			t.Errorf("axisStep(%g) = %g, want %g", highest, got, want)
+		}
+	}
+}
+
+func TestColumnChart(t *testing.T) {
+	c := columnChart("T", "", "", []string{"a", "b", "c"}, []int{0, 1000, 500}, "People")
+	var axis []string
+	for _, g := range c.Grid {
+		axis = append(axis, g.Text)
+	}
+	if want := []string{"0", "200", "400", "600", "800", "1,000"}; !slices.Equal(axis, want) {
+		t.Errorf("axis %v, want %v", axis, want)
+	}
+	if c.Cap.Text != "1,000" || c.Cap.X != c.Bands[1].Middle {
+		t.Errorf("cap %+v", c.Cap)
+	}
+	// Half the value is half the height.
+	if middle := (c.Grid[2].Y + c.Grid[3].Y) / 2; c.y(500, 1000) != middle {
+		t.Errorf("column at %g, want %g", c.y(500, 1000), middle)
+	}
+	if got := c.Rows[2]; !slices.Equal(got, []string{"c", "500"}) {
+		t.Errorf("table row %v", got)
+	}
+}
+
+func TestLineChartGap(t *testing.T) {
+	c := lineChart("T", "", "", []string{"2003", "2004", "2005"}, []series{{"Best", []float64{0, 10, 8}}, {"Last", []float64{20, 0, 18}}},
+		func(v float64) string { return compact(int(v)) })
+	if path := c.Lines[0].Path; strings.Count(path, "M") != 1 || strings.Count(path, "L") != 1 {
+		t.Errorf("a line must start at its first value: %s", path)
+	}
+	if path := c.Lines[1].Path; strings.Count(path, "M") != 2 {
+		t.Errorf("a line must not cross years without data: %s", path)
+	}
+	if got := c.Rows[0]; !slices.Equal(got, []string{"2003", "none", "20"}) {
+		t.Errorf("table row %v", got)
+	}
+	if n := len(c.Bands[1].Points); n != 1 {
+		t.Errorf("%d points in 2004, want 1", n)
+	}
+}
