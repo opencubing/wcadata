@@ -23,7 +23,7 @@ Run the Go checks before calling any change done, and the Terraform ones when `i
 - Never run `terraform apply`, `terraform destroy` or `go run ./cmd/deploy` unless the user asks for it in that task. Show the Terraform plan first.
 - AWS resources carry no tags. Those that need a name get an opaque one from `terraform.tfvars`; never write it in the repo. Add every new resource to the `dictionary` output in `infra/outputs.tf`.
 - When working for the maintainer, handle version control: create the branch, commit, push and open the pull request. Merge it once its checks pass and the maintainer has accepted the work. Never force-push or rewrite `main`.
-- `main` only changes through pull requests: one topic each, small enough to review, squashed when merged.
+- `main` only changes through pull requests: one topic each, small enough to review. Merge them with a merge commit titled `Merge pull request #<number> <branch>`, with the title of the pull request as its body.
 - Commits by anyone other than the maintainer must carry the co-author line in [CONTRIBUTING.md](CONTRIBUTING.md).
 - Never commit secrets, Terraform state, `*.tfvars`, account IDs, personal IPs or WCA exports.
 - Everything in the repo is in English: code, comments, messages, docs and site text. Chat with the user in their language.
