@@ -132,7 +132,7 @@ func TestCountryID(t *testing.T) {
 }
 
 func TestMenuAndTabs(t *testing.T) {
-	h, err := New(pagesSnapshot(), "v1")
+	h, err := New(pagesSnapshot(), "v1", "https://example.com")
 	if err != nil {
 		t.Fatal(err)
 	}

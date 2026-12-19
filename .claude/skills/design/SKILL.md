@@ -36,6 +36,10 @@ Calm and editorial: white page, black text, thin serif titles, and color only in
 
 Six pieces in the colors of the cube turn around an empty center. It goes at the left of the name, in a black pill. The tab icon is the same drawing on black. Do not make it closer to the WCA logo or to a 3x3x3 grid: it must not look like a copy or an official mark.
 
+## Shared links
+
+Every page shows `internal/web/share-1.png`, of 1200 by 630 px, when someone shares it. Other sites keep it, so a new image needs a new name. The README uses the same drawing.
+
 ## Layout
 
 - The content is at most 1440 px wide.

@@ -1,9 +1,10 @@
-# Runs on the server as root: bash -s -- <release>
+# Runs on the server as root: bash -s -- <release> <public address>
 # Installs /tmp/wcadata-<release>, gets the newest data, and goes back to the
 # previous release if the new one does not answer with its own version.
 set -euo pipefail
 
 release=$1
+site=$2
 upload=/tmp/wcadata-$release
 root=/opt/wcadata
 data=/var/lib/wcadata
@@ -28,7 +29,7 @@ fi
 
 # The previous release may not accept the options of the new unit.
 if [ -f "$unit" ]; then cp "$unit" "$root/previous.service"; fi
-cat > "$unit" <<'UNIT'
+cat > "$unit" <<UNIT
 [Unit]
 Description=wcadata web server
 Wants=network-online.target
@@ -36,7 +37,7 @@ After=network-online.target
 
 [Service]
 User=wcadata
-ExecStart=/opt/wcadata/current -addr :80 -data /var/lib/wcadata
+ExecStart=/opt/wcadata/current -addr :80 -data /var/lib/wcadata -url $site
 Restart=always
 RestartSec=1
 AmbientCapabilities=CAP_NET_BIND_SERVICE

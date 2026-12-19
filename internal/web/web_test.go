@@ -2,6 +2,7 @@ package web
 
 import (
 	"fmt"
+	"image/png"
 	"net/http/httptest"
 	"regexp"
 	"strings"
@@ -59,7 +60,7 @@ func testSnapshot() *snapshot.Snapshot {
 }
 
 func TestPages(t *testing.T) {
-	h, err := New(testSnapshot(), "v1")
+	h, err := New(testSnapshot(), "v1", "https://example.com")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -167,7 +168,7 @@ func TestFastestCountries(t *testing.T) {
 // Every link of the site must lead to a page, and to a place that is in it.
 func TestLinks(t *testing.T) {
 	for name, data := range map[string]*snapshot.Snapshot{"countries": countriesSnapshot(), "events": pagesSnapshot()} {
-		h, err := New(data, "v1")
+		h, err := New(data, "v1", "https://example.com")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -207,7 +208,7 @@ func TestLinks(t *testing.T) {
 }
 
 func TestCountriesPage(t *testing.T) {
-	h, err := New(countriesSnapshot(), "v1")
+	h, err := New(countriesSnapshot(), "v1", "https://example.com")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -232,7 +233,7 @@ func TestCountriesPage(t *testing.T) {
 }
 
 func TestNotModified(t *testing.T) {
-	h, err := New(testSnapshot(), "v1")
+	h, err := New(testSnapshot(), "v1", "https://example.com")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -254,7 +255,7 @@ func TestNotModified(t *testing.T) {
 }
 
 func TestHealth(t *testing.T) {
-	h, err := New(testSnapshot(), "v1")
+	h, err := New(testSnapshot(), "v1", "https://example.com")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -266,7 +267,7 @@ func TestHealth(t *testing.T) {
 }
 
 func BenchmarkFrontPage(b *testing.B) {
-	h, err := New(testSnapshot(), "v1")
+	h, err := New(testSnapshot(), "v1", "https://example.com")
 	if err != nil {
 		b.Fatal(err)
 	}
@@ -277,9 +278,8 @@ func BenchmarkFrontPage(b *testing.B) {
 	}
 }
 
-// The fonts that the pages ask for must exist, and only they are served.
 func TestFonts(t *testing.T) {
-	h, err := New(testSnapshot(), "v1")
+	h, err := New(testSnapshot(), "v1", "https://example.com")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -302,5 +302,33 @@ func TestFonts(t *testing.T) {
 		if w := get(path); w.Code != 404 {
 			t.Errorf("%s: status %d, want 404", path, w.Code)
 		}
+	}
+}
+
+func TestShareImage(t *testing.T) {
+	h, err := New(testSnapshot(), "v1", "https://example.com")
+	if err != nil {
+		t.Fatal(err)
+	}
+	get := func(path string) *httptest.ResponseRecorder {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+		return w
+	}
+	body := get("/about").Body.String()
+	if want := `property="og:url" content="https://example.com/about"`; !strings.Contains(body, want) {
+		t.Errorf("no %q in the page", want)
+	}
+	found := regexp.MustCompile(`property="og:image" content="https://example\.com(/[^"]+)"`).FindStringSubmatch(body)
+	if found == nil {
+		t.Fatal("the page has no image")
+	}
+	w := get(found[1])
+	if w.Code != 200 || w.Header().Get("Content-Type") != "image/png" {
+		t.Fatalf("status %d, headers %v", w.Code, w.Header())
+	}
+	size, err := png.DecodeConfig(w.Body)
+	if err != nil || size.Width != 1200 || size.Height != 630 {
+		t.Errorf("image of %dx%d, error %v", size.Width, size.Height, err)
 	}
 }

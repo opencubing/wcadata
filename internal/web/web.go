@@ -22,11 +22,17 @@ var templates embed.FS
 //go:embed fonts/*.woff2
 var fonts embed.FS
 
+// Other sites keep a copy of the image: a changed file needs a new name.
+//
+//go:embed share-1.png
+var shareImage []byte
+
 // page is what the templates show.
 type page struct {
 	Title      string
 	Version    string
 	Canonical  string // empty when the page does not exist
+	Site       string // where the site is, such as https://example.com
 	path       string // if it is not the canonical one
 	ExportDate string
 	Home       *home    // only on the front page and its variants
@@ -43,7 +49,7 @@ const aboutPath = "/about"
 
 // New returns the handler of the site. Pages are the same for everyone, so they
 // are rendered here and not on each request.
-func New(data *snapshot.Snapshot, version string) (http.Handler, error) {
+func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 	t, err := template.ParseFS(templates, "*.html")
 	if err != nil {
 		return nil, err
@@ -73,7 +79,7 @@ func New(data *snapshot.Snapshot, version string) (http.Handler, error) {
 	}
 	menu, level := buildMenu(data, sections, eventPages, countryPages)
 	render := func(p page) ([]byte, error) {
-		p.Version, p.Menu, p.Level = version, menu, level
+		p.Version, p.Site, p.Menu, p.Level = version, site, menu, level
 		p.ExportDate = data.ExportDate.UTC().Format("January 2, 2006")
 		var buf bytes.Buffer
 		err := t.ExecuteTemplate(&buf, "page.html", p)
@@ -152,10 +158,10 @@ func New(data *snapshot.Snapshot, version string) (http.Handler, error) {
 			send(w, http.StatusNotFound, missing)
 			return
 		}
-		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-		w.Header().Set("Content-Type", "font/woff2")
-		w.Header().Set("Content-Length", strconv.Itoa(len(body)))
-		w.Write(body)
+		sendFile(w, "font/woff2", body)
+	})
+	mux.HandleFunc("GET /share-1.png", func(w http.ResponseWriter, r *http.Request) {
+		sendFile(w, "image/png", shareImage)
 	})
 	// cmd/deploy compares this body with the version it has just installed.
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
@@ -171,6 +177,13 @@ func send(w http.ResponseWriter, status int, body []byte) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Content-Length", strconv.Itoa(len(body)))
 	w.WriteHeader(status)
+	w.Write(body)
+}
+
+func sendFile(w http.ResponseWriter, kind string, body []byte) {
+	w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+	w.Header().Set("Content-Type", kind)
+	w.Header().Set("Content-Length", strconv.Itoa(len(body)))
 	w.Write(body)
 }
 
