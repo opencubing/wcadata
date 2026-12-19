@@ -18,19 +18,33 @@
 {{end}}
 
 {{define "chart"}}
-<section class="card {{.Color}}">
+<section class="card {{.Color}}{{if .Wide}} wide{{end}}">
 <h2>{{.Title}}</h2>
 <p>{{.Note}}</p>
+{{- with .Legend}}
+<ul class="legend">
+{{- range .}}
+<li class="{{.Color}}">{{.Name}}</li>
+{{- end}}
+</ul>
+{{- end}}
+<div class="plot"{{if .Wide}} role="region" aria-label="{{.Title}} chart" tabindex="0"{{end}}>
 <svg viewBox="0 0 {{.Width}} {{.Height}}" role="img" aria-label="{{.Title}}. The table below has the same data.">
 {{- $c := .}}
 {{- range .Grid}}
-<path class="grid" d="M{{$c.Left}} {{.Y}}H{{$c.Right}}"/><text class="axis end" x="30" y="{{.TextY}}">{{.Text}}</text>
+<path class="grid" d="M{{$c.Left}} {{.Y}}H{{$c.Right}}"/><text class="axis end" x="{{$c.AxisX}}" y="{{.TextY}}">{{.Text}}</text>
 {{- end}}
 {{- range .Labels}}
 <text class="axis middle" x="{{.X}}" y="{{.Y}}">{{.Text}}</text>
 {{- end}}
 {{- range .Columns}}
-<path class="column" d="{{.}}"/>
+<path class="column{{with .Color}} {{.}}{{end}}" d="{{.Path}}"/>
+{{- end}}
+{{- range .Values}}
+<text class="middle" x="{{.X}}" y="{{.Y}}">{{.Text}}</text>
+{{- end}}
+{{- range .Names}}
+<text class="end" transform="translate({{.X}} {{.Y}}) rotate(-45)">{{.Text}}</text>
 {{- end}}
 {{- with .Cap}}
 <text class="middle" x="{{.X}}" y="{{.Y}}">{{.Text}}</text>
@@ -41,16 +55,17 @@
 <text x="{{.LabelX}}" y="{{.Y}}" dy="4">{{.Value}} <tspan class="axis">{{.Name}}</tspan></text>
 {{- end}}
 {{- range .Bands}}
-<g class="band"><rect class="hit" x="{{.X}}" y="{{$c.Top}}" width="{{.Width}}" height="194"/>
+<g class="band"><rect class="hit" x="{{.X}}" y="{{$c.Top}}" width="{{.Width}}" height="{{$c.PlotHeight}}"/>
 <g class="tip">
 {{- if .Points}}<path class="cross" d="M{{.Middle}} {{$c.Top}}V{{$c.Bottom}}"/>{{end}}
 {{- $middle := .Middle}}
 {{- range .Points}}<circle class="dot{{.Line}}" cx="{{$middle}}" cy="{{.Y}}" r="4"/>{{end -}}
-<rect class="box" x="{{.TipX}}" y="{{$c.Top}}" width="128" height="{{.TipHeight}}" rx="6"/>
+<rect class="box" x="{{.TipX}}" y="{{$c.Top}}" width="{{$c.TipWidth}}" height="{{.TipHeight}}" rx="6"/>
 {{- range .Tip}}<text x="{{.X}}" y="{{.Y}}">{{.Text}}</text>{{end -}}
 </g></g>
 {{- end}}
 </svg>
+</div>
 <details>
 <summary>Show as table</summary>
 <div class="scroll" role="region" aria-label="{{.Title}} data" tabindex="0">
