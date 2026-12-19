@@ -5,8 +5,8 @@ import (
 	"slices"
 )
 
-// BuildRankings fills the rankings from the other columns. It needs the event
-// of each result, which the file does not store.
+// BuildRankings fills the rankings and EventStart from the other columns and the
+// event of each result.
 func (s *Snapshot) BuildRankings(resultEvent []uint8) {
 	results := len(s.ResultPerson)
 	year := func(result int) int {
@@ -97,7 +97,7 @@ func (s *Snapshot) BuildRankings(resultEvent []uint8) {
 		s.RankingStart = append(s.RankingStart, uint32(len(s.RankingResult)))
 	}
 
-	s.RankingStart = []uint32{0}
+	s.RankingStart, s.EventStart = []uint32{0}, []uint32{0}
 	s.RankingResult, s.RankingScope = nil, nil
 	from := 0
 	for event := range s.Events {
@@ -120,5 +120,6 @@ func (s *Snapshot) BuildRankings(resultEvent []uint8) {
 			}
 		}
 		from = to
+		s.EventStart = append(s.EventStart, uint32(to))
 	}
 }

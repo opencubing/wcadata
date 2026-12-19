@@ -46,6 +46,7 @@ func testSnapshot() *snapshot.Snapshot {
 		s.ResultCompetition = append(s.ResultCompetition, uint32(competition))
 		s.ResultSingle = append(s.ResultSingle, int32(single))
 		s.ResultAverage = append(s.ResultAverage, int32(average))
+		s.ResultFlags = append(s.ResultFlags, 0)
 		events = append(events, event)
 	}
 	add("<b>Ann</b>", 0, 0, 900, 1000, 0)
@@ -127,6 +128,7 @@ func countriesSnapshot() *snapshot.Snapshot {
 				s.ResultCompetition = append(s.ResultCompetition, 0)
 				s.ResultSingle = append(s.ResultSingle, int32(single))
 				s.ResultAverage = append(s.ResultAverage, int32(average))
+				s.ResultFlags = append(s.ResultFlags, 0)
 				events = append(events, uint8(event))
 			}
 		}
@@ -231,6 +233,7 @@ func TestSections(t *testing.T) {
 		s.ResultCountry = append(s.ResultCountry, 0)
 		s.ResultSingle = append(s.ResultSingle, int32(r[3]))
 		s.ResultAverage = append(s.ResultAverage, int32(r[3]))
+		s.ResultFlags = append(s.ResultFlags, 0)
 	}
 	s.BuildRankings(events)
 	sections, err := buildSections(s)

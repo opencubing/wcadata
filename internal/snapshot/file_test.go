@@ -17,6 +17,7 @@ func TestOpenRejectsBadFiles(t *testing.T) {
 		ResultCompetition: []uint32{0},
 		ResultSingle:      []int32{900},
 		ResultAverage:     []int32{0},
+		ResultFlags:       []Flags{0},
 	}
 	s.Events = []Event{{ID: "333"}}
 	s.Countries = []Country{{ISO2: "AA"}}
@@ -37,7 +38,7 @@ func TestOpenRejectsBadFiles(t *testing.T) {
 		{"good", string(good), ""},
 		{"empty", "", "empty"},
 		{"other file", "<!doctype html>.........", "not a snapshot"},
-		{"other version", strings.Replace(string(good), "\n\x01", "\n\x63", 1), "format version 99"},
+		{"other version", strings.Replace(string(good), "\n\x02", "\n\x63", 1), "format version 99"},
 		{"cut header", string(good[:40]), "truncated header"},
 		{"cut columns", string(good[:len(good)-8]), "truncated"},
 		{"other column", strings.Replace(string(good), `"result single"`, `"result double"`, 1), "misplaced"},

@@ -30,19 +30,19 @@ var fixture = map[string]string{
 		"Eve f 2003EVEE01 1 Aland",
 	// Out of order, and the last one has no results yet.
 	"competitions": "id name year month day\nC2 Second 2021 1 5\nC1 First 2020 12 31\nC3 Third 2021 6 1\nC4 Future 2030 1 1",
-	"results": "person_id competition_id event_id best average person_country_id\n" +
-		"2001ANNN01 C2 333 900 1100 Aland\n" +
-		"2001ANNN01 C1 333 1000 1200 Aland\n" +
-		"2002BOBB01 C1 333 900 0 Bland\n" +
-		"2001DEED01 C1 333 950 -1 Cland\n" +
-		"2001DEED01 C2 333 970 0 Aland\n" +
-		"2003CATT01 C3 333 800 1100 Cland\n" +
-		"2003CATT01 C1 333 800 1500 Cland\n" +
-		"2003EVEE01 C2 333 -1 -1 Aland\n" +
-		"2003EVEE01 C3 333 -2 0 Aland\n" +
-		"2001ANNN01 C2 333fm 25 2633 Aland\n" +
-		"2001ANNN01 C2 333mbf 970360001 0 Aland\n" +
-		"2002BOBB01 C2 333mbf 1970299999 0 Bland",
+	"results": "person_id competition_id event_id best average person_country_id round_type_id regional_single_record regional_average_record\n" +
+		"2001ANNN01 C2 333 900 1100 Aland 2 NULL NULL\n" +
+		"2001ANNN01 C1 333 1000 1200 Aland f NR NR\n" +
+		"2002BOBB01 C1 333 900 0 Bland 2 NULL NULL\n" +
+		"2001DEED01 C1 333 950 -1 Cland 2 NULL NULL\n" +
+		"2001DEED01 C2 333 970 0 Aland 2 NULL NULL\n" +
+		"2003CATT01 C3 333 800 1100 Cland c NULL WR\n" +
+		"2003CATT01 C1 333 800 1500 Cland 1 WR WR\n" +
+		"2003EVEE01 C2 333 -1 -1 Aland 2 NULL NULL\n" +
+		"2003EVEE01 C3 333 -2 0 Aland 2 NULL NULL\n" +
+		"2001ANNN01 C2 333fm 25 2633 Aland 2 NULL NULL\n" +
+		"2001ANNN01 C2 333mbf 970360001 0 Aland 2 NULL NULL\n" +
+		"2002BOBB01 C2 333mbf 1970299999 0 Bland 2 NULL NULL",
 	"ranks_single": "person_id event_id best world_rank continent_rank country_rank\n" +
 		"2003CATT01 333 800 1 1 1\n" +
 		"2002BOBB01 333 900 2 1 1\n" +
@@ -125,6 +125,21 @@ func TestConvert(t *testing.T) {
 		t.Errorf("person 1 is %s from %s, want the current name and country", s.PersonName.At(1), country.ISO2)
 	}
 
+	flags := map[string]snapshot.Flags{}
+	from, to := s.EventResults(0)
+	for i := from; i < to; i++ {
+		if f := s.ResultFlags[i]; f != 0 {
+			flags[s.PersonName.At(int(s.ResultPerson[i]))+" "+s.CompetitionID.At(int(s.ResultCompetition[i]))] = f
+		}
+	}
+	if want := (map[string]snapshot.Flags{
+		"Cat C1": snapshot.FirstRound | snapshot.SingleRecord | snapshot.AverageRecord,
+		"Cat C3": snapshot.FinalRound | snapshot.AverageRecord,
+		"Ann C1": snapshot.FinalRound,
+	}); to-from != 9 || !maps.Equal(flags, want) {
+		t.Errorf("%d results with flags %v, want 9 with %v", to-from, flags, want)
+	}
+
 	for _, tt := range []struct {
 		event string
 		kind  snapshot.Kind
@@ -155,12 +170,13 @@ func TestConvert(t *testing.T) {
 
 func TestConvertRejectsUnknownData(t *testing.T) {
 	tests := []struct{ name, table, row, wantErr string }{
-		{"person", "results", "2009NONE01 C1 333 1 1 Aland", "unknown person"},
-		{"competition", "results", "2001ANNN01 C9 333 1 1 Aland", "unknown competition"},
-		{"event", "results", "2001ANNN01 C1 999 1 1 Aland", "unknown event"},
-		{"represented country", "results", "2001ANNN01 C1 333 1 1 Nowhere", "unknown country"},
-		{"result value", "results", "2001ANNN01 C1 333 NULL 1 Aland", "invalid syntax"},
-		{"result too large", "results", "2001ANNN01 C1 333 3000000000 1 Aland", "out of range"},
+		{"person", "results", "2009NONE01 C1 333 1 1 Aland 1 NULL NULL", "unknown person"},
+		{"competition", "results", "2001ANNN01 C9 333 1 1 Aland 1 NULL NULL", "unknown competition"},
+		{"event", "results", "2001ANNN01 C1 999 1 1 Aland 1 NULL NULL", "unknown event"},
+		{"represented country", "results", "2001ANNN01 C1 333 1 1 Nowhere 1 NULL NULL", "unknown country"},
+		{"result value", "results", "2001ANNN01 C1 333 NULL 1 Aland 1 NULL NULL", "invalid syntax"},
+		{"result too large", "results", "2001ANNN01 C1 333 3000000000 1 Aland 1 NULL NULL", "out of range"},
+		{"round type", "results", "2001ANNN01 C1 333 1 1 Aland x NULL NULL", "unknown round type"},
 		{"country", "persons", "Zed m 2009ZEDD01 1 Nowhere", "unknown country"},
 		{"WCA ID", "persons", "Zed m 2009ZED 1 Aland", "10 characters"},
 		{"repeated person", "persons", "Ann f 2001ANNN01 1 Aland", "repeated"},

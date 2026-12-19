@@ -14,6 +14,7 @@ import (
 
 	"github.com/bryanlundberg/wcadata/internal/convert"
 	"github.com/bryanlundberg/wcadata/internal/export"
+	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
 // maxRankDifferences is the accepted share of differences with the official
@@ -33,7 +34,7 @@ func syncData(ctx context.Context, args []string) error {
 		return err
 	}
 	name := info.Date.UTC().Format("20060102T150405Z")
-	path := filepath.Join(*dir, "snapshots", name+".snap")
+	path := snapshot.Path(*dir, name)
 	tables := slices.Clone(convert.Tables)
 	if *check {
 		tables = append(tables, convert.RankTables...)

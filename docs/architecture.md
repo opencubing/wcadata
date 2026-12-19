@@ -37,7 +37,7 @@ Dependencies point one way: `web` -> `snapshot` <- `convert` -> `export`. `web` 
 4. The file is renamed into place only when complete. The server maps it into memory and switches without a restart; if it cannot be opened, the current one stays (planned).
 5. The last three snapshots are kept, and the downloaded tables are removed (planned).
 
-Snapshots carry a format version. A format change means rebuilding from the export, never migrating.
+Snapshots carry a format version, also in their name, so a release only sees the files it can read. A format change means rebuilding from the export, never migrating.
 
 ## Requests and cache
 
