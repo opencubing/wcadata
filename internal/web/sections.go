@@ -186,60 +186,111 @@ func newcomers(data *snapshot.Snapshot) *chart {
 	if len(years) == 0 {
 		return nil
 	}
-	debut, _ := careers(data)
 	counts := make([]int, len(years))
-	for _, c := range debut {
+	for _, starts := range startsByCountry(data, first, len(years)) {
+		for i, n := range starts {
+			counts[i] += n
+		}
+	}
+	return newcomerBars(data, "People who competed for the first time in each year.", "blue", first, counts)
+}
+
+func startsByCountry(data *snapshot.Snapshot, first, years int) [][]int {
+	starts := make([][]int, len(data.Countries))
+	for c := range starts {
+		starts[c] = make([]int, years)
+	}
+	debut, _ := careers(data)
+	for p, c := range debut {
 		if int(c) == len(data.CompetitionDate) {
 			continue
 		}
 		if y := int(data.CompetitionDate[c]/10000) - first; y >= 0 {
-			counts[y]++
+			starts[data.PersonCountry[p]][y]++
 		}
 	}
-	c := yearBars("How many people start each year?", "People who competed for the first time in each year."+unfinishedYear(data), "blue", years, counts, "new people")
+	return starts
+}
+
+func newcomerBars(data *snapshot.Snapshot, note, color string, first int, counts []int) *chart {
+	c := yearBars("How many people start each year?", note+unfinishedYear(data), color, yearNames(first, len(counts)), counts, "new people")
 	c.Head = []string{"Year", "New people"}
 	return c
 }
 
-func retention(data *snapshot.Snapshot) *chart {
-	// Someone who started later has not had time to reach the last column.
-	const firstStart = 2010
-	lastStart := data.ExportDate.UTC().Year() - retentionYears[len(retentionYears)-1] - 1
+// Someone who started later has not had time to reach the last column.
+const firstRetentionStart = 2010
+
+func lastRetentionStart(data *snapshot.Snapshot) int {
+	return data.ExportDate.UTC().Year() - retentionYears[len(retentionYears)-1] - 1
+}
+
+type retained struct {
+	people int
+	stayed []int // by retentionYears
+}
+
+func (r retained) share(i int) float64 { return 100 * float64(r.stayed[i]) / float64(r.people) }
+
+func retainedPeople(data *snapshot.Snapshot) (world retained, countries []retained) {
+	world.stayed = make([]int, len(retentionYears))
+	countries = make([]retained, len(data.Countries))
+	for c := range countries {
+		countries[c].stayed = make([]int, len(retentionYears))
+	}
 	debut, last := careers(data)
-	total := 0
-	stayed := make([]int, len(retentionYears))
 	for p, c := range debut {
 		if int(c) == len(data.CompetitionDate) {
 			continue
 		}
 		start, end := int(data.CompetitionDate[c]), int(data.CompetitionDate[last[p]])
-		if y := start / 10000; y < firstStart || y > lastStart {
+		if y := start / 10000; y < firstRetentionStart || y > lastRetentionStart(data) {
 			continue
 		}
-		total++
+		country := &countries[data.PersonCountry[p]]
+		world.people++
+		country.people++
 		for i, n := range retentionYears {
 			if end >= start+n*10000 {
-				stayed[i]++
+				world.stayed[i]++
+				country.stayed[i]++
 			}
 		}
 	}
-	if total == 0 {
+	return world, countries
+}
+
+func retention(data *snapshot.Snapshot) *chart {
+	world, _ := retainedPeople(data)
+	if world.people == 0 {
 		return nil
 	}
+	return retentionBars(data, world, "blue", nil)
+}
+
+// With a world, each bar is compared with it.
+func retentionBars(data *snapshot.Snapshot, r retained, color string, world *retained) *chart {
 	var bars []bar
-	for i, n := range stayed {
+	for i, n := range r.stayed {
 		name := strconv.Itoa(retentionYears[i]) + " years later"
 		if retentionYears[i] == 1 {
 			name = "1 year later"
 		}
-		share := 100 * float64(n) / float64(total)
-		text := percent(share, n)
-		bars = append(bars, bar{Name: name, Value: share, Text: text,
-			Tip: []string{text + " of people", formatCount(n) + " people"}, Row: []string{formatCount(n)}})
+		text := percent(r.share(i), n)
+		b := bar{Name: name, Value: r.share(i), Text: text,
+			Tip: []string{text + " of people", formatCount(n) + " people"}, Row: []string{formatCount(n)}}
+		if world != nil {
+			all := percent(world.share(i), world.stayed[i])
+			b.Tip, b.Row = append(b.Tip, all+" in the world"), append(b.Row, all)
+		}
+		bars = append(bars, b)
 	}
 	c := percentChart("Who keeps competing?", fmt.Sprintf("Share of the %s people who started from %d to %d and still competed that long after, or later.",
-		formatCount(total), firstStart, lastStart), "blue", bars)
+		formatCount(r.people), firstRetentionStart, lastRetentionStart(data)), color, bars)
 	c.Head = []string{"Since the first competition", "Share", "People"}
+	if world != nil {
+		c.Head = append(c.Head, "World")
+	}
 	return c
 }
 

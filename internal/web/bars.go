@@ -9,11 +9,11 @@ const (
 	barMinSlot    = 48
 	barMinPlot    = 880
 	barMaxWidth   = 56
-	barPlotLeft   = 78
+	barPlotLeft   = 86
 	barPlotTop    = 24
 	barPlotBottom = 280
-	barNameLength = 22  // characters
-	barNameHeight = 4.7 // of each character, once turned
+	barNameLength = 20  // characters
+	barNameHeight = 5.4 // of each character, once turned
 	barTipWidth   = 210
 	barTipLetter  = 8 // width of a bold character, with room for wider scripts
 )
@@ -38,7 +38,7 @@ func barChart(title, note string, bars []bar, step float64, axis func(float64) s
 	width := barPlotLeft + int(slot*float64(len(bars))) + 6
 	c := &chart{
 		Title: title, Note: note, Wide: true,
-		Width: width, Height: barPlotBottom + 26 + int(barNameHeight*float64(longest)), TipWidth: max(barTipWidth, 20+barTipLetter*widest),
+		Width: width, Height: barPlotBottom + 34 + int(barNameHeight*float64(longest)), TipWidth: max(barTipWidth, 20+barTipLetter*widest),
 		Left: barPlotLeft, Right: float64(width - 4), Top: barPlotTop, Bottom: barPlotBottom,
 	}
 	for v := 0.0; v <= top; v += step {

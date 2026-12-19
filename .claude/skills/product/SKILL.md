@@ -24,7 +24,7 @@ WCA Analysis turns the official results of speedcubing competitions into charts 
 
 The menu has Events, Countries, People, Trends and About, and "Find your level" as a button. A new chart goes in the section of its subject.
 
-Each event that is still held and each country with enough people has its own page. The front page shows the main events in tabs and recommends other pages.
+Each event that is still held and each country with enough people has its own page, which starts with the same three cards: speed, level and growth. The front page shows the main events in tabs and recommends other pages.
 
 ## Text
 
