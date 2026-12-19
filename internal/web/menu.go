@@ -46,3 +46,22 @@ func buildMenu(data *snapshot.Snapshot, sections []*section, events []*eventPage
 		{Path: aboutPath + "#data", Text: "Data"},
 	}}), level
 }
+
+func buildFooter(menu []menuItem, events []*eventPage) []group {
+	explore, main, about := group{Name: "Explore"}, group{Name: "Main events"}, group{Name: "About"}
+	for _, item := range menu {
+		if item.Path == aboutPath {
+			about.Links = item.Links
+			continue
+		}
+		explore.Links = append(explore.Links, link{Path: item.Path, Text: item.Text})
+	}
+	for _, id := range tabEvents {
+		for _, p := range events {
+			if p.event.ID == id {
+				main.Links = append(main.Links, link{Path: p.Path, Text: shortEvent(p.event)})
+			}
+		}
+	}
+	return slices.DeleteFunc([]group{explore, main, about}, func(g group) bool { return len(g.Links) == 0 })
+}

@@ -18,7 +18,7 @@ Calm and editorial: white page, black text, thin serif titles, and color only in
 
 ## Color
 
-- Color identifies a topic or a series. Controls, links and the menu stay black and gray.
+- Color identifies a topic or a series. Controls, links and the menu stay black and gray. The footer is the one exception: a block in the yellow of the cube, with everything on it in a dark shade of the same yellow, never black.
 - Cards have one color per topic: blue for speed, orange for level, green for growth. In the sections, orange is for events and levels, green for people and blue for trends.
 - Countries take the color of their continent, with a legend.
 - Lines of one chart are steps of the same hue, darkest for the fastest.
@@ -35,6 +35,10 @@ Calm and editorial: white page, black text, thin serif titles, and color only in
 ## Logo
 
 Six pieces in the colors of the cube turn around an empty center. It goes at the left of the name, in a black pill. The tab icon is the same drawing on black. Do not make it closer to the WCA logo or to a 3x3x3 grid: it must not look like a copy or an official mark.
+
+## Footer
+
+The same on every page: the symbol and the name, large and in one color, a way to "Find your level", the main links, and the attribution with the date of the data. Its top edge is higher on the left and goes down in a diagonal. It has no form, because the site stores nothing from visitors.
 
 ## Shared links
 
