@@ -68,7 +68,7 @@ func TestPages(t *testing.T) {
 		want    []string
 		wantNot []string
 	}{
-		{"/", 200, []string{`rel="canonical" href="/"`, ">Speed<", ">Level<", ">Growth<", "Competitors", "as of March 4, 2022", `content="v1"`}, []string{"<script>", "NaN", "Inf"}},
+		{"/", 200, []string{`rel="canonical" href="/"`, ">Speed<", ">Level<", ">Growth<", "151 people", "as of March 4, 2022", `content="v1"`}, []string{"<script>", "NaN", "Inf"}},
 		{"/rankings/333/single", 404, nil, nil},
 		{"/missing", 404, []string{"Page not found", `href="/"`, "as of March 4, 2022"}, []string{"canonical"}},
 	}
@@ -193,7 +193,7 @@ func TestCountriesPage(t *testing.T) {
 		t.Fatal(err)
 	}
 	for path, want := range map[string][]string{
-		"/":                             {`href="/countries/fastest/333/average">Countries`, `href="/events">Events`, `href="/people">People`, `href="/trends">Trends`, `class="level" href="/level"`},
+		"/":                             {`href="/countries/fastest/333/average">Countries`, `href="/events">Events`, `href="/people">People`, `href="/trends">Trends`, `class="level" href="/level"`, `<li><a href="/countries/fastest/333/average">`, `<li><a href="/level">`},
 		"/countries/fastest/333/single": {"Median of the 10 best 3x3x3 Cube singles", "in seconds", `class="column north-america"`, "Fastest countries in 3x3x3 Cube, by single"},
 	} {
 		w := httptest.NewRecorder()

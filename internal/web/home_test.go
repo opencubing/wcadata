@@ -2,6 +2,7 @@ package web
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -10,8 +11,8 @@ func TestHomeCharts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := []fact{{"151", "Competitors"}, {"2", "Competitions"}, {"151", "Results"}}; !slices.Equal(h.Facts, want) {
-		t.Errorf("facts %v, want %v", h.Facts, want)
+	if want := "151 official results of 151 people in 2 competitions"; !strings.Contains(h.Summary, want) {
+		t.Errorf("no %q in %q", want, h.Summary)
 	}
 	row := func(chart int, name string) []string {
 		for _, r := range h.Charts[chart].Rows {

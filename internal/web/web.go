@@ -75,6 +75,12 @@ func New(data *snapshot.Snapshot, version string) (http.Handler, error) {
 	if err != nil {
 		return nil, err
 	}
+	if level != nil {
+		h.Highlights = append(h.Highlights, highlight{level.Path, level.Text, "See how many people are as fast as you in the 3x3x3"})
+	}
+	if len(countries) > 0 {
+		h.Highlights = append(h.Highlights, highlight{menu[1].Path, "Fastest countries", "Compare the best people of each country, event by event"})
+	}
 	pages := map[string][]byte{}
 	if pages["/"], err = render(page{Title: "Speedcubing charts and analysis", Canonical: "/", Section: "Overview", Home: h}); err != nil {
 		return nil, err
