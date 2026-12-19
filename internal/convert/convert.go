@@ -186,9 +186,10 @@ func readResults(s *snapshot.Snapshot, dir string, countries map[string]uint16, 
 		single, average     int32
 		country             uint16
 		event               uint8
+		flags               snapshot.Flags
 	}
 	var rows []result
-	err := export.ReadTable(dir, "results", []string{"person_id", "competition_id", "event_id", "best", "average", "person_country_id"}, func(v [][]byte) error {
+	err := export.ReadTable(dir, "results", []string{"person_id", "competition_id", "event_id", "best", "average", "person_country_id", "round_type_id", "regional_single_record", "regional_average_record"}, func(v [][]byte) error {
 		id, err := personID(v[0])
 		if err != nil {
 			return err
@@ -214,7 +215,17 @@ func readResults(s *snapshot.Snapshot, dir string, countries map[string]uint16, 
 		if err := errors.Join(err1, err2); err != nil {
 			return err
 		}
-		rows = append(rows, result{person, competition, int32(single), int32(average), country, event})
+		flags, err := roundFlags(v[6])
+		if err != nil {
+			return err
+		}
+		if string(v[7]) == worldRecord {
+			flags |= snapshot.SingleRecord
+		}
+		if string(v[8]) == worldRecord {
+			flags |= snapshot.AverageRecord
+		}
+		rows = append(rows, result{person, competition, int32(single), int32(average), country, event, flags})
 		return nil
 	})
 	if err != nil {
@@ -235,6 +246,7 @@ func readResults(s *snapshot.Snapshot, dir string, countries map[string]uint16, 
 	s.ResultCompetition = make([]uint32, len(rows))
 	s.ResultSingle = make([]int32, len(rows))
 	s.ResultAverage = make([]int32, len(rows))
+	s.ResultFlags = make([]snapshot.Flags, len(rows))
 	resultEvent := make([]uint8, len(rows))
 	for i := range rows {
 		r := &rows[i]
@@ -242,9 +254,27 @@ func readResults(s *snapshot.Snapshot, dir string, countries map[string]uint16, 
 		next[key(r)]++
 		s.ResultPerson[to], s.ResultCountry[to], s.ResultCompetition[to] = r.person, r.country, r.competition
 		s.ResultSingle[to], s.ResultAverage[to] = r.single, r.average
-		resultEvent[to] = r.event
+		s.ResultFlags[to], resultEvent[to] = r.flags, r.event
 	}
 	return resultEvent, nil
+}
+
+// worldRecord is how the export marks a world record. Other marks are those of
+// continents and countries.
+const worldRecord = "WR"
+
+// roundFlags tells the first round and the final from the others. Rounds with a
+// cutoff have their own identifiers.
+func roundFlags(id []byte) (snapshot.Flags, error) {
+	switch string(id) {
+	case "1", "d":
+		return snapshot.FirstRound, nil
+	case "f", "c":
+		return snapshot.FinalRound, nil
+	case "0", "h", "2", "e", "3", "g", "b": // qualification, second, semifinal and B final
+		return 0, nil
+	}
+	return 0, fmt.Errorf("unknown round type %q", id)
 }
 
 func personID(v []byte) (snapshot.PersonID, error) {

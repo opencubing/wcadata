@@ -14,9 +14,16 @@ import (
 // are the memory of the slices, little-endian as in every platform we use.
 const (
 	magic         = "wcadata\n"
-	formatVersion = 1 // raise it with any change to the columns or their meaning
+	formatVersion = 2 // raise it with any change to the columns or their meaning
 	prefixSize    = len(magic) + 8
 )
+
+// Path returns where the snapshot of an export is stored. The name has the
+// format version, so that an older release never picks a file it cannot read.
+// With "*" as the export it is the pattern of all that this release reads.
+func Path(dir, export string) string {
+	return filepath.Join(dir, "snapshots", fmt.Sprintf("%s.v%d.snap", export, formatVersion))
+}
 
 type header struct {
 	meta
@@ -69,6 +76,8 @@ func (s *Snapshot) columns() []column {
 		columnOf("result competition", &s.ResultCompetition),
 		columnOf("result single", &s.ResultSingle),
 		columnOf("result average", &s.ResultAverage),
+		columnOf("result flags", &s.ResultFlags),
+		columnOf("event start", &s.EventStart),
 		columnOf("ranking start", &s.RankingStart),
 		columnOf("ranking result", &s.RankingResult),
 		columnOf("ranking scope", &s.RankingScope),
@@ -202,12 +211,17 @@ func (s *Snapshot) check() error {
 		{"result competitions", len(s.ResultCompetition), results},
 		{"result singles", len(s.ResultSingle), results},
 		{"result averages", len(s.ResultAverage), results},
+		{"result flags", len(s.ResultFlags), results},
+		{"event starts", len(s.EventStart), len(s.Events) + 1},
 		{"ranking starts", len(s.RankingStart), len(s.Events)*int(kinds)*s.periods() + 1},
 		{"ranking scopes", len(s.RankingScope), len(s.RankingResult)},
 	} {
 		if c.got != c.want {
 			return fmt.Errorf("%d %s, want %d", c.got, c.name, c.want)
 		}
+	}
+	if last := s.EventStart[len(s.EventStart)-1]; int(last) != results {
+		return fmt.Errorf("events end at result %d, want %d", last, results)
 	}
 	if last := s.RankingStart[len(s.RankingStart)-1]; int(last) != len(s.RankingResult) {
 		return fmt.Errorf("rankings end at %d, want %d", last, len(s.RankingResult))

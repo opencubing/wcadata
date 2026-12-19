@@ -16,6 +16,16 @@ const (
 	kinds
 )
 
+// Flags are facts about a result, as a set of bits.
+type Flags uint8
+
+const (
+	FirstRound Flags = 1 << iota // not set if the only round is the final
+	FinalRound
+	SingleRecord  // world record when it was set
+	AverageRecord // world record when it was set
+)
+
 // PersonID is a WCA ID, such as "2007MADE01".
 type PersonID [10]byte
 
@@ -59,6 +69,11 @@ type Snapshot struct {
 	ResultCompetition []uint32
 	ResultSingle      []int32
 	ResultAverage     []int32
+	ResultFlags       []Flags
+
+	// EventStart is where the results of each event start. It has one more
+	// entry than there are events.
+	EventStart []uint32
 
 	// Rankings one after another: by event, kind and period. The first period
 	// is all time, followed by each year from FirstYear to LastYear.
@@ -141,6 +156,11 @@ func (s *Snapshot) Ranking(event int, kind Kind, year int) (Ranking, error) {
 	i := (event*int(kinds)+int(kind))*s.periods() + period
 	start, end := s.RankingStart[i], s.RankingStart[i+1]
 	return Ranking{s.RankingResult[start:end], s.RankingScope[start:end]}, nil
+}
+
+// EventResults returns the range of the results of an event by index.
+func (s *Snapshot) EventResults(event int) (from, to int) {
+	return int(s.EventStart[event]), int(s.EventStart[event+1])
 }
 
 // periods is how many rankings each event and kind has.

@@ -87,7 +87,7 @@ func serve(ctx context.Context, args []string) error {
 // openNewest opens the snapshot of the newest export.
 func openNewest(dir string) (*snapshot.Snapshot, error) {
 	// Names are UTC dates, and Glob sorts them.
-	paths, err := filepath.Glob(filepath.Join(dir, "snapshots", "*.snap"))
+	paths, err := filepath.Glob(snapshot.Path(dir, "*"))
 	if err != nil {
 		return nil, err
 	}
