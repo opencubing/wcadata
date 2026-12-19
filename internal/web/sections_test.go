@@ -22,7 +22,7 @@ func sectionsSnapshot(persons int, dates []uint32, results []testResult) *snapsh
 	s.ExportDate = time.Date(2022, 6, 15, 0, 0, 0, 0, time.UTC)
 	s.Events = []snapshot.Event{{ID: "333", Name: "Cube", Format: "time"}, {ID: "222", Name: "Small", Format: "time"}, {ID: "444", Name: "Failed", Format: "time"}}
 	s.Continents = []snapshot.Continent{{Name: "Asia"}, {Name: "North America"}}
-	s.Countries = []snapshot.Country{{Name: "Aland"}, {Name: "Bland", Continent: 1}}
+	s.Countries = []snapshot.Country{{ISO2: "ES", Name: "Aland"}, {ISO2: "MX", Name: "Bland", Continent: 1}}
 	for i := range dates {
 		s.CompetitionID.Append(fmt.Sprint("C", i))
 		s.CompetitionName.Append("Some")

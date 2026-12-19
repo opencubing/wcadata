@@ -221,3 +221,34 @@ func TestSpeedChartStart(t *testing.T) {
 		t.Errorf("got %s, want %s", c.Rows, want)
 	}
 }
+
+func TestBarLinks(t *testing.T) {
+	h, err := New(pagesSnapshot(), "v1", "https://example.com")
+	if err != nil {
+		t.Fatal(err)
+	}
+	get := func(path string) string {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+		if w.Code != 200 {
+			t.Fatalf("%s: status %d", path, w.Code)
+		}
+		return w.Body.String()
+	}
+	for path, want := range map[string][]string{
+		"/events":          {`<a href="/events/333" aria-label="3x3x3 Cube: 40">`, `href="/icons-3.svg#333"`},
+		"/people":          {`<a href="https://www.worldcubeassociation.org/persons/2020TE0000" aria-label="P0: 2">`, `href="/icons-3.svg#es"`, `<li class="north-america">North America</li>`},
+		"/countries/aland": {`class="icon" aria-hidden="true"><use href="/icons-3.svg#es"/>`, `class="column faint"`, "2022 is not over yet."},
+		"/icons-3.svg":     {`<symbol id="333"`, `<symbol id="333mbf"`, `<symbol id="es"`, `<symbol id="mx"`},
+	} {
+		body := get(path)
+		for _, text := range want {
+			if !strings.Contains(body, text) {
+				t.Errorf("%s: no %q", path, text)
+			}
+		}
+	}
+	if body := get("/events"); strings.Contains(body, `href="/events/magic"`) {
+		t.Error("an event that is not held has a link")
+	}
+}

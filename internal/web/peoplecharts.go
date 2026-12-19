@@ -77,7 +77,7 @@ func practice(data *snapshot.Snapshot, event int) *chart {
 	var bars []bar
 	for i, m := range medians {
 		name, text := ordinal(places[i]), s.text(s.value(m))
-		bars = append(bars, bar{Name: name, Value: s.value(m), Text: text, Tip: []string{text + s.suffix(), name + " competition"}})
+		bars = append(bars, bar{Name: name, Value: s.value(m), Text: text, Tip: []string{"median average", "at the " + name + " competition"}})
 	}
 	c := barChart("How much does practice help?",
 		fmt.Sprintf("Median %s average, in %s, at each competition of the %s people who went to %d or more. Lower is better.",
@@ -104,6 +104,7 @@ func worldRecords(data *snapshot.Snapshot) *chart {
 	}
 	c := countChart("Who has broken the most world records?", "World records of each person, with singles and averages of all events.", "green", bars)
 	c.Head = []string{"Person", "World records", "Country"}
+	c.Legend = personLegend(data, records)
 	return c
 }
 
@@ -177,7 +178,7 @@ func slowerFinals(data *snapshot.Snapshot, event int) *chart {
 		text := percent(share, slower[i])
 		bars = append(bars, bar{
 			Name: name, Value: share, Text: text,
-			Tip: []string{text + " worse", formatCount(slower[i]) + " finals", "of " + formatCount(n)},
+			Tip: []string{"worse in the final", formatCount(slower[i]) + " finals", "of " + formatCount(n)},
 			Row: []string{formatCount(slower[i]), formatCount(n)},
 		})
 	}

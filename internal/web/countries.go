@@ -151,25 +151,25 @@ func (p *fastest) draw(data *snapshot.Snapshot) *chart {
 	var indexes []int
 	for _, c := range countries {
 		indexes = append(indexes, c.country)
-		bars = append(bars, bar{
+		bars = append(bars, inCountry(data, c.country, bar{
 			Name:  data.Countries[c.country].Name,
 			Value: c.median * unit.scale,
 			Text:  unit.format(c.median),
 			Tip: []string{
-				unit.format(c.median) + " median of its best " + strconv.Itoa(p.group),
+				"median of its best " + strconv.Itoa(p.group),
 				unit.format(float64(c.fastest)) + " best",
 				unit.format(float64(c.last)) + " number " + strconv.Itoa(p.group),
 				formatCount(c.people) + " people",
 			},
 			Row: []string{unit.format(float64(c.fastest)), unit.format(float64(c.last)), formatCount(c.people)},
-		})
+		}))
 	}
 	highest := bars[len(bars)-1].Value
 	c := barChart("Fastest countries",
 		fmt.Sprintf("Median of the %d best %s %ss of each country, in %s. Lower is better.", p.group, p.event.Name, kindName(p.kind), unit.name),
 		bars, unit.step(highest), unit.axis)
 	c.Head = []string{"Country", "Median", "Best", "Number " + strconv.Itoa(p.group), "People"}
-	c.colorByContinent(data, indexes)
+	c.Legend = continentLegend(data, indexes)
 	return c
 }
 
