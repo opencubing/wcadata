@@ -1,0 +1,13 @@
+# Copy this file to terraform.tfvars. Your IP: https://checkip.amazonaws.com
+ssh_cidr   = "203.0.113.7/32"
+account_id = "123456789012"
+# profile = "my-profile"
+# region  = "us-east-1"
+
+# Pick your own. They are visible in the AWS console.
+names = {
+  security_group = "example-one"
+  key_pair       = "example-two"
+  distribution   = "example-three"
+  cache_policy   = "example-four"
+}

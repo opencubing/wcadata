@@ -1,0 +1,42 @@
+variable "account_id" {
+  description = "The only AWS account this may be applied to."
+  type        = string
+}
+
+variable "profile" {
+  description = "Local AWS CLI profile. Uses the default credentials when omitted."
+  type        = string
+  default     = null
+}
+
+variable "region" {
+  description = "AWS region of the server."
+  type        = string
+  default     = "us-east-1"
+}
+
+variable "names" {
+  description = "Opaque names for the resources that need one. Nothing in them should hint at this project or at each other."
+  type = object({
+    security_group = string
+    key_pair       = string
+    distribution   = string
+    cache_policy   = string
+  })
+}
+
+variable "ssh_cidr" {
+  description = "Public IP allowed to use SSH, for example 203.0.113.7/32."
+  type        = string
+
+  validation {
+    condition     = can(cidrnetmask(var.ssh_cidr)) && !endswith(var.ssh_cidr, "/0")
+    error_message = "Use a limited IPv4 range, for example 203.0.113.7/32."
+  }
+}
+
+variable "ssh_public_key_path" {
+  description = "SSH public key used to manage the server."
+  type        = string
+  default     = "~/.ssh/id_ed25519.pub"
+}
