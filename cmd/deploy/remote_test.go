@@ -38,11 +38,12 @@ deploy() {
   if [ "$3" = offline ]; then touch "$T/offline"; else rm -f "$T/offline"; fi
   if [ -e "$T/etc/wcadata.service" ]; then echo "of $(basename "$(readlink "$T/opt/current")")" > "$T/etc/wcadata.service"; fi
   printf %%s "$2" > "$T/up/$1"
-  bash -s -- "$1" < "$T/remote.sh" >/dev/null 2>&1
+  bash -s -- "$1" https://example.com < "$T/remote.sh" >/dev/null 2>&1
   code=$?
   current=$(readlink "$T/opt/current") && current=$(basename "$current")
   unit=new
-  if grep -q '^of ' "$T/etc/wcadata.service" 2>/dev/null; then unit=$(cut -c4- "$T/etc/wcadata.service"); fi
+  if grep -q '^of ' "$T/etc/wcadata.service" 2>/dev/null; then unit=$(cut -c4- "$T/etc/wcadata.service")
+  elif [ -e "$T/etc/wcadata.service" ] && ! grep -q -- "-url https://example.com$" "$T/etc/wcadata.service"; then unit="without address"; fi
   echo "exit=$code unit=$unit current=$current releases=$(ls "$T/opt/releases" | xargs) uploads=$(ls "$T/up" | xargs)"
 }
 `

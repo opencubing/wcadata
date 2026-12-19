@@ -1,10 +1,11 @@
 // Command wcadata serves the website, or updates its data:
 //
-//	wcadata [-addr host:port] [-data dir]
+//	wcadata [-addr host:port] [-data dir] [-url address]
 //	wcadata sync [-data dir] [-check]
 package main
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"flag"
@@ -42,6 +43,7 @@ func serve(ctx context.Context, args []string) error {
 	flags := flag.NewFlagSet("wcadata", flag.ExitOnError)
 	addr := flags.String("addr", "localhost:8080", "listen address")
 	dir := flags.String("data", "data", "directory for exports and snapshots")
+	site := flags.String("url", "", "public address of the site (default: http:// and the listen address)")
 	flags.Parse(args)
 	if flags.NArg() > 0 {
 		return fmt.Errorf("unknown command %q", flags.Arg(0))
@@ -56,7 +58,7 @@ func serve(ctx context.Context, args []string) error {
 		// Each run may be a different build, so browsers must not reuse pages.
 		version += time.Now().Format("-150405")
 	}
-	handler, err := web.New(data, version)
+	handler, err := web.New(data, version, cmp.Or(*site, "http://"+*addr))
 	if err != nil {
 		return err
 	}
