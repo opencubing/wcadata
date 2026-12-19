@@ -32,8 +32,8 @@ var shortNames = map[string]string{
 	"333ft": "Feet", "magic": "Magic", "mmagic": "M. Magic",
 }
 
-// strongest is the comparison of countries for one event and kind of result.
-type strongest struct {
+// fastest is the comparison of countries for one event and kind of result.
+type fastest struct {
 	Path   string
 	Event  string
 	Events []link
@@ -99,9 +99,9 @@ func compareCountries(data *snapshot.Snapshot, ranking snapshot.Ranking, kind sn
 	return group, countries
 }
 
-// buildStrongest returns a page for each event and kind that can be compared.
-func buildStrongest(data *snapshot.Snapshot) ([]*strongest, error) {
-	var pages []*strongest
+// buildFastest returns a page for each event and kind that can be compared.
+func buildFastest(data *snapshot.Snapshot) ([]*fastest, error) {
+	var pages []*fastest
 	for i, e := range data.Events {
 		// A multi-blind result is not an amount, so it has no median.
 		if e.Format == "multi" {
@@ -116,8 +116,8 @@ func buildStrongest(data *snapshot.Snapshot) ([]*strongest, error) {
 			if len(countries) == 0 {
 				continue
 			}
-			p := &strongest{Event: e.Name, event: e, kind: kind, group: group, countries: countries}
-			p.Path = "/countries/strongest/" + e.ID + "/" + kindName(kind)
+			p := &fastest{Event: e.Name, event: e, kind: kind, group: group, countries: countries}
+			p.Path = "/countries/fastest/" + e.ID + "/" + kindName(kind)
 			p.Chart = p.draw(data)
 			pages = append(pages, p)
 		}
@@ -130,7 +130,7 @@ func buildStrongest(data *snapshot.Snapshot) ([]*strongest, error) {
 
 // link fills the links to the other pages. Those to another event keep the kind
 // of result if they can.
-func (p *strongest) link(pages []*strongest) {
+func (p *fastest) link(pages []*fastest) {
 	for _, to := range pages {
 		if to.event.ID == p.event.ID {
 			text := "Single"
@@ -158,7 +158,7 @@ func kindName(kind snapshot.Kind) string {
 }
 
 // draw makes the chart of the first countries.
-func (p *strongest) draw(data *snapshot.Snapshot) *chart {
+func (p *fastest) draw(data *snapshot.Snapshot) *chart {
 	countries := p.countries[:min(len(p.countries), maxBars)]
 	unit := valueUnit(p.event, p.kind, countries[len(countries)-1].median)
 	var bars []bar
@@ -181,7 +181,7 @@ func (p *strongest) draw(data *snapshot.Snapshot) *chart {
 		})
 	}
 	highest := bars[len(bars)-1].Value
-	c := barChart("Strongest countries",
+	c := barChart("Fastest countries",
 		fmt.Sprintf("Median of the %d best %s %ss of each country, in %s. Lower is better.", p.group, p.event.Name, kindName(p.kind), unit.name),
 		bars, unit.step(highest), unit.axis)
 	c.Head = []string{"Country", "Median", "Best", "Number " + strconv.Itoa(p.group), "People"}
