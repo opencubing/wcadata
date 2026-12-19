@@ -29,12 +29,13 @@ h1 { margin: 0; font-size: clamp(2.5rem, 1.6rem + 4vw, 4.75rem); letter-spacing:
 h2 { margin: 0; font-size: 1.9rem }
 p { margin: 0 }
 
-header { display: flex; flex-wrap: wrap; gap: .75rem 2.5rem; align-items: center }
+header { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: .75rem 2.5rem; align-items: center }
 .home { display: flex; gap: .55rem; align-items: center; height: 2.5rem; padding: 0 1rem 0 .7rem; border-radius: 2rem; background: #000; color: #fff; font-weight: 600; text-decoration: none }
 .home svg { width: 1.25rem }
 header nav { display: flex; border-radius: 2rem; background: var(--fill) }
-header nav a { display: grid; place-items: center; height: 2.5rem; padding: 0 1rem; border-radius: 2rem; text-decoration: none }
-header nav a:hover { background: #dcdcdc }
+.item > a { display: grid; place-items: center; height: 2.5rem; padding: 0 1rem; border-radius: 2rem; text-decoration: none }
+.item > a:hover { background: #dcdcdc }
+.panel { display: none }
 header nav [aria-current] { font-weight: 600 }
 .level { display: grid; place-items: center; height: 2.5rem; margin-left: auto; padding: 0 1rem; border-radius: 2rem; background: #000; color: #fff; text-decoration: none }
 .level:hover { background: #333 }
@@ -125,6 +126,26 @@ tbody th { font-weight: 400 }
 footer { color: var(--dim); font-size: .875rem }
 footer p { max-width: 65ch; padding-top: 1.25rem; border-top: 1px solid var(--line) }
 
+/* The panels open with a pointer that can hover or from the keyboard. On a phone
+   the menu leads to the page of the section, which has the same links. */
+@media (width >= 60rem) and (hover: hover) {
+  .panel { display: block; visibility: hidden; position: absolute; inset: 3.75rem 0 auto; padding: .6rem max(1rem, 4%, (100% - 1440px) / 2) 0; pointer-events: none; transition: visibility 0s .08s }
+  .item:hover .panel, .item:has(:focus-visible) .panel { visibility: visible }
+  .item:hover > a, .item:has(:focus-visible) > a { background: #000; color: #fff }
+  .sheet { position: relative; padding: 1.5rem; border-radius: 1.75rem; background: var(--fill); box-shadow: 0 12px 32px #0000001f; pointer-events: auto }
+  /* Keeps the panel open on the way down from the menu. */
+  .sheet::before { content: ""; position: absolute; inset: -.7rem 0 100% }
+  .sheet:has(.group) { min-height: 18rem }
+  .sheet a { display: block; padding: .5rem .7rem; border-radius: 8px; color: #4d4d4d; text-decoration: none }
+  .sheet ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); align-content: start; margin: 0; padding: 0; list-style: none }
+  .sheet li a:hover { background: #dcdcdc; color: #000 }
+  .sheet .all { color: #000; font-weight: 600 }
+  .group > a { width: 14rem; font-size: 1.15rem }
+  /* Over the whole right side, so that the way to a link stays in its group. */
+  .group ul { visibility: hidden; position: absolute; inset: 1.5rem 1.5rem 1.5rem 15.5rem; padding-left: 1.5rem; border-left: 1px solid #cfcfcf; transition: visibility 0s .08s }
+  .group:hover ul, .group:has(:focus-visible) ul, .sheet:not(:has(.group:hover, .group :focus-visible)) .group:first-child ul { visibility: inherit }
+  .group:hover > a, .group:has(:focus-visible) > a, .sheet:not(:has(.group:hover, .group :focus-visible)) .group:first-child > a { color: #000; font-weight: 600 }
+}
 @media (width >= 60rem) {
   .hero { grid-template-columns: 1fr 22rem; align-items: center; margin-block: 1rem 2.5rem }
   .cards { grid-template-columns: repeat(3, minmax(0, 1fr)) }
@@ -132,7 +153,7 @@ footer p { max-width: 65ch; padding-top: 1.25rem; border-top: 1px solid var(--li
 @media (width < 60rem) {
   .level { order: 1 }
   header nav { order: 2 }
-  header nav a { padding: 0 .6rem; font-size: .9rem }
+  .item > a { padding: 0 .6rem; font-size: .9rem }
   .card { max-width: 36rem }
 }
 @media (width < 40rem) {
@@ -144,8 +165,28 @@ footer p { max-width: 65ch; padding-top: 1.25rem; border-top: 1px solid var(--li
 <header>
 <a class="home" href="/"><svg viewBox="1 1 18 18" aria-hidden="true"><path fill="#fff" d="M1 1h5v5H1zM14 1h5v5h-5zM1 14h5v5H1z"/><path fill="#257de0" d="M7.5 1h5v5h-5zM14 7.5h5v5h-5z"/><path fill="#f47230" d="M1 7.5h5v5H1zM14 14h5v5h-5z"/><path fill="#00b894" d="M7.5 14h5v5h-5z"/><path fill="#ffd500" d="M7.5 7.5h5v5h-5z"/></svg>wcadata</a>
 <nav aria-label="Main">
-{{- range .Menu}}
-<a href="{{.Path}}"{{if eq .Text $.Section}} aria-current="true"{{end}}>{{.Text}}</a>
+{{- range $item := .Menu}}
+<div class="item"><a href="{{.Path}}"{{if eq .Text $.Section}} aria-current="true"{{end}}>{{.Text}}</a>
+<div class="panel"><div class="sheet">
+{{- range .Groups}}
+<div class="group"><a href="{{$item.Path}}{{with .ID}}#{{.}}{{end}}">{{.Name}}</a>
+<ul>
+{{- range .Links}}
+<li><a href="{{.Path}}">{{.Text}}</a></li>
+{{- end}}
+{{- with .More}}
+<li><a class="all" href="{{.Path}}">{{.Text}}</a></li>
+{{- end}}
+</ul></div>
+{{- end}}
+{{- with .Links}}
+<ul>
+{{- range .}}
+<li><a href="{{.Path}}">{{.Text}}</a></li>
+{{- end}}
+</ul>
+{{- end}}
+</div></div></div>
 {{- end}}
 </nav>
 {{- with .Level}}

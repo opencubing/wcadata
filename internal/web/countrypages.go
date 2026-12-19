@@ -14,6 +14,8 @@ const (
 	minCountryPeople = 10
 	// minEventPeople is how many of them an event needs to be compared.
 	minEventPeople = 20
+	// menuCountries is how many of each continent the menu shows.
+	menuCountries = 17
 )
 
 // countryPage is the page of one country.
@@ -157,14 +159,19 @@ func regularsByCountry(data *snapshot.Snapshot, competitions []int) [][]bar {
 	return bars
 }
 
-// groupCountries lists the pages by continent, by name.
-func groupCountries(data *snapshot.Snapshot, pages []*countryPage) []group {
+// groupCountries lists the pages by continent, by name. With a limit, only the
+// countries with the most people of each one.
+func groupCountries(data *snapshot.Snapshot, pages []*countryPage, limit int) []group {
 	groups := make([]group, len(data.Continents))
 	for i, c := range data.Continents {
 		groups[i] = group{ID: slug(c.Name), Name: c.Name}
 	}
-	for _, p := range pages {
+	for _, p := range pages { // those with the most people first
 		g := &groups[p.continent]
+		if limit > 0 && len(g.Links) == limit {
+			g.More = &link{Path: "/countries#" + g.ID, Text: "All of " + g.Name}
+			continue
+		}
 		g.Links = append(g.Links, link{Path: p.Path, Text: p.Heading})
 	}
 	for _, g := range groups {

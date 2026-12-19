@@ -30,7 +30,7 @@ type page struct {
 	About      bool
 
 	Section string // text of the menu that is current
-	Menu    []link
+	Menu    []menuItem
 	Level   *link // the button, or nil if there is no such page
 }
 
@@ -66,7 +66,7 @@ func New(data *snapshot.Snapshot, version string) (http.Handler, error) {
 	if err != nil {
 		return nil, err
 	}
-	menu, level := buildMenu(sections)
+	menu, level := buildMenu(data, sections, eventPages, countryPages)
 	render := func(p page) ([]byte, error) {
 		p.Version, p.Menu, p.Level = version, menu, level
 		p.ExportDate = data.ExportDate.UTC().Format("January 2, 2006")
@@ -84,7 +84,7 @@ func New(data *snapshot.Snapshot, version string) (http.Handler, error) {
 	}
 	all := []page{{Title: "About", Canonical: aboutPath, Section: "About", About: true}}
 	for path, h := range buildHomes(data, eventPages, highlights) {
-		p := page{Title: "Speedcubing charts and analysis", path: path, Canonical: path, Section: "Overview", Home: h}
+		p := page{Title: "Speedcubing charts and analysis", path: path, Canonical: path, Home: h}
 		if path != "/" {
 			// The page of the event has the same charts and more.
 			p.Canonical = h.More.Path
@@ -100,7 +100,7 @@ func New(data *snapshot.Snapshot, version string) (http.Handler, error) {
 		case "/events":
 			s.Index = groupEvents(eventPages)
 		case "/countries":
-			s.Index = groupCountries(data, countryPages)
+			s.Index = groupCountries(data, countryPages, 0)
 		}
 		for _, g := range s.Index {
 			s.Pills = append(s.Pills, link{Path: "#" + g.ID, Text: g.Name})
