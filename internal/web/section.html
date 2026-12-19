@@ -3,7 +3,31 @@
 <h1>{{.Heading}}</h1>
 <p>{{.Intro}}</p>
 </div>
+{{- with .Pills}}
+<nav class="pills" aria-label="More pages">
+{{- range .}}
+<a href="{{.Path}}"{{with .Title}} title="{{.}}"{{end}}{{if .Current}} aria-current="page"{{end}}>{{.Text}}</a>
+{{- end}}
+</nav>
+{{- end}}
+{{- with .Cards}}
+<div class="cards">
+{{- range .}}
+{{template "chart" .}}
+{{- end}}
+</div>
+{{- end}}
 {{- range .Charts}}
 {{template "chart" .}}
+{{- end}}
+{{- range .Index}}
+<section class="index" id="{{.ID}}">
+<h2>{{.Name}}</h2>
+<ul>
+{{- range .Links}}
+<li><a href="{{.Path}}">{{.Text}}</a></li>
+{{- end}}
+</ul>
+</section>
 {{- end}}
 {{end}}

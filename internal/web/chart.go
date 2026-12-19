@@ -24,6 +24,7 @@ const (
 // chart is an SVG chart ready for the template, with the same data as a table.
 type chart struct {
 	Title, Note string
+	ID, Name    string // anchor, and text of the link to it in the menu
 	Color       string // class that sets the color
 	Wide        bool   // scrolls sideways on small screens
 

@@ -12,15 +12,25 @@
 </ul>
 {{- end}}
 </div>
+{{- with .Home.Tabs}}
+<nav class="tabs" aria-label="Events">
+{{- range .}}
+<a href="{{.Path}}"{{if .Current}} aria-current="page"{{end}}>{{.Text}}</a>
+{{- end}}
+</nav>
+{{- end}}
 <div class="cards">
-{{- range .Home.Charts}}
+{{- range .Home.Cards}}
 {{template "chart" .}}
 {{- end}}
 </div>
+{{- with .Home.More}}
+<a class="more" href="{{.Path}}">{{.Text}}</a>
+{{- end}}
 {{end}}
 
 {{define "chart"}}
-<section class="card {{.Color}}{{if .Wide}} wide{{end}}">
+<section class="card {{.Color}}{{if .Wide}} wide{{end}}"{{with .ID}} id="{{.}}"{{end}}>
 <h2>{{.Title}}</h2>
 <p>{{.Note}}</p>
 {{- with .Legend}}
