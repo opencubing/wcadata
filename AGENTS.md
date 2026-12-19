@@ -1,6 +1,6 @@
 # Working rules
 
-wcadata is a public, read-only analytics site for World Cube Association (WCA) results. It must be extremely fast and cost under $20 a month to host.
+wcadata is a public, read-only analytics site for World Cube Association (WCA) results. Its purpose is charts and analysis that the WCA site does not offer, so it has no ranking pages. It must be extremely fast and cost under $20 a month to host.
 
 Read [docs/architecture.md](docs/architecture.md) before changing how data flows, how pages are cached or what runs in AWS.
 
@@ -22,7 +22,8 @@ Run the Go checks before calling any change done, and the Terraform ones when `i
 
 - Never run `terraform apply`, `terraform destroy` or `go run ./cmd/deploy` unless the user asks for it in that task. Show the Terraform plan first.
 - AWS resources carry no tags. Those that need a name get an opaque one from `terraform.tfvars`; never write it in the repo. Add every new resource to the `dictionary` output in `infra/outputs.tf`.
-- Leave changes uncommitted. The maintainer handles version control.
+- Leave changes uncommitted. The maintainer handles version control. Finish a task with the commit commands and the pull request text.
+- `main` only changes through pull requests: one topic each, small enough to review, squashed when merged.
 - Commits by anyone other than the maintainer must carry the co-author line in [CONTRIBUTING.md](CONTRIBUTING.md).
 - Never commit secrets, Terraform state, `*.tfvars`, account IDs, personal IPs or WCA exports.
 - Everything in the repo is in English: code, comments, messages, docs and site text. Chat with the user in their language.
@@ -62,7 +63,8 @@ Run the Go checks before calling any change done, and the Terraform ones when `i
 - The server renders complete HTML. Pages must be readable and filters must work without JavaScript.
 - Plain CSS and plain browser APIs, no framework. Add JavaScript only for something HTML and CSS cannot do.
 - Every view has its own stable URL. Reject unknown filter values instead of ignoring them: each accepted variant is one more page to cache.
-- Semantic HTML, real tables for tabular data, keyboard access, visible focus, WCAG AA contrast, light and dark themes.
+- Semantic HTML, real tables for tabular data, keyboard access, visible focus, WCAG AA contrast. Light theme only.
+- Charts are SVG drawn by the server, each with a table of the same data. Color identifies a topic or a series, so controls stay black and gray.
 - Use `html/template`. Never mark export data as safe HTML.
 
 ## Performance budgets
@@ -84,7 +86,7 @@ A change that breaks a budget needs the user's agreement.
 - `333mbf` and `333mbo` pack solved, attempted and time into one number. Lower is better, but it must be decoded for display.
 - Ties share a rank, and the next rank skips: 1, 2, 2, 4.
 - A person can have several rows in `persons`. `sub_id = 1` is the current name and country.
-- `results.person_country_id` is the country at that time, which may differ from the current one. Country and continent rankings use it, as the official ones do, so someone who changed country appears in both. Person pages show the current country.
+- `results.person_country_id` is the country at that time, which may differ from the current one. Country and continent rankings use it, as the official ones do, so someone who changed country appears in both.
 - The official `ranks_single` and `ranks_average` tables are the reference for checking our rankings: run `go run ./cmd/wcadata sync -check` after changing the conversion. They can lag slightly behind `results`; explain any difference before accepting it.
 - Match export columns by header name, never by position. Fail on an unknown major format version.
 - Every page with WCA data must show the attribution and the export date required by the export's README.

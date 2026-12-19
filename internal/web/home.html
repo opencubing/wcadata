@@ -1,0 +1,68 @@
+{{define "home"}}
+<div class="hero">
+<div>
+<h1>How fast is the world solving?</h1>
+<p>Charts and analysis of speedcubing, from every official World Cube Association result.</p>
+</div>
+<dl>
+{{- range .Home.Facts}}
+<div><dt>{{.Name}}</dt><dd>{{.Value}}</dd></div>
+{{- end}}
+</dl>
+</div>
+<div class="cards">
+{{- range .Home.Charts}}
+{{template "chart" .}}
+{{- end}}
+</div>
+{{end}}
+
+{{define "chart"}}
+<section class="card {{.Color}}">
+<h2>{{.Title}}</h2>
+<p>{{.Note}}</p>
+<svg viewBox="0 0 {{.Width}} {{.Height}}" role="img" aria-label="{{.Title}}. The table below has the same data.">
+{{- $c := .}}
+{{- range .Grid}}
+<path class="grid" d="M{{$c.Left}} {{.Y}}H{{$c.Right}}"/><text class="axis end" x="30" y="{{.TextY}}">{{.Text}}</text>
+{{- end}}
+{{- range .Labels}}
+<text class="axis middle" x="{{.X}}" y="{{.Y}}">{{.Text}}</text>
+{{- end}}
+{{- range .Columns}}
+<path class="column" d="{{.}}"/>
+{{- end}}
+{{- with .Cap}}
+<text class="middle" x="{{.X}}" y="{{.Y}}">{{.Text}}</text>
+{{- end}}
+{{- range $i, $line := .Lines}}
+<path class="line line{{$i}}" d="{{.Path}}"/>
+<circle class="dot{{$i}}" cx="{{.X}}" cy="{{.Y}}" r="4"/>
+<text x="{{.LabelX}}" y="{{.Y}}" dy="4">{{.Value}} <tspan class="axis">{{.Name}}</tspan></text>
+{{- end}}
+{{- range .Bands}}
+<g class="band"><rect class="hit" x="{{.X}}" y="{{$c.Top}}" width="{{.Width}}" height="194"/>
+<g class="tip">
+{{- if .Points}}<path class="cross" d="M{{.Middle}} {{$c.Top}}V{{$c.Bottom}}"/>{{end}}
+{{- $middle := .Middle}}
+{{- range .Points}}<circle class="dot{{.Line}}" cx="{{$middle}}" cy="{{.Y}}" r="4"/>{{end -}}
+<rect class="box" x="{{.TipX}}" y="{{$c.Top}}" width="128" height="{{.TipHeight}}" rx="6"/>
+{{- range .Tip}}<text x="{{.X}}" y="{{.Y}}">{{.Text}}</text>{{end -}}
+</g></g>
+{{- end}}
+</svg>
+<details>
+<summary>Show as table</summary>
+<div class="scroll" role="region" aria-label="{{.Title}} data" tabindex="0">
+<table>
+<thead><tr>{{range .Head}}<th scope="col">{{.}}</th>{{end}}</tr></thead>
+<tbody>
+{{- range .Rows}}
+<tr>{{range $i, $cell := .}}{{if $i}}<td>{{$cell}}</td>{{else}}<th scope="row">{{$cell}}</th>{{end}}{{end}}</tr>
+{{- end}}
+</tbody>
+</table>
+</div>
+</details>
+</section>
+{{end}}

@@ -8,143 +8,112 @@
 {{- with .Canonical}}
 <link rel="canonical" href="{{.}}">
 {{- end}}
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 3'%3E%3Crect width='3' height='3' rx='.4' fill='%230b3fa8'/%3E%3Crect x='.6' y='.6' width='1.8' height='1.8' rx='.2' fill='%23ffd500'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -2 24 24'%3E%3Crect x='-2' y='-2' width='24' height='24' rx='5'/%3E%3Cpath fill='%23fff' d='M1 1h5v5H1zM14 1h5v5h-5zM1 14h5v5H1z'/%3E%3Cpath fill='%23257de0' d='M7.5 1h5v5h-5zM14 7.5h5v5h-5z'/%3E%3Cpath fill='%23f47230' d='M1 7.5h5v5H1zM14 14h5v5h-5z'/%3E%3Cpath fill='%2300b894' d='M7.5 14h5v5h-5z'/%3E%3Cpath fill='%23ffd500' d='M7.5 7.5h5v5h-5z'/%3E%3C/svg%3E">
 <style>
 :root {
-  color-scheme: light dark;
-  --blue: #0b3fa8;
-  --sticker: #2a58b8;
-  --yellow: #ffd500;
-  --ground: light-dark(#fff, #0c1733);
-  --text: light-dark(#000, #fff);
-  --dim: light-dark(#4a5672, #b4c0dc);
-  --line: light-dark(#d5ddef, #2a3a66);
-  --link: light-dark(#0b3fa8, #a9c3ff);
+  color-scheme: light;
+  --text: #000;
+  --dim: #5f5f5f;
+  --line: #e2e2e2;
+  --fill: #ececec;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
 }
 * { box-sizing: border-box }
-body { margin: 0; background: var(--ground); color: var(--text); font: 1rem/1.4 system-ui, sans-serif }
-a { color: var(--link); text-underline-offset: .15em }
-:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; box-shadow: 0 0 0 2px #000 }
-header, main, footer { padding: 1rem max(1rem, (100% - 60rem) / 2) }
+body { margin: 0; background: #fff; color: var(--text); font: 1rem/1.45 system-ui, sans-serif }
+a { color: inherit; text-decoration-color: #999; text-underline-offset: .2em }
+a:hover { text-decoration-color: currentcolor }
+:focus-visible { outline: 3px solid #257de0; outline-offset: 2px }
+header, main, footer { padding: 1.25rem max(1rem, (100% - 76rem) / 2) }
+h1, h2 { font-family: var(--serif); font-weight: 400; line-height: 1.08; text-wrap: balance }
+h1 { margin: 0; font-size: clamp(2.5rem, 1.6rem + 4vw, 4.75rem); letter-spacing: -.02em }
+h2 { margin: 0; font-size: 1.9rem }
+p { margin: 0 }
 
-header { background: var(--blue) }
-.home { display: inline-block; margin-bottom: .75rem; color: #fff; font-size: 1.25rem; font-weight: 700; text-decoration: none }
-.events { display: flex; flex-wrap: wrap; gap: 4px }
-.events a { display: grid; place-items: center; min-width: 3.25rem; height: 2.75rem; padding: 0 .5rem; border-radius: 4px; background: var(--sticker); color: #fff; font-weight: 600; text-decoration: none }
-.events a:hover { background: #17336f }
-.events [aria-current] { background: var(--yellow); color: #000 }
+header { display: flex; flex-wrap: wrap; gap: .75rem 2.5rem; align-items: center }
+.home { display: flex; gap: .55rem; align-items: center; height: 2.5rem; padding: 0 1rem 0 .7rem; border-radius: 2rem; background: #000; color: #fff; font-weight: 600; text-decoration: none }
+.home svg { width: 1.25rem }
+header nav { display: flex; border-radius: 2rem; background: var(--fill) }
+header nav a { display: grid; place-items: center; height: 2.5rem; padding: 0 1rem; border-radius: 2rem; text-decoration: none }
+header nav a:hover { background: #dcdcdc }
+header nav [aria-current] { font-weight: 600 }
 
-h1 { margin: 1rem 0 0; font-size: clamp(1.9rem, 1.3rem + 2.6vw, 3rem); line-height: 1.1; letter-spacing: -.02em }
-h1 + p { margin: .4rem 0 1.5rem; color: var(--dim) }
+main { display: grid; gap: 1.5rem; padding-block: 2.5rem }
+main > * { min-width: 0 }
+.lede, .hero p { color: var(--dim); font-size: 1.15rem }
+.hero { display: grid; gap: 2rem; margin-bottom: 2rem }
+.hero h1 { max-width: 11ch }
+.hero p { max-width: 42ch; margin-top: 1rem; color: var(--text) }
+dl { display: grid; margin: 0 }
+dl div { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem 0; border-bottom: 1px solid var(--line) }
+dt { color: var(--dim) }
+dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums }
 
-.controls, form, .kinds, .pages { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem }
-.controls { justify-content: space-between; margin-bottom: 1rem }
-.kinds { gap: 0 }
-.kinds a, select, button { height: 2.75rem; padding: 0 .9rem; border: 1px solid var(--dim); border-radius: 4px; font: inherit }
-.kinds a { display: grid; place-items: center; text-decoration: none }
-.kinds a + a { margin-left: -1px; border-radius: 0 4px 4px 0 }
-.kinds a:first-child:not(:last-child) { border-radius: 4px 0 0 4px }
-.kinds [aria-current] { border-color: var(--blue); background: var(--blue); color: #fff }
-label { display: grid; gap: .2rem; color: var(--dim); font-size: .875rem }
-select { width: 13rem; max-width: 100%; background: var(--ground); color: var(--text); font-size: 1rem }
-label + label select { width: 7.5rem }
-button { border-color: var(--yellow); background: var(--yellow); color: #000; font-weight: 600; cursor: pointer }
+.cards { display: grid; gap: 1rem; margin-bottom: 3rem }
+.card { display: flex; flex-direction: column; min-width: 0; padding: 1.1rem; border: 1px solid var(--line); border-radius: 10px }
+.card h2 { display: flex; gap: .6rem; align-items: center; font-size: 1.6rem }
+.card h2::before { content: ""; width: 1rem; height: 1rem; border-radius: 2px; background: var(--color) }
+.card p { min-height: 2.9em; margin: .5rem 0 .75rem; color: var(--dim); font-size: .9rem }
+.blue { --color: #257de0 }
+.orange { --color: #f47230 }
+.green { --color: #00b894 }
+svg { display: block; width: 100%; font-size: 12px; font-variant-numeric: tabular-nums }
+.grid { stroke: #e8e8e8 }
+.axis { fill: var(--dim); font-size: 11px }
+.end { text-anchor: end }
+.middle { text-anchor: middle }
+.column { fill: var(--color) }
+.line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
+.line0 { stroke: #0f4a96 } .line1 { stroke: #2370cd } .line2 { stroke: #84b9f3 }
+circle { stroke: #fff; stroke-width: 2 }
+.dot0 { fill: #0f4a96 } .dot1 { fill: #2370cd } .dot2 { fill: #84b9f3 }
+.hit { fill: transparent }
+.tip { visibility: hidden; pointer-events: none }
+.band:hover .tip { visibility: visible }
+.orange .band:hover .hit, .green .band:hover .hit { fill: #0000000d }
+.cross { stroke: #999 }
+.box { fill: #000 }
+.tip text { fill: #fff }
+.tip text:first-of-type { font-weight: 700 }
+.card details { margin-top: auto; padding-top: .75rem; font-size: .9rem }
+summary { width: fit-content; cursor: pointer }
+.scroll { max-height: 16rem; margin-top: .5rem; overflow: auto }
+.scroll th, .scroll td { padding: .3rem .4rem }
+.scroll td, .scroll thead th + th { text-align: end }
 
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums }
-th, td { padding: .55rem .5rem; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; overflow-wrap: break-word }
-thead th { position: sticky; top: 0; background: var(--ground); color: var(--dim); font-size: .875rem; font-weight: 400 }
+th, td { padding: .6rem .5rem; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; overflow-wrap: break-word }
+thead th { position: sticky; top: 0; background: #fff; color: var(--dim); font-size: .875rem; font-weight: 400 }
 tbody th { font-weight: 400 }
-small { display: block; color: var(--dim); font-size: .875rem }
-.rank { width: 1%; color: var(--dim); text-align: end }
-.value { width: 1%; padding-inline-end: 1.5rem; font-weight: 700; text-align: end; white-space: nowrap }
-thead .value, .value small { font-weight: 400 }
-.competition { width: 38% }
-.pages { justify-content: space-between; padding: 1rem .5rem }
-.pages span { color: var(--dim) }
 footer { color: var(--dim); font-size: .875rem }
-footer p { max-width: 65ch }
+footer p { max-width: 65ch; padding-top: 1.25rem; border-top: 1px solid var(--line) }
 
+@media (width >= 60rem) {
+  .hero { grid-template-columns: 1fr 17rem; align-items: end; margin-block: 2rem 3rem }
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+}
+@media (width < 60rem) {
+  .card { max-width: 36rem }
+}
 @media (width < 40rem) {
-  .competition { width: 36%; font-size: .875rem }
-  th, td { padding-inline: .3rem }
-  .value { padding-inline-end: .6rem }
-  select { width: 10rem }
+  main { padding-block: 1.5rem }
 }
 </style>
-<script type="speculationrules">{"prefetch": [{"where": {"href_matches": "/rankings/*"}, "eagerness": "moderate"}]}</script>
 </head>
 <body>
 <header>
-<a class="home" href="/">wcadata</a>
-<nav class="events" aria-label="Events">
-{{- range .Events}}
-<a href="{{.Path}}" title="{{.Title}}"{{if .Current}} aria-current="page"{{end}}>{{.Text}}</a>
-{{- end}}
+<a class="home" href="/"><svg viewBox="1 1 18 18" aria-hidden="true"><path fill="#fff" d="M1 1h5v5H1zM14 1h5v5h-5zM1 14h5v5H1z"/><path fill="#257de0" d="M7.5 1h5v5h-5zM14 7.5h5v5h-5z"/><path fill="#f47230" d="M1 7.5h5v5H1zM14 14h5v5h-5z"/><path fill="#00b894" d="M7.5 14h5v5h-5z"/><path fill="#ffd500" d="M7.5 7.5h5v5h-5z"/></svg>wcadata</a>
+<nav aria-label="Main">
+<a href="/"{{if .Home}} aria-current="page"{{end}}>Overview</a>
 </nav>
 </header>
 <main>
-{{- if .Canonical}}
-<h1>{{.Event}}</h1>
-<p>{{.Summary}}</p>
-<div class="controls">
-{{- if .Kinds}}
-<nav class="kinds" aria-label="Result type">
-{{- range .Kinds}}
-<a href="{{.Path}}"{{if .Current}} aria-current="page"{{end}}>{{.Text}}</a>
-{{- end}}
-</nav>
-{{- end}}
-<form action="{{.Action}}">
-<label>Region
-<select name="region">
-<option value="">World</option>
-{{- $region := .Region}}
-<optgroup label="Continents">
-{{- range .Regions}}{{if .Continent}}
-<option value="{{.Slug}}"{{if eq .Slug $region}} selected{{end}}>{{.Name}}</option>
-{{- end}}{{end}}
-</optgroup>
-<optgroup label="Countries">
-{{- range .Regions}}{{if not .Continent}}
-<option value="{{.Slug}}"{{if eq .Slug $region}} selected{{end}}>{{.Name}}</option>
-{{- end}}{{end}}
-</optgroup>
-</select></label>
-<label>Year
-<select name="year">
-<option value="">All time</option>
-{{- $year := .Year}}
-{{- range .Years}}
-<option{{if eq . $year}} selected{{end}}>{{.}}</option>
-{{- end}}
-</select></label>
-<button>Show ranking</button>
-</form>
-</div>
-{{- if .Rows}}
-<table>
-<thead><tr><th class="rank" scope="col">Rank</th><th scope="col">Person</th><th class="value" scope="col">Result</th><th class="competition" scope="col">Competition</th></tr></thead>
-<tbody>
-{{- range .Rows}}
-<tr><td class="rank">{{.Rank}}</td><th scope="row"><a href="https://www.worldcubeassociation.org/persons/{{.WCAID}}">{{.Person}}</a><small>{{.Country}}</small></th><td class="value">{{.Value}}{{with .Detail}}<small>{{.}}</small>{{end}}</td><td class="competition"><a href="https://www.worldcubeassociation.org/competitions/{{.ID}}">{{.Competition}}</a><small>{{.Date}}</small></td></tr>
-{{- end}}
-</tbody>
-</table>
-<nav class="pages" aria-label="Pages">
-{{- if .Previous}}
-<a href="{{.Previous}}" rel="prev">Previous page</a>
-{{- end}}
-<span>{{.Range}}</span>
-{{- if .Next}}
-<a href="{{.Next}}" rel="next">Next page</a>
-{{- end}}
-</nav>
+{{- if .Home}}
+{{template "home" .}}
 {{- else}}
-<p>Nobody has a result here yet. Choose another region or year.</p>
-{{- end}}
-{{- else}}
+<div>
 <h1>Page not found</h1>
-<p>This address does not match any ranking. Choose an event above to start again.</p>
+<p class="lede">There is nothing at this address. <a href="/">See the charts</a>.</p>
+</div>
 {{- end}}
 </main>
 <footer>

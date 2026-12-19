@@ -23,15 +23,15 @@ The data is read-only and changes only when the WCA publishes an export. Everyth
 | `internal/export` | Download and parse the WCA export |
 | `internal/convert` | Turn the export into a snapshot, and check it against the official rankings |
 | `internal/snapshot` | Rankings, and the snapshot file: write it and map it into memory |
-| `internal/web` | Routes, templates and styles |
+| `internal/web` | Routes, templates, charts and styles |
 
 Dependencies point one way: `web` -> `snapshot` <- `convert` -> `export`. `web` never sees the export format.
 
 ## Data
 
-`wcadata sync` does steps 1 to 4. Running it on the server is **planned**, and so are the steps marked below.
+`wcadata sync` does steps 1 to 4. On the server, each deploy runs it. The steps marked below are **planned**.
 
-1. It asks the WCA API whether there is a new export. A timer runs it (planned).
+1. It asks the WCA API whether there is a new export. A timer also runs it (planned).
 2. `internal/export` downloads only the tables it needs, using HTTP ranges on the ZIP. `scrambles` is skipped. Each table is stored as `.tsv.gz` with the compressed bytes as published, and its checksum is verified when it is read.
 3. `internal/convert` builds a snapshot: columns of fixed-size integers, sorted for the queries we serve, with the rankings of all time and of each year already computed. It stops at any row it does not understand.
 4. The file is renamed into place only when complete. The server maps it into memory and switches without a restart; if it cannot be opened, the current one stays (planned).
@@ -42,14 +42,15 @@ Snapshots carry a format version. A format change means rebuilding from the expo
 ## Requests and cache
 
 - CloudFront caches each page. `s-maxage` controls it, browsers always revalidate, and nothing needs explicit invalidation.
-- The cache key has only the query parameters that `internal/web` reads: `region`, `year` and `page`. CloudFront drops the others. A new filter must be added in `infra/main.tf` and applied before deploying the code that uses it.
-- Pages have an `ETag` made of the release and the export, so revalidating an unchanged page does not render it.
+- Pages are the same for everyone, so they are rendered once, when the server starts.
+- The cache key accepts the query parameters `region`, `year` and `page`, which no page reads yet. CloudFront drops the others. A new filter must be added in `infra/main.tf` and applied before deploying the code that uses it.
+- Pages have an `ETag` made of the release and the export, so revalidating an unchanged page does not send it again.
 - `/healthz` returns the running release and is never cached.
 - The firewall only accepts web traffic from CloudFront. The hop from CloudFront to the server is plain HTTP, which is acceptable only while all content is public.
 
 ## Deploy
 
-`cmd/deploy` runs from the maintainer's computer; no hosting service has access to the repo. Releases are named by UTC time, the last five stay on the server, and a release that does not report its own version on `/healthz` is rolled back.
+`cmd/deploy` runs from the maintainer's computer; no hosting service has access to the repo. Releases are named by UTC time, the last five stay on the server, and a release that does not report its own version on `/healthz` is rolled back, together with its systemd unit. Before the switch, the new release runs `sync` on the server; if that fails, the deploy goes on with the data already there, and stops if there is none.
 
 A deploy restarts the service, so uncached pages can fail for a moment.
 
