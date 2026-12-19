@@ -80,12 +80,15 @@ func TestSections(t *testing.T) {
 		{0, 0, 0, 599, 599, 0}, {0, 0, 1, 1200, 1200, 0}, {0, 1, 0, 600, 600, 0}, {1, 0, 0, 900, 900, 0}, {2, 0, 1, -1, -1, 0},
 	})
 	checkCharts(t, s, map[string]string{
-		"Which events are the most popular?": "[[Cube 2] [Small 1]]",
-		"Who has competed the most?":         "[[P0 2 Aland] [P1 1 Bland]]",
-		"How many people start each year?":   "[[2020 2] [2021 0] [2022 0]]",
-		"Who fills the world top 100?":       "",
-		"Where is cubing growing fastest?":   "",
-		"Which events are growing?":          "",
+		"Which events are the most popular?":        "[[Cube 2] [Small 1]]",
+		"Who has competed the most?":                "[[P0 2 Aland] [P1 1 Bland]]",
+		"How many people start each year?":          "[[2020 2] [2021 0] [2022 0]]",
+		"Who has broken the most world records?":    "",
+		"Who fills the world top 100?":              "",
+		"Where is cubing growing fastest?":          "",
+		"Which events are growing?":                 "",
+		"How much does practice help?":              "",
+		"Is the final slower than the first round?": "",
 	})
 	sections, err := buildSections(s, nil)
 	if err != nil {
@@ -148,5 +151,50 @@ func TestEventCharts(t *testing.T) {
 	}), map[string]string{
 		"Which events are growing?":      "[[Cube +100% 2 4]]",
 		"Where do people fail the most?": "[[Small 50.0% 2 4] [Cube 16.7% 1 6]]",
+	})
+}
+
+func TestPractice(t *testing.T) {
+	var dates []uint32
+	var results []testResult
+	for c := range 31 {
+		dates = append(dates, 20200101+uint32(c))
+		// P0 and P1 reach 30 competitions with an average. P0 failed the first.
+		if c > 0 {
+			results = append(results, testResult{0, c, 0, 900, 4000 - 100*c, 0}, testResult{0, c, 0, 900, 3900 - 100*c, 0})
+		} else {
+			results = append(results, testResult{0, c, 0, -1, -1, 0})
+		}
+		results = append(results, testResult{0, c, 1, 900, 2000, 0})
+		if c < 29 {
+			results = append(results, testResult{0, c, 2, 900, 100, 0})
+		}
+	}
+	checkCharts(t, sectionsSnapshot(3, dates, results), map[string]string{
+		"How much does practice help?": "[[1st 29.00] [2nd 28.50] [3rd 28.00] [5th 27.00] [10th 24.50] [15th 22.00] [20th 19.50] [30th 14.50]]",
+	})
+}
+
+func TestWorldRecords(t *testing.T) {
+	both := snapshot.SingleRecord | snapshot.AverageRecord
+	checkCharts(t, sectionsSnapshot(3, []uint32{20200101}, []testResult{
+		{0, 0, 0, 900, 900, snapshot.SingleRecord | snapshot.FinalRound}, {0, 0, 1, 800, 900, both}, {1, 0, 1, 800, 900, snapshot.AverageRecord}, {0, 0, 2, 900, 900, snapshot.FinalRound},
+	}), map[string]string{
+		"Who has broken the most world records?": "[[P1 3 Bland] [P0 1 Aland]]",
+	})
+}
+
+func TestSlowerFinals(t *testing.T) {
+	first, final := snapshot.FirstRound, snapshot.FinalRound
+	checkCharts(t, sectionsSnapshot(4, []uint32{20200101, 20200201}, []testResult{
+		// The final may come first. An equal average is not slower.
+		{0, 0, 0, 600, 701, final}, {0, 0, 0, 600, 699, first},
+		{0, 0, 1, 600, 650, first}, {0, 0, 1, 600, 650, final},
+		{0, 0, 2, 600, 700, first}, {0, 0, 2, 600, 900, 0}, {0, 0, 2, 600, 690, final},
+		{0, 0, 3, 600, 2000, first}, {0, 0, 3, 600, -1, final},
+		// The only round is a final, so the one of the other competition is not used.
+		{0, 1, 0, 600, 900, final},
+	}), map[string]string{
+		"Is the final slower than the first round?": "[[Under 7 s 50.0% 1 2] [7 to 8 s 0.0% 0 1]]",
 	})
 }

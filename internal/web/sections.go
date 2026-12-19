@@ -39,8 +39,8 @@ func buildSections(data *snapshot.Snapshot, lead *fastest) ([]*section, error) {
 		countries.Charts = append(countries.Charts, &c)
 	}
 	people := &section{Path: "/people", Name: "People", Heading: "The people who compete",
-		Intro:  "Some people make competitions a way of life. These are the ones with the most.",
-		Charts: []*chart{mostCompetitions(data)}}
+		Intro:  "Who does it the most, who breaks the records and how everyone improves.",
+		Charts: []*chart{mostCompetitions(data), worldRecords(data)}}
 	level := &section{Path: levelPath, Name: "Find your level", Heading: "How good is your time?",
 		Intro: "Look for your average and see how many people are as fast."}
 	if cube := slices.IndexFunc(data.Events, func(e snapshot.Event) bool { return e.ID == "333" }); cube >= 0 {
@@ -53,6 +53,7 @@ func buildSections(data *snapshot.Snapshot, lead *fastest) ([]*section, error) {
 			return nil, err
 		}
 		countries.Charts = append(countries.Charts, top)
+		people.Charts = append(people.Charts, practice(data, cube), slowerFinals(data, cube))
 		level.Charts = append(level.Charts, shares)
 	}
 	countries.Charts = append(countries.Charts, growingCountries(data))
