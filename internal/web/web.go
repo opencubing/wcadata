@@ -14,7 +14,7 @@ import (
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-//go:embed page.html home.html countries.html section.html
+//go:embed page.html home.html countries.html section.html about.html
 var templates embed.FS
 
 // page is what the templates show.
@@ -27,11 +27,14 @@ type page struct {
 	Home       *home    // only on the front page and its variants
 	Countries  *fastest // only on its pages
 	Charts     *section // only on the pages of charts
+	About      bool
 
 	Section string // text of the menu that is current
 	Menu    []link
 	Level   *link // the button, or nil if there is no such page
 }
+
+const aboutPath = "/about"
 
 // New returns the handler of the site. Pages are the same for everyone, so they
 // are rendered here and not on each request.
@@ -79,7 +82,7 @@ func New(data *snapshot.Snapshot, version string) (http.Handler, error) {
 	if lead != nil {
 		highlights = append(highlights, highlight{lead.Path, "Fastest countries", "Compare the best people of each country, event by event"})
 	}
-	var all []page
+	all := []page{{Title: "About", Canonical: aboutPath, Section: "About", About: true}}
 	for path, h := range buildHomes(data, eventPages, highlights) {
 		p := page{Title: "Speedcubing charts and analysis", path: path, Canonical: path, Section: "Overview", Home: h}
 		if path != "/" {

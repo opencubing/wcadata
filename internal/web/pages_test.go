@@ -139,6 +139,7 @@ func TestTabsAndIndex(t *testing.T) {
 	for path, want := range map[string][]string{
 		"/":       {`<a href="/" aria-current="page">3x3x3</a>`, "More about 3x3x3", "Speed</h2>", "Level</h2>", "Growth</h2>"},
 		"/events": {`id="blindfolded"`, `id="popular"`, `<a href="/events/333mbf">3x3x3 Multi-Blind</a>`},
+		"/about":  {"June 15, 2022", "Methodology"},
 	} {
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, httptest.NewRequest("GET", path, nil))

@@ -1,0 +1,29 @@
+{{define "about"}}
+<div class="intro">
+<h1>About wcadata</h1>
+<p>Charts and analysis of speedcubing, made from the official results of every competition. This is not an official site of the World Cube Association. For rankings, results and competitions, go to <a href="https://www.worldcubeassociation.org/">theirs</a>.</p>
+</div>
+<section class="prose" id="methodology">
+<h2>Methodology</h2>
+<dl>
+<dt>One person, one result</dt>
+<dd>Comparisons of speed use the best result of each person, so nobody counts twice.</dd>
+<dt>Median</dt>
+<dd>The result in the middle: half of the people are better and half are worse. A few extreme results do not change it.</dd>
+<dt>Average or single</dt>
+<dd>Events are usually compared by average. When fewer than half of the people have one, as in multi-blind, they are compared by single.</dd>
+<dt>Attempts that fail</dt>
+<dd>A DNF or a DNS is never ranked or averaged. DNFs only count in the chart of the most failed events.</dd>
+<dt>Countries</dt>
+<dd>A result counts for the country that the person represented that day. Counts of people use their current country.</dd>
+<dt>Last 12 months</dt>
+<dd>They end on the date of the data, so that an unfinished year is not compared with a whole one.</dd>
+<dt>Multi-blind points</dt>
+<dd>One for each solved cube, minus one for each cube that was not.</dd>
+</dl>
+</section>
+<section class="prose" id="data">
+<h2>Data</h2>
+<p>Everything comes from the public export of the World Cube Association. This site uses the one of {{.ExportDate}}. Each new export replaces all the data, so corrections and removals made by the WCA also apply here.</p>
+</section>
+{{end}}
