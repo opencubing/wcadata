@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "wcadata",
+      "runtimeExecutable": "go",
+      "runtimeArgs": ["run", "./cmd/wcadata"],
+      "port": 8080
+    }
+  ]
+}
