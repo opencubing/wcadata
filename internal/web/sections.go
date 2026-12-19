@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"fmt"
 	"slices"
+	"strconv"
 
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -15,9 +16,19 @@ type section struct {
 	Chart          *chart
 }
 
+// levelPath is the section that the menu shows as a button.
+const levelPath = "/level"
+
+// levelLimits are the averages, in seconds, that cubers set as goals.
+var levelLimits = []int{6, 8, 10, 12, 15, 20, 25, 30, 40, 60}
+
 // buildSections returns the sections that have something to show.
 func buildSections(data *snapshot.Snapshot) ([]*section, error) {
 	events, err := popularEvents(data)
+	if err != nil {
+		return nil, err
+	}
+	level, err := levelShares(data)
 	if err != nil {
 		return nil, err
 	}
@@ -28,6 +39,8 @@ func buildSections(data *snapshot.Snapshot) ([]*section, error) {
 			"Some people make competitions a way of life. These are the ones with the most.", mostCompetitions(data)},
 		{"/trends", "Trends", "How many people start each year?",
 			"Each person counts once, in the year of their first competition.", newcomers(data)},
+		{levelPath, "Find your level", "How good is your time?",
+			"Look for your average and see how many people are as fast.", level},
 	}
 	return slices.DeleteFunc(all, func(s *section) bool { return s.Chart == nil }), nil
 }
@@ -142,6 +155,52 @@ func newcomers(data *snapshot.Snapshot) *chart {
 	c := countChart("New competitors", "People who competed for the first time in each year."+unfinishedYear(data), "blue", bars)
 	c.Head = []string{"Year", "New people"}
 	return c
+}
+
+// levelShares shows which part of the people has a best average under each limit.
+func levelShares(data *snapshot.Snapshot) (*chart, error) {
+	cube := slices.IndexFunc(data.Events, func(e snapshot.Event) bool { return e.ID == "333" })
+	if cube < 0 {
+		return nil, nil
+	}
+	ranking, err := data.Ranking(cube, snapshot.Average, 0)
+	if err != nil {
+		return nil, err
+	}
+	total := 0
+	under := make([]int, len(levelLimits))
+	for i, result := range ranking.Result {
+		if !ranking.WorldBest(i) {
+			continue
+		}
+		total++
+		for j, limit := range levelLimits {
+			if int(data.ResultAverage[result]) < limit*100 {
+				under[j]++
+			}
+		}
+	}
+	if total == 0 {
+		return nil, nil
+	}
+	var bars []bar
+	for i, n := range under {
+		share := 100 * float64(n) / float64(total)
+		text := fmt.Sprintf("%.1f%%", share)
+		if n > 0 && share < 0.05 {
+			text = "<0.1%"
+		}
+		bars = append(bars, bar{
+			Name: "Under " + strconv.Itoa(levelLimits[i]), Value: share, Text: text,
+			Tip: []string{text + " of people", formatCount(n) + " people"},
+			Row: []string{formatCount(n)},
+		})
+	}
+	c := barChart("How you compare", fmt.Sprintf("Share of the %s people with a %s average whose best is under each time, in seconds.",
+		formatCount(total), data.Events[cube].Name), bars, 20, func(v float64) string { return strconv.Itoa(int(v)) + "%" })
+	c.Color = "orange"
+	c.Head = []string{"Average in seconds", "Share", "People"}
+	return c, nil
 }
 
 // countBar is a bar for a number of things.

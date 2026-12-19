@@ -28,6 +28,7 @@ type page struct {
 
 	Section string // text of the menu that is current
 	Menu    []link
+	Level   *link // the button, or nil if there is no such page
 }
 
 // New returns the handler of the site. Pages are the same for everyone, so they
@@ -55,11 +56,16 @@ func New(data *snapshot.Snapshot, version string) (http.Handler, error) {
 		}
 		menu = append(menu, link{Path: lead.Path, Text: "Countries"})
 	}
+	var level *link
 	for _, s := range sections {
-		menu = append(menu, link{Path: s.Path, Text: s.Name})
+		if l := (link{Path: s.Path, Text: s.Name}); s.Path == levelPath {
+			level = &l
+		} else {
+			menu = append(menu, l)
+		}
 	}
 	render := func(p page) ([]byte, error) {
-		p.Version, p.Menu = version, menu
+		p.Version, p.Menu, p.Level = version, menu, level
 		p.ExportDate = data.ExportDate.UTC().Format("January 2, 2006")
 		var buf bytes.Buffer
 		err := t.ExecuteTemplate(&buf, "page.html", p)
