@@ -18,7 +18,7 @@ Calm and editorial: white page, black text, thin serif titles, and color only in
 
 ## Color
 
-- Color identifies a topic or a series. Controls, links and the menu stay black and gray. The footer is the one exception: a block in the yellow of the cube, with everything on it in a dark shade of the same yellow, never black.
+- Color identifies a topic or a series. Controls, links and the menu stay black and gray. The footer is the one exception: a block of lavender `#c394ff`, with everything on it in a dark shade of the same hue (`#2a0b45`, over 7:1), never black.
 - Cards have one color per topic: blue for speed, orange for level, green for growth. In the sections, orange is for events and levels, green for people and blue for trends.
 - Countries, and people from several countries, take the color of their continent, with a legend. They are the usual ones of the Olympic rings: Europe blue, Asia yellow, Africa black, Oceania green, America red, with pink for the south so that both can be told apart. Check any change with a color blindness simulation.
 - A paler bar is one to read with care: a year that is not over, or a value under the reference of the chart. The note says which.
@@ -52,8 +52,12 @@ Every page shows `internal/web/share-1.png`, of 1200 by 630 px, when someone sha
 - Wide charts take the full width and scroll sideways inside their card on a phone. The page itself never does.
 - Controls are 2.5rem high. Navigation is round, filters have small corners.
 - The menu is in the center of the header. A black capsule slides to the section under the pointer or the keyboard focus and goes back, in gray, to the current one. It uses CSS anchors; a browser without them paints each section instead, and it does not move for people who ask for less motion.
-- The panel of the menu is one sheet for all sections: it changes its height and its content slides to the same side as the capsule. Its links are tiles with the icon of the event, the flag or a small chart in large. Groups of up to six fill the sheet, and longer ones go in rows of six.
+- The panel of the menu is one sheet for all sections: it changes its height and its content slides to the same side as the capsule. Its links are tiles with the icon of the event, the flag or a small chart in large. Each tile icon is its own drawing: a chart link gets an icon for that chart, not one reused for the whole section. Groups of up to six fill the sheet, and longer ones go in rows of six.
 - The menu opens in panels with a pointer that can hover or from the keyboard. On a phone each item leads to its section, which has the same links.
+- The logo of the header is fixed: it stays at the top left while the rest of the header scrolls away.
+- The front page opens with the event picker as one round gray strip (black capsule on the current event) and the three cards of the selected event. Below them the analysis block has a left rail that sticks while the wide charts scroll on the right: the same events as a black capsule that opens a `<details>`/`<summary>` dropdown (the site has no JavaScript, so this is the only way to collapse options), and the chart anchors as a plain list, each with a small square marker in the color of its chart.
+- The strip and the dropdown are one component in two forms: a scroll-driven animation (`view-timeline` of the strip, `timeline-scope` on body) pins the dropdown fixed under the logo and fades it in exactly as the strip leaves the viewport, and back. When the footer enters, the dropdown and the category list fade out together where they stand (never sliding, so nothing ever crosses the logo): a `fade-out` animation on the `view-timeline` of the footer, over its `entry` phase (`enter` is not a phase name and kills the whole declaration). The fade-out goes on the summary and the sheet, not the details, because two animations cannot share a property on one element. Browsers without it, phones and people who ask for less motion get the dropdown in the flow of the sidebar instead. On a phone the sidebar flattens into one row above the charts.
+- Back to top is a white circle with an up arrow, fixed at the bottom right. A scroll-driven animation fades it in over the first scrolls and out again at the top; without support it simply stays visible.
 - On a phone of 360 px the logo and "Find your level" fit on one line.
 
 ## Charts

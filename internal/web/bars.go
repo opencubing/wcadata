@@ -27,7 +27,7 @@ type bar struct {
 	Text  string
 	Tip   []string
 	Row   []string
-	Icon  string // in icons-3.svg: an event, or a country in lower case
+	Icon  string // in icons-4.svg: an event, or a country in lower case
 	Color string
 	Path  string
 	Faint bool

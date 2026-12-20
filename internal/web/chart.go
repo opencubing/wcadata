@@ -25,6 +25,7 @@ type chart struct {
 	Title, Note string
 	ID, Name    string
 	Color       string
+	XName       string
 	Wide        bool
 
 	Width, Height int
@@ -38,6 +39,7 @@ type chart struct {
 	Names         []label
 	Legend        []legend
 	Lines         []line
+	Dots          []dot
 	Cap           *label
 	Bands         []band
 
@@ -71,8 +73,16 @@ type line struct {
 	LabelX, LabelY float64
 }
 
+type dot struct {
+	X, Y, R    float64
+	Fill       string
+	Path, Text string
+	Icon       string
+}
+
 type band struct {
 	X, Width, Middle float64
+	HitY, HitHeight  float64
 	TipX, TipY       float64
 	TipHeight        float64
 	Tip              []label
@@ -80,6 +90,7 @@ type band struct {
 
 	Icon        string
 	IconX       float64
+	LinkIcon    string
 	Color, Path string
 	Text        string
 }
@@ -90,25 +101,33 @@ type point struct {
 }
 
 func newChart(title, note, color string, right, highest, step float64, bands int, axis func(float64) string) *chart {
+	return newSizedChart(title, note, color, chartWidth, chartHeight, plotLeft, right, plotTop, plotBottom, highest, step, bands, axis)
+}
+
+func newSizedChart(title, note, color string, width, height int, left, right, top, bottom, highest, step float64, bands int, axis func(float64) string) *chart {
 	c := &chart{
 		Title: title, Note: note, Color: color,
-		Width: chartWidth, Height: chartHeight, TipWidth: tooltipWidth,
-		Left: plotLeft, Right: right, Top: plotTop, Bottom: plotBottom,
+		Width: width, Height: height, TipWidth: tooltipWidth,
+		Left: left, Right: right, Top: top, Bottom: bottom,
 	}
-	top := axisTop(highest, step)
-	for v := 0.0; v <= top; v += step {
-		y := c.y(v, top)
+	topValue := axisTop(highest, step)
+	for v := 0.0; v <= topValue; v += step {
+		y := c.y(v, topValue)
 		c.Grid = append(c.Grid, gridLine{Y: y, TextY: y + 4, Text: axis(v)})
 	}
-	width := (c.Right - c.Left) / float64(bands)
+	slot := (c.Right - c.Left) / float64(bands)
 	for i := range bands {
-		x := c.Left + float64(i)*width
-		c.Bands = append(c.Bands, band{X: round(x), Width: round(width), Middle: round(x + width/2)})
+		x := c.Left + float64(i)*slot
+		c.Bands = append(c.Bands, band{X: round(x), Width: round(slot), Middle: round(x + slot/2)})
 	}
 	return c
 }
 
 func (c *chart) AxisX() float64 { return c.Left - 6 }
+
+func (c *chart) AxisMiddle() float64 { return (c.Left + c.Right) / 2 }
+
+func (c *chart) XNameY() float64 { return float64(c.Height) - 2 }
 
 func (c *chart) IconY() float64 { return c.Bottom + 8 }
 
@@ -190,6 +209,14 @@ type series struct {
 }
 
 func lineChart(title, note, color string, names []string, all []series, scale scale) *chart {
+	return linesChart(title, note, color, names, all, scale, chartWidth, chartHeight, chartWidth-86, false)
+}
+
+func stepChart(title, note, color string, names []string, all []series, scale scale, width int) *chart {
+	return linesChart(title, note, color, names, all, scale, width, 320, float64(width)-130, true)
+}
+
+func linesChart(title, note, color string, names []string, all []series, scale scale, width, height int, right float64, stepped bool) *chart {
 	highest := 0.0
 	for _, s := range all {
 		for _, v := range s.values {
@@ -198,7 +225,7 @@ func lineChart(title, note, color string, names []string, all []series, scale sc
 	}
 	format, step := scale.text, scale.step(highest)
 	top := axisTop(highest, step)
-	c := newChart(title, note, color, chartWidth-86, top, step, len(names), scale.axis)
+	c := newSizedChart(title, note, color, width, height, plotLeft, right, plotTop, float64(height-34), top, step, len(names), scale.axis)
 	c.Head = []string{""}
 	for i, s := range all {
 		var path strings.Builder
@@ -210,7 +237,11 @@ func lineChart(title, note, color string, names []string, all []series, scale sc
 				continue
 			}
 			l.X, l.Y, l.Value = c.Bands[j].Middle, c.y(v, top), format(v)
-			fmt.Fprintf(&path, "%s%g %g", command, l.X, l.Y)
+			if stepped && command == "L" {
+				fmt.Fprintf(&path, "H%gV%g", l.X, l.Y)
+			} else {
+				fmt.Fprintf(&path, "%s%g %g", command, l.X, l.Y)
+			}
 			command = "L"
 			c.Bands[j].Points = append(c.Bands[j].Points, point{i, l.Y})
 		}

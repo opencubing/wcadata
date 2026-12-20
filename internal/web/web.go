@@ -28,7 +28,7 @@ var shareImage []byte
 
 // Browsers keep the icons for good: a changed file needs a new name.
 //
-//go:embed icons/icons-3.svg
+//go:embed icons/icons-4.svg
 var icons []byte
 
 type page struct {
@@ -97,7 +97,11 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 		highlights = append(highlights, highlight{lead.Path, "Fastest countries", "Compare the best people of each country, event by event"})
 	}
 	all := []page{{Title: "About", Canonical: aboutPath, Section: "About", About: true}}
-	for path, h := range buildHomes(data, eventPages, highlights) {
+	homes, err := buildHomes(data, eventPages, highlights, countries)
+	if err != nil {
+		return nil, err
+	}
+	for path, h := range homes {
 		p := page{Title: "Speedcubing charts and analysis", path: path, Canonical: path, Home: h}
 		if path != "/" {
 			// The page of the event has the same charts and more.
@@ -174,7 +178,7 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 	mux.HandleFunc("GET /share-1.png", func(w http.ResponseWriter, r *http.Request) {
 		sendFile(w, "image/png", shareImage)
 	})
-	mux.HandleFunc("GET /icons-3.svg", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("GET /icons-4.svg", func(w http.ResponseWriter, r *http.Request) {
 		sendFile(w, "image/svg+xml", icons)
 	})
 	// cmd/deploy compares this body with the version it has just installed.
@@ -195,9 +199,17 @@ func (p page) linkBars(paths map[string]string) {
 		charts = append(charts, p.Charts.Charts...)
 	}
 	for _, c := range charts {
+		for i := range c.Dots {
+			if d := &c.Dots[i]; d.Path == "" && d.Icon != "" {
+				d.Path = paths[d.Icon]
+			}
+		}
 		for i := range c.Bands {
-			if b := &c.Bands[i]; b.Path == "" && b.Icon != "" {
-				b.Path = paths[b.Icon]
+			if b := &c.Bands[i]; b.Path == "" {
+				key := cmp.Or(b.Icon, b.LinkIcon)
+				if key != "" {
+					b.Path = paths[key]
+				}
 			}
 		}
 	}
