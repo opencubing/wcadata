@@ -7,7 +7,11 @@ import (
 )
 
 func TestHomeSummary(t *testing.T) {
-	h := buildHomes(testSnapshot(), nil, nil)["/"]
+	homes, err := buildHomes(testSnapshot(), nil, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := homes["/"]
 	if want := "151 official results of 151 people in 2 competitions"; !strings.Contains(h.Summary, want) {
 		t.Errorf("no %q in %q", want, h.Summary)
 	}

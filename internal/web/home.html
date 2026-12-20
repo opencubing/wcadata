@@ -24,6 +24,32 @@
 {{template "chart" .}}
 {{- end}}
 </div>
+{{- with .Home.Analysis}}
+<div class="analysis">
+<aside class="side" aria-label="Analysis filters">
+{{- with $.Home.Tabs}}
+<details class="side-select">
+<summary>{{range .}}{{if .Current}}<svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><use href="/icons-4.svg#{{.Icon}}"/></svg>{{.Text}}{{end}}{{end}}<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary>
+<nav aria-label="Events">
+{{- range .}}
+<a href="{{.Path}}"{{if .Current}} aria-current="page"{{end}}><svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><use href="/icons-4.svg#{{.Icon}}"/></svg>{{.Text}}</a>
+{{- end}}
+</nav>
+</details>
+{{- end}}
+<nav class="side-list" aria-label="Charts">
+{{- range .}}
+<a href="#{{.ID}}"><span class="mark {{.Color}}"></span>{{.Name}}</a>
+{{- end}}
+</nav>
+</aside>
+<div class="analysis-charts">
+{{- range .}}
+{{template "chart" .}}
+{{- end}}
+</div>
+</div>
+{{- end}}
 {{- with .Home.More}}
 <a class="more" href="{{.Path}}">{{.Text}}</a>
 {{- end}}
@@ -49,6 +75,9 @@
 {{- range .Labels}}
 <text class="axis middle" x="{{.X}}" y="{{.Y}}">{{.Text}}</text>
 {{- end}}
+{{- with .XName}}
+<text class="axis middle" x="{{$c.AxisMiddle}}" y="{{$c.XNameY}}">{{.}}</text>
+{{- end}}
 {{- range .Columns}}
 <path class="column{{with .Color}} {{.}}{{end}}{{if .Faint}} faint{{end}}" d="{{.Path}}"/>
 {{- end}}
@@ -66,17 +95,22 @@
 <circle class="dot{{$i}}" cx="{{.X}}" cy="{{.Y}}" r="4"/>
 <text x="{{.LabelX}}" y="{{.LabelY}}" dy="4">{{.Value}} <tspan class="axis">{{.Name}}</tspan></text>
 {{- end}}
+{{- range .Dots}}
+{{if .Path}}<a href="{{.Path}}" aria-label="{{.Text}}">{{end -}}
+<circle class="dot" fill="{{.Fill}}" cx="{{.X}}" cy="{{.Y}}" r="{{.R}}"/>
+{{- if .Path}}</a>{{end}}
+{{- end}}
 {{- range $band := .Bands}}
 {{if .Path}}<a href="{{.Path}}" aria-label="{{.Text}}">{{end -}}
 <g class="band{{with .Color}} {{.}}{{end}}">
-{{- with .Icon}}<use class="icon" href="/icons-3.svg#{{.}}" x="{{$band.IconX}}" y="{{$c.IconY}}" width="24" height="24"/>{{end -}}
-<rect class="hit" x="{{.X}}" y="{{$c.Top}}" width="{{.Width}}" height="{{$c.PlotHeight}}"/>
+{{- with .Icon}}<use class="icon" href="/icons-4.svg#{{.}}" x="{{$band.IconX}}" y="{{$c.IconY}}" width="24" height="24"/>{{end -}}
+<rect class="hit" x="{{.X}}" y="{{if .HitY}}{{.HitY}}{{else}}{{$c.Top}}{{end}}" width="{{.Width}}" height="{{if .HitHeight}}{{.HitHeight}}{{else}}{{$c.PlotHeight}}{{end}}"/>
 <g class="tip">
 {{- if .Points}}<path class="cross" d="M{{.Middle}} {{$c.Top}}V{{$c.Bottom}}"/>{{end}}
 {{- $middle := .Middle}}
 {{- range .Points}}<circle class="dot{{.Line}}" cx="{{$middle}}" cy="{{.Y}}" r="4"/>{{end -}}
 <rect class="box" x="{{.TipX}}" y="{{.TipY}}" width="{{$c.TipWidth}}" height="{{.TipHeight}}" rx="6"/>
-{{- with .Icon}}<use class="icon" href="/icons-3.svg#{{.}}" x="{{$band.TipX}}" y="{{$band.TipY}}" width="14" height="14" transform="translate(12 11)"/>{{end}}
+{{- with .Icon}}<use class="icon" href="/icons-4.svg#{{.}}" x="{{$band.TipX}}" y="{{$band.TipY}}" width="14" height="14" transform="translate(12 11)"/>{{end}}
 {{- range .Tip}}<text x="{{.X}}" y="{{.Y}}">{{.Text}}</text>{{end -}}
 </g></g>{{if .Path}}</a>{{end}}
 {{- end}}

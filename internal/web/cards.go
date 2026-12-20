@@ -27,16 +27,45 @@ func eventYears(data *snapshot.Snapshot, event int) (first int, names []string) 
 const minYearPeople = 10
 
 func speedChart(data *snapshot.Snapshot, event int) (*chart, error) {
-	first, years := eventYears(data, event)
+	first, years, all, s, err := speedData(data, event)
+	if err != nil || len(all) == 0 {
+		return nil, err
+	}
+	c := lineChart(speedTitle(data.Events[event]), speedNote(data.Events[event], s), "blue", years, all, s)
+	c.Head[0] = "Year"
+	labelYears(c, first)
+	return c, nil
+}
+
+func speedData(data *snapshot.Snapshot, event int) (first int, years []string, all []series, s scale, err error) {
+	first, years = eventYears(data, event)
 	results := make([][]int32, len(years))
 	for i := range years {
 		ranking, err := data.Ranking(event, snapshot.Single, first+i)
 		if err != nil {
-			return nil, err
+			return 0, nil, nil, s, err
 		}
 		results[i] = worldResults(data, ranking, snapshot.Single)
 	}
-	return speedLines(data.Events[event], first, results), nil
+	first, years, all, s = speedSeries(data.Events[event], first, results)
+	return first, years, all, s, nil
+}
+
+func speedTitle(e snapshot.Event) string {
+	if e.Format == "time" {
+		return "Speed"
+	}
+	return "Results"
+}
+
+func speedNote(e snapshot.Event, s scale) string {
+	better := "Lower is better."
+	if e.Format == "time" {
+		better = "Lower is faster."
+	} else if e.Format == "multi" {
+		better = "Higher is better."
+	}
+	return fmt.Sprintf("Best %s single of each person in the year, in %s. %s", e.Name, s.name, better)
 }
 
 func worldResults(data *snapshot.Snapshot, ranking snapshot.Ranking, kind snapshot.Kind) []int32 {
@@ -50,13 +79,13 @@ func worldResults(data *snapshot.Snapshot, ranking snapshot.Ranking, kind snapsh
 }
 
 // results has the best single of each person in each year from first, in order.
-func speedLines(e snapshot.Event, first int, results [][]int32) *chart {
+func speedSeries(e snapshot.Event, first int, results [][]int32) (int, []string, []series, scale) {
 	most := 0
 	for _, r := range results {
 		most = max(most, len(r))
 	}
 	if most < minYearPeople {
-		return nil
+		return first, nil, nil, scale{}
 	}
 	// The first years of some events are the slow attempts of very few.
 	for len(results[0]) < minYearPeople {
@@ -100,14 +129,15 @@ func speedLines(e snapshot.Event, first int, results [][]int32) *chart {
 			}
 		}
 	}
-	title, better := "Results", "Lower is better."
-	switch e.Format {
-	case "time":
-		title, better = "Speed", "Lower is faster."
-	case "multi":
-		better = "Higher is better."
+	return first, years, all, s
+}
+
+func speedLines(e snapshot.Event, first int, results [][]int32) *chart {
+	first, years, all, s := speedSeries(e, first, results)
+	if len(all) == 0 {
+		return nil
 	}
-	c := lineChart(title, fmt.Sprintf("Best %s single of each person in the year, in %s. %s", e.Name, s.name, better), "blue", years, all, s)
+	c := lineChart(speedTitle(e), speedNote(e, s), "blue", years, all, s)
 	c.Head[0] = "Year"
 	labelYears(c, first)
 	return c
@@ -246,7 +276,7 @@ func labelYears(c *chart, first int) {
 	}
 	for i, b := range c.Bands {
 		if y := first + i; y%every == 0 {
-			c.Labels = append(c.Labels, label{b.Middle, chartHeight - 6, strconv.Itoa(y)})
+			c.Labels = append(c.Labels, label{b.Middle, c.Bottom + 16, strconv.Itoa(y)})
 		}
 	}
 }
