@@ -27,11 +27,11 @@ func Convert(dir string, exportDate time.Time) (*snapshot.Snapshot, error) {
 	if err != nil {
 		return nil, err
 	}
-	persons, err := readPersons(s, dir, countries)
+	persons, genders, err := readPersons(s, dir, countries)
 	if err != nil {
 		return nil, err
 	}
-	competitions, err := readCompetitions(s, dir)
+	competitions, err := readCompetitions(s, dir, countries)
 	if err != nil {
 		return nil, err
 	}
@@ -40,6 +40,7 @@ func Convert(dir string, exportDate time.Time) (*snapshot.Snapshot, error) {
 		return nil, err
 	}
 	s.BuildRankings(resultEvent)
+	countGenderByYear(s, genders)
 	return s, nil
 }
 
@@ -99,14 +100,23 @@ func readEvents(s *snapshot.Snapshot, dir string) (map[string]uint8, error) {
 	return events, nil
 }
 
-func readPersons(s *snapshot.Snapshot, dir string, countries map[string]uint16) (map[snapshot.PersonID]uint32, error) {
+type gender uint8
+
+const (
+	genderUnknown gender = iota
+	genderFemale
+	genderOtherKnown
+)
+
+func readPersons(s *snapshot.Snapshot, dir string, countries map[string]uint16) (map[snapshot.PersonID]uint32, []gender, error) {
 	type person struct {
 		id      snapshot.PersonID
 		name    string
 		country uint16
+		gender  gender
 	}
 	var rows []person
-	err := export.ReadTable(dir, "persons", []string{"wca_id", "sub_id", "name", "country_id"}, func(v [][]byte) error {
+	err := export.ReadTable(dir, "persons", []string{"wca_id", "sub_id", "name", "country_id", "gender"}, func(v [][]byte) error {
 		if string(v[1]) != "1" { // a former name or country
 			return nil
 		}
@@ -118,34 +128,71 @@ func readPersons(s *snapshot.Snapshot, dir string, countries map[string]uint16) 
 		if !ok {
 			return fmt.Errorf("unknown country %q", v[3])
 		}
-		rows = append(rows, person{id, string(v[2]), country})
+		var g gender
+		switch string(v[4]) {
+		case "", "NULL":
+		case "f":
+			g = genderFemale
+		case "m", "o":
+			g = genderOtherKnown
+		default:
+			return fmt.Errorf("unknown gender code %q", v[4])
+		}
+		rows = append(rows, person{id, string(v[2]), country, g})
 		return nil
 	})
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	slices.SortFunc(rows, func(a, b person) int { return bytes.Compare(a.id[:], b.id[:]) })
 
 	index := make(map[snapshot.PersonID]uint32, len(rows))
+	genders := make([]gender, len(rows))
 	for i, p := range rows {
 		if _, repeated := index[p.id]; repeated {
-			return nil, fmt.Errorf("person %s is repeated", p.id[:])
+			return nil, nil, fmt.Errorf("person %s is repeated", p.id[:])
 		}
 		index[p.id] = uint32(i)
 		s.PersonID = append(s.PersonID, p.id)
 		s.PersonName.Append(p.name)
 		s.PersonCountry = append(s.PersonCountry, p.country)
+		genders[i] = p.gender
 	}
-	return index, nil
+	return index, genders, nil
 }
 
-func readCompetitions(s *snapshot.Snapshot, dir string) (map[string]uint32, error) {
+func countGenderByYear(s *snapshot.Snapshot, genders []gender) {
+	years := s.LastYear - s.FirstYear + 1
+	s.GenderByYear = make([]snapshot.GenderYear, years)
+	words := (years + 63) / 64
+	seen := make([]uint64, len(genders)*words)
+	for i, p := range s.ResultPerson {
+		g := genders[p]
+		if g == genderUnknown {
+			continue
+		}
+		y := int(s.CompetitionDate[s.ResultCompetition[i]]/10000) - s.FirstYear
+		word, bit := int(p)*words+y/64, uint64(1)<<(y%64)
+		if seen[word]&bit != 0 {
+			continue
+		}
+		seen[word] |= bit
+		count := &s.GenderByYear[y]
+		count.Known++
+		if g == genderFemale {
+			count.Women++
+		}
+	}
+}
+
+func readCompetitions(s *snapshot.Snapshot, dir string, countries map[string]uint16) (map[string]uint32, error) {
 	type competition struct {
 		id, name string
 		date     uint32
+		country  uint16
 	}
 	var rows []competition
-	err := export.ReadTable(dir, "competitions", []string{"id", "name", "year", "month", "day"}, func(v [][]byte) error {
+	err := export.ReadTable(dir, "competitions", []string{"id", "name", "year", "month", "day", "country_id"}, func(v [][]byte) error {
 		year, err1 := number(v[2])
 		month, err2 := number(v[3])
 		day, err3 := number(v[4])
@@ -155,7 +202,11 @@ func readCompetitions(s *snapshot.Snapshot, dir string) (map[string]uint32, erro
 		if year < 1900 || year > 2200 || month < 1 || month > 12 || day < 1 || day > 31 {
 			return fmt.Errorf("competition %s has the date %d-%d-%d", v[0], year, month, day)
 		}
-		rows = append(rows, competition{string(v[0]), string(v[1]), uint32(year*10000 + month*100 + day)})
+		country, ok := countries[string(v[5])]
+		if !ok {
+			return fmt.Errorf("unknown country %q", v[5])
+		}
+		rows = append(rows, competition{string(v[0]), string(v[1]), uint32(year*10000 + month*100 + day), country})
 		return nil
 	})
 	if err != nil {
@@ -171,6 +222,7 @@ func readCompetitions(s *snapshot.Snapshot, dir string) (map[string]uint32, erro
 		s.CompetitionID.Append(c.id)
 		s.CompetitionName.Append(c.name)
 		s.CompetitionDate = append(s.CompetitionDate, c.date)
+		s.CompetitionCountry = append(s.CompetitionCountry, c.country)
 	}
 	return index, nil
 }

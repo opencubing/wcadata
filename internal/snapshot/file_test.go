@@ -9,15 +9,17 @@ import (
 
 func TestOpenRejectsBadFiles(t *testing.T) {
 	s := &Snapshot{
-		PersonID:          []PersonID{PersonID([]byte("2001ANNN01"))},
-		PersonCountry:     []uint16{0},
-		CompetitionDate:   []uint32{20200101},
-		ResultPerson:      []uint32{0},
-		ResultCountry:     []uint16{0},
-		ResultCompetition: []uint32{0},
-		ResultSingle:      []int32{900},
-		ResultAverage:     []int32{0},
-		ResultFlags:       []Flags{0},
+		PersonID:           []PersonID{PersonID([]byte("2001ANNN01"))},
+		PersonCountry:      []uint16{0},
+		CompetitionDate:    []uint32{20200101},
+		CompetitionCountry: []uint16{0},
+		GenderByYear:       []GenderYear{{Women: 1, Known: 1}},
+		ResultPerson:       []uint32{0},
+		ResultCountry:      []uint16{0},
+		ResultCompetition:  []uint32{0},
+		ResultSingle:       []int32{900},
+		ResultAverage:      []int32{0},
+		ResultFlags:        []Flags{0},
 	}
 	s.Events = []Event{{ID: "333"}}
 	s.Countries = []Country{{ISO2: "AA"}}
@@ -38,7 +40,7 @@ func TestOpenRejectsBadFiles(t *testing.T) {
 		{"good", string(good), ""},
 		{"empty", "", "empty"},
 		{"other file", "<!doctype html>.........", "not a snapshot"},
-		{"other version", strings.Replace(string(good), "\n\x02", "\n\x63", 1), "format version 99"},
+		{"other version", strings.Replace(string(good), "\n"+string(rune(formatVersion)), "\n\x63", 1), "format version 99"},
 		{"cut header", string(good[:40]), "truncated header"},
 		{"cut columns", string(good[:len(good)-8]), "truncated"},
 		{"other column", strings.Replace(string(good), `"result single"`, `"result double"`, 1), "misplaced"},
