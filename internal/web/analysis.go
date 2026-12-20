@@ -13,16 +13,12 @@ const analysisWidth = 880
 
 func buildHomeAnalysis(data *snapshot.Snapshot, event int, countries []*fastest) ([]*chart, error) {
 	var charts []*chart
-	first, years, all, s, err := speedData(data, event)
+	barriersChart, err := barriers(data, event)
 	if err != nil {
 		return nil, err
 	}
-	if len(all) > 0 {
-		c := stepChart("How did speed change?", speedNote(data.Events[event], s), "blue", years, all, s, analysisWidth)
-		c.ID, c.Name, c.XName, c.Wide = "speed", "Speed", "Year", true
-		c.Head[0] = "Year"
-		labelYears(c, first)
-		charts = append(charts, c)
+	if barriersChart != nil {
+		charts = append(charts, barriersChart)
 	}
 
 	kind, err := usualKind(data, event)
@@ -56,7 +52,8 @@ type scatterPoint struct {
 	name, text string
 	x, y       float64
 	tip, row   []string
-	fill, icon string
+	class      string
+	icon       string
 }
 
 func countryScatter(data *snapshot.Snapshot, f *fastest) *chart {
@@ -85,8 +82,8 @@ func countryScatter(data *snapshot.Snapshot, f *fastest) *chart {
 				unit.format(float64(level.fastest)),
 				strconv.Itoa(f.group),
 			},
-			fill: continentFill(data, level.country),
-			icon: strings.ToLower(country.ISO2),
+			class: slug(data.Continents[data.Countries[level.country].Continent].Name),
+			icon:  strings.ToLower(country.ISO2),
 		})
 	}
 	c := logScatterChart(
@@ -134,8 +131,9 @@ func logScatterChart(title, note, color, xName string, yAxis func(float64) strin
 	}
 	for i, p := range points {
 		x, y := x(p.x), c.y(p.y, axisTop(highest, step))
-		c.Dots = append(c.Dots, dot{X: x, Y: y, R: 6, Fill: p.fill, Icon: p.icon, Text: p.name + ": " + p.text})
-		c.Bands = append(c.Bands, band{X: x - 12, Width: 24, Middle: x, HitY: y - 12, HitHeight: 24, LinkIcon: p.icon, Text: p.name + ": " + p.text})
+		c.Dots = append(c.Dots, dot{X: x, Y: y, R: 6, Class: p.class, Icon: p.icon, Text: p.name + ": " + p.text})
+		// The hit area is the visible size of the dot, so that neighbors do not steal its hover.
+		c.Bands = append(c.Bands, band{X: x - 8, Width: 16, Middle: x, HitY: y - 8, HitHeight: 16, LinkIcon: p.icon, Text: p.name + ": " + p.text})
 		c.setScatterTip(i, p, y)
 		c.Rows = append(c.Rows, append([]string{p.name}, p.row...))
 	}
@@ -156,22 +154,5 @@ func (c *chart) setScatterTip(i int, p scatterPoint, y float64) {
 	t.Tip = []label{{x, t.TipY + nameLine, p.name}, {x, t.TipY + valueLine, p.text}}
 	for j, text := range p.tip {
 		t.Tip = append(t.Tip, label{x, t.TipY + float64(firstLine+j*tooltipLine), text})
-	}
-}
-
-func continentFill(data *snapshot.Snapshot, country int) string {
-	switch slug(data.Continents[data.Countries[country].Continent].Name) {
-	case "europe":
-		return "#257de0"
-	case "asia":
-		return "#e0a400"
-	case "africa":
-		return "#222"
-	case "oceania":
-		return "#12946b"
-	case "south-america":
-		return "#f080a8"
-	default:
-		return "#d6263f"
 	}
 }

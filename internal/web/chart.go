@@ -75,7 +75,7 @@ type line struct {
 
 type dot struct {
 	X, Y, R    float64
-	Fill       string
+	Class      string
 	Path, Text string
 	Icon       string
 }
@@ -202,10 +202,18 @@ func columnPath(middle, width, top, bottom float64) string {
 		round(left), top, round(left+r), top, round(right-r), round(right), top, round(right), round(top+r), bottom)
 }
 
-// A value of 0 means that there is none.
+// A NaN means that there is no data, and the line stops there.
 type series struct {
 	name   string
 	values []float64
+}
+
+func newSeries(name string, bands int) series {
+	s := series{name, make([]float64, bands)}
+	for i := range s.values {
+		s.values[i] = math.NaN()
+	}
+	return s
 }
 
 func lineChart(title, note, color string, names []string, all []series, scale scale) *chart {
@@ -220,7 +228,9 @@ func linesChart(title, note, color string, names []string, all []series, scale s
 	highest := 0.0
 	for _, s := range all {
 		for _, v := range s.values {
-			highest = max(highest, v)
+			if !math.IsNaN(v) {
+				highest = max(highest, v)
+			}
 		}
 	}
 	format, step := scale.text, scale.step(highest)
@@ -232,7 +242,7 @@ func linesChart(title, note, color string, names []string, all []series, scale s
 		l := line{Name: s.name}
 		command := "M"
 		for j, v := range s.values {
-			if v == 0 {
+			if math.IsNaN(v) {
 				command = "M"
 				continue
 			}
@@ -254,7 +264,7 @@ func linesChart(title, note, color string, names []string, all []series, scale s
 		tip, row := []string{name}, []string{name}
 		for _, s := range all {
 			text := "none"
-			if s.values[j] != 0 {
+			if !math.IsNaN(s.values[j]) {
 				text = format(s.values[j])
 				tip = append(tip, text+"  "+s.name)
 			}

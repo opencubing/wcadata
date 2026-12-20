@@ -53,12 +53,20 @@ func buildEventPages(data *snapshot.Snapshot, uses []eventUse, countries []*fast
 		if err != nil {
 			return nil, err
 		}
+		barriersChart, err := barriers(data, i)
+		if err != nil {
+			return nil, err
+		}
+		kind, err := usualKind(data, i)
+		if err != nil {
+			return nil, err
+		}
 		_, people := data.Page(ranking, snapshot.Single, snapshot.Region{}, 0, 0)
 		pages = append(pages, &eventPage{event: e, section: section{
 			Path: "/events/" + e.ID, Name: "Events", Heading: e.Name, Icon: e.ID,
 			Intro:  fmt.Sprintf("%s people have an official result, and %s competed in the last 12 months.", formatCount(people), formatCount(uses[i].recent)),
 			Cards:  present(speed, level, growthChart(data, i)),
-			Charts: present(top, practice(data, i), slowerFinals(data, i)),
+			Charts: present(barriersChart, top, countryScatter(data, fastestFor(countries, e.ID, kind)), practice(data, i), slowerFinals(data, i)),
 		}})
 	}
 	for _, p := range pages {
