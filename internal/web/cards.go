@@ -211,7 +211,10 @@ func levelColumns(e snapshot.Event, kind snapshot.Kind, stored []int32) *chart {
 			names[i] = text + " to " + s.axis(to) + s.suffix()
 		}
 		if i%2 == 0 {
-			middle := min(plotLeft+x*(chartWidth-4-plotLeft)/float64(columns), chartWidth-float64(len(text))*capDigit/2)
+			const axisCharWidth = 8
+			middle := columnInset + x*(chartWidth-2*columnInset)/float64(columns)
+			halfWidth := float64(len(text)) * axisCharWidth / 2
+			middle = min(chartWidth-halfWidth, max(halfWidth, middle))
 			labels = append(labels, label{round(middle), chartHeight - 6, text})
 		}
 	}

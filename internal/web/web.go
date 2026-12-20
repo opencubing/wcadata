@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"html/template"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -28,7 +29,7 @@ var shareImage []byte
 
 // Browsers keep the icons for good: a changed file needs a new name.
 //
-//go:embed icons/icons-4.svg
+//go:embed icons/icons-7.svg
 var icons []byte
 
 type page struct {
@@ -61,13 +62,21 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 		return nil, err
 	}
 	var lead *fastest
-	for _, p := range countries {
-		if lead == nil || p.event.ID == "333" && p.kind == snapshot.Average {
-			lead = p
+	if len(countries) > 0 {
+		lead = countries[0]
+	}
+	if cube := slices.IndexFunc(data.Events, func(e snapshot.Event) bool { return e.ID == "333" }); cube >= 0 {
+		kind, err := usualKind(data, cube)
+		if err != nil {
+			return nil, err
+		}
+		if f := fastestFor(countries, "333", kind); f != nil {
+			lead = f
 		}
 	}
-	uses, competitions := eventUses(data), competitionCounts(data)
-	sections, err := buildSections(data, lead, uses, competitions)
+	uses := eventUses(data)
+	competitions, sizes := competitionAttendance(data)
+	sections, err := buildSections(data, lead, uses, competitions, sizes)
 	if err != nil {
 		return nil, err
 	}
@@ -75,11 +84,16 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 	if err != nil {
 		return nil, err
 	}
-	countryPages, err := buildCountryPages(data, uses, competitions)
+	countryPages, err := buildCountryPages(data, uses, competitions, sizes)
 	if err != nil {
 		return nil, err
 	}
 	menu, level := buildMenu(data, sections, eventPages, countryPages)
+	extraLevels, err := moreLevelPages(data, sections, eventPages)
+	if err != nil {
+		return nil, err
+	}
+	sections = append(sections, extraLevels...)
 	footer := buildFooter(menu, eventPages)
 	render := func(p page) ([]byte, error) {
 		p.Version, p.Site, p.Menu, p.Level, p.Footer = version, site, menu, level, footer
@@ -97,10 +111,7 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 		highlights = append(highlights, highlight{lead.Path, "Fastest countries", "Compare the best people of each country, event by event"})
 	}
 	all := []page{{Title: "About", Canonical: aboutPath, Section: "About", About: true}}
-	homes, err := buildHomes(data, eventPages, highlights, countries)
-	if err != nil {
-		return nil, err
-	}
+	homes := buildHomes(data, eventPages, highlights)
 	for path, h := range homes {
 		p := page{Title: "Speedcubing charts and analysis", path: path, Canonical: path, Home: h}
 		if path != "/" {
@@ -110,6 +121,7 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 		all = append(all, p)
 	}
 	for _, p := range countries {
+		p.Scatter = countryScatter(data, p)
 		title := fmt.Sprintf("Fastest countries in %s, by %s", p.Event, kindName(p.kind))
 		all = append(all, page{Title: title, Canonical: p.Path, Section: "Countries", Countries: p})
 	}
@@ -178,7 +190,7 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 	mux.HandleFunc("GET /share-1.png", func(w http.ResponseWriter, r *http.Request) {
 		sendFile(w, "image/png", shareImage)
 	})
-	mux.HandleFunc("GET /icons-4.svg", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("GET /icons-7.svg", func(w http.ResponseWriter, r *http.Request) {
 		sendFile(w, "image/svg+xml", icons)
 	})
 	// cmd/deploy compares this body with the version it has just installed.
@@ -192,8 +204,11 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 
 func (p page) linkBars(paths map[string]string) {
 	var charts []*chart
+	if p.Home != nil {
+		charts = append(charts, p.Home.Analysis...)
+	}
 	if p.Countries != nil {
-		charts = append(charts, p.Countries.Chart)
+		charts = append(charts, present(p.Countries.Chart, p.Countries.Scatter)...)
 	}
 	if p.Charts != nil {
 		charts = append(charts, p.Charts.Charts...)

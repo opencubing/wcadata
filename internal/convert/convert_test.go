@@ -21,12 +21,12 @@ var fixture = map[string]string{
 	"events":     "id format name rank\n333mbf multi Multi 180\n333 time Cube 10\n333fm number Moves 80",
 	"persons": "name gender wca_id sub_id country_id\n" +
 		"Dee f 2001DEED01 1 Aland\n" +
-		"Old~Dee f 2001DEED01 2 Cland\n" +
+		"Old~Dee m 2001DEED01 2 Cland\n" +
 		"Ann f 2001ANNN01 1 Aland\n" +
 		"Bob m 2002BOBB01 1 Bland\n" +
 		"Cat f 2003CATT01 1 Cland\n" +
-		"Eve f 2003EVEE01 1 Aland",
-	"competitions": "id name year month day\nC2 Second 2021 1 5\nC1 First 2020 12 31\nC3 Third 2021 6 1\nC4 Future 2030 1 1",
+		"Eve NULL 2003EVEE01 1 Aland",
+	"competitions": "country_id id name year month day\nBland C2 Second 2021 1 5\nCland C1 First 2020 12 31\nAland C3 Third 2021 6 1\nAland C4 Future 2030 1 1",
 	"results": "person_id competition_id event_id best average person_country_id round_type_id regional_single_record regional_average_record\n" +
 		"2001ANNN01 C2 333 900 1100 Aland 2 NULL NULL\n" +
 		"2001ANNN01 C1 333 1000 1200 Aland f NR NR\n" +
@@ -119,6 +119,12 @@ func TestConvert(t *testing.T) {
 	if country := s.Countries[s.PersonCountry[1]]; s.PersonName.At(1) != "Dee" || country.ISO2 != "AA" {
 		t.Errorf("person 1 is %s from %s, want the current name and country", s.PersonName.At(1), country.ISO2)
 	}
+	if want := []uint16{2, 1, 0, 0}; !slices.Equal(s.CompetitionCountry, want) {
+		t.Errorf("competition countries = %v, want %v", s.CompetitionCountry, want)
+	}
+	if want := []snapshot.GenderYear{{Women: 3, Known: 4}, {Women: 3, Known: 4}}; !slices.Equal(s.GenderByYear, want) {
+		t.Errorf("world gender by year = %v, want %v", s.GenderByYear, want)
+	}
 
 	flags := map[string]snapshot.Flags{}
 	from, to := s.EventResults(0)
@@ -175,7 +181,9 @@ func TestConvertRejectsUnknownData(t *testing.T) {
 		{"country", "persons", "Zed m 2009ZEDD01 1 Nowhere", "unknown country"},
 		{"WCA ID", "persons", "Zed m 2009ZED 1 Aland", "10 characters"},
 		{"repeated person", "persons", "Ann f 2001ANNN01 1 Aland", "repeated"},
-		{"date", "competitions", "C5 Fifth 2021 13 1", "date"},
+		{"date", "competitions", "Aland C5 Fifth 2021 13 1", "date"},
+		{"venue country", "competitions", "Nowhere C5 Fifth 2021 12 1", "unknown country"},
+		{"gender code", "persons", "Zed x 2009ZEDD01 1 Aland", "unknown gender code"},
 		{"continent", "countries", "Dland DD D~Land _N", "unknown continent"},
 	}
 	for _, tt := range tests {

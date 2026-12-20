@@ -29,10 +29,10 @@
 <aside class="side" aria-label="Analysis filters">
 {{- with $.Home.Tabs}}
 <details class="side-select">
-<summary>{{range .}}{{if .Current}}<svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><use href="/icons-4.svg#{{.Icon}}"/></svg>{{.Text}}{{end}}{{end}}<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary>
+<summary>{{range .}}{{if .Current}}<svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><use href="/icons-7.svg#{{.Icon}}"/></svg>{{.Text}}{{end}}{{end}}<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary>
 <nav aria-label="Events">
 {{- range .}}
-<a href="{{.Path}}"{{if .Current}} aria-current="page"{{end}}><svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><use href="/icons-4.svg#{{.Icon}}"/></svg>{{.Text}}</a>
+<a href="{{.Path}}"{{if .Current}} aria-current="page"{{end}}><svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><use href="/icons-7.svg#{{.Icon}}"/></svg>{{.Text}}</a>
 {{- end}}
 </nav>
 </details>
@@ -57,7 +57,7 @@
 
 {{define "chart"}}
 <section class="card {{.Color}}{{if .Wide}} wide{{end}}"{{with .ID}} id="{{.}}"{{end}}>
-<h2>{{.Title}}</h2>
+<h2>{{with .Icon}}<svg class="icon" aria-hidden="true"><use href="/icons-7.svg#{{.}}"/></svg>{{end}}{{.Title}}</h2>
 <p>{{.Note}}</p>
 {{- with .Legend}}
 <ul class="legend">
@@ -66,11 +66,31 @@
 {{- end}}
 </ul>
 {{- end}}
+{{- if .Heat}}
+<div class="plot" role="region" aria-label="{{.Title}} chart" tabindex="0">
+<table class="heat">
+<thead><tr><th scope="col">Event</th>
+{{- range .HeatHeaders}}
+<th scope="col"><svg class="icon" aria-hidden="true"><use href="/icons-7.svg#{{.Icon}}"/></svg>{{.Name}}</th>
+{{- end}}
+</tr></thead>
+<tbody>
+{{- range $i, $row := .Heat}}
+<tr><th scope="row">{{index $.Rows $i 0}}</th>
+{{- range $row}}
+<td class="heat-{{.Tone}}" title="{{.Detail}}">{{.Text}}</td>
+{{- end}}
+</tr>
+{{- end}}
+</tbody>
+</table>
+</div>
+{{- else}}
 <div class="plot"{{if .Wide}} role="region" aria-label="{{.Title}} chart" tabindex="0"{{end}}>
-<svg viewBox="0 0 {{.Width}} {{.Height}}" role="{{if .Linked}}group{{else}}img{{end}}" aria-label="{{.Title}}. The table below has the same data.">
+<svg viewBox="0 0 {{.Width}} {{.Height}}" role="{{if .Interactive}}group{{else}}img{{end}}" aria-label="{{.Title}}. The table below has the same data.">
 {{- $c := .}}
 {{- range .Grid}}
-<path class="grid" d="M{{$c.Left}} {{.Y}}H{{$c.Right}}"/><text class="axis end" x="{{$c.AxisX}}" y="{{.TextY}}">{{.Text}}</text>
+<path class="grid" d="M{{$c.Left}} {{.Y}}H{{$c.Right}}"/>{{if .Text}}<text class="axis end" x="{{$c.AxisX}}" y="{{.TextY}}">{{.Text}}</text>{{end}}
 {{- end}}
 {{- range .Labels}}
 <text class="axis middle" x="{{.X}}" y="{{.Y}}">{{.Text}}</text>
@@ -82,13 +102,10 @@
 <path class="column{{with .Color}} {{.}}{{end}}{{if .Faint}} faint{{end}}" d="{{.Path}}"/>
 {{- end}}
 {{- range .Values}}
-<text class="middle value" x="{{.X}}" y="{{.Y}}">{{.Text}}</text>
+<text class="middle value{{if .Inside}} inside{{with .Color}} {{.}}{{end}}{{end}}" x="{{.X}}" y="{{.Y}}">{{.Text}}</text>
 {{- end}}
 {{- range .Names}}
 <text class="end" transform="translate({{.X}} {{.Y}}) rotate(-45)">{{.Text}}</text>
-{{- end}}
-{{- with .Cap}}
-<text class="middle" x="{{.X}}" y="{{.Y}}">{{.Text}}</text>
 {{- end}}
 {{- range $i, $line := .Lines}}
 <path class="line line{{$i}}" d="{{.Path}}"/>
@@ -102,20 +119,21 @@
 {{- end}}
 {{- range $band := .Bands}}
 {{if .Path}}<a href="{{.Path}}" aria-label="{{.Text}}">{{end -}}
-<g class="band{{with .Color}} {{.}}{{end}}">
-{{- with .Icon}}<use class="icon" href="/icons-4.svg#{{.}}" x="{{$band.IconX}}" y="{{$c.IconY}}" width="24" height="24"/>{{end -}}
+<g class="band{{with .Color}} {{.}}{{end}}"{{if .Focus}} tabindex="0" role="img" aria-label="{{.Text}}"{{end}}>
+{{- with .Icon}}<use class="icon" href="/icons-7.svg#{{.}}" x="{{$band.IconX}}" y="{{$c.IconY}}" width="24" height="24"/>{{end -}}
 <rect class="hit" x="{{.X}}" y="{{if .HitY}}{{.HitY}}{{else}}{{$c.Top}}{{end}}" width="{{.Width}}" height="{{if .HitHeight}}{{.HitHeight}}{{else}}{{$c.PlotHeight}}{{end}}"/>
-<g class="tip{{if $c.Lines}} plain{{end}}">
+<g class="tip{{if or $c.Lines $c.PlainTips}} plain{{end}}">
 {{- if .Points}}<path class="cross" d="M{{.Middle}} {{$c.Top}}V{{$c.Bottom}}"/>{{end}}
 {{- $middle := .Middle}}
 {{- range .Points}}<circle class="dot{{.Line}}" cx="{{$middle}}" cy="{{.Y}}" r="4"/>{{end -}}
 <rect class="box" x="{{.TipX}}" y="{{.TipY}}" width="{{$c.TipWidth}}" height="{{.TipHeight}}" rx="6"/>
-{{- with .Icon}}<use class="icon" href="/icons-4.svg#{{.}}" x="{{$band.TipX}}" y="{{$band.TipY}}" width="14" height="14" transform="translate(12 11)"/>{{end}}
+{{- with .Icon}}<use class="icon" href="/icons-7.svg#{{.}}" x="{{$band.TipX}}" y="{{$band.TipY}}" width="14" height="14" transform="translate(12 11)"/>{{end}}
 {{- range .Tip}}<text x="{{.X}}" y="{{.Y}}">{{.Text}}</text>{{end -}}
 </g></g>{{if .Path}}</a>{{end}}
 {{- end}}
 </svg>
 </div>
+{{- end}}
 <details>
 <summary>Show as table</summary>
 <div class="scroll" role="region" aria-label="{{.Title}} data" tabindex="0">

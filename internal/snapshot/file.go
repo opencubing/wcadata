@@ -12,7 +12,7 @@ import (
 // Magic, format version and JSON size (uint32), JSON header, columns. Each part starts at a multiple of 8 bytes, little-endian.
 const (
 	magic         = "wcadata\n"
-	formatVersion = 2 // raise it with any change to the columns or their meaning
+	formatVersion = 3 // raise it with any change to the columns or their meaning
 	prefixSize    = len(magic) + 8
 )
 
@@ -66,6 +66,8 @@ func (s *Snapshot) columns() []column {
 		columnOf("competition name start", &s.CompetitionName.start),
 		columnOf("competition name", &s.CompetitionName.text),
 		columnOf("competition date", &s.CompetitionDate),
+		columnOf("competition country", &s.CompetitionCountry),
+		columnOf("world gender by year", &s.GenderByYear),
 		columnOf("result person", &s.ResultPerson),
 		columnOf("result country", &s.ResultCountry),
 		columnOf("result competition", &s.ResultCompetition),
@@ -198,6 +200,8 @@ func (s *Snapshot) check() error {
 		{"person countries", len(s.PersonCountry), persons},
 		{"competition ids", s.CompetitionID.Len(), competitions},
 		{"competition names", s.CompetitionName.Len(), competitions},
+		{"competition countries", len(s.CompetitionCountry), competitions},
+		{"gender years", len(s.GenderByYear), s.periods() - 1},
 		{"result countries", len(s.ResultCountry), results},
 		{"result competitions", len(s.ResultCompetition), results},
 		{"result singles", len(s.ResultSingle), results},
@@ -209,6 +213,16 @@ func (s *Snapshot) check() error {
 	} {
 		if c.got != c.want {
 			return fmt.Errorf("%d %s, want %d", c.got, c.name, c.want)
+		}
+	}
+	for i, c := range s.CompetitionCountry {
+		if int(c) >= len(s.Countries) {
+			return fmt.Errorf("unknown country index %d in competition %d", c, i)
+		}
+	}
+	for i, counts := range s.GenderByYear {
+		if counts.Women > counts.Known || int(counts.Known) > persons {
+			return fmt.Errorf("invalid gender counts for %d", s.FirstYear+i)
 		}
 	}
 	if last := s.EventStart[len(s.EventStart)-1]; int(last) != results {

@@ -41,6 +41,11 @@ type Continent struct {
 	Name string
 }
 
+type GenderYear struct {
+	Women uint32
+	Known uint32
+}
+
 // Rows of different tables refer to each other by index. An opened snapshot is read-only memory until Close.
 type Snapshot struct {
 	meta
@@ -51,9 +56,13 @@ type Snapshot struct {
 	PersonCountry []uint16
 
 	// Sorted by start date.
-	CompetitionID   Strings
-	CompetitionName Strings
-	CompetitionDate []uint32 // YYYYMMDD
+	CompetitionID      Strings
+	CompetitionName    Strings
+	CompetitionDate    []uint32 // YYYYMMDD
+	CompetitionCountry []uint16 // where it took place
+
+	// Worldwide totals by year, starting at FirstYear. No gender is stored per person.
+	GenderByYear []GenderYear
 
 	// Sorted by event and then by competition, encoded as in the export: DNF is -1, DNS -2 and none 0.
 	ResultPerson      []uint32

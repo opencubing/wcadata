@@ -116,7 +116,7 @@ func barriers(data *snapshot.Snapshot, event int) (*chart, error) {
 		}
 	}
 	note := fmt.Sprintf("Share of the people of each year with a %s %s under each time.", shortEvent(e), kindName(kind))
-	c := linesChart("How many people are this fast?", note+unfinishedYear(data), "blue", years, all, percentLines, analysisWidth, 320, analysisWidth-130, false)
+	c := linesChart("How many people are this fast?", note+unfinishedYear(data), "blue", years, all, percentLines, analysisWidth, wideHeight, analysisWidth-130, false)
 	c.ID, c.Name, c.XName, c.Wide = "barriers", "This fast", "Year", true
 	c.Head[0] = "Year"
 	c.Head = append(c.Head, "People")

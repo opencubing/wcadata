@@ -13,6 +13,7 @@ WCA Analysis turns the official results of speedcubing competitions into charts 
 - A chart answers one question that a person could ask. If the question is hard to write, the chart is not ready.
 - A chart needs enough data to be fair. Where there is too little, leave the chart out instead of showing noise.
 - Compare like with like: one best result per person, shares instead of totals when sizes differ, twelve-month periods instead of an unfinished year.
+- Show gender only as worldwide annual totals and shares, never by person or country.
 
 ## What does not
 

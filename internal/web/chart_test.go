@@ -17,22 +17,14 @@ func TestAxisStep(t *testing.T) {
 
 func TestColumnChart(t *testing.T) {
 	c := columnChart("T", "", "", []string{"a", "b", "c"}, []int{0, 1000, 500}, "People")
-	var axis []string
-	for _, g := range c.Grid {
-		axis = append(axis, g.Text)
+	if len(c.Grid) != 4 || slices.ContainsFunc(c.Grid, func(g gridLine) bool { return g.Text != "" }) {
+		t.Errorf("expected four guides without axis labels: %+v", c.Grid)
 	}
-	if want := []string{"0", "200", "400", "600", "800", "1,000"}; !slices.Equal(axis, want) {
-		t.Errorf("axis %v, want %v", axis, want)
+	if len(c.Values) != 2 || c.Values[0].Text != "1,000" || c.Values[0].X != c.Bands[1].Middle || c.Values[0].Y >= c.Top {
+		t.Errorf("expected the values centered above their bars: %+v", c.Values)
 	}
-	if c.Cap.Text != "1,000" || c.Cap.X != c.Bands[1].Middle {
-		t.Errorf("cap %+v", c.Cap)
-	}
-	const capHeight = 10
-	if c.Cap.Y < capHeight {
-		t.Errorf("the label over the tallest column starts at %g, above the chart", c.Cap.Y-capHeight)
-	}
-	if middle := (c.Grid[2].Y + c.Grid[3].Y) / 2; c.y(500, 1000) != middle {
-		t.Errorf("column at %g, want %g", c.y(500, 1000), middle)
+	if v := c.Values[1]; !v.Inside || v.Text != "500" || v.Y >= c.Bottom {
+		t.Errorf("expected a label inside the second bar: %+v", v)
 	}
 	if got := c.Rows[2]; !slices.Equal(got, []string{"c", "500"}) {
 		t.Errorf("table row %v", got)
@@ -57,11 +49,26 @@ func TestLineChartGap(t *testing.T) {
 	}
 }
 
-func TestColumnChartCapFits(t *testing.T) {
-	values := make([]int, 18)
-	values[17] = 6490
-	c := columnChart("T", "", "", make([]string, 18), values, "People")
-	if right := c.Cap.X + float64(len(c.Cap.Text))*capDigit/2; right > chartWidth {
-		t.Errorf("the label ends at %g of %d", right, chartWidth)
+func TestDenseColumnsKeepExactCountsInTable(t *testing.T) {
+	values := make([]int, 23)
+	values[22] = 61_432
+	c := columnChart("T", "", "", make([]string, len(values)), values, "People")
+	if len(c.Values) != 1 || c.Values[0].Text != "61K" || c.Rows[22][1] != "61,432" {
+		t.Errorf("labels %+v, last row %v", c.Values, c.Rows[22])
+	}
+}
+
+func TestSignedBarsIncludeZeroAndLabelBothSides(t *testing.T) {
+	c := barChart("T", "", []bar{
+		{Name: "Up", Value: 100, Text: "+100%"},
+		{Name: "Down", Value: -100, Text: "-100%"},
+	}, 20)
+	zero := (c.Top + c.Bottom) / 2
+	if len(c.Grid) != 4 || !slices.ContainsFunc(c.Grid, func(g gridLine) bool { return g.Y == zero }) {
+		t.Errorf("expected four guides including the zero line: %+v", c.Grid)
+	}
+	if len(c.Values) != 2 || !c.Values[0].Inside || !c.Values[1].Inside ||
+		c.Values[0].Y >= zero || c.Values[1].Y <= zero {
+		t.Errorf("labels not inside bars on both sides of zero: %+v", c.Values)
 	}
 }

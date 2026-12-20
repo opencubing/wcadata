@@ -19,6 +19,70 @@ var finalLimits = []int{700, 800, 900, 1000, 1200, 1500, 2000}
 
 const minSample = 100
 
+func careerCompetitions(competitions []int) *chart {
+	return careerColumns("How many competitions do people go to?", "People by the number of competitions in their whole career. A competition counts even if they had no valid result.",
+		"Competitions", []string{"1", "2", "3-5", "6-10", "11-25", "26-50", "51+"}, []int{1, 2, 5, 10, 25, 50}, competitions)
+}
+
+func careerEvents(data *snapshot.Snapshot) *chart {
+	counts, last := make([]int, len(data.PersonID)), make([]int, len(data.PersonID))
+	for e := range data.Events {
+		from, to := data.EventResults(e)
+		for i, p := range data.ResultPerson[from:to] {
+			if data.ResultSingle[from+i] > 0 && last[p] != e+1 {
+				counts[p]++
+				last[p] = e + 1
+			}
+		}
+	}
+	without := 0
+	for _, n := range counts {
+		if n == 0 {
+			without++
+		}
+	}
+	note := "People by the number of events in which they got a valid single, across their whole career."
+	if without > 0 {
+		note += fmt.Sprintf(" People with no valid single are not shown (%s).", formatCount(without))
+	}
+	return careerColumns("How many events do people try?", note,
+		"Events", []string{"1", "2", "3", "4", "5", "6-10", "11+"}, []int{1, 2, 3, 4, 5, 10}, counts)
+}
+
+func careerColumns(title, note, unit string, names []string, limits, counts []int) *chart {
+	groups := make([]int, len(names))
+	people := 0
+	for _, n := range counts {
+		if n == 0 {
+			continue
+		}
+		group := 0
+		for group < len(limits) && n > limits[group] {
+			group++
+		}
+		groups[group]++
+		people++
+	}
+	if people == 0 {
+		return nil
+	}
+	var bars []bar
+	for i, n := range groups {
+		bars = append(bars, countBar(names[i], n, "people"))
+	}
+	c := countChart(title, note, "green", bars)
+	c.Head = []string{unit, "People"}
+	for i := range c.Bands {
+		b := &c.Bands[i]
+		b.Focus = true
+		b.Text = unit + " " + b.Text + " people"
+		c.Labels = append(c.Labels, label{b.Middle, c.Bottom + 18, names[i]})
+	}
+	c.Names = nil
+	c.Height = int(c.Bottom) + 30
+	return c
+}
+
 func practice(data *snapshot.Snapshot, event int) *chart {
 	from, to := data.EventResults(event)
 	people := len(data.PersonID)
@@ -82,7 +146,7 @@ func practice(data *snapshot.Snapshot, event int) *chart {
 	c := barChart("How much does practice help?",
 		fmt.Sprintf("Median %s average, in %s, at each competition of the %s people who went to %d or more. Lower is better.",
 			data.Events[event].Name, s.name, formatCount(len(best[0])), places[len(places)-1]),
-		bars, s.step(s.value(slowest)), s.axis)
+		bars, s.step(s.value(slowest)))
 	c.Color = "green"
 	c.Head = []string{"Competition", "Median average"}
 	return c

@@ -1,0 +1,153 @@
+package web
+
+import (
+	"fmt"
+	"slices"
+	"strconv"
+
+	"github.com/bryanlundberg/wcadata/internal/snapshot"
+)
+
+func competitorStack(data *snapshot.Snapshot) *chart {
+	first, years := chartYears(data)
+	if len(years) == 0 {
+		return nil
+	}
+	totals := make([]int, len(years))
+	for _, competed := range peopleByYear(data, 0, len(data.ResultPerson), first) {
+		addYears(totals, competed)
+	}
+	if slices.Max(totals) == 0 {
+		return nil
+	}
+	newPeople := make([]int, len(years))
+	for _, starts := range startsByCountry(data, first, len(years)) {
+		for i, n := range starts {
+			newPeople[i] += n
+		}
+	}
+	groups := make([][]int, len(years))
+	for i, n := range totals {
+		groups[i] = []int{newPeople[i], n - newPeople[i]}
+	}
+	c := stackYears(data, "How many people compete each year?",
+		"People who competed for the first time and people who returned, by year. The height is the total.",
+		"blue", first, years, groups, []legend{{"first-time", "First time"}, {"returning", "Returning"}}, false)
+	return c
+}
+
+func topHistory(data *snapshot.Snapshot, event int) (*chart, error) {
+	first, years := chartYears(data)
+	kind, err := usualKind(data, event)
+	if err != nil {
+		return nil, err
+	}
+	groups := make([][]int, len(years))
+	start, samples := -1, 0
+	seen := make([]bool, len(data.Continents))
+	for i := range years {
+		r, err := data.Ranking(event, kind, first+i)
+		if err != nil {
+			return nil, err
+		}
+		entries, total := data.Page(r, kind, snapshot.Region{}, 0, topPeople)
+		if total < topPeople {
+			continue
+		}
+		if start < 0 {
+			start = i
+		}
+		samples++
+		groups[i] = make([]int, len(data.Continents))
+		for _, e := range entries {
+			c := data.Countries[data.ResultCountry[e.Result]].Continent
+			groups[i][c]++
+			seen[c] = true
+		}
+	}
+	if samples < 2 {
+		return nil, nil
+	}
+	var legendItems []legend
+	for i, c := range data.Continents {
+		if seen[i] {
+			legendItems = append(legendItems, legend{slug(c.Name), c.Name})
+		}
+	}
+	for i, group := range groups {
+		if group == nil {
+			continue
+		}
+		var kept []int
+		for j, n := range group {
+			if seen[j] {
+				kept = append(kept, n)
+			}
+		}
+		groups[i] = kept
+	}
+	note := fmt.Sprintf("Continents of the 100 fastest people in %s by %s each year, based on the country they represented when they set the result.", shortEvent(data.Events[event]), kindName(kind))
+	return stackYears(data, "How did the world top 100 change?", note, "mixed", first+start, years[start:], groups[start:], legendItems, true), nil
+}
+
+func stackYears(data *snapshot.Snapshot, title, note, color string, first int, years []string, groups [][]int, parts []legend, share bool) *chart {
+	totals := make([]int, len(years))
+	for i, group := range groups {
+		for _, n := range group {
+			totals[i] += n
+		}
+	}
+	highest, width := float64(slices.Max(totals)), max(analysisWidth, 64+54*len(years))
+	step := max(1, axisStep(highest))
+	axis := func(v float64) string { return compact(int(v)) }
+	if share {
+		highest, width, step = 100, max(analysisWidth, 64+28*len(years)), 25
+		axis = func(v float64) string { return strconv.Itoa(int(v)) + "%" }
+	}
+	top := axisTop(highest, step)
+	unfinished := unfinishedYear(data)
+	c := newSizedChart(title, note+unfinished, color, width, wideHeight, 58, float64(width-8), 24, wideHeight-30, top, step, len(years), axis)
+	c.PlainTips = true
+	c.Legend, c.Head = parts, []string{"Year"}
+	for _, part := range parts {
+		c.Head = append(c.Head, part.Name)
+	}
+	c.Head = append(c.Head, "Total people")
+	c.TipWidth = 200
+	for i, year := range years {
+		total, sum := totals[i], 0.0
+		b := c.Bands[i]
+		tip, row := []string{year}, []string{year}
+		for j, part := range parts {
+			text := "none"
+			if group := groups[i]; group != nil {
+				n := group[j]
+				size := float64(n)
+				text = formatCount(n)
+				if share {
+					size = 100 * size / float64(total)
+					text = percent(size, n)
+				}
+				if n > 0 {
+					left, right := round(b.Middle-b.Width*.34), round(b.Middle+b.Width*.34)
+					y, base := c.y(sum+size, top), c.y(sum, top)
+					path := fmt.Sprintf("M%g %gH%gV%gH%gZ", left, y, right, base, left)
+					c.Columns = append(c.Columns, column{path, part.Color, i == len(years)-1 && unfinished != ""})
+				}
+				sum += size
+			}
+			tip, row = append(tip, part.Name+": "+text), append(row, text)
+		}
+		text := formatCount(total)
+		if groups[i] == nil {
+			text = "none"
+		}
+		if !share {
+			c.Values = append(c.Values, barValue{label: label{b.Middle, c.y(sum, top) - 6, text}})
+		}
+		c.setTip(i, append(tip, "Total people: "+text)...)
+		c.Rows = append(c.Rows, append(row, text))
+	}
+	setWideYears(c, first)
+	return c
+}
