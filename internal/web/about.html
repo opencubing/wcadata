@@ -19,15 +19,35 @@
 <dt>Countries</dt>
 <dd>A result counts for the country that the person represented that day. Counts of people use their current country.</dd>
 <dt>Time barriers</dt>
-<dd>The people of a year count once, with their best result of that year. The times are the round ones closest to the 2%, 10% and 30% marks of the last complete year, and they are the same for every year.</dd>
+<dd>For each period, people count once with their best valid result in that period. The event history uses fixed thresholds from the 2%, 10% and 30% marks of the last complete year. The distribution uses closer thresholds for faster results and wider ones for slower results, ending with a threshold that includes every valid result. Shares are cumulative and exclude times exactly equal to the threshold.</dd>
+<dt>Time distribution by year range</dt>
+<dd>The event distribution opens on all available years. A range includes both selected calendar years and uses each competitor's fastest valid result anywhere in that range, not an average of annual shares. Cutoffs adapt to the selected results. A distribution needs at least 100 competitors; the current year ends at the export date.</dd>
+<dt>Landing page year views</dt>
+<dd>The year selector limits the analysis to the selected calendar year. In the summary, competitors count once per month or year. The 90-day return metric uses the year of debut and may follow a person into the next year. Record comparisons carry forward marks already standing on January 1. Data for an unfinished year end on the export date.</dd>
+<dt>Fastest 1% and single-to-average gap</dt>
+<dd>For a timed event, divide its median personal best by the cutoff for the fastest 1%. Separately, take the median of each person's percentage gap between their best single and best average, using people with both. Each comparison needs at least 100 competitors in the period.</dd>
+<dt>Record activity and time between marks</dt>
+<dd>Record activity counts the export's world-record flags, including ties marked by the WCA, with separate counts for singles and averages. Record gaps count calendar days between strictly improving timed singles set from 2003 onward; the gap counts in the period when it ended. Record progress compares the standing single before the year began (or the first recorded best in All years) with the best by the end of the period.</dd>
+<dt>International visits and continental representation</dt>
+<dd>An international visit is a person-competition with a result for a country other than the host, based on the country recorded in the result. The 3x3 elite comparison subtracts each continent's share of all valid 3x3x3 averages, one best per competitor, from its share of the fastest 100 competitors. Ties at the cutoff are included.</dd>
+<dt>Return, improvement and breadth</dt>
+<dd>The 90-day return rate includes only debutants who can be followed for the full 90 days from their first competition. Repeat-visit improvement compares each person's best valid 3x3x3 average on visits two through five with their first qualifying visit in the period. Event breadth counts valid events per competitor and groups people by how many competitions they entered.</dd>
+<dt>First rounds and finals</dt>
+<dd>Leader conversion uses competitions with a separate first round and final and a unique fastest valid average in each. Pace compares valid averages for the same person, competition and event. DNF share compares the same two rounds among finalists with a valid single or DNF in both. A no start or a missing result is not a DNF.</dd>
 <dt>Competition size and calendar</dt>
 <dd>Only competitions with a result entry count. Size counts each person once per competition. The 90th percentile is the smallest size that at least 90% of competitions do not exceed. Monthly averages use three complete calendar years. On a country page, a competition counts where it took place, regardless of the countries represented by its competitors. The worldwide chart of countries competing instead counts countries represented in results.</dd>
+<dt>Calendar concentration</dt>
+<dd>For each host country, pool competitions from the last three complete calendar years by month of their start date. Divide the total in that country's three busiest months by all its competitions. This measures seasonality, not how far competitors need to travel. Multi-country designations are excluded.</dd>
+<dt>Events at debut and return after debut</dt>
+<dd>The first recorded competition start date defines a person's debut. For each event, compare the number of its competitors who entered it on that date with everyone who entered it. Return after debut compares newcomers with and without a valid single in any event at debut. A return is an entry on a later date within 90 days. Only debutants with a full observation window count.</dd>
+<dt>Visits per active competitor</dt>
+<dd>Divide the sum of each competition's turnout by the distinct competitors that calendar year. Two competitions by the same person count as two visits but one competitor. The current calendar year is excluded.</dd>
 <dt>Women in competition</dt>
 <dd>Each competitor counts once per year, even without a valid result. The share uses the gender recorded in the current export and excludes people whose gender is not recorded. We only store and show worldwide totals by year for this measure, never gender by person or country.</dd>
 <dt>First-time and returning competitors</dt>
 <dd>Each person counts once in a year, even without a valid result. The year of their first competition counts as first time; any later year in which they compete counts as returning.</dd>
 <dt>World records over time</dt>
-<dd>For each date, the chart shows the best valid single and average achieved up to then. The table shows what stood at the end of each year, or on the export date if the year is unfinished. Multi-Blind is not included.</dd>
+<dd>For each date, the event history shows the best valid single and average achieved up to then. Its CSV shows what stood at the end of each year, or on the export date if the year is unfinished. Multi-Blind is not included.</dd>
 <dt>Comparing times across events</dt>
 <dd>For change over a decade, compare the medians of the 100 fastest people in both complete years using the usual result type. Distance divides the median person's best by the fastest result. The single-to-average gap uses the median of each person's drop from their best average to their best single, divided by that average.</dd>
 <dt>Events together</dt>

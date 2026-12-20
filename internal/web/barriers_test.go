@@ -41,11 +41,14 @@ func TestBarriers(t *testing.T) {
 			t.Errorf("row %d: got %s, want %s", i, got, want)
 		}
 	}
-	if !strings.Contains(c.Note, "with a Cube average under each time") {
+	if !strings.Contains(c.Note, "best Cube average was faster than each threshold") {
 		t.Errorf("note %q", c.Note)
 	}
-	if !strings.Contains(c.Note, "2022 is not over yet") {
+	if !strings.Contains(c.Note, "2022 data are year to date") {
 		t.Errorf("note %q", c.Note)
+	}
+	if want := "In 2021, 11 of 100 competitors with a valid result (11.0%) broke the 5 s threshold."; c.Observation != want {
+		t.Errorf("observation %q, want %q", c.Observation, want)
 	}
 }
 

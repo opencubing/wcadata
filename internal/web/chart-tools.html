@@ -1,0 +1,25 @@
+{{define "chart-tools"}}
+<div class="chart-tools">
+<div class="chart-display" hidden>
+<button class="chart-button" type="button" data-display aria-expanded="false" aria-controls="{{.ID}}-display" aria-label="Customize chart" title="Customize chart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4m4 0h8M4 12h10m4 0h2M4 18h2m4 0h10M8 4v4m6 2v4m-8 2v4"/></svg></button>
+<form class="display-panel" id="{{.ID}}-display" hidden>
+<strong>Chart display</strong>
+<label class="size-control">Label size <input aria-label="Label size" type="range" name="size" min="80" max="120" step="10" value="100"><output aria-hidden="true">100%</output></label>
+<label data-values hidden><input type="checkbox" name="values" checked> Show bar values</label>
+<label data-guides hidden><input type="checkbox" name="guides" checked> Show gridlines</label>
+<fieldset hidden>
+<legend>Show on chart</legend>
+<label class="chart-search" hidden>Filter list<input type="search"></label>
+<div class="chart-choices"></div>
+<small class="chart-no-matches" hidden>No matching items.</small>
+<small>Filters do not change the chart scale or the CSV export.</small>
+</fieldset>
+<button class="chart-reset" type="reset">Reset display</button>
+</form>
+</div>
+<button class="chart-button" type="button" data-copy aria-label="Copy chart link" title="Copy chart link" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15h-2a4 4 0 0 1 0-8h4m2 0h4a4 4 0 0 1 0 8h-4m-4-4h6"/></svg></button>
+<button class="chart-button" type="button" data-download aria-label="Download chart image (SVG)" title="Download chart image (SVG)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg></button>
+<a class="chart-button" href="{{.CSVPath}}" download aria-label="Export data (CSV)" title="Export data (CSV)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="M4 10h16M4 14.5h16M11 10v9"/></svg></a>
+<output class="chart-status" aria-live="polite" data-copied="Chart link copied." data-copy-prompt="Copy this chart link:" data-downloading="Preparing chart image..." data-downloaded="Chart image downloaded." data-download-error="Could not download the chart image. Try again." data-required="Keep at least one item visible."></output>
+</div>
+{{end}}

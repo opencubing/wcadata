@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <meta name="version" content="{{.Version}}">
+<meta name="wca-export-credit" content="WCA results export: {{.ExportDate}}">
 <title>{{.Title}} | WCA Analysis</title>
 {{- with .Canonical}}
 <link rel="canonical" href="{{.}}">
@@ -43,7 +44,14 @@
   --serif: Newsreader, "Newsreader Fallback", Georgia, serif;
 }
 * { box-sizing: border-box }
-body { --gutter: max(1rem, 4%, (100% - 1440px) / 2); margin: 0; background: #fff; color: var(--text); font: 1rem/1.45 Inter, "Inter Fallback", system-ui, sans-serif; timeline-scope: --tabs, --end }
+body {
+  --gutter: max(1rem, 4%, (100% - 1440px) / 2);
+  --badge-height: 2.125rem;
+  --logo-top: 1.4375rem;
+  --period-top: calc(var(--logo-top) + var(--badge-height) + .5rem);
+  --analysis-offset: calc(var(--period-top) + var(--badge-height) + .75rem);
+  margin: 0; background: #fff; color: var(--text); font: 1rem/1.45 Inter, "Inter Fallback", system-ui, sans-serif; timeline-scope: --tabs, --end;
+}
 a { color: inherit; text-decoration-color: #999; text-underline-offset: .2em }
 a:hover { text-decoration-color: currentcolor }
 :focus-visible { outline: 3px solid #257de0; outline-offset: 2px }
@@ -54,7 +62,7 @@ h2 { margin: 0; font-size: 1.9rem }
 p { margin: 0 }
 
 header { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr auto 1fr; gap: .75rem 1rem; align-items: center }
-.home { position: fixed; z-index: 4; top: 1.25rem; left: var(--gutter); display: flex; justify-self: start; white-space: nowrap; gap: .55rem; align-items: center; height: 2.5rem; padding: 0 1rem 0 .7rem; border-radius: 2rem; background: #000; color: #fff; font: 1.25rem/1 Logo, var(--serif); word-spacing: .06em; text-decoration: none }
+.home { position: fixed; z-index: 4; top: var(--logo-top); left: var(--gutter); display: flex; justify-self: start; white-space: nowrap; gap: .4rem; align-items: center; height: var(--badge-height); padding: 0 .75rem 0 .55rem; border-radius: 2rem; background: #000; color: #fff; font: 1.125rem/1 Logo, var(--serif); word-spacing: .06em; text-decoration: none }
 .home svg { fill: currentcolor; width: 1.25rem }
 header nav { grid-column: 2; display: flex; border-radius: 2rem; background: var(--fill) }
 .item > a { display: grid; place-items: center; height: 2.5rem; padding: 0 1rem; border-radius: 2rem; text-decoration: none }
@@ -71,27 +79,93 @@ main > * { min-width: 0 }
 .hero h1 { max-width: 14ch }
 .hero p { max-width: 42ch; margin-top: 1rem; color: var(--text) }
 .highlights { display: grid; gap: 1.5rem; margin: 0; padding: 0; list-style: none }
-.highlights a { display: grid; grid-template-columns: 1fr auto; column-gap: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); text-decoration: none }
-.highlights span { grid-column: 1; color: var(--dim) }
-.highlights strong { grid-column: 1; font-size: 1.15rem; font-weight: 400 }
+.highlights a { display: grid; padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); text-decoration: none }
+.highlights span { color: var(--dim) }
+.highlights strong { font-size: 1.15rem; font-weight: 400 }
 .highlights .new { color: #8a1c6c; font-size: .9rem }
-.highlights svg { grid-area: 1 / 2 / span 2; width: 2.25rem; padding: .6rem; border-radius: 8px; background: #f6f6f6; fill: none; stroke: #000; stroke-width: 1.8 }
-.highlights a:hover svg { background: #000; stroke: #fff }
-.intro h1 { font-size: clamp(2.2rem, 1.5rem + 3vw, 3.75rem) }
-.intro p { max-width: 60ch; margin-top: .75rem; font-size: 1.1rem }
-.pills { display: flex; flex-wrap: wrap; gap: .4rem }
-.pills a { display: grid; place-items: center; height: 2.5rem; padding: 0 .85rem; border-radius: 8px; background: var(--fill); text-decoration: none }
-.pills a:hover { background: #dcdcdc }
-.pills [aria-current] { background: #000; color: #fff }
 .link-arrow { display: inline-block; width: .8em; height: .8em; margin-inline-start: .22em; vertical-align: .08em; color: inherit; opacity: .65; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
 a:is(:hover, :focus-visible) .link-arrow { opacity: 1 }
+.more[href^="#"] .link-arrow { display: none }
+.intro h1 { font-size: clamp(2.2rem, 1.5rem + 3vw, 3.75rem) }
+.intro p { max-width: 60ch; margin-top: .75rem; font-size: 1.1rem }
+.capsules { position: relative; isolation: isolate; display: flex; flex-wrap: wrap; justify-self: start; max-width: 100%; padding: .25rem; border-radius: 1.3125rem; background: var(--fill) }
+.capsules a { display: grid; place-items: center; min-height: var(--badge-height); padding: 0 .9rem; border-radius: 2rem; color: #4d4d4d; font-size: .875rem; text-decoration: none }
+.capsules a:focus-visible { outline-offset: -3px }
+.capsules a:is([aria-current], :focus-visible) { background: #000; color: #fff }
+.capsules [aria-current] { font-weight: 600 }
+@media (hover: hover) {
+  .capsules a:hover { background: #000; color: #fff }
+}
+@supports (anchor-scope: --capsule) and (left: anchor(left)) {
+  .capsules { anchor-scope: --capsule }
+  .capsules::before { content: ""; position: absolute; z-index: -1; position-anchor: --capsule; inset: anchor(top) anchor(right) anchor(bottom) anchor(left); border-radius: 2rem; background: #000; pointer-events: none }
+  .capsules a:is([aria-current], :focus-visible) { anchor-name: --capsule; background: transparent }
+  .capsules:has(a:focus-visible) [aria-current]:not(:focus-visible) { anchor-name: none; color: #4d4d4d }
+  @media (hover: hover) {
+    .capsules:has(a:hover) a:not(:hover) { anchor-name: none; color: #4d4d4d }
+    .capsules a:hover { anchor-name: --capsule; background: transparent }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .capsules::before { transition: inset .24s cubic-bezier(.2, .75, .25, 1) }
+  }
+}
+.tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; view-timeline-name: --tabs }
+.tabs a { flex: none }
 .heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; margin-bottom: 1rem }
 
 .cards { display: grid; gap: 1rem }
-.card { display: flex; flex-direction: column; min-width: 0; padding: .85rem 1.1rem; border: 1px solid var(--line); border-radius: 10px }
-.card h2 { display: flex; gap: .6rem; align-items: center; font-size: 1.6rem }
-.card h2::before { content: ""; width: 1rem; height: 1rem; border-radius: 2px; background: var(--color) }
-.card p { min-height: 2.9em; margin: .5rem 0 .75rem; color: #767676; font-size: .875rem }
+.card { display: flex; flex-direction: column; min-width: 0; padding: .7rem .9rem; border: 1px solid var(--line); border-radius: 10px }
+.front .card[id] { scroll-margin-top: var(--analysis-offset) }
+.card :is(h2, h3) { display: flex; gap: .45rem; align-items: center; font: 400 1.375rem/1.08 var(--serif) }
+.card h2::before { content: ""; flex: none; width: .75rem; height: .75rem; border-radius: 2px; background: var(--color) }
+.chart-head { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .65rem }
+.chart-head :is(h2, h3) { flex: 1 1 auto; margin: 0; text-wrap: pretty }
+:is(.card, .range-content) > p { max-width: 78ch; margin: .3rem 0 .45rem; color: var(--dim); font-size: .8125rem; line-height: 1.4 }
+.card > .chart-observation { margin: 0 0 .45rem; color: var(--text) }
+.range-anchor { position: absolute; scroll-margin-top: 4.5rem }
+.range-content[aria-busy="true"] { opacity: .7 }
+.range-content > .range-empty { min-height: 4rem }
+.range-controls { min-width: 0; margin: .6rem 0 0; padding: .5rem 0 0; border: 0; border-top: 1px solid var(--line); font-size: .8125rem }
+.range-controls legend { padding: 0 .4rem 0 0; color: var(--dim) }
+.range-labels { display: flex; justify-content: space-between; align-items: center; margin: 0 .125rem; font-variant-numeric: tabular-nums }
+.range-reset { padding: .2rem .55rem; border: 1px solid var(--line); border-radius: 1rem; background: #fff; color: var(--text); font: inherit; cursor: pointer }
+.range-reset:hover { background: var(--fill) }
+.range-reset:disabled { border-color: transparent; background: none; color: var(--dim); cursor: default }
+.range-track { --thumb-size: 1.5rem; --range-start: 0%; --range-end: 100%; position: relative; height: 2rem; cursor: ew-resize; touch-action: none }
+.range-track::before { content: ""; position: absolute; inset: calc(50% - 1px) calc(var(--thumb-size) / 2) auto; height: 2px; border-radius: 2px; background: linear-gradient(to right, #c6c6c6 var(--range-start), #111 var(--range-start) var(--range-end), #c6c6c6 var(--range-end)); pointer-events: none }
+.range-track input { appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: transparent; pointer-events: none }
+.range-track[data-single] input:first-of-type { translate: 0 -.42rem }
+.range-track[data-single] input:last-of-type { translate: 0 .42rem }
+.range-track input::-webkit-slider-thumb { appearance: none; width: var(--thumb-size); height: var(--thumb-size); border: 1px solid #676767; border-radius: 50%; background: #fff }
+.range-track input::-moz-range-thumb { box-sizing: border-box; width: var(--thumb-size); height: var(--thumb-size); border: 1px solid #676767; border-radius: 50%; background: #fff }
+.range-track input:focus-visible { outline: none }
+.range-track input:focus-visible::-webkit-slider-thumb { outline: 3px solid #257de0; outline-offset: 1px }
+.range-track input:focus-visible::-moz-range-thumb { outline: 3px solid #257de0; outline-offset: 1px }
+.range-error { color: var(--dim) }
+.chart-key { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .25rem .75rem; margin-bottom: .25rem }
+.chart-brand { display: inline-flex; gap: .25rem; align-items: center; margin-inline-start: auto; color: var(--dim); font: .875rem/1 var(--serif); white-space: nowrap }
+.chart-brand svg { width: .8rem; min-width: 0; fill: var(--lavender-ink) }
+.chart-tools { position: relative; display: flex; gap: .25rem; margin-inline-start: auto }
+.chart-button { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 1px solid var(--line); border-radius: .4rem; background: #fff; color: inherit; cursor: pointer; list-style: none }
+.chart-tools [hidden] { display: none }
+.chart-button svg { width: 1.15rem; min-width: 0; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round }
+.chart-button:hover, .chart-button[aria-expanded="true"], .chart-reset:hover { background: var(--fill) }
+.chart-button:disabled { opacity: .65; cursor: wait }
+.display-panel { position: absolute; z-index: 2; inset: calc(100% + .4rem) 0 auto auto; display: grid; gap: .5rem; width: min(17rem, calc(100vw - 5rem)); padding: .7rem; background: #fff; border: 1px solid var(--line); border-radius: .55rem; box-shadow: 0 8px 26px #0002; font-size: .8125rem }
+.display-panel label { line-height: 1.3 }
+.display-panel input { accent-color: var(--lavender-ink); font: inherit }
+.display-panel .size-control { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .25rem .5rem }
+.size-control input { grid-area: 2 / 1 / 3 / -1; width: 100%; margin: 0; min-height: 1.5rem }
+.size-control output { grid-area: 1 / 2 }
+.display-panel fieldset { min-width: 0; padding: .4rem 0 0; margin: 0; border: 0; border-top: 1px solid var(--line) }
+.display-panel small { display: block; margin-top: .35rem; color: var(--dim) }
+.chart-search input { display: block; width: 100%; margin: .2rem 0 .4rem; padding: .35rem; border: 1px solid var(--line); border-radius: .3rem }
+.chart-choices { max-height: 8rem; overflow: auto; padding: .2rem }
+.chart-choices label:not([hidden]) { display: flex; gap: .35rem; align-items: center; min-height: 1.75rem }
+.chart-reset { padding: .35rem .5rem; border: 1px solid var(--line); border-radius: .3rem; background: #fff; font: inherit; cursor: pointer }
+.chart-status:not(:empty) { position: absolute; z-index: 3; inset: calc(100% + .45rem) 0 auto auto; width: max-content; max-width: 13rem; padding: .35rem .55rem; border: 1px solid var(--line); border-radius: .4rem; background: #fff; font-size: .8125rem }
+.chart-tools:has([aria-expanded="true"]) .chart-status:not(:empty) { top: auto; bottom: calc(100% + .35rem) }
+.card .plot [data-filtered], .card [data-guides-off] .grid, .card [data-values-off] .value, .card [data-partial] [data-total], .legend [data-filtered] { display: none }
 .blue { --color: #257de0 }
 .orange { --color: #f47230 }
 .green { --color: #00b894 }
@@ -103,17 +177,15 @@ a:is(:hover, :focus-visible) .link-arrow { opacity: 1 }
 .africa { --color: #222 }
 .wide { max-width: none }
 .wide h2::before { display: none }
-.wide p { min-height: 0 }
 .wide .plot { overflow-x: auto }
-.wide svg { min-width: 52rem; font-size: 13px }
-.card h2:has(.icon) { display: block }
-.wide h2 .icon { display: inline-block; min-width: 0; width: .9em; height: .9em; margin-right: .3em; font-size: inherit; vertical-align: -.05em }
-.value { font-size: 9px }
+.wide .plot > svg { min-width: 52rem; font-size: calc(12px * var(--label-scale, 1)) }
+.plot > svg { font-size: calc(11px * var(--label-scale, 1)) }
+.value { font-size: calc(9px * var(--label-scale, 1)) }
 .value.inside:is(.africa, .north-america) { fill: #fff }
 .first-time { --color: #0f4a96 }
 .returning { --color: #68a7e4 }
-.heat { width: max-content; min-width: 100%; border-spacing: 2px; font-size: .85rem; line-height: 1.25 }
-.heat th, .heat td { min-width: 5rem; padding: .25rem .45rem; text-align: center }
+.heat { width: max-content; min-width: 100%; border-spacing: 2px; font-size: calc(.8125rem * var(--label-scale, 1)); line-height: 1.25 }
+.heat th, .heat td { min-width: 5rem; padding: .18rem .4rem; text-align: center; font-size: inherit }
 .heat th:first-child { position: sticky; left: 0; background: #fff; text-align: left }
 .wide .heat svg { min-width: 0; width: 1.6rem; height: 1.6rem; margin: 0 auto .25rem }
 .heat-0 { background: #fff5ec }
@@ -121,12 +193,12 @@ a:is(:hover, :focus-visible) .link-arrow { opacity: 1 }
 .heat-2 { background: #ffbf91 }
 .heat-3 { background: #f99e64 }
 .heat-4 { background: #e98042 }
-.legend { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin: 0 0 .5rem; padding: 0; list-style: none; font-size: .9rem }
+.legend { display: flex; flex-wrap: wrap; gap: .2rem .75rem; margin: 0; padding: 0; list-style: none; font-size: .8125rem }
 .legend li { display: flex; gap: .45rem; align-items: center }
 .legend li::before { content: ""; width: .75rem; height: .75rem; border-radius: 2px; background: var(--color) }
 svg { display: block; width: 100%; font-size: 12px; font-variant-numeric: tabular-nums }
 .grid { stroke: #d4d4d4; stroke-dasharray: 2 4 }
-.axis { fill: var(--dim); font-size: 11px }
+.axis { fill: var(--dim); font-size: calc(11px * var(--label-scale, 1)) }
 .end { text-anchor: end }
 .middle { text-anchor: middle }
 .column { fill: var(--color) }
@@ -139,60 +211,48 @@ circle { stroke: #fff; stroke-width: 2 }
 .dot { fill: var(--color) }
 .dot0 { fill: #0f4a96 } .dot1 { fill: #2370cd } .dot2 { fill: #84b9f3 }
 .hit { fill: transparent }
-.tip { visibility: hidden; pointer-events: none }
+.tip { visibility: hidden; pointer-events: none; font-size: 11px }
 .band:is(:hover, :focus-visible) .tip, :focus-visible > .band .tip { visibility: visible }
 .band:hover .tip-card { transform: var(--cursor-tip, none) }
-.band:is(:hover, :focus-visible) .hit, :focus-visible > .band .hit { fill: #00000014 }
+.band:is(:hover, :focus-visible) .hit:not(.icon-hit), :focus-visible > .band .hit:not(.icon-hit) { fill: #00000014 }
 .plot a:focus-visible, .band:focus-visible { outline: none }
-.band:focus-visible .hit, :focus-visible > .band .hit { stroke: #257de0; stroke-width: 2 }
+.band:focus-visible .hit:not(.icon-hit), :focus-visible > .band .hit:not(.icon-hit) { stroke: #257de0; stroke-width: 2 }
 .cross { stroke: #999 }
 .box { fill: #fff; stroke: var(--line); filter: drop-shadow(0 2px 3px #0002) }
-.tip text:first-of-type { font-weight: 600 }
-.wide .tip text { fill: var(--dim) }
-.wide .tip text:first-of-type, .wide .tip text:nth-of-type(2) { fill: var(--text) }
-.wide .tip text:nth-of-type(2) { font-size: 20px }
-/* The tooltip of a line chart is a uniform list: there is no big value line. */
-.wide .tip.plain text:nth-of-type(2) { fill: var(--dim); font-size: inherit }
-.card details { margin-top: auto; padding-top: .75rem; font-size: .9rem }
-.tabs { display: flex; justify-self: start; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: .3rem; border-radius: 2rem; background: var(--fill); view-timeline-name: --tabs }
-.tabs a { flex: none; padding: .55rem 1.25rem; border-radius: 2rem; color: #4d4d4d; text-decoration: none }
-.tabs a:hover { color: #000 }
-.tabs [aria-current], .tabs [aria-current]:hover { background: #000; color: #fff }
+.tip text { fill: var(--dim) }
+.tip text:first-of-type, .wide .tip:not(.plain) text:nth-of-type(2) { fill: var(--text); font-weight: 600 }
+.card .more { margin-top: .4rem; font-size: .8125rem }
 .analysis { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 1.25rem 2rem; align-items: start; margin-top: clamp(1.75rem, 4vw, 4rem) }
-.side { display: grid; gap: .75rem; position: sticky; top: 4.5rem; justify-items: start; z-index: 1 }
+.side { display: grid; gap: .75rem; position: sticky; top: var(--period-top); justify-items: start; z-index: 1 }
 .side-select { position: relative; width: 100% }
-.side-select summary { display: flex; gap: .6rem; align-items: center; height: 2.75rem; padding: 0 .9rem; border-radius: 2rem; background: var(--lavender); color: var(--lavender-ink); font-weight: 600; cursor: pointer; list-style: none }
+.side-select summary { display: flex; gap: .4rem; align-items: center; height: var(--badge-height); padding: 0 .7rem; border-radius: 2rem; background: var(--lavender); color: var(--lavender-ink); font-size: .875rem; font-weight: 600; cursor: pointer; list-style: none }
 .side-select summary::-webkit-details-marker { display: none }
-.side-select .icon { width: 1.4rem; height: 1.4rem }
-.side-select .chev { width: .75rem; margin-left: auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+.year-icon { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
+.side-select .chev { width: .65rem; margin-left: auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
 .side-select[open] .chev { rotate: 180deg }
-.side-select nav { position: absolute; inset: calc(100% + .4rem) 0 auto; display: grid; padding: .4rem; border: 1px solid var(--line); border-radius: 1.1rem; background: #fff; box-shadow: 0 12px 32px #0000001f }
-.side-select nav a { display: flex; gap: .7rem; align-items: center; padding: .55rem .7rem; border-radius: .7rem; color: #4d4d4d; text-decoration: none }
+.side-select nav { position: absolute; inset: calc(100% + .35rem) 0 auto; display: grid; min-width: 9rem; padding: .3rem; border: 1px solid var(--line); border-radius: .85rem; background: #fff; box-shadow: 0 12px 32px #0000001f }
+.side-select nav a { display: flex; align-items: center; min-height: 2.25rem; padding: 0 .6rem; border-radius: .55rem; color: #4d4d4d; font-size: .875rem; text-decoration: none }
 .side-select nav a:hover { background: var(--fill); color: #000 }
 .side-select nav [aria-current] { color: #000; font-weight: 600 }
-.side-select nav .icon { width: 1.6rem; height: 1.6rem }
 .side-list { display: grid; justify-items: start; width: 100% }
 .side-list a { display: flex; gap: .625rem; align-items: center; min-height: 2rem; color: #767676; font-size: .875rem; text-decoration: none }
 .side-list a:is(:hover, :focus-visible) { color: var(--text); text-decoration: underline }
 .mark { flex: none; width: .625rem; height: .625rem; background: var(--section-mark, #969696) }
-.analysis-charts { display: grid; gap: clamp(2.5rem, 5vw, 4.5rem); min-width: 0 }
-.analysis-charts h2 { align-items: baseline; text-wrap: wrap }
-.analysis-charts h2::before { display: block; flex: none; width: .58em; height: .58em; border-radius: 0; background: var(--text) }
+.detail-analysis { grid-template-columns: 11rem minmax(0, 1fr); column-gap: 1.5rem; margin-top: 0 }
+.detail-analysis .side-list { gap: .9rem; max-height: calc(100dvh - var(--period-top) - 1rem); overflow-y: auto; padding: .25rem }
+.side-group { width: 100% }
+.side-group p { margin: 0 0 .25rem; color: var(--text); font-size: .75rem; font-weight: 600 }
+.side-group a { min-height: 1.85rem; padding-block: .2rem; line-height: 1.25 }
+.analysis-charts { display: grid; gap: clamp(1.75rem, 3vw, 2.75rem); min-width: 0 }
+.analysis-topic, .chart-category { display: grid; gap: .9rem; min-width: 0 }
+.chart-category { grid-template-columns: minmax(0, 1fr) }
+.front .analysis-topic[id] { scroll-margin-top: var(--analysis-offset) }
+.topic-title { display: flex; align-items: baseline; gap: .5rem; font: 1.65rem/1.08 var(--serif) }
+.topic-title::before { content: ""; flex: none; width: .55em; height: .55em; background: var(--text) }
 .analysis-charts .card p { max-width: 68ch }
-.analysis-charts details { margin-top: .2rem }
-.analysis-charts summary { padding-block: .5rem; color: var(--dim) }
-.analysis-charts summary:hover { color: var(--text) }
-.analysis-charts .more { margin-top: .5rem; font-size: .9rem }
 @media (width >= 72rem) {
   @supports (timeline-scope: --chart) and (animation-range: entry 100% exit 0%) {
-    .analysis { timeline-scope: --chart-barriers, --chart-record, --chart-countries, --chart-practice, --chart-finals }
-    .analysis :is(#barriers, [data-chart="barriers"]) { --chart-view: --chart-barriers }
-    .analysis :is(#record, [data-chart="record"]) { --chart-view: --chart-record }
-    .analysis :is(#countries, [data-chart="countries"]) { --chart-view: --chart-countries }
-    .analysis :is(#practice, [data-chart="practice"]) { --chart-view: --chart-practice }
-    .analysis :is(#finals, [data-chart="finals"]) { --chart-view: --chart-finals }
-    /* A one-pixel reading line prevents two neighboring charts from being active. */
-    .analysis-charts > [id] { view-timeline-name: var(--chart-view); view-timeline-inset: 30% calc(70% - 1px) }
+    :is(.analysis-topic, .rail-chart) { view-timeline-name: var(--chart-view); view-timeline-inset: 30% calc(70% - 1px) }
     .side-list a { animation: current-chart linear; animation-timeline: var(--chart-view); animation-range: entry 100% exit 0% }
   }
 }
@@ -203,13 +263,9 @@ circle { stroke: #fff; stroke-width: 2 }
 @keyframes fade-out { from { opacity: 1; visibility: visible } to { opacity: 0; visibility: hidden } }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) and (timeline-scope: --tabs) {
-    .side-select { position: fixed; z-index: 3; top: 4.5rem; left: var(--gutter); width: max-content; animation: fade-in linear both; animation-timeline: --tabs; animation-range: exit }
-    .side-select summary, .side-select nav, .side-list { animation: fade-out linear forwards; animation-timeline: --end; animation-range: entry }
-    .side-select nav { min-width: 14rem }
-    .side { top: 8rem }
-    @media (width < 72rem) {
-      .analysis-charts section[id] { scroll-margin-top: 8rem }
-    }
+    .side-select { position: fixed; z-index: 3; top: var(--period-top); left: var(--gutter); width: max-content; animation: fade-in linear both; animation-timeline: --tabs; animation-range: exit }
+    .side-select summary, .side-select nav, .front .side-list { animation: fade-out linear forwards; animation-timeline: --end; animation-range: entry }
+    .front .side { top: var(--analysis-offset) }
   }
   @supports (animation-timeline: scroll()) {
     .top-link { animation: fade-in linear both; animation-timeline: scroll(root); animation-range: 1rem 6rem }
@@ -224,9 +280,6 @@ circle { stroke: #fff; stroke-width: 2 }
 .prose dd { margin: .2rem 0 0 }
 .more { width: fit-content; margin-top: .75rem }
 summary { width: fit-content; cursor: pointer }
-.scroll { max-height: 16rem; margin-top: .5rem; overflow: auto }
-.scroll th, .scroll td { padding: .3rem .4rem }
-.scroll td, .scroll thead th + th { text-align: end }
 
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums }
 th, td { padding: .6rem .5rem; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; overflow-wrap: break-word }
@@ -251,7 +304,7 @@ footer li a { display: block; padding: .3rem 0 }
 .legal-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .6rem 1.5rem; padding: 1rem 3.75rem 0 0; border-top: 1px solid color-mix(in srgb, currentcolor 25%, transparent) }
 .legal-links { display: flex; flex-wrap: wrap; gap: .5rem 1rem }
 .legal a { text-decoration: underline }
-.top-link { position: fixed; z-index: 3; right: var(--gutter); bottom: 1.25rem; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: #fff; box-shadow: 0 4px 16px #00000029, 0 1px 3px #00000014 }
+.top-link { position: fixed; z-index: 3; right: max(1rem, env(safe-area-inset-right)); bottom: 1.25rem; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: #fff; box-shadow: 0 4px 16px #00000029, 0 1px 3px #00000014 }
 .top-link:hover { box-shadow: 0 6px 20px #00000033, 0 1px 3px #00000014 }
 .top-link svg { width: 1.3rem; fill: none; stroke: #000; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round }
 
@@ -320,8 +373,9 @@ footer li a { display: block; padding: .3rem 0 }
 @media (width < 72rem) {
   .analysis { grid-template-columns: minmax(0, 1fr); gap: 0 }
   .side { position: static }
+  .detail-analysis .side { display: none }
   .side-select { width: max-content; margin-bottom: 1.25rem }
-  .side-select nav { right: auto; min-width: 14rem }
+  .side-select nav { right: auto }
   .side-list { display: none }
 }
 @media (width < 60rem) {
@@ -329,7 +383,6 @@ footer li a { display: block; padding: .3rem 0 }
   .front header { grid-template-rows: 2.5rem auto }
   header nav { grid-area: 2 / 1 / auto / -1; justify-self: center }
   .level { grid-column: 2 }
-  .home { font-size: 1.1rem }
   body:not(.front) .home { position: static }
   .item > a { padding: 0 clamp(.3rem, 2vw, .6rem); font-size: .875rem }
   .card { max-width: 36rem }
@@ -427,6 +480,6 @@ footer li a { display: block; padding: .3rem 0 }
 </div>
 </footer>
 <a class="top-link" href="#top" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 11l7-7 7 7"/></svg></a>
-{{if or .Home .Countries .Charts}}<script type="module" src="/tips-1.js"></script>{{end}}
+{{if or .Home .Countries .Charts}}<script type="module" src="/tips-1.js"></script><script type="module" src="/chart-tools-5.js"></script>{{end}}
 </body>
 </html>

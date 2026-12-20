@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"html/template"
 	"net/http"
+	"path"
 	"slices"
 	"strconv"
 	"strings"
@@ -14,7 +15,7 @@ import (
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-//go:embed page.html home.html countries.html section.html about.html legal.html
+//go:embed page.html home.html countries.html section.html about.html legal.html chart-tools.html
 var templates embed.FS
 
 // Browsers keep fonts for good: a changed file needs a new name.
@@ -38,12 +39,14 @@ var brand []byte
 //go:embed tips-1.js
 var tips []byte
 
+//go:embed chart-tools-4.js chart-tools-5.js chart-image-3.js chart-range-1.js
+var chartScripts embed.FS
+
 type page struct {
 	Title      string
 	Version    string
 	Canonical  string // empty when the page does not exist
 	Site       string
-	path       string // if it is not the canonical one
 	ExportDate string
 	Home       *home
 	Countries  *fastest
@@ -82,7 +85,8 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 		}
 	}
 	uses := eventUses(data)
-	competitions, sizes := competitionAttendance(data)
+	byCompetition := resultsByCompetition(data)
+	competitions, sizes := countAttendance(data, byCompetition)
 	sections, err := buildSections(data, lead, uses, competitions, sizes)
 	if err != nil {
 		return nil, err
@@ -123,14 +127,20 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 		{Title: "Data sources", Canonical: "/data-sources", Section: "About", Legal: "data"},
 		{Title: "Privacy policy", Canonical: "/privacy-policy", Section: "About", Legal: "privacy"},
 	}
-	homes := buildHomes(data, eventPages, highlights)
-	for path, h := range homes {
-		p := page{Title: "Speedcubing charts and analysis", path: path, Canonical: path, Home: h}
-		if path != "/" {
-			// The page of the event has the same charts and more.
-			p.Canonical = h.More.Path
+	homes, err := buildHomes(data, byCompetition, highlights)
+	if err != nil {
+		return nil, err
+	}
+	for address, h := range homes {
+		title := "Speedcubing charts and analysis"
+		if address != "/" {
+			for _, tab := range h.Tabs {
+				if tab.Current {
+					title = tab.Text + " speedcubing charts and analysis"
+				}
+			}
 		}
-		all = append(all, p)
+		all = append(all, page{Title: title, Canonical: address, Home: h})
 	}
 	for _, p := range countries {
 		p.Scatter = countryScatter(data, p)
@@ -163,9 +173,33 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 		paths[p.Icon] = p.Path
 	}
 	pages := make(map[string][]byte, len(all))
+	csvFiles := make(map[string][]byte)
+	csvByChart := make(map[*chart][]byte)
+	distributions := make(map[string]*timeDistributions)
+	for _, p := range eventPages {
+		if p.distributions != nil {
+			distributions[p.event.ID] = p.distributions
+			if err := p.distributions.addCSV(csvFiles); err != nil {
+				return nil, fmt.Errorf("export time distributions for %s: %w", p.event.ID, err)
+			}
+		}
+	}
 	for _, p := range all {
-		p.linkBars(paths)
-		if pages[cmp.Or(p.path, p.Canonical)], err = render(p); err != nil {
+		address := p.Canonical
+		for _, c := range p.charts() {
+			c.linkBars(paths)
+			c.CSVPath = path.Join(chartDataPrefix, address, c.ID+".csv")
+			body, ok := csvByChart[c]
+			if !ok {
+				body, err = chartCSV(c)
+				if err != nil {
+					return nil, fmt.Errorf("export chart %s: %w", c.CSVPath, err)
+				}
+				csvByChart[c] = body
+			}
+			csvFiles[c.CSVPath] = body
+		}
+		if pages[address], err = render(p); err != nil {
 			return nil, err
 		}
 	}
@@ -177,6 +211,13 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 	etag := fmt.Sprintf(`"%s-%d"`, version, data.ExportDate.Unix())
 
 	mux := http.NewServeMux()
+	mux.Handle("GET "+chartDataPrefix, chartData(csvFiles, etag))
+	mux.Handle("GET /chart-range/{event}/{period}", serveTimeDistributions(t, distributions, etag))
+	for _, event := range eventPages {
+		if event.event.ID != "333" && slices.Contains(featuredEvents, event.event.ID) {
+			mux.Handle("GET /"+event.event.ID, http.RedirectHandler(event.Path, http.StatusMovedPermanently))
+		}
+	}
 	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
 		body, ok := pages[r.URL.Path]
 		if !ok {
@@ -217,6 +258,15 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 	mux.HandleFunc("GET /tips-1.js", func(w http.ResponseWriter, r *http.Request) {
 		sendFile(w, "text/javascript; charset=utf-8", tips)
 	})
+	for _, name := range []string{"chart-tools-4.js", "chart-tools-5.js", "chart-image-3.js", "chart-range-1.js"} {
+		body, err := chartScripts.ReadFile(name)
+		if err != nil {
+			return nil, fmt.Errorf("read chart script: %w", err)
+		}
+		mux.HandleFunc("GET /"+name, func(w http.ResponseWriter, r *http.Request) {
+			sendFile(w, "text/javascript; charset=utf-8", body)
+		})
+	}
 	// cmd/deploy compares this body with the version it has just installed.
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
@@ -226,29 +276,32 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 	return mux, nil
 }
 
-func (p page) linkBars(paths map[string]string) {
-	var charts []*chart
-	if p.Home != nil {
-		charts = append(charts, p.Home.Analysis...)
-	}
-	if p.Countries != nil {
-		charts = append(charts, present(p.Countries.Chart, p.Countries.Scatter)...)
-	}
-	if p.Charts != nil {
-		charts = append(charts, p.Charts.Charts...)
-	}
-	for _, c := range charts {
-		for i := range c.Dots {
-			if d := &c.Dots[i]; d.Path == "" && d.Icon != "" {
-				d.Path = paths[d.Icon]
-			}
+func (p page) charts() []*chart {
+	switch {
+	case p.Home != nil:
+		charts := slices.Clone(p.Home.Cards)
+		for _, topic := range p.Home.Analysis {
+			charts = append(charts, topic.Charts...)
 		}
-		for i := range c.Bands {
-			if b := &c.Bands[i]; b.Path == "" {
-				key := cmp.Or(b.Icon, b.LinkIcon)
-				if key != "" {
-					b.Path = paths[key]
-				}
+		return charts
+	case p.Countries != nil:
+		return present(p.Countries.Chart, p.Countries.Scatter)
+	case p.Charts != nil:
+		return slices.Concat(p.Charts.Cards, p.Charts.Charts)
+	}
+	return nil
+}
+
+func (c *chart) linkBars(paths map[string]string) {
+	for i := range c.Dots {
+		if d := &c.Dots[i]; d.Path == "" && d.Icon != "" {
+			d.Path = paths[d.Icon]
+		}
+	}
+	for i := range c.Bands {
+		if b := &c.Bands[i]; b.Path == "" {
+			if key := cmp.Or(b.Icon, b.LinkIcon); key != "" {
+				b.Path = paths[key]
 			}
 		}
 	}

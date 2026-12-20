@@ -48,39 +48,45 @@ Every page shows `internal/web/share-2.png`, of 1200 by 630 px, when someone sha
 ## Layout
 
 - The content is at most 1440 px wide.
-- The front page uses narrower desktop gutters, shared by the logo, the event capsule and the content. In its analysis, a black square marks each title. One card border encloses the title, note, plot and table controls.
+- The front page uses narrower desktop gutters, shared by the logo, the event capsule and the content. In its analysis, a black square marks each title. One card border encloses the title, note, plot and toolbar.
 - Summary cards use three columns from `60rem` up. Below `60rem` they stack, at full width on the front page.
 - Wide charts take the full width and scroll sideways inside their card on a phone. The page itself never does.
-- Keep a chart card near or below 800 px with its title, note and plot in view. Shorten the plot instead of clipping it or shrinking its text. An open data table expands the card.
+- Keep chart cards compact. Use 22 px titles and 13 px notes at the default text size, and shorten the plot itself instead of clipping it.
 - Controls are 2.5rem high. Navigation is round, filters have small corners.
+- Put a small diagonal arrow after the title of a linked feature and after contextual links to another page or an external source. Skip it for menus, tabs and links that only jump within the page. The arrow is decorative and does not change how the link opens.
 - The menu is in the center of the header. A black capsule slides to the section under the pointer or the keyboard focus and goes back, in gray, to the current one. It uses CSS anchors; a browser without them paints each section instead, and it does not move for people who ask for less motion.
 - The panel of the menu is one sheet for all sections: it changes its height and its content slides to the same side as the capsule. Its links are tiles with the icon of the event, the flag or a small chart in large. Each tile icon is its own drawing: a chart link gets an icon for that chart, not one reused for the whole section. Groups of up to six fill the sheet, and longer ones go in rows of six.
 - The menu opens in panels with a pointer that can hover or from the keyboard. On a phone each item leads to its section, which has the same links.
 - The front-page logo stays fixed at every width, including when the analysis is in one column. On other pages the logo scrolls with the header below `60rem`. Section anchors leave room for the fixed badges when they could cover a heading.
-- The front page opens with the event picker as one round gray strip (black capsule on the current event) and the three cards of the selected event. Below them the analysis block has a left rail that sticks while the wide charts scroll on the right: a lavender event capsule that opens a `<details>`/`<summary>` dropdown, and the chart anchors as a plain list. The square and text stay gray until their chart crosses the reading line 30% down the viewport, then both turn black without changing weight. Each chart and its anchor share a named view timeline scoped to the analysis block. Without timeline support the anchors still work and remain gray.
-- The chart list only appears from `72rem` up, where a rail and a wide plot fit side by side. Below that, the analysis uses one column without the list.
-- The strip and dropdown are two forms of the event picker. A scroll-driven animation fixes the dropdown under the logo as the strip leaves the viewport, on phones as well as on desktop. When the footer enters, the dropdown and any chart list fade out in place. The footer timeline's `entry` phase drives the summary and sheet separately from the dropdown's entrance animation. Without timeline support or with reduced motion, the dropdown stays in the normal flow.
-- Back to top is a white circle with an up arrow, fixed at the bottom right. A scroll-driven animation fades it in over the first scrolls and out again at the top; without support it simply stays visible.
+- Group period, category and view links in the same gray capsule control. Its black capsule slides to the hovered or keyboard-focused link, then returns to the selected link or disappears if none is selected. Keep the selected link identifiable by weight, and move the capsule instantly for reduced motion. Category and view links wrap when needed.
+- The landing page opens with its period links, followed by the summary cards and the analysis topics. The compact lavender calendar capsule is the second form of the same selector and shares its height with the logo badge. The rail links jump to whole topics and highlight in black while the reading line 30% down the viewport is inside that topic.
+- The left chart index appears from `72rem` up. On the landing page it tracks topics; on other analysis views it groups links by subject and highlights the individual chart that crosses the same reading line. Below that width, the analysis uses one column without the index. Keep direct chart links and the scroll highlight usable without JavaScript.
+- A scroll-driven animation fixes the period dropdown under the logo as the strip leaves the viewport, on phones as well as on desktop. When the footer enters, the dropdown and topic list fade out. Without timeline support or with reduced motion, the dropdown stays in the normal flow.
+- Back to top is a white circle with an up arrow, fixed to the bottom-right corner of the viewport, independent of the content gutter. A scroll-driven animation fades it in over the first scrolls and out again at the top; without support it simply stays visible.
 - On a phone of 360 px the logo and "Find your level" fit on one line.
 
 ## Charts
 
-- Charts are server-rendered SVG, except the heat map, which is a table. "Show as table" gives the complete data for each chart.
+- Charts are server-rendered SVG, except the heat map, which is a table. The grid icon in the toolbar, "Export data", downloads the complete chart data as a CSV without JavaScript.
+- Put the WCA Analysis signature above the plot on the right, opposite the legend when there is one. The toolbar also offers a chart link, a standalone SVG download, and display settings. The SVG shows the description and any reading note above the plot, with the source below it.
+- Chart titles are text only. Keep decorative event icons out of headings. Toolbar icons stay, and non-landing charts may use flags or event symbols when they identify data.
+- Display settings are local to the card. Offer label size and only the filters that apply to the plot. Hiding content keeps the original scale and CSV data, and an image reflects the visible plot.
+- Event time distributions use one card with a two-handle year range below the plot. Default to all time; year ranges change the underlying data and both exports, not just which bars are visible. Keep the default chart and its CSV available without scripting.
 - Use `barChart`, `columnChart` or `lineChart` before writing another kind. Their helpers round, label and place tooltips.
 - Bars start at zero. One vertical axis per chart.
 - Bars are in order of value, highest first, unless the horizontal axis has its own order, such as years. A chart of speed puts the fastest first.
-- Single-series bars and columns use four light dotted guides, including zero, without Y-axis numbers. Put a small value inside each bar when it fits, or just beyond the end. Use plain text around 10 px with enough contrast against the bar, not outlined text. Dense charts can shorten or omit labels; the tooltip and table keep the exact values.
-- A bar of a country or a person has its flag under it, and a bar of an event its icon. The event icons are our own drawings, in the colors of the logo: never take them from an icon package. They are in `internal/web/icons`, one file for all pages with a new name after each change.
-- The bar under the pointer gets a gray band and a white tooltip with a neutral border and a light shadow: name, value in large, and the rest in gray. A bar leads to the page of its country or event, and that of a person to their WCA profile.
-- Every bar or point has a tooltip. Nothing is only in the tooltip: the table has it too.
+- Single-series bars and columns use four light dotted guides, including zero, without Y-axis numbers. Put a small value inside each bar when it fits, or just beyond the end. Use plain text around 10 px with enough contrast against the bar, not outlined text. Dense charts can shorten or omit labels; the tooltip and CSV keep the exact values.
+- A bar of a country or a person has its flag under it, and a bar of an event its icon. The event icons are our own drawings, in the colors of the puzzles: never take them from an icon package. They are in `internal/web/icons`, one file for all pages with a new name after each change.
+- The bar under the pointer gets a gray band and a compact white tooltip with a neutral border and a light shadow. Draw tooltips above the flags and event icons, without taking away the icon's link. Size the box to its own lines, and use weight rather than oversized type to emphasize the name and main value. A bar leads to the page of its country or event, and that of a person to their WCA profile.
+- Every bar or point has a tooltip. Nothing is only in the tooltip: the CSV has it too.
 - A tooltip follows the mouse without leaving the visible plot. With the keyboard or without JavaScript it keeps its server-rendered position.
 - Columns for grouped counts go in the order of the groups, with horizontal labels. The tooltips on these columns also open on keyboard focus.
 - The hit area of a point is its visible size, no more: a bigger one lets a neighbor steal the hover, and what can be seen is what can be pointed.
 - A line breaks where a year has no data; it never joins across the gap.
-- A record uses a step: it stays level until the date of the next record. The table gives the record at the end of each year instead of listing changes.
-- Stack columns only for parts of one total: two shades for first-time and returning competitors, or continent colors for the full top 100. Give the parts and their total in the table.
-- A heat map uses shades of one color and prints a percentage in every cell. Use row and column headings and put the underlying counts in the data table.
-- Long names are cut under the bar and complete in the tooltip and the table.
+- A record uses a step: it stays level until the date of the next record. The CSV gives the record at the end of each year instead of listing changes.
+- Stack columns only for parts of one total: two shades for first-time and returning competitors, or continent colors for the full top 100. Give the parts and their total in the CSV.
+- A heat map uses shades of one color and prints a percentage in every cell. Use row and column headings and put the underlying counts in the CSV.
+- Long names are cut under the bar and complete in the tooltip and the CSV.
 - Line, scatter and stacked charts keep labeled scales. Use a thin gray grid with round numbers.
 
 ## Check before showing it
@@ -98,4 +104,4 @@ Every page shows `internal/web/share-2.png`, of 1200 by 630 px, when someone sha
 | Own fonts instead of those of the system | The site looks the same everywhere, for 70 KB on the first visit |
 | Newsreader and Inter | Free licenses, an elegant title and numbers that are easy to read |
 | 1440 px at most | Wider pages felt empty and too stretched |
-| JavaScript only for mouse coordinates | The menu, tooltips and tables work without it |
+| JavaScript only for cursor positioning and enhanced chart tools | The menu, default charts, tooltips and CSV export work without it |

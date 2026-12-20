@@ -10,7 +10,8 @@ import (
 
 type eventPage struct {
 	section
-	event snapshot.Event
+	event         snapshot.Event
+	distributions *timeDistributions
 }
 
 // Events in none of them go to the last.
@@ -64,20 +65,38 @@ func buildEventPages(data *snapshot.Snapshot, uses []eventUse, countries []*fast
 			more = &link{Path: fastest.Path, Text: "Compare the fastest countries in " + shortEvent(e)}
 		}
 		practiceChart, finals := practice(data, i), slowerFinals(data, i)
+		var distributions *timeDistributions
+		var distribution *chart
+		if e.Format == "time" {
+			distributions, err = buildTimeDistributions(data, i, kind)
+			if err != nil {
+				return nil, err
+			}
+			if distributions != nil {
+				bounds := distributions.bounds
+				distribution = distributions.chart(bounds)
+				distribution.Range = &rangeControl{yearSpan: bounds, Event: e.ID}
+				for _, year := range landingYears {
+					if year >= bounds.First && year <= bounds.Last {
+						distribution.Range.Presets = append(distribution.Range.Presets, year)
+					}
+				}
+			}
+		}
 		if practiceChart != nil {
 			practiceChart.ID, practiceChart.Name = "practice", "Practice"
 			if barriersChart != nil {
-				barriersChart.More = &link{Path: "#practice", Text: "See how practice helps"}
+				barriersChart.More = &link{Path: "#practice", Text: "Compare results across competition visits"}
 			}
 		}
 		if finals != nil {
 			finals.ID, finals.Name = "finals", "Finals"
 		}
-		pages = append(pages, &eventPage{event: e, section: section{
+		pages = append(pages, &eventPage{event: e, distributions: distributions, section: section{
 			Path: "/events/" + e.ID, Name: "Events", Heading: e.Name, Icon: e.ID,
 			Intro:  fmt.Sprintf("%s people have an official result, and %s competed in the last 12 months.", formatCount(people), formatCount(uses[i].recent)),
 			Cards:  present(speed, level, growthChart(data, i)),
-			Charts: present(barriersChart, recordHistory(data, i), top, countryScatter(data, fastest), practiceChart, finals),
+			Charts: present(barriersChart, distribution, recordHistory(data, i), top, countryScatter(data, fastest), practiceChart, finals),
 			More:   more,
 		}})
 	}

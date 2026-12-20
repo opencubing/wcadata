@@ -50,6 +50,10 @@ Competition venues use the competition's country, separate from the country in a
 
 - CloudFront caches each page. `s-maxage` controls it, browsers always revalidate, and nothing needs explicit invalidation.
 - Pages are the same for everyone, so they are rendered once, when the server starts.
+- The landing period is part of the path: `/` shows All years and each supported `/years/{year}` page is pre-rendered. The links do not require a new CloudFront query parameter.
+- Chart display settings and image export run in the browser. Chart links use fragments, so neither changes the page cache key.
+- Event time distributions precompute counts for each valid year range at startup. The page includes the all-time chart, and the slider fetches a cacheable HTML fragment by event and year range. The fragment renders only the precomputed counts, never scans results, and does not add a CDN query parameter.
+- Chart CSV downloads are generated at startup from the same snapshot as the pages and cached by path. A download includes all chart rows, regardless of display settings.
 - The cache key accepts the query parameters `region`, `year` and `page`, which no page reads yet. CloudFront drops the others. A new filter must be added in `infra/main.tf` and applied before deploying the code that uses it.
 - Pages have an `ETag` made of the release and the export, so revalidating an unchanged page does not send it again.
 - The site serves its own fonts from `/fonts/`. Their names carry a version, so browsers keep them for a year.

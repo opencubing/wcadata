@@ -31,7 +31,7 @@ func competitorStack(data *snapshot.Snapshot) *chart {
 		groups[i] = []int{newPeople[i], n - newPeople[i]}
 	}
 	c := stackYears(data, "How many people compete each year?",
-		"People who competed for the first time and people who returned, by year. The height is the total.",
+		"Distinct competitors per year, split between those making their WCA debut and those who had competed before.",
 		"blue", first, years, groups, []legend{{"first-time", "First time"}, {"returning", "Returning"}}, false)
 	return c
 }
@@ -86,7 +86,7 @@ func topHistory(data *snapshot.Snapshot, event int) (*chart, error) {
 		}
 		groups[i] = kept
 	}
-	note := fmt.Sprintf("Continents of the 100 fastest people in %s by %s each year, based on the country they represented when they set the result.", shortEvent(data.Events[event]), kindName(kind))
+	note := fmt.Sprintf("Continental representation among the 100 fastest %s %ss each year. A competitor is assigned to the country they represented when they set the result.", shortEvent(data.Events[event]), kindName(kind))
 	return stackYears(data, "How did the world top 100 change?", note, "mixed", first+start, years[start:], groups[start:], legendItems, true), nil
 }
 
@@ -113,11 +113,11 @@ func stackYears(data *snapshot.Snapshot, title, note, color string, first int, y
 		c.Head = append(c.Head, part.Name)
 	}
 	c.Head = append(c.Head, "Total people")
-	c.TipWidth = 200
 	for i, year := range years {
 		total, sum := totals[i], 0.0
 		b := c.Bands[i]
 		tip, row := []string{year}, []string{year}
+		tipGroups := []string{""}
 		for j, part := range parts {
 			text := "none"
 			if group := groups[i]; group != nil {
@@ -137,6 +137,7 @@ func stackYears(data *snapshot.Snapshot, title, note, color string, first int, y
 				sum += size
 			}
 			tip, row = append(tip, part.Name+": "+text), append(row, text)
+			tipGroups = append(tipGroups, part.Color)
 		}
 		text := formatCount(total)
 		if groups[i] == nil {
@@ -145,7 +146,8 @@ func stackYears(data *snapshot.Snapshot, title, note, color string, first int, y
 		if !share {
 			c.Values = append(c.Values, barValue{label: label{b.Middle, c.y(sum, top) - 6, text}})
 		}
-		c.setTip(i, append(tip, "Total people: "+text)...)
+		c.setTip(i, c.Top, 0, append(tip, "Total people: "+text)...)
+		c.Bands[i].TipGroups = append(tipGroups, "")
 		c.Rows = append(c.Rows, append(row, text))
 	}
 	setWideYears(c, first)

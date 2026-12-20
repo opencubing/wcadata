@@ -30,7 +30,7 @@ func moreLevelPages(data *snapshot.Snapshot, sections []*section, events []*even
 			}
 			pages = append(pages, &section{Path: path, Name: "Find your level", Icon: event.event.ID,
 				Heading: "How good is your " + shortEvent(event.event) + " result?",
-				Intro:   "Compare your result with the best result of each person.", Charts: []*chart{c}})
+				Intro:   "Use official competition results to see where your result sits in the distribution.", Charts: []*chart{c}})
 		}
 		tabs = append(tabs, link{Path: path, Text: cmp.Or(shortNames[event.event.ID], shortEvent(event.event)), Title: event.event.Name})
 		for _, c := range event.Cards {
@@ -96,7 +96,7 @@ func eventLevel(data *snapshot.Snapshot, event int) (*chart, error) {
 		bars = append(bars, bar{Name: label + s.text(cutoff), Value: share, Text: percent(share, n),
 			Tip: []string{formatCount(n) + " people"}, Row: []string{formatCount(n)}})
 	}
-	note := fmt.Sprintf("Share of the %s people with a valid %s whose best result is %s each mark, in %s.", formatCount(len(values)), kindName(kind), direction, s.name)
+	note := fmt.Sprintf("Of the %s competitors with a valid %s, the share whose all-time best is %s each threshold. Results are measured in %s.", formatCount(len(values)), kindName(kind), direction, s.name)
 	c := percentChart("How you compare", note, "orange", bars)
 	c.ID, c.Name, c.Head = "compare", "How you compare", []string{"Result", "Share", "People"}
 	horizontalColumns(c)

@@ -2,15 +2,94 @@ package web
 
 import (
 	"fmt"
+	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
 func TestHomeSummary(t *testing.T) {
-	homes := buildHomes(testSnapshot(), nil, nil)
+	homes, err := buildHomes(testSnapshot(), nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
 	h := homes["/"]
 	if want := "151 official results of 151 people in 2 competitions"; !strings.Contains(h.Summary, want) {
 		t.Errorf("no %q in %q", want, h.Summary)
+	}
+}
+
+func TestLandingPeriods(t *testing.T) {
+	dates := []uint32{20240101, 20240201, 20250101, 20250201, 20260101, 20260201}
+	times := []int{800, 900, 1000, 1100, 700, 800}
+	var results []testResult
+	for e := range 3 {
+		for i, base := range times {
+			for p := range 120 {
+				v := base + p*4
+				final := testResult{e, i, p, v + 10, v + 110, snapshot.FinalRound}
+				if e == 0 && i == 2 && p < 2 {
+					final.single, final.average = -1-p, -1-p
+				}
+				results = append(results, testResult{e, i, p, v, v + 100, snapshot.FirstRound}, final)
+			}
+		}
+	}
+	s := sectionsSnapshot(120, dates, results)
+	s.CompetitionCountry = []uint16{0, 1, 0, 1, 0, 1}
+	s.ExportDate = time.Date(2026, time.March, 1, 0, 0, 0, 0, time.UTC)
+	h, err := New(s, "v1", "https://example.com")
+	if err != nil {
+		t.Fatal(err)
+	}
+	get := func(path string, status int) string {
+		t.Helper()
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+		if w.Code != status {
+			t.Fatalf("%s: got status %d, want %d", path, w.Code, status)
+		}
+		return w.Body.String()
+	}
+	for _, path := range []string{"/", "/years/2026", "/years/2025", "/years/2024"} {
+		body := get(path, 200)
+		for _, title := range []string{"How rare is a sub-10 average?", "Where is the gap to the fastest 1% widest?", "Where does one great solve tell the least?"} {
+			if !strings.Contains(body, "<h3>"+title+"</h3>") {
+				t.Errorf("%s: missing text-only chart heading %q", path, title)
+			}
+		}
+		if !strings.Contains(body, `href="`+path+`" aria-current="page"`) {
+			t.Errorf("%s: period not selected", path)
+		}
+	}
+	get("/years/2023", 404)
+	get("/chart-data/years/2025/record-improvement.csv", 404)
+	if got := get("/chart-data/years/2026/record-improvement.csv", 200); !strings.Contains(got, "3x3,12.5%,8.00,7.00\n") {
+		t.Errorf("2026 should compare its new record with the standing mark: %q", got)
+	}
+	if got := get("/chart-data/years/2024/practice-return.csv", 200); !strings.Contains(got, "Q1,100.0%,120,120\n") {
+		t.Errorf("each debutant should count once and return within 90 days: %q", got)
+	}
+	get("/chart-data/years/2025/practice-return.csv", 404)
+	if got := get("/chart-data/years/2025/countries-visitors.csv", 200); !strings.Contains(got, "Aland,50.0%,60,120\n") {
+		t.Errorf("visitors should be deduplicated across rounds and events: %q", got)
+	}
+	if got := get("/chart-data/years/2025/finals-dnf.csv", 200); !strings.Contains(got, "3x3,+0.4 pp,0,1,239\n") {
+		t.Errorf("finals should match the same competitor and exclude DNS but count DNF: %q", got)
+	}
+	if got := get("/chart-data/years/2025/competitors.csv", 200); !strings.Contains(got, "January,120\nFebruary,120\n") {
+		t.Errorf("monthly competitors should count each person once: %q", got)
+	}
+	for _, tt := range []struct{ year, prefix, last string }{
+		{"2025", "Under 12 s,20.8%,25,120\nUnder 13 s,41.7%,50,120\nUnder 14 s,62.5%,75,120\n", "Under 16 s,100.0%,120,120\n"},
+		{"2026", "Under 9 s,20.8%,25,120\nUnder 10 s,41.7%,50,120\nUnder 11 s,62.5%,75,120\n", "Under 13 s,100.0%,120,120\n"},
+	} {
+		got := get("/chart-data/years/"+tt.year+"/speed-thresholds.csv", 200)
+		if !strings.HasPrefix(got, "Threshold,Share,Under threshold,Competitors\n"+tt.prefix) || !strings.HasSuffix(got, tt.last) {
+			t.Errorf("%s thresholds should follow that year's distribution and cover all valid results: %q", tt.year, got)
+		}
 	}
 }
 

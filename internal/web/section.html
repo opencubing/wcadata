@@ -4,10 +4,8 @@
 <p>{{.Intro}}</p>
 </div>
 {{- with .Pills}}
-<nav class="pills" aria-label="More pages">
-{{- range .}}
-<a href="{{.Path}}"{{with .Title}} title="{{.}}"{{end}}{{if .Current}} aria-current="page"{{end}}>{{.Text}}</a>
-{{- end}}
+<nav class="capsules" aria-label="More pages">
+{{- template "capsule-links" .}}
 </nav>
 {{- end}}
 {{- with .Cards}}
@@ -17,11 +15,9 @@
 {{- end}}
 </div>
 {{- end}}
-{{- range .Charts}}
-{{template "chart" .}}
-{{- end}}
+{{template "chart-analysis" .ChartGroups}}
 {{- with .More}}
-<a class="more" href="{{.Path}}">{{.Text}}</a>
+{{template "more-link" .}}
 {{- end}}
 {{- range .Index}}
 <section class="index" id="{{.ID}}">
@@ -32,5 +28,42 @@
 {{- end}}
 </ul>
 </section>
+{{- end}}
+{{end}}
+
+{{define "capsule-links"}}
+{{- range .}}
+<a href="{{.Path}}"{{with .Title}} title="{{.}}"{{end}}{{if .Current}} aria-current="page"{{end}}>{{.Text}}</a>
+{{- end}}
+{{end}}
+
+{{define "chart-analysis"}}
+{{- with .}}
+<div class="analysis detail-analysis" style="timeline-scope: {{range $i, $group := .}}{{range $j, $chart := .Charts}}{{if or $i $j}}, {{end}}--chart-{{.ID}}{{end}}{{end}}">
+<aside class="side">
+<nav class="side-list" aria-label="On this page">
+{{- range .}}
+<div class="side-group">
+<p>{{.Title}}</p>
+{{- range .Charts}}
+<a href="#{{.ID}}" data-chart="{{.ID}}" style="--chart-view: --chart-{{.ID}}"><span class="mark" aria-hidden="true"></span>{{if .IndexLabel}}{{.IndexLabel}}{{else if .Name}}{{.Name}}{{else}}{{.Title}}{{end}}</a>
+{{- end}}
+</div>
+{{- end}}
+</nav>
+</aside>
+<div class="analysis-charts">
+{{- range $i, $group := .}}
+<section class="chart-category" aria-labelledby="chart-category-{{$i}}">
+<p class="topic-title" id="chart-category-{{$i}}">{{.Title}}</p>
+{{- range .Charts}}
+<div class="rail-chart" style="--chart-view: --chart-{{.ID}}">
+{{template "chart" .}}
+</div>
+{{- end}}
+</section>
+{{- end}}
+</div>
+</div>
 {{- end}}
 {{end}}

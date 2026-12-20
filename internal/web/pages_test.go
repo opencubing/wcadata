@@ -191,7 +191,7 @@ func TestMenuAndTabs(t *testing.T) {
 	for path, want := range map[string][]string{
 		"/": {`<a href="/events/333mbf"><svg class="icon" aria-hidden="true"><use href="/icons-7.svg#333mbf"/></svg>3x3x3 Multi-Blind</a>`, `<a href="/events#blindfolded">Blindfolded</a>`, `<a href="/countries/aland"><svg class="icon" aria-hidden="true"><use href="/icons-7.svg#es"/></svg>Aland</a>`,
 			`<a href="/people#times"><svg class="icon" aria-hidden="true"><use href="/icons-7.svg#chart-people-times"/></svg>Competitions per person</a>`, `<a href="/people#events"><svg class="icon" aria-hidden="true"><use href="/icons-7.svg#chart-people-events"/></svg>Events per person</a>`,
-			`<a href="/people#competitions"><svg class="icon" aria-hidden="true"><use href="/icons-7.svg#chart-people-competitions"/></svg>Most competitions</a>`, `<a href="/about#methodology">`, `<a href="/" aria-current="page"><svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><use href="/icons-7.svg#333"/></svg>3x3x3</a>`, "More about 3x3x3", `<h2>Main events</h2>`, `<li><a href="/events/333">3x3x3</a></li>`, "Speed</h2>", "Level</h2>", "Growth</h2>"},
+			`<a href="/people#competitions"><svg class="icon" aria-hidden="true"><use href="/icons-7.svg#chart-people-competitions"/></svg>Most competitions</a>`, `<a href="/about#methodology">`, `<a href="/" aria-current="page">All years</a>`, `<h2>Main events</h2>`, `<li><a href="/events/333">3x3x3</a></li>`, "Competitors</h2>", "Competitions</h2>"},
 		"/events": {`id="blindfolded"`, `id="popular"`},
 		"/about":  {"June 15, 2022", "Methodology"},
 	} {
@@ -240,8 +240,8 @@ func TestBarLinks(t *testing.T) {
 	}
 	for path, want := range map[string][]string{
 		"/events":          {`<a href="/events/333" aria-label="3x3x3 Cube: 40">`, `href="/icons-7.svg#333"`},
-		"/people":          {`<a href="https://www.worldcubeassociation.org/persons/2020TE0000" aria-label="P0: 2">`, `href="/icons-7.svg#es"`, `<li class="north-america">North America</li>`},
-		"/countries/aland": {`class="icon" aria-hidden="true"><use href="/icons-7.svg#es"/>`, `class="column faint"`, "2022 is not over yet."},
+		"/people":          {`<a href="https://www.worldcubeassociation.org/persons/2020TE0000" aria-label="P0: 2">`, `href="/icons-7.svg#es"`, `<li class="north-america" data-group="north-america">North America</li>`},
+		"/countries/aland": {`class="icon" aria-hidden="true"><use href="/icons-7.svg#es"/>`, `class="column faint"`, "2022 data are year to date."},
 		"/icons-7.svg":     {`<symbol id="333"`, `<symbol id="333mbf"`, `<symbol id="es"`, `<symbol id="mx"`, `<symbol id="chart-people-times"`, `<symbol id="chart-people-events"`, `<symbol id="chart-trends-gender"`, `<symbol id="chart-country-held"`},
 	} {
 		body := get(path)

@@ -77,16 +77,20 @@ func buildCountryPages(data *snapshot.Snapshot, uses []eventUse, competitions, s
 		color := slug(data.Continents[country.Continent].Name)
 		var growth, newcomers, staying *chart
 		if from := slices.IndexFunc(byYear[c], func(n int) bool { return n > 0 }); from >= 0 {
-			growth = growthColumns(data, "People of this country who competed each year, in any event.", first+from, byYear[c][from:])
-			newcomers = newcomerBars(data, "People of this country who competed for the first time in each year.", color, first+from, starts[c][from:])
+			growth = growthColumns(data, "Annual participation across all events. Each competitor counts once per year.", first+from, byYear[c][from:])
+			newcomers = newcomerBars(data, "Competitors from this country, grouped by the year of their first recorded WCA competition.", color, first+from, starts[c][from:])
+			newcomers.ID, newcomers.Name = "newcomers", "New competitors"
 		}
 		if stayed[c].people >= minSample {
 			staying = retentionBars(data, stayed[c], color, &world)
+			staying.ID, staying.Name = "retention", "Returning competitors"
 		}
-		regular := countChart("Who has competed the most?", "Competitions in which each person has taken part.", color, regulars[c])
+		regular := countChart("Who has competed the most?", "Each competition counts once per person, regardless of the number of events or rounds entered.", color, regulars[c])
+		regular.ID, regular.Name = "regulars", "Competition regulars"
 		regular.Head = []string{"Person", "Competitions"}
 		if best[c] != nil {
 			best[c].Color = color
+			best[c].ID, best[c].Name = "strongest-events", "Strongest events"
 		}
 		if events[c] != nil {
 			events[c].Color = color
@@ -127,6 +131,9 @@ func cubeCards(data *snapshot.Snapshot, first, years int) (speeds, levels []*cha
 	}
 	for c, averages := range resultsByCountry(data, ranking, snapshot.Average) {
 		speeds[c] = speedLines(data.Events[cube], first, singles[c])
+		if speeds[c] != nil {
+			speeds[c].Note += unfinishedYear(data)
+		}
 		if len(averages) >= minCountryPeople {
 			levels[c] = levelColumns(data.Events[cube], snapshot.Average, averages)
 		}
@@ -192,7 +199,7 @@ func bestEvents(data *snapshot.Snapshot, uses []eventUse) ([]*chart, error) {
 		}
 		sortBars(b)
 		charts[c] = percentChart("Which events are its best?",
-			"Share of its people in each event who are among the best 10% of the world. Paler bars are under 10%, worse than the world as a whole.", "", b)
+			"Share of this country's competitors in the global top 10% for each event. Pale bars mark shares below the 10% worldwide benchmark.", "", b)
 		charts[c].Head = []string{"Event", "Share", "In the best 10%", "People"}
 	}
 	return charts, nil

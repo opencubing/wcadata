@@ -1,0 +1,92 @@
+package web
+
+import (
+	"slices"
+	"strings"
+)
+
+type chartGroup struct {
+	Title  string
+	Charts []*chart
+}
+
+type chartCategory struct {
+	title string
+	ids   []string
+}
+
+func (s *section) ChartGroups() []chartGroup {
+	var categories []chartCategory
+	switch {
+	case s.Path == "/events":
+		categories = []chartCategory{
+			{"Participation", []string{"popular", "debut-events", "growing", "together"}},
+			{"Speed and progression", []string{"faster", "distance", "gap"}},
+			{"Reliability", []string{"failed"}},
+		}
+	case s.Path == "/countries":
+		categories = []chartCategory{
+			{"Competitive depth", []string{"fastest", "size", "top", "top-history"}},
+			{"Participation and access", []string{"calendar-balance", "growing", "staying"}},
+		}
+	case s.Path == "/people":
+		categories = []chartCategory{
+			{"Getting started", []string{"debut-return", "times", "events"}},
+			{"Performance", []string{"practice", "finals"}},
+			{"Career milestones", []string{"competitions", "records"}},
+		}
+	case s.Path == "/trends":
+		categories = []chartCategory{
+			{"Participation over time", []string{"competitors", "visits-per-person", "staying", "gender"}},
+			{"Competition calendar", []string{"held", "size", "months"}},
+			{"Global reach", []string{"reach"}},
+		}
+	case strings.HasPrefix(s.Path, "/events/"):
+		categories = []chartCategory{
+			{"Speed and records", []string{"barriers", timeDistributionID, "record"}},
+			{"Geography", []string{"top", "countries"}},
+			{"Competition performance", []string{"practice", "finals"}},
+		}
+	case strings.HasPrefix(s.Path, "/countries/"):
+		categories = []chartCategory{
+			{"Event strengths", []string{"strongest-events", "events"}},
+			{"Local scene", []string{"held", "newcomers", "retention", "regulars"}},
+		}
+	}
+	remainder := "Analysis"
+	if strings.HasPrefix(s.Path, levelPath) {
+		remainder = "Result distribution"
+	}
+	return groupCharts(s.Charts, remainder, categories...)
+}
+
+func (p *fastest) ChartGroups() []chartGroup {
+	return groupCharts(present(p.Chart, p.Scatter), "Country comparison")
+}
+
+func groupCharts(charts []*chart, remainder string, categories ...chartCategory) []chartGroup {
+	var groups []chartGroup
+	used := make(map[string]bool, len(charts))
+	for _, category := range categories {
+		g := chartGroup{Title: category.title}
+		for _, id := range category.ids {
+			if i := slices.IndexFunc(charts, func(c *chart) bool { return c.ID == id }); i >= 0 {
+				g.Charts = append(g.Charts, charts[i])
+				used[id] = true
+			}
+		}
+		if len(g.Charts) > 0 {
+			groups = append(groups, g)
+		}
+	}
+	g := chartGroup{Title: remainder}
+	for _, c := range charts {
+		if !used[c.ID] {
+			g.Charts = append(g.Charts, c)
+		}
+	}
+	if len(g.Charts) > 0 {
+		groups = append(groups, g)
+	}
+	return groups
+}

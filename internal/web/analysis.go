@@ -60,7 +60,7 @@ func countryScatter(data *snapshot.Snapshot, f *fastest) *chart {
 	}
 	c := logScatterChart(
 		"Which countries have many fast people?",
-		fmt.Sprintf("Each point is a country: people with a %s %s, and the median of its %d best, in %s. Lower is faster.",
+		fmt.Sprintf("Each point compares a country's number of competitors with a valid %s %s and the median result of its top %d, in %s. Equal steps across the horizontal axis represent tenfold increases.",
 			f.event.Name, kindName(f.kind), f.group, unit.name),
 		"mixed", "People", unit.axis, points)
 	c.ID, c.Name = "countries", "Countries"
@@ -71,24 +71,21 @@ func countryScatter(data *snapshot.Snapshot, f *fastest) *chart {
 
 func logScatterChart(title, note, color, xName string, yAxis func(float64) string, points []scatterPoint) *chart {
 	const (
-		height = 320
+		height = 276
 		left   = 64
 		right  = analysisWidth - 18
 		top    = 24
-		bottom = height - 60
+		bottom = height - 48
 	)
 	minX, maxX, highest := points[0].x, points[0].x, 0.0
-	widest := 0
 	for _, p := range points {
 		minX, maxX = min(minX, p.x), max(maxX, p.x)
 		highest = max(highest, p.y)
-		widest = max(widest, len([]rune(p.name)))
 	}
 	step := axisStep(highest)
 	c := newSizedChart(title, note, color, analysisWidth, height, left, right, top, bottom, highest, step, 1, yAxis)
 	c.Bands = c.Bands[:0]
 	c.Wide = true
-	c.TipWidth = max(180, 24+barTipLetter*widest)
 	c.XName = xName
 	lo, hi := math.Floor(math.Log10(minX)), math.Ceil(math.Log10(maxX))
 	if hi == lo {
@@ -105,26 +102,9 @@ func logScatterChart(title, note, color, xName string, yAxis func(float64) strin
 		x, y := x(p.x), c.y(p.y, axisTop(highest, step))
 		c.Dots = append(c.Dots, dot{X: x, Y: y, R: 6, Class: p.class, Icon: p.icon, Text: p.name + ": " + p.text})
 		// The hit area is the visible size of the dot, so that neighbors do not steal its hover.
-		c.Bands = append(c.Bands, band{X: x - 8, Width: 16, Middle: x, HitY: y - 8, HitHeight: 16, LinkIcon: p.icon, Text: p.name + ": " + p.text})
-		c.setScatterTip(i, p, y)
+		c.Bands = append(c.Bands, band{X: x - 8, Width: 16, Middle: x, HitY: y - 8, HitHeight: 16, LinkIcon: p.icon, Text: p.name + ": " + p.text, Color: p.class})
+		c.setTip(i, y-10, 8, append([]string{p.name, p.text}, p.tip...)...)
 		c.Rows = append(c.Rows, append([]string{p.name}, p.row...))
 	}
 	return c
-}
-
-func (c *chart) setScatterTip(i int, p scatterPoint, y float64) {
-	const nameLine, valueLine, firstLine = 22, 46, 66
-	t := &c.Bands[i]
-	t.TipHeight = float64(firstLine + (len(p.tip)-1)*tooltipLine + 10)
-	t.TipY = round(max(c.Top, min(y-10, c.Bottom-t.TipHeight)))
-	t.TipX = t.Middle + 16
-	if t.Middle > float64(c.Width)/2 {
-		t.TipX = t.Middle - 16 - float64(c.TipWidth)
-	}
-	t.TipX = round(t.TipX)
-	x := t.TipX + 12
-	t.Tip = []label{{x, t.TipY + nameLine, p.name}, {x, t.TipY + valueLine, p.text}}
-	for j, text := range p.tip {
-		t.Tip = append(t.Tip, label{x, t.TipY + float64(firstLine+j*tooltipLine), text})
-	}
 }

@@ -33,7 +33,7 @@ func stayingCountries(data *snapshot.Snapshot) *chart {
 		}
 	}
 	c := percentChart("Where do people keep competing?",
-		fmt.Sprintf("Share who competed again at least one year later, of those who started from %d to %d. Only countries with at least %d people in that group.", firstRetentionStart, lastRetentionStart(data), minSample),
+		fmt.Sprintf("Among competitors who made their debut from %d to %d, the share who returned at least one year later. Countries with fewer than %d newcomers are excluded.", firstRetentionStart, lastRetentionStart(data), minSample),
 		"mixed", bars)
 	c.Head = []string{"Country", "Share", "Competed again", "Started"}
 	c.Legend = continentLegend(data, indexes)
@@ -80,7 +80,7 @@ func countryEventShares(data *snapshot.Snapshot, uses []eventUse, people []int, 
 		if b[0].Value == 0 {
 			continue
 		}
-		c := percentChart("What do people compete in?", "Share of all this country's competitors who got a valid single in each active event. The table and chart also show the world share.", "", b[:min(len(b), maxBars)])
+		c := percentChart("What do people compete in?", "For each active event, the share of this country's competitors with a valid single. The worldwide share provides a reference for the same event.", "", b[:min(len(b), maxBars)])
 		c.ID, c.Name, c.Head = "events", "Events people compete in", []string{"Event", "Country share", "People", "World share"}
 		charts[i] = c
 	}
@@ -107,9 +107,9 @@ func hostedCompetitions(data *snapshot.Snapshot, first int, counts []int, color 
 	if start < 0 {
 		return nil
 	}
-	c := yearBars(data, "How many competitions does it hold?", "Competitions held in this country with results, by year.", color,
+	c := yearBars(data, "How many competitions does it hold?", "Annual count of competitions with published results, assigned to the host country rather than the countries competitors represented.", color,
 		yearNames(first+start, len(counts)-start), counts[start:], "competitions")
-	c.ID, c.Name, c.Icon = "held", "Competitions held", "chart-country-held"
+	c.ID, c.Name = "held", "Competitions held"
 	c.Head[1] = "Competitions"
 	horizontalColumns(c)
 	return c

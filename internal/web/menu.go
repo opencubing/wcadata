@@ -27,7 +27,9 @@ func buildMenu(data *snapshot.Snapshot, sections []*section, events []*eventPage
 		}
 		var charts []link
 		for _, c := range s.Charts {
-			charts = append(charts, link{Path: s.Path + "#" + c.ID, Text: c.Name, Icon: "chart-" + s.Path[1:] + "-" + c.ID})
+			if c.Name != "" {
+				charts = append(charts, link{Path: s.Path + "#" + c.ID, Text: c.Name, Icon: "chart-" + s.Path[1:] + "-" + c.ID})
+			}
 		}
 		item := menuItem{Path: s.Path, Text: s.Name}
 		switch s.Path {
@@ -56,7 +58,7 @@ func buildFooter(menu []menuItem, events []*eventPage) []group {
 		}
 		explore.Links = append(explore.Links, link{Path: item.Path, Text: item.Text})
 	}
-	for _, id := range tabEvents {
+	for _, id := range featuredEvents {
 		for _, p := range events {
 			if p.event.ID == id {
 				main.Links = append(main.Links, link{Path: p.Path, Text: shortEvent(p.event)})

@@ -42,10 +42,10 @@ func eventTogether(data *snapshot.Snapshot, uses []eventUse) (*chart, error) {
 		return nil, nil
 	}
 	c := &chart{Title: "Which events go together?", Color: "orange", Wide: true,
-		Note: "Of the people with a valid single in the event of each row, the share who also have one in the event of each column. Only active events are shown.",
+		Note: "Read across a row: among competitors with a valid single in that event, each cell shows the share with a valid single in the column event. The shares can differ when you reverse the two events.",
 		Head: []string{"Event"}}
 	if slices.ContainsFunc(events, func(e eventPeople) bool { return e.event.ID == "333" }) {
-		c.Note += " 3x3x3 is left out of the columns because almost everyone does it."
+		c.Note += " 3x3x3 is kept as a row but omitted as a column."
 	}
 	for _, a := range events {
 		if a.event.ID != "333" {
