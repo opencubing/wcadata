@@ -11,7 +11,7 @@ flowchart LR
     A[WCA export] -->|sync| B[Snapshot file] --> C[Go server] --> D[CloudFront] --> E[Browser]
 ```
 
-A single Go binary converts the public WCA export into a compact file, maps it into memory and renders every page when it starts. There is no database, no framework and no JavaScript: the charts are SVG drawn by the server, each with its data as a table.
+A single Go binary converts the public WCA export into a compact file, maps it into memory and renders every page when it starts. There is no database or frontend framework. Charts and CSV downloads work without JavaScript; a small browser script adds chart customization, link copying and image downloads.
 
 ## Run it locally
 

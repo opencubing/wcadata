@@ -14,7 +14,7 @@ import (
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-//go:embed page.html home.html countries.html section.html about.html
+//go:embed page.html home.html countries.html section.html about.html legal.html
 var templates embed.FS
 
 // Browsers keep fonts for good: a changed file needs a new name.
@@ -24,13 +24,16 @@ var fonts embed.FS
 
 // Other sites keep a copy of the image: a changed file needs a new name.
 //
-//go:embed share-1.png
-var shareImage []byte
+//go:embed share-1.png share-2.png
+var shareImages embed.FS
 
 // Browsers keep the icons for good: a changed file needs a new name.
 //
 //go:embed icons/icons-7.svg
 var icons []byte
+
+//go:embed icons/brand-2.svg
+var brand []byte
 
 //go:embed tips-1.js
 var tips []byte
@@ -46,6 +49,7 @@ type page struct {
 	Countries  *fastest
 	Charts     *section
 	About      bool
+	Legal      string
 
 	Section string
 	Menu    []menuItem
@@ -113,7 +117,12 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 	if lead != nil {
 		highlights = append(highlights, highlight{lead.Path, "Fastest countries", "Compare the best people of each country, event by event"})
 	}
-	all := []page{{Title: "About", Canonical: aboutPath, Section: "About", About: true}}
+	all := []page{
+		{Title: "About", Canonical: aboutPath, Section: "About", About: true},
+		{Title: "Terms of use", Canonical: "/terms-of-use", Section: "About", Legal: "terms"},
+		{Title: "Data sources", Canonical: "/data-sources", Section: "About", Legal: "data"},
+		{Title: "Privacy policy", Canonical: "/privacy-policy", Section: "About", Legal: "privacy"},
+	}
 	homes := buildHomes(data, eventPages, highlights)
 	for path, h := range homes {
 		p := page{Title: "Speedcubing charts and analysis", path: path, Canonical: path, Home: h}
@@ -190,8 +199,17 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 		}
 		sendFile(w, "font/woff2", body)
 	})
-	mux.HandleFunc("GET /share-1.png", func(w http.ResponseWriter, r *http.Request) {
-		sendFile(w, "image/png", shareImage)
+	for _, name := range []string{"share-1.png", "share-2.png"} {
+		body, err := shareImages.ReadFile(name)
+		if err != nil {
+			return nil, err
+		}
+		mux.HandleFunc("GET /"+name, func(w http.ResponseWriter, r *http.Request) {
+			sendFile(w, "image/png", body)
+		})
+	}
+	mux.HandleFunc("GET /brand-2.svg", func(w http.ResponseWriter, r *http.Request) {
+		sendFile(w, "image/svg+xml", brand)
 	})
 	mux.HandleFunc("GET /icons-7.svg", func(w http.ResponseWriter, r *http.Request) {
 		sendFile(w, "image/svg+xml", icons)
