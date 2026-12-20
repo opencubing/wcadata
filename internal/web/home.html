@@ -97,7 +97,7 @@
 {{- end}}
 {{- range .Dots}}
 {{if .Path}}<a href="{{.Path}}" aria-label="{{.Text}}">{{end -}}
-<circle class="dot" fill="{{.Fill}}" cx="{{.X}}" cy="{{.Y}}" r="{{.R}}"/>
+<circle class="dot {{.Class}}" cx="{{.X}}" cy="{{.Y}}" r="{{.R}}"/>
 {{- if .Path}}</a>{{end}}
 {{- end}}
 {{- range $band := .Bands}}
@@ -105,7 +105,7 @@
 <g class="band{{with .Color}} {{.}}{{end}}">
 {{- with .Icon}}<use class="icon" href="/icons-4.svg#{{.}}" x="{{$band.IconX}}" y="{{$c.IconY}}" width="24" height="24"/>{{end -}}
 <rect class="hit" x="{{.X}}" y="{{if .HitY}}{{.HitY}}{{else}}{{$c.Top}}{{end}}" width="{{.Width}}" height="{{if .HitHeight}}{{.HitHeight}}{{else}}{{$c.PlotHeight}}{{end}}"/>
-<g class="tip">
+<g class="tip{{if $c.Lines}} plain{{end}}">
 {{- if .Points}}<path class="cross" d="M{{.Middle}} {{$c.Top}}V{{$c.Bottom}}"/>{{end}}
 {{- $middle := .Middle}}
 {{- range .Points}}<circle class="dot{{.Line}}" cx="{{$middle}}" cy="{{.Y}}" r="4"/>{{end -}}

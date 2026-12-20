@@ -92,11 +92,11 @@ func speedSeries(e snapshot.Event, first int, results [][]int32) (int, []string,
 		first, results = first+1, results[1:]
 	}
 	years := yearNames(first, len(results))
-	best := series{"Best", make([]float64, len(years))}
+	best := newSeries("Best", len(years))
 	if e.Format == "time" {
 		best.name = "Fastest"
 	}
-	median := series{"Median", make([]float64, len(years))}
+	median := newSeries("Median", len(years))
 	slowest := 0.0
 	for i, r := range results {
 		if len(r) < minYearPeople {
@@ -110,7 +110,7 @@ func speedSeries(e snapshot.Event, first int, results [][]int32) (int, []string,
 		if most < 2*place {
 			continue
 		}
-		s := series{formatCount(place) + "th", make([]float64, len(years))}
+		s := newSeries(formatCount(place)+"th", len(years))
 		for i, r := range results {
 			// With fewer people, this place says how many there were and not how fast.
 			if len(r) >= 2*place {
@@ -124,7 +124,7 @@ func speedSeries(e snapshot.Event, first int, results [][]int32) (int, []string,
 	s := scaleOf(e, snapshot.Single, slowest)
 	for _, line := range all {
 		for i, v := range line.values {
-			if v != 0 {
+			if !math.IsNaN(v) {
 				line.values[i] = s.value(v)
 			}
 		}

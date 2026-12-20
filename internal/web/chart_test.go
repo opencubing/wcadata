@@ -1,6 +1,7 @@
 package web
 
 import (
+	"math"
 	"slices"
 	"strings"
 	"testing"
@@ -39,7 +40,8 @@ func TestColumnChart(t *testing.T) {
 }
 
 func TestLineChartGap(t *testing.T) {
-	c := lineChart("T", "", "", []string{"2003", "2004", "2005"}, []series{{"Best", []float64{0, 10, 8}}, {"Last", []float64{20, 0, 18}}},
+	gap := math.NaN()
+	c := lineChart("T", "", "", []string{"2003", "2004", "2005"}, []series{{"Best", []float64{gap, 10, 8}}, {"Last", []float64{20, gap, 18}}},
 		scale{text: timeText, axis: timeText, step: axisStep})
 	if path := c.Lines[0].Path; strings.Count(path, "M") != 1 || strings.Count(path, "L") != 1 {
 		t.Errorf("a line must start at its first value: %s", path)

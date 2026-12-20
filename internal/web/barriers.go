@@ -1,0 +1,166 @@
+package web
+
+import (
+	"fmt"
+	"math"
+	"strconv"
+
+	"github.com/bryanlundberg/wcadata/internal/snapshot"
+)
+
+// Share of the people of the last complete year whose time becomes a round limit.
+var barrierShares = []float64{2, 10, 30}
+
+// A year with fewer people cannot place them on a percent scale.
+const minBarrierPeople = 100
+
+var percentLines = scale{
+	name:  "percent",
+	value: func(v float64) float64 { return v },
+	text:  func(v float64) string { return fmt.Sprintf("%.1f%%", v) },
+	axis:  func(v float64) string { return formatCount(int(v)) + "%" },
+	step:  func(highest float64) float64 { return max(1, axisStep(highest)) },
+}
+
+// The best result of each person in the year, in order.
+func yearResults(data *snapshot.Snapshot, event int, kind snapshot.Kind, year int) ([]int32, error) {
+	ranking, err := data.Ranking(event, kind, year)
+	if err != nil {
+		return nil, err
+	}
+	return worldResults(data, ranking, kind), nil
+}
+
+// The round times closest to each share of the people, in order. stored is in order.
+func barrierLimits(stored []int32) []int {
+	var limits []int
+	for _, share := range barrierShares {
+		i := min(int(share/100*float64(len(stored))), len(stored)-1)
+		limit := roundTime(float64(stored[i]))
+		if len(limits) == 0 || limit > limits[len(limits)-1] {
+			limits = append(limits, limit)
+		}
+	}
+	return limits
+}
+
+// Whole seconds under 20, fives under a minute and a half, quarters of a minute beyond.
+func roundTime(cs float64) int {
+	step := 100.0
+	if cs >= 9000 {
+		step = 1500
+	} else if cs >= 2000 {
+		step = 500
+	}
+	return max(int(math.Round(cs/step)), 1) * int(step)
+}
+
+func limitName(limit int) string {
+	if limit < 6000 {
+		return "Under " + strconv.Itoa(limit/100) + " s"
+	}
+	return "Under " + clock(float64(limit)/100)
+}
+
+// The share of the people of each year under a few round times.
+func barriers(data *snapshot.Snapshot, event int) (*chart, error) {
+	e := data.Events[event]
+	if e.Format != "time" {
+		return nil, nil
+	}
+	kind, err := usualKind(data, event)
+	if err != nil {
+		return nil, err
+	}
+	last := data.LastYear
+	if unfinishedYear(data) != "" {
+		last--
+	}
+	stored, err := yearResults(data, event, kind, last)
+	if err != nil {
+		return nil, err
+	}
+	if len(stored) < minBarrierPeople {
+		return nil, nil
+	}
+	limits := barrierLimits(stored)
+	if len(limits) < 2 {
+		return nil, nil
+	}
+	first, years := eventYears(data, event)
+	totals := make([]int, len(years))
+	under := make([][]int, len(limits))
+	all := make([]series, len(limits))
+	for i, limit := range limits {
+		all[i] = newSeries(limitName(limit), len(years))
+		under[i] = make([]int, len(years))
+	}
+	for j := range years {
+		stored, err := yearResults(data, event, kind, first+j)
+		if err != nil {
+			return nil, err
+		}
+		if len(stored) < minBarrierPeople {
+			continue
+		}
+		totals[j] = len(stored)
+		for i, limit := range limits {
+			n := 0
+			for _, v := range stored {
+				if int(v) < limit {
+					n++
+				}
+			}
+			under[i][j] = n
+			all[i].values[j] = 100 * float64(n) / float64(len(stored))
+		}
+	}
+	note := fmt.Sprintf("Share of the people of each year with a %s %s under each time.", shortEvent(e), kindName(kind))
+	c := linesChart("How many people are this fast?", note+unfinishedYear(data), "blue", years, all, percentLines, analysisWidth, 320, analysisWidth-130, false)
+	c.ID, c.Name, c.XName, c.Wide = "barriers", "This fast", "Year", true
+	c.Head[0] = "Year"
+	c.Head = append(c.Head, "People")
+	labelYears(c, first)
+
+	widest := 0
+	tips := make([][]string, len(years))
+	for j, name := range years {
+		tip := []string{name}
+		if totals[j] > 0 {
+			tip[0] = fmt.Sprintf("%s: %s people", name, formatCount(totals[j]))
+		}
+		for i := range all {
+			if math.IsNaN(all[i].values[j]) {
+				continue
+			}
+			tip = append(tip, fmt.Sprintf("%s: %s (%s)", all[i].name, percent(all[i].values[j], under[i][j]), formatCount(under[i][j])))
+		}
+		for _, line := range tip {
+			widest = max(widest, len([]rune(line)))
+		}
+		tips[j] = tip
+	}
+	c.TipWidth = max(tooltipWidth, 24+7*widest)
+	for j := range c.Bands {
+		c.Bands[j].Tip = nil
+		c.setTip(j, tips[j]...)
+	}
+
+	c.Rows = nil
+	for j, name := range years {
+		row := []string{name}
+		for i := range all {
+			text := "none"
+			if !math.IsNaN(all[i].values[j]) {
+				text = fmt.Sprintf("%s (%s)", percent(all[i].values[j], under[i][j]), formatCount(under[i][j]))
+			}
+			row = append(row, text)
+		}
+		total := "none"
+		if totals[j] > 0 {
+			total = formatCount(totals[j])
+		}
+		c.Rows = append(c.Rows, append(row, total))
+	}
+	return c, nil
+}

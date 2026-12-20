@@ -118,6 +118,7 @@ h1 .icon { display: inline-block; font-size: inherit; width: .72em; height: .72e
 .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
 .line0 { stroke: #0f4a96 } .line1 { stroke: #2370cd } .line2 { stroke: #84b9f3 }
 circle { stroke: #fff; stroke-width: 2 }
+.dot { fill: var(--color) }
 .dot0 { fill: #0f4a96 } .dot1 { fill: #2370cd } .dot2 { fill: #84b9f3 }
 .hit { fill: transparent }
 .tip { visibility: hidden; pointer-events: none }
@@ -131,6 +132,8 @@ circle { stroke: #fff; stroke-width: 2 }
 .wide .tip text { fill: var(--dim) }
 .wide .tip text:first-of-type, .wide .tip text:nth-of-type(2) { fill: var(--text) }
 .wide .tip text:nth-of-type(2) { font-size: 20px }
+/* The tooltip of a line chart is a uniform list: there is no big value line. */
+.wide .tip.plain text:nth-of-type(2) { fill: var(--dim); font-size: inherit }
 .card details { margin-top: auto; padding-top: .75rem; font-size: .9rem }
 .tabs { display: flex; justify-self: start; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: .3rem; border-radius: 2rem; background: var(--fill); view-timeline-name: --tabs }
 .tabs a { flex: none; padding: .55rem 1.25rem; border-radius: 2rem; color: #4d4d4d; text-decoration: none }
@@ -271,7 +274,7 @@ footer li a { display: block; padding: .3rem 0 }
   header { grid-template-columns: 1fr auto; column-gap: .5rem }
   header nav { grid-area: 2 / 1 / auto / -1; justify-self: center }
   .level { grid-column: 2 }
-  .home { font-size: 1.1rem }
+  .home { position: static; font-size: 1.1rem }
   .item > a { padding: 0 clamp(.3rem, 2vw, .6rem); font-size: .875rem }
   .card { max-width: 36rem }
   .analysis { grid-template-columns: 1fr }
