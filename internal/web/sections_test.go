@@ -64,7 +64,8 @@ func crowd(copies, persons int, results []testResult) []testResult {
 // An empty table means that the chart must not exist.
 func checkCharts(t *testing.T, s *snapshot.Snapshot, want map[string]string) {
 	t.Helper()
-	sections, err := buildSections(s, nil, eventUses(s), competitionCounts(s))
+	visits, sizes := competitionAttendance(s)
+	sections, err := buildSections(s, nil, eventUses(s), visits, sizes)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -91,7 +92,7 @@ func TestSections(t *testing.T) {
 	checkCharts(t, s, map[string]string{
 		"Which events are the most popular?":        "[[Cube 2] [Small 1]]",
 		"Who has competed the most?":                "[[P0 2 Aland] [P1 1 Bland]]",
-		"How many people start each year?":          "[[2020 2] [2021 0] [2022 0]]",
+		"How many people compete each year?":        "[[2020 2 0 2] [2021 0 0 0] [2022 0 1 1]]",
 		"Who has broken the most world records?":    "",
 		"Who fills the world top 100?":              "",
 		"Where is cubing growing fastest?":          "",
@@ -100,7 +101,8 @@ func TestSections(t *testing.T) {
 		"How much does practice help?":              "",
 		"Is the final slower than the first round?": "",
 	})
-	sections, err := buildSections(s, nil, eventUses(s), competitionCounts(s))
+	visits, sizes := competitionAttendance(s)
+	sections, err := buildSections(s, nil, eventUses(s), visits, sizes)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -108,6 +110,30 @@ func TestSections(t *testing.T) {
 	if want := "[[Under 6 50.0% 1] [Under 8 50.0% 1] [Under 10 50.0% 1] [Under 12 50.0% 1] [Under 15 100.0% 2]"; !strings.HasPrefix(level, want) {
 		t.Errorf("level: got %s, want %s", level, want)
 	}
+}
+
+func TestPeopleCareerCharts(t *testing.T) {
+	s := sectionsSnapshot(3, []uint32{20200101, 20210101, 20220101}, []testResult{
+		{0, 0, 0, 900, 0, 0}, {0, 0, 0, 850, 0, 0}, {0, 1, 0, 810, 0, 0}, {1, 0, 0, 500, 0, 0},
+		{0, 0, 1, -1, -1, 0}, {1, 1, 1, -2, -2, 0}, {2, 2, 1, 0, 0, 0},
+		{0, 0, 2, 950, 0, 0}, {1, 0, 2, -1, -1, 0},
+	})
+	checkCharts(t, s, map[string]string{
+		"How many competitions do people go to?": "[[1 1] [2 1] [3-5 1] [6-10 0] [11-25 0] [26-50 0] [51+ 0]]",
+		"How many events do people try?":         "[[1 1] [2 1] [3 0] [4 0] [5 0] [6-10 0] [11+ 0]]",
+	})
+}
+
+func TestPeopleCareerChartsInsufficient(t *testing.T) {
+	checkCharts(t, sectionsSnapshot(1, nil, nil), map[string]string{
+		"How many competitions do people go to?": "",
+		"How many events do people try?":         "",
+	})
+	s := sectionsSnapshot(1, []uint32{20200101}, []testResult{{0, 0, 0, -1, -1, 0}})
+	checkCharts(t, s, map[string]string{
+		"How many competitions do people go to?": "[[1 1] [2 0] [3-5 0] [6-10 0] [11-25 0] [26-50 0] [51+ 0]]",
+		"How many events do people try?":         "",
+	})
 }
 
 func TestTopCountries(t *testing.T) {

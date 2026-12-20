@@ -1,0 +1,116 @@
+package web
+
+import (
+	"fmt"
+	"slices"
+
+	"github.com/bryanlundberg/wcadata/internal/snapshot"
+)
+
+func stayingCountries(data *snapshot.Snapshot) *chart {
+	_, countries := retainedPeople(data)
+	var bars []bar
+	var indexes []int
+	for i, r := range countries {
+		if r.people < minSample {
+			continue
+		}
+		n := r.stayed[0]
+		share := r.share(0)
+		b := bar{Name: data.Countries[i].Name, Value: share, Text: percent(share, n),
+			Tip: []string{formatCount(n) + " of " + formatCount(r.people) + " people"},
+			Row: []string{formatCount(n), formatCount(r.people)}}
+		bars = append(bars, inCountry(data, i, b))
+	}
+	if len(bars) == 0 {
+		return nil
+	}
+	sortBars(bars)
+	bars = bars[:min(len(bars), maxBars)]
+	for i, c := range data.Countries {
+		if slices.ContainsFunc(bars, func(b bar) bool { return b.Name == c.Name }) {
+			indexes = append(indexes, i)
+		}
+	}
+	c := percentChart("Where do people keep competing?",
+		fmt.Sprintf("Share who competed again at least one year later, of those who started from %d to %d. Only countries with at least %d people in that group.", firstRetentionStart, lastRetentionStart(data), minSample),
+		"mixed", bars)
+	c.Head = []string{"Country", "Share", "Competed again", "Started"}
+	c.Legend = continentLegend(data, indexes)
+	return c
+}
+
+func countryEventShares(data *snapshot.Snapshot, uses []eventUse, people []int, total int) ([]*chart, error) {
+	bars := make([][]bar, len(data.Countries))
+	for i, e := range data.Events {
+		if uses[i].recent == 0 {
+			continue
+		}
+		ranking, err := data.Ranking(i, snapshot.Single, 0)
+		if err != nil {
+			return nil, err
+		}
+		counts, worldwide := make([]int, len(data.Countries)), 0
+		for j, r := range ranking.Result {
+			if ranking.WorldBest(j) {
+				counts[data.PersonCountry[data.ResultPerson[r]]]++
+				worldwide++
+			}
+		}
+		if worldwide == 0 || total == 0 {
+			continue
+		}
+		world := percent(100*float64(worldwide)/float64(total), worldwide)
+		for c, n := range counts {
+			if people[c] < minCountryPeople {
+				continue
+			}
+			share := 100 * float64(n) / float64(people[c])
+			bars[c] = append(bars[c], bar{Name: e.Name, Icon: e.ID, Value: share, Text: percent(share, n),
+				Tip: []string{formatCount(n) + " people here", world + " in the world"},
+				Row: []string{formatCount(n), world}})
+		}
+	}
+	charts := make([]*chart, len(data.Countries))
+	for i, b := range bars {
+		if len(b) == 0 {
+			continue
+		}
+		sortBars(b)
+		if b[0].Value == 0 {
+			continue
+		}
+		c := percentChart("What do people compete in?", "Share of all this country's competitors who got a valid single in each active event. The table and chart also show the world share.", "", b[:min(len(b), maxBars)])
+		c.ID, c.Name, c.Head = "events", "Events people compete in", []string{"Event", "Country share", "People", "World share"}
+		charts[i] = c
+	}
+	return charts, nil
+}
+
+func competitionsByCountry(data *snapshot.Snapshot, first, years int, sizes []int) [][]int {
+	counts := make([][]int, len(data.Countries))
+	for i, c := range data.CompetitionCountry {
+		y := int(data.CompetitionDate[i]/10000) - first
+		if sizes[i] == 0 || y < 0 || y >= years {
+			continue
+		}
+		if counts[c] == nil {
+			counts[c] = make([]int, years)
+		}
+		counts[c][y]++
+	}
+	return counts
+}
+
+func hostedCompetitions(data *snapshot.Snapshot, first int, counts []int, color string) *chart {
+	start := slices.IndexFunc(counts, func(n int) bool { return n > 0 })
+	if start < 0 {
+		return nil
+	}
+	c := yearBars(data, "How many competitions does it hold?", "Competitions held in this country with results, by year.", color,
+		yearNames(first+start, len(counts)-start), counts[start:], "competitions")
+	c.ID, c.Name, c.Icon = "held", "Competitions held", "chart-country-held"
+	c.Head[1] = "Competitions"
+	horizontalColumns(c)
+	return c
+}

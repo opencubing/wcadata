@@ -12,10 +12,12 @@ import (
 // SVG units, about one pixel on a card.
 const (
 	chartWidth  = 360
-	chartHeight = 230
+	chartHeight = 200
 	plotLeft    = 38
 	plotTop     = 18
 	plotBottom  = chartHeight - 24
+	columnInset = 6
+	wideHeight  = 280
 
 	tooltipWidth = 128
 	tooltipLine  = 17
@@ -24,9 +26,11 @@ const (
 type chart struct {
 	Title, Note string
 	ID, Name    string
+	Icon        string
 	Color       string
 	XName       string
 	Wide        bool
+	PlainTips   bool
 
 	Width, Height int
 	TipWidth      int
@@ -35,13 +39,14 @@ type chart struct {
 	Grid          []gridLine
 	Labels        []label
 	Columns       []column
-	Values        []label
+	Values        []barValue
 	Names         []label
 	Legend        []legend
 	Lines         []line
 	Dots          []dot
-	Cap           *label
 	Bands         []band
+	Heat          [][]heatCell
+	HeatHeaders   []heatHeading
 
 	Head []string
 	Rows [][]string
@@ -64,6 +69,12 @@ type legend struct{ Color, Name string }
 type label struct {
 	X, Y float64
 	Text string
+}
+
+type barValue struct {
+	label
+	Inside bool
+	Color  string
 }
 
 type line struct {
@@ -93,15 +104,12 @@ type band struct {
 	LinkIcon    string
 	Color, Path string
 	Text        string
+	Focus       bool
 }
 
 type point struct {
 	Line int
 	Y    float64
-}
-
-func newChart(title, note, color string, right, highest, step float64, bands int, axis func(float64) string) *chart {
-	return newSizedChart(title, note, color, chartWidth, chartHeight, plotLeft, right, plotTop, plotBottom, highest, step, bands, axis)
 }
 
 func newSizedChart(title, note, color string, width, height int, left, right, top, bottom, highest, step float64, bands int, axis func(float64) string) *chart {
@@ -110,10 +118,12 @@ func newSizedChart(title, note, color string, width, height int, left, right, to
 		Width: width, Height: height, TipWidth: tooltipWidth,
 		Left: left, Right: right, Top: top, Bottom: bottom,
 	}
-	topValue := axisTop(highest, step)
-	for v := 0.0; v <= topValue; v += step {
-		y := c.y(v, topValue)
-		c.Grid = append(c.Grid, gridLine{Y: y, TextY: y + 4, Text: axis(v)})
+	if axis != nil {
+		topValue := axisTop(highest, step)
+		for v := 0.0; v <= topValue; v += step {
+			y := c.y(v, topValue)
+			c.Grid = append(c.Grid, gridLine{Y: y, TextY: y + 4, Text: axis(v)})
+		}
 	}
 	slot := (c.Right - c.Left) / float64(bands)
 	for i := range bands {
@@ -127,12 +137,12 @@ func (c *chart) AxisX() float64 { return c.Left - 6 }
 
 func (c *chart) AxisMiddle() float64 { return (c.Left + c.Right) / 2 }
 
-func (c *chart) XNameY() float64 { return float64(c.Height) - 2 }
+func (c *chart) XNameY() float64 { return float64(c.Height) - 4 }
 
 func (c *chart) IconY() float64 { return c.Bottom + 8 }
 
-func (c *chart) Linked() bool {
-	return slices.ContainsFunc(c.Bands, func(b band) bool { return b.Path != "" })
+func (c *chart) Interactive() bool {
+	return slices.ContainsFunc(c.Bands, func(b band) bool { return b.Path != "" || b.Focus })
 }
 
 func (c *chart) PlotHeight() float64 { return c.Bottom - c.Top }
@@ -169,28 +179,29 @@ func (c *chart) setTip(i int, texts ...string) {
 	}
 }
 
-// Rounded up.
-const capDigit = 8
-
 func columnChart(title, note, color string, names []string, values []int, unit string) *chart {
-	highest := 0
-	for i, v := range values {
-		if v > values[highest] {
-			highest = i
-		}
-	}
-	step := max(1, axisStep(float64(values[highest])))
-	top := axisTop(float64(values[highest]), step)
-	c := newChart(title, note, color, chartWidth-4, top, step, len(values), func(v float64) string { return compact(int(v)) })
+	highest := float64(slices.Max(values))
+	top := axisTop(highest, max(1, axisStep(highest)))
+	c := newSizedChart(title, note, color, chartWidth, chartHeight, columnInset, chartWidth-columnInset, plotTop, plotBottom, 0, 0, len(values), nil)
+	c.barGuides(c.Bottom)
+	var labeled []int
 	for i, v := range values {
 		b := c.Bands[i]
-		c.Columns = append(c.Columns, column{Path: columnPath(b.Middle, min(b.Width-2, 24), c.y(float64(v), top), c.Bottom)})
-		c.setTip(i, formatCount(v), names[i])
-		c.Rows = append(c.Rows, []string{names[i], formatCount(v)})
+		width, y := max(0, min(b.Width-2, 24)), c.y(float64(v), top)
+		text := formatCount(v)
+		c.Columns = append(c.Columns, column{Path: columnPath(b.Middle, width, y, c.Bottom)})
+		if v > 0 {
+			labeled = append(labeled, i)
+		}
+		c.setTip(i, text, names[i])
+		c.Rows = append(c.Rows, []string{names[i], text})
 	}
-	text := formatCount(values[highest])
-	middle := min(c.Bands[highest].Middle, chartWidth-float64(len(text))*capDigit/2)
-	c.Cap = &label{middle, c.y(float64(values[highest]), top) - 5, text}
+	slices.SortStableFunc(labeled, func(a, b int) int { return cmp.Compare(values[b], values[a]) })
+	for _, i := range labeled {
+		b := c.Bands[i]
+		width, y := max(0, min(b.Width-2, 24)), c.y(float64(values[i]), top)
+		c.addBarValue(b, width, y, c.Bottom, c.barCountText(values[i], b.Width))
+	}
 	c.Head = []string{"", unit}
 	return c
 }
@@ -221,7 +232,7 @@ func lineChart(title, note, color string, names []string, all []series, scale sc
 }
 
 func stepChart(title, note, color string, names []string, all []series, scale scale, width int) *chart {
-	return linesChart(title, note, color, names, all, scale, width, 320, float64(width)-130, true)
+	return linesChart(title, note, color, names, all, scale, width, wideHeight, float64(width)-130, true)
 }
 
 func linesChart(title, note, color string, names []string, all []series, scale scale, width, height int, right float64, stepped bool) *chart {

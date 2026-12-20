@@ -27,7 +27,7 @@ Calm and editorial: white page, black text, thin serif titles, and color only in
 
 ## Type
 
-- Newsreader for titles, never bold. Inter for everything else, up to weight 600. The files are ours, in `internal/web/fonts`, with their licenses.
+- Newsreader for titles, never bold. Inter for everything else, up to weight 600. Chart titles are larger than their muted gray notes, which still meet AA contrast on white. The files are ours, in `internal/web/fonts`, with their licenses.
 - Numbers use tabular figures, so columns line up.
 - The logo has its own file, `logo-*.woff2`: Newsreader drawn for small sizes, with only the letters of "WCA Analysis". The large cut looks weak there. If the name changes, the file must be made again.
 - Browsers keep a font for a year. Give a changed file a new name, or people will keep seeing the old one.
@@ -50,6 +50,7 @@ Every page shows `internal/web/share-1.png`, of 1200 by 630 px, when someone sha
 - The content is at most 1440 px wide.
 - Three cards per row, one under `60rem`.
 - Wide charts take the full width and scroll sideways inside their card on a phone. The page itself never does.
+- Keep a chart card near or below 800 px with its title, note and plot in view. Shorten the plot instead of clipping it or shrinking its text. An open data table expands the card.
 - Controls are 2.5rem high. Navigation is round, filters have small corners.
 - The menu is in the center of the header. A black capsule slides to the section under the pointer or the keyboard focus and goes back, in gray, to the current one. It uses CSS anchors; a browser without them paints each section instead, and it does not move for people who ask for less motion.
 - The panel of the menu is one sheet for all sections: it changes its height and its content slides to the same side as the capsule. Its links are tiles with the icon of the event, the flag or a small chart in large. Each tile icon is its own drawing: a chart link gets an icon for that chart, not one reused for the whole section. Groups of up to six fill the sheet, and longer ones go in rows of six.
@@ -62,18 +63,22 @@ Every page shows `internal/web/share-1.png`, of 1200 by 630 px, when someone sha
 
 ## Charts
 
-- SVG drawn by the server, with "Show as table" under it: the same data, complete.
+- Charts are server-rendered SVG, except the heat map, which is a table. "Show as table" gives the complete data for each chart.
 - Use `barChart`, `columnChart` or `lineChart` before writing another kind. Their helpers round, label and place tooltips.
 - Bars start at zero. One vertical axis per chart.
 - Bars are in order of value, highest first, unless the horizontal axis has its own order, such as years. A chart of speed puts the fastest first.
-- Wide charts write the value over each bar. Small ones write only the highest.
+- Single-series bars and columns use four light dotted guides, including zero, without Y-axis numbers. Put a small value inside each bar when it fits, or just beyond the end. Use plain text around 10 px with enough contrast against the bar, not outlined text. Dense charts can shorten or omit labels; the tooltip and table keep the exact values.
 - A bar of a country or a person has its flag under it, and a bar of an event its icon. The event icons are our own drawings, in the colors of the logo: never take them from an icon package. They are in `internal/web/icons`, one file for all pages with a new name after each change.
 - The bar under the pointer gets a gray band and a white tooltip: name, value in large, and the rest in gray. A bar leads to the page of its country or event, and that of a person to their WCA profile.
 - Every bar or point has a tooltip. Nothing is only in the tooltip: the table has it too.
+- Columns for grouped counts go in the order of the groups, with horizontal labels. The tooltips on these columns also open on keyboard focus.
 - The hit area of a point is its visible size, no more: a bigger one lets a neighbor steal the hover, and what can be seen is what can be pointed.
 - A line breaks where a year has no data; it never joins across the gap.
+- A record uses a step: it stays level until the date of the next record. The table gives the record at the end of each year instead of listing changes.
+- Stack columns only for parts of one total: two shades for first-time and returning competitors, or continent colors for the full top 100. Give the parts and their total in the table.
+- A heat map uses shades of one color and prints a percentage in every cell. Use row and column headings and put the underlying counts in the data table.
 - Long names are cut under the bar and complete in the tooltip and the table.
-- A thin grid in gray, at most five steps, with round numbers.
+- Line, scatter and stacked charts keep labeled scales. Use a thin gray grid with round numbers.
 
 ## Check before showing it
 

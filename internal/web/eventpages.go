@@ -43,11 +43,7 @@ func buildEventPages(data *snapshot.Snapshot, uses []eventUse, countries []*fast
 			return nil, err
 		}
 		if top != nil {
-			for _, f := range countries {
-				if f.event.ID == e.ID && (top.More == nil || f.kind == snapshot.Average) {
-					top.More = &link{Path: f.Path, Text: "Compare all countries"}
-				}
-			}
+			top.ID, top.Name = "top", "World top 100"
 		}
 		ranking, err := data.Ranking(i, snapshot.Single, 0)
 		if err != nil {
@@ -62,11 +58,27 @@ func buildEventPages(data *snapshot.Snapshot, uses []eventUse, countries []*fast
 			return nil, err
 		}
 		_, people := data.Page(ranking, snapshot.Single, snapshot.Region{}, 0, 0)
+		fastest := fastestFor(countries, e.ID, kind)
+		var more *link
+		if fastest != nil {
+			more = &link{Path: fastest.Path, Text: "Compare the fastest countries in " + shortEvent(e)}
+		}
+		practiceChart, finals := practice(data, i), slowerFinals(data, i)
+		if practiceChart != nil {
+			practiceChart.ID, practiceChart.Name = "practice", "Practice"
+			if barriersChart != nil {
+				barriersChart.More = &link{Path: "#practice", Text: "See how practice helps"}
+			}
+		}
+		if finals != nil {
+			finals.ID, finals.Name = "finals", "Finals"
+		}
 		pages = append(pages, &eventPage{event: e, section: section{
 			Path: "/events/" + e.ID, Name: "Events", Heading: e.Name, Icon: e.ID,
 			Intro:  fmt.Sprintf("%s people have an official result, and %s competed in the last 12 months.", formatCount(people), formatCount(uses[i].recent)),
 			Cards:  present(speed, level, growthChart(data, i)),
-			Charts: present(barriersChart, top, countryScatter(data, fastestFor(countries, e.ID, kind)), practice(data, i), slowerFinals(data, i)),
+			Charts: present(barriersChart, recordHistory(data, i), top, countryScatter(data, fastest), practiceChart, finals),
+			More:   more,
 		}})
 	}
 	for _, p := range pages {

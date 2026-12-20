@@ -11,34 +11,6 @@ import (
 
 const analysisWidth = 880
 
-func buildHomeAnalysis(data *snapshot.Snapshot, event int, countries []*fastest) ([]*chart, error) {
-	var charts []*chart
-	barriersChart, err := barriers(data, event)
-	if err != nil {
-		return nil, err
-	}
-	if barriersChart != nil {
-		charts = append(charts, barriersChart)
-	}
-
-	kind, err := usualKind(data, event)
-	if err != nil {
-		return nil, err
-	}
-	if c := countryScatter(data, fastestFor(countries, data.Events[event].ID, kind)); c != nil {
-		charts = append(charts, c)
-	}
-	if c := practice(data, event); c != nil {
-		c.ID, c.Name = "practice", "Practice"
-		charts = append(charts, c)
-	}
-	if c := slowerFinals(data, event); c != nil {
-		c.ID, c.Name, c.Color = "finals", "Finals", "orange"
-		charts = append(charts, c)
-	}
-	return charts, nil
-}
-
 func fastestFor(countries []*fastest, event string, kind snapshot.Kind) *fastest {
 	for _, f := range countries {
 		if f.event.ID == event && f.kind == kind {
@@ -99,11 +71,11 @@ func countryScatter(data *snapshot.Snapshot, f *fastest) *chart {
 
 func logScatterChart(title, note, color, xName string, yAxis func(float64) string, points []scatterPoint) *chart {
 	const (
-		height = 360
+		height = 320
 		left   = 64
 		right  = analysisWidth - 18
 		top    = 24
-		bottom = 300
+		bottom = height - 60
 	)
 	minX, maxX, highest := points[0].x, points[0].x, 0.0
 	widest := 0

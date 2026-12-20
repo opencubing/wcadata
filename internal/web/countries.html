@@ -18,5 +18,8 @@
 </nav>
 </div>
 {{template "chart" .Chart}}
+{{- with .Scatter}}
+{{template "chart" .}}
+{{- end}}
 </section>
 {{end}}

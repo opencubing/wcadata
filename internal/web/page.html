@@ -84,10 +84,10 @@ main > * { min-width: 0 }
 .heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; margin-bottom: 1rem }
 
 .cards { display: grid; gap: 1rem }
-.card { display: flex; flex-direction: column; min-width: 0; padding: 1.1rem; border: 1px solid var(--line); border-radius: 10px }
+.card { display: flex; flex-direction: column; min-width: 0; padding: .85rem 1.1rem; border: 1px solid var(--line); border-radius: 10px }
 .card h2 { display: flex; gap: .6rem; align-items: center; font-size: 1.6rem }
 .card h2::before { content: ""; width: 1rem; height: 1rem; border-radius: 2px; background: var(--color) }
-.card p { min-height: 2.9em; margin: .5rem 0 .75rem; color: var(--dim); font-size: .9rem }
+.card p { min-height: 2.9em; margin: .5rem 0 .75rem; color: #767676; font-size: .875rem }
 .blue { --color: #257de0 }
 .orange { --color: #f47230 }
 .green { --color: #00b894 }
@@ -102,7 +102,21 @@ main > * { min-width: 0 }
 .wide p { min-height: 0 }
 .wide .plot { overflow-x: auto }
 .wide svg { min-width: 52rem; font-size: 13px }
-.wide .value { font-size: 12px }
+.card h2:has(.icon) { display: block }
+.wide h2 .icon { display: inline-block; min-width: 0; width: .9em; height: .9em; margin-right: .3em; font-size: inherit; vertical-align: -.05em }
+.value { font-size: 9px }
+.value.inside:is(.africa, .north-america) { fill: #fff }
+.first-time { --color: #0f4a96 }
+.returning { --color: #68a7e4 }
+.heat { width: max-content; min-width: 100%; border-spacing: 2px; font-size: .85rem; line-height: 1.25 }
+.heat th, .heat td { min-width: 5rem; padding: .25rem .45rem; text-align: center }
+.heat th:first-child { position: sticky; left: 0; background: #fff; text-align: left }
+.wide .heat svg { min-width: 0; width: 1.6rem; height: 1.6rem; margin: 0 auto .25rem }
+.heat-0 { background: #fff5ec }
+.heat-1 { background: #ffdfc6 }
+.heat-2 { background: #ffbf91 }
+.heat-3 { background: #f99e64 }
+.heat-4 { background: #e98042 }
 .legend { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin: 0 0 .5rem; padding: 0; list-style: none; font-size: .9rem }
 .legend li { display: flex; gap: .45rem; align-items: center }
 .legend li::before { content: ""; width: .75rem; height: .75rem; border-radius: 2px; background: var(--color) }
@@ -122,10 +136,10 @@ circle { stroke: #fff; stroke-width: 2 }
 .dot0 { fill: #0f4a96 } .dot1 { fill: #2370cd } .dot2 { fill: #84b9f3 }
 .hit { fill: transparent }
 .tip { visibility: hidden; pointer-events: none }
-.band:hover .tip, :focus-visible > .band .tip { visibility: visible }
-.band:hover .hit, :focus-visible > .band .hit { fill: #00000014 }
-.plot a:focus-visible { outline: none }
-:focus-visible > .band .hit { stroke: #257de0; stroke-width: 2 }
+.band:is(:hover, :focus-visible) .tip, :focus-visible > .band .tip { visibility: visible }
+.band:is(:hover, :focus-visible) .hit, :focus-visible > .band .hit { fill: #00000014 }
+.plot a:focus-visible, .band:focus-visible { outline: none }
+.band:focus-visible .hit, :focus-visible > .band .hit { stroke: #257de0; stroke-width: 2 }
 .cross { stroke: #999 }
 .box { fill: #fff; stroke: var(--color) }
 .tip text:first-of-type { font-weight: 600 }
@@ -226,7 +240,7 @@ footer li a { display: block; padding: .3rem 0 }
   .group ul:has(> :nth-child(5):last-child) li { grid-column: span 2 }
   .group ul:has(> :nth-child(5):last-child) li:nth-child(n+4) { grid-column: span 3 }
   .slide > ul { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr }
-  .sheet ul:has(> :nth-child(7)) { grid-template-columns: repeat(6, minmax(0, 1fr)) }
+  .sheet ul:has(> :nth-child(7)) { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-flow: row }
   .sheet li a { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .6rem; height: 100%; padding: .6rem; border-radius: 1rem; background: #f7f7f7; font-size: 1.05rem; line-height: 1.2; text-align: center }
   .sheet li a:hover, .sheet li a:focus-visible { background: #fff; color: #000 }
   .sheet .icon { width: 5.75rem; height: 5.75rem; transition: scale .2s }
@@ -302,7 +316,7 @@ footer li a { display: block; padding: .3rem 0 }
 <div class="group"><a href="{{$item.Path}}{{with .ID}}#{{.}}{{end}}">{{.Name}}</a>
 <ul>
 {{- range .Links}}
-<li><a href="{{.Path}}">{{with .Icon}}<svg class="icon" aria-hidden="true"><use href="/icons-4.svg#{{.}}"/></svg>{{end}}{{.Text}}</a></li>
+<li><a href="{{.Path}}">{{with .Icon}}<svg class="icon" aria-hidden="true"><use href="/icons-7.svg#{{.}}"/></svg>{{end}}{{.Text}}</a></li>
 {{- end}}
 {{- with .More}}
 <li><a class="all" href="{{.Path}}">{{.Text}}</a></li>
@@ -312,7 +326,7 @@ footer li a { display: block; padding: .3rem 0 }
 {{- with .Links}}
 <ul>
 {{- range .}}
-<li><a href="{{.Path}}">{{with .Icon}}<svg class="icon" aria-hidden="true"><use href="/icons-4.svg#{{.}}"/></svg>{{end}}{{.Text}}</a></li>
+<li><a href="{{.Path}}">{{with .Icon}}<svg class="icon" aria-hidden="true"><use href="/icons-7.svg#{{.}}"/></svg>{{end}}{{.Text}}</a></li>
 {{- end}}
 </ul>
 {{- end}}

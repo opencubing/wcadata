@@ -95,7 +95,8 @@ func TestLevelChartOpenEnd(t *testing.T) {
 
 func TestCountryPages(t *testing.T) {
 	s := pagesSnapshot()
-	pages, err := buildCountryPages(s, eventUses(s), competitionCounts(s))
+	visits, sizes := competitionAttendance(s)
+	pages, err := buildCountryPages(s, eventUses(s), visits, sizes)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -116,7 +117,7 @@ func TestCountryPages(t *testing.T) {
 	if got := fmt.Sprint(p.Charts[0].Rows); !strings.Contains(got, "[3x3x3 Cube 10.0% 2 20]") {
 		t.Errorf("best events %s", got)
 	}
-	if got := fmt.Sprint(p.Charts[2].Rows); !strings.HasPrefix(got, "[[P0 2] [P2 2]") {
+	if got := fmt.Sprint(p.Charts[len(p.Charts)-1].Rows); !strings.HasPrefix(got, "[[P0 2] [P2 2]") {
 		t.Errorf("most competitions %s", got)
 	}
 }
@@ -150,7 +151,8 @@ func TestCountryPeopleOverTime(t *testing.T) {
 	dates := []uint32{20100501, 20120101, 20220101}
 	build := func(results []testResult) []*countryPage {
 		s := sectionsSnapshot(200, dates, slices.Clone(results))
-		pages, err := buildCountryPages(s, eventUses(s), competitionCounts(s))
+		visits, sizes := competitionAttendance(s)
+		pages, err := buildCountryPages(s, eventUses(s), visits, sizes)
 		if err != nil || len(pages) != 2 {
 			t.Fatalf("%d pages, %v", len(pages), err)
 		}
@@ -187,8 +189,9 @@ func TestMenuAndTabs(t *testing.T) {
 		t.Fatal(err)
 	}
 	for path, want := range map[string][]string{
-		"/": {`<a href="/events/333mbf"><svg class="icon" aria-hidden="true"><use href="/icons-4.svg#333mbf"/></svg>3x3x3 Multi-Blind</a>`, `<a href="/events#blindfolded">Blindfolded</a>`, `<a href="/countries/aland"><svg class="icon" aria-hidden="true"><use href="/icons-4.svg#es"/></svg>Aland</a>`,
-			`<a href="/people#competitions"><svg class="icon" aria-hidden="true"><use href="/icons-4.svg#chart-people-competitions"/></svg>Most competitions</a>`, `<a href="/about#methodology">`, `<a href="/" aria-current="page"><svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><use href="/icons-4.svg#333"/></svg>3x3x3</a>`, "More about 3x3x3", `<h2>Main events</h2>`, `<li><a href="/events/333">3x3x3</a></li>`, "Speed</h2>", "Level</h2>", "Growth</h2>"},
+		"/": {`<a href="/events/333mbf"><svg class="icon" aria-hidden="true"><use href="/icons-7.svg#333mbf"/></svg>3x3x3 Multi-Blind</a>`, `<a href="/events#blindfolded">Blindfolded</a>`, `<a href="/countries/aland"><svg class="icon" aria-hidden="true"><use href="/icons-7.svg#es"/></svg>Aland</a>`,
+			`<a href="/people#times"><svg class="icon" aria-hidden="true"><use href="/icons-7.svg#chart-people-times"/></svg>Competitions per person</a>`, `<a href="/people#events"><svg class="icon" aria-hidden="true"><use href="/icons-7.svg#chart-people-events"/></svg>Events per person</a>`,
+			`<a href="/people#competitions"><svg class="icon" aria-hidden="true"><use href="/icons-7.svg#chart-people-competitions"/></svg>Most competitions</a>`, `<a href="/about#methodology">`, `<a href="/" aria-current="page"><svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><use href="/icons-7.svg#333"/></svg>3x3x3</a>`, "More about 3x3x3", `<h2>Main events</h2>`, `<li><a href="/events/333">3x3x3</a></li>`, "Speed</h2>", "Level</h2>", "Growth</h2>"},
 		"/events": {`id="blindfolded"`, `id="popular"`},
 		"/about":  {"June 15, 2022", "Methodology"},
 	} {
@@ -236,10 +239,10 @@ func TestBarLinks(t *testing.T) {
 		return w.Body.String()
 	}
 	for path, want := range map[string][]string{
-		"/events":          {`<a href="/events/333" aria-label="3x3x3 Cube: 40">`, `href="/icons-4.svg#333"`},
-		"/people":          {`<a href="https://www.worldcubeassociation.org/persons/2020TE0000" aria-label="P0: 2">`, `href="/icons-4.svg#es"`, `<li class="north-america">North America</li>`},
-		"/countries/aland": {`class="icon" aria-hidden="true"><use href="/icons-4.svg#es"/>`, `class="column faint"`, "2022 is not over yet."},
-		"/icons-4.svg":     {`<symbol id="333"`, `<symbol id="333mbf"`, `<symbol id="es"`, `<symbol id="mx"`},
+		"/events":          {`<a href="/events/333" aria-label="3x3x3 Cube: 40">`, `href="/icons-7.svg#333"`},
+		"/people":          {`<a href="https://www.worldcubeassociation.org/persons/2020TE0000" aria-label="P0: 2">`, `href="/icons-7.svg#es"`, `<li class="north-america">North America</li>`},
+		"/countries/aland": {`class="icon" aria-hidden="true"><use href="/icons-7.svg#es"/>`, `class="column faint"`, "2022 is not over yet."},
+		"/icons-7.svg":     {`<symbol id="333"`, `<symbol id="333mbf"`, `<symbol id="es"`, `<symbol id="mx"`, `<symbol id="chart-people-times"`, `<symbol id="chart-people-events"`, `<symbol id="chart-trends-gender"`, `<symbol id="chart-country-held"`},
 	} {
 		body := get(path)
 		for _, text := range want {

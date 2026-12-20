@@ -21,7 +21,7 @@ type countryPage struct {
 }
 
 // People count for their current country.
-func buildCountryPages(data *snapshot.Snapshot, uses []eventUse, competitions []int) ([]*countryPage, error) {
+func buildCountryPages(data *snapshot.Snapshot, uses []eventUse, competitions, sizes []int) ([]*countryPage, error) {
 	first, years := chartYears(data)
 	if len(years) == 0 {
 		return nil, nil
@@ -49,6 +49,10 @@ func buildCountryPages(data *snapshot.Snapshot, uses []eventUse, competitions []
 	if err != nil {
 		return nil, err
 	}
+	events, err := countryEventShares(data, uses, people, total)
+	if err != nil {
+		return nil, err
+	}
 	regulars := regularsByCountry(data, competitions)
 	speeds, levels, err := cubeCards(data, first, len(years))
 	if err != nil {
@@ -56,6 +60,7 @@ func buildCountryPages(data *snapshot.Snapshot, uses []eventUse, competitions []
 	}
 	starts := startsByCountry(data, first, len(years))
 	world, stayed := retainedPeople(data)
+	hosted := competitionsByCountry(data, first, len(years), sizes)
 
 	var pages []*countryPage
 	used := map[string]bool{"fastest": true} // addresses that are taken
@@ -83,12 +88,15 @@ func buildCountryPages(data *snapshot.Snapshot, uses []eventUse, competitions []
 		if best[c] != nil {
 			best[c].Color = color
 		}
+		if events[c] != nil {
+			events[c].Color = color
+		}
 		pages = append(pages, &countryPage{continent: country.Continent, section: section{
 			Path: "/countries/" + id, Name: "Countries", Heading: country.Name, Icon: strings.ToLower(country.ISO2),
 			Intro: fmt.Sprintf("%s people have competed, %s of the world. It is number %d of all countries by people.",
 				formatCount(people[c]), percent(100*float64(people[c])/float64(total), people[c]), place+1),
 			Cards:  present(speeds[c], levels[c], growth),
-			Charts: present(best[c], newcomers, staying, regular),
+			Charts: present(best[c], events[c], hostedCompetitions(data, first, hosted[c], color), newcomers, staying, regular),
 		}})
 	}
 	return pages, nil

@@ -27,11 +27,12 @@ var shortNames = map[string]string{
 }
 
 type fastest struct {
-	Path   string
-	Event  string
-	Events []link
-	Kinds  []link
-	Chart  *chart
+	Path    string
+	Event   string
+	Events  []link
+	Kinds   []link
+	Chart   *chart
+	Scatter *chart
 
 	event     snapshot.Event
 	kind      snapshot.Kind
@@ -168,7 +169,7 @@ func (p *fastest) draw(data *snapshot.Snapshot) *chart {
 	highest := bars[len(bars)-1].Value
 	c := barChart("Fastest countries",
 		fmt.Sprintf("Median of the %d best %s %ss of each country, in %s. Lower is better.", p.group, p.event.Name, kindName(p.kind), unit.name),
-		bars, unit.step(highest), unit.axis)
+		bars, unit.step(highest))
 	c.Head = []string{"Country", "Median", "Best", "Number " + strconv.Itoa(p.group), "People"}
 	c.Legend = continentLegend(data, indexes)
 	return c
