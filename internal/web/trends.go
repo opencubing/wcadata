@@ -44,12 +44,12 @@ func competitionTrends(data *snapshot.Snapshot, sizes []int) (held, size, months
 	if samples == 0 {
 		return nil, nil, nil, nil
 	}
-	held = yearBars(data, "How many competitions are there each year?", "Competitions with results, by year.", "blue", years, counts, "competitions")
+	held = yearBars(data, "How many competitions are there each year?", "Annual count of WCA competitions with published results. Each competition counts once, regardless of its events or attendance.", "blue", years, counts, "competitions")
 	held.Head[1] = "Competitions"
 	horizontalColumns(held)
 	if samples >= 2 {
 		people := scale{text: func(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) }, axis: func(v float64) string { return compact(int(v)) }, step: func(v float64) float64 { return max(1, axisStep(v)) }}
-		size = linesChart("How big is a competition?", "People in each competition: the median and the size that 90% of competitions do not exceed."+unfinishedYear(data), "blue", years, []series{middle, high}, people, analysisWidth, wideHeight, analysisWidth-155, false)
+		size = linesChart("How big is a competition?", "Distinct competitors per competition. The median describes a typical competition; the 90th percentile is the size at or below which 90% of competitions fall."+unfinishedYear(data), "blue", years, []series{middle, high}, people, analysisWidth, wideHeight, analysisWidth-155, false)
 		setWideYears(size, first)
 	}
 	if last-2 >= first && data.LastYear >= last && slices.Max(byMonth[:]) > 0 {
@@ -58,7 +58,7 @@ func competitionTrends(data *snapshot.Snapshot, sizes []int) (held, size, months
 			name, mean := time.Month(m+1).String(), float64(n)/3
 			bars = append(bars, bar{Name: name, Value: mean, Text: fmt.Sprintf("%.1f", mean), Tip: []string{formatCount(n) + " competitions in three years"}, Row: []string{formatCount(n)}})
 		}
-		months = barChart("When do people compete?", fmt.Sprintf("Average number of competitions in each month from %d to %d, the last three complete years.", last-2, last), bars, axisStep(float64(slices.Max(byMonth[:]))/3))
+		months = barChart("When do people compete?", fmt.Sprintf("Average number of competitions by calendar month, based on the three complete years from %d to %d.", last-2, last), bars, axisStep(float64(slices.Max(byMonth[:]))/3))
 		months.Color, months.Head = "blue", []string{"Month", "Average competitions", "Total competitions"}
 		horizontalColumns(months)
 	}
@@ -77,7 +77,7 @@ func competitionTrends(data *snapshot.Snapshot, sizes []int) (held, size, months
 			}
 		}
 	}
-	reach = yearBars(data, "How many countries compete each year?", "Countries represented in the results of each year.", "blue", years, counts, "countries")
+	reach = yearBars(data, "How many countries compete each year?", "Distinct countries represented by competitors in each year's results. This measures participation, not where competitions were held.", "blue", years, counts, "countries")
 	reach.Head[1] = "Countries"
 	horizontalColumns(reach)
 	return held, size, months, reach
@@ -105,10 +105,9 @@ func genderTrend(data *snapshot.Snapshot) *chart {
 	if valid < 2 {
 		return nil
 	}
-	note := fmt.Sprintf("Share of competitors worldwide recorded as women, once per person per year. People without a recorded gender do not count. Years with fewer than %d people with a recorded gender are left blank.", minSample)
+	note := fmt.Sprintf("Worldwide share of women among competitors with a recorded gender, counted once per person per year. Years with fewer than %d competitors with a recorded gender are omitted.", minSample)
 	c := linesChart("Who competes?", note+unfinishedYear(data), "blue", years, []series{women}, percentLines, analysisWidth, wideHeight, analysisWidth-130, false)
 	c.Head = []string{"Year", "Share of women", "Women", "People with recorded gender"}
-	c.TipWidth = 232
 	for i, n := range counts {
 		tip := []string{years[i], "Not enough data"}
 		c.Rows[i] = []string{years[i], "none", "none", "none"}
@@ -118,8 +117,7 @@ func genderTrend(data *snapshot.Snapshot) *chart {
 			c.Rows[i] = []string{years[i], share, w, known}
 			tip = []string{years[i], share + " women", w + " of " + known + " people with recorded gender"}
 		}
-		c.Bands[i].Tip = nil
-		c.setTip(i, tip...)
+		c.setTip(i, c.Top, 0, tip...)
 	}
 	setWideYears(c, first)
 	return c

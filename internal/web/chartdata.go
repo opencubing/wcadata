@@ -1,0 +1,69 @@
+package web
+
+import (
+	"bytes"
+	"encoding/csv"
+	"fmt"
+	"net/http"
+	"strconv"
+	"strings"
+	"time"
+)
+
+const chartDataPrefix = "/chart-data/"
+
+func chartCSV(c *chart) ([]byte, error) {
+	var buf bytes.Buffer
+	w := csv.NewWriter(&buf)
+	if err := w.Write(c.Head); err != nil {
+		return nil, err
+	}
+	row := make([]string, len(c.Head))
+	for _, values := range c.Rows {
+		if len(values) != len(row) {
+			return nil, fmt.Errorf("row has %d fields, expected %d", len(values), len(row))
+		}
+		for i, value := range values {
+			row[i] = csvCell(value)
+		}
+		if err := w.Write(row); err != nil {
+			return nil, err
+		}
+	}
+	w.Flush()
+	return buf.Bytes(), w.Error()
+}
+
+func csvCell(value string) string {
+	// CSV quoting does not stop spreadsheets from evaluating a cell as a formula.
+	text := strings.TrimSpace(value)
+	if text == "" || !strings.ContainsRune("=+-@", rune(text[0])) {
+		return value
+	}
+	if text[0] == '+' || text[0] == '-' {
+		number := strings.TrimSuffix(text, "%")
+		if number == text {
+			number = strings.TrimSuffix(text, " pp")
+		}
+		if _, err := strconv.ParseFloat(number, 64); err == nil {
+			return value
+		}
+	}
+	return "'" + value
+}
+
+func chartData(csvFiles map[string][]byte, etag string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		body, ok := csvFiles[r.URL.Path]
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+		name := "wca-analysis-" + strings.ReplaceAll(strings.TrimPrefix(r.URL.Path, chartDataPrefix), "/", "-")
+		setCache(w.Header())
+		w.Header().Set("ETag", etag)
+		w.Header().Set("Content-Type", "text/csv; charset=utf-8")
+		w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", name))
+		http.ServeContent(w, r, name, time.Time{}, bytes.NewReader(body))
+	}
+}

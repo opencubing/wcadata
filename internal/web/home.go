@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"slices"
 	"strconv"
-	"strings"
 
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -12,21 +11,32 @@ import (
 // The only earlier competition is the 1982 world championship.
 const firstChartYear = 2003
 
-// The first one is that of the front page.
-var tabEvents = []string{"333", "222", "pyram", "444", "333oh"}
+var featuredEvents = []string{"333", "222", "444", "pyram", "333oh"}
+var landingYears = []int{2026, 2025, 2024}
+var landingTopics = []struct{ id, title string }{
+	{"barriers", "This fast"},
+	{"record", "World record"},
+	{"countries", "Countries"},
+	{"practice", "Practice"},
+	{"finals", "Finals"},
+}
 
 type home struct {
 	Summary    string
 	Highlights []highlight
 	Tabs       []link
 	Cards      []*chart
-	Analysis   []*chart
-	More       *link
+	Analysis   []homeTopic
 }
 
 type highlight struct{ Path, Title, Text string }
 
-func buildHomes(data *snapshot.Snapshot, events []*eventPage, highlights []highlight) map[string]*home {
+type homeTopic struct {
+	ID, Title string
+	Charts    []*chart
+}
+
+func buildHomes(data *snapshot.Snapshot, byCompetition []uint32, highlights []highlight) (map[string]*home, error) {
 	held := make([]bool, len(data.CompetitionDate))
 	for _, c := range data.ResultCompetition {
 		held[c] = true
@@ -40,35 +50,54 @@ func buildHomes(data *snapshot.Snapshot, events []*eventPage, highlights []highl
 	summary := fmt.Sprintf("Charts and analysis of speedcubing, from %s official results of %s people in %s competitions.",
 		formatCount(len(data.ResultPerson)), formatCount(len(data.PersonID)), formatCount(competitions))
 
-	homes := map[string]*home{"/": {Summary: summary, Highlights: highlights}}
-	var tabs []link
-	for _, id := range tabEvents {
-		i := slices.IndexFunc(events, func(p *eventPage) bool { return p.event.ID == id })
-		if i < 0 {
-			continue
+	years := []int{0}
+	tabs := []link{{Path: "/", Text: "All years"}}
+	for _, year := range landingYears {
+		if year >= data.FirstYear && year <= data.LastYear {
+			years = append(years, year)
+			tabs = append(tabs, link{Path: "/years/" + strconv.Itoa(year), Text: strconv.Itoa(year)})
 		}
-		path := "/" + id
-		if len(tabs) == 0 {
-			path = "/"
+	}
+	homes := make(map[string]*home, len(years))
+	for i, year := range years {
+		h := &home{Summary: summary, Highlights: highlights, Tabs: slices.Clone(tabs)}
+		h.Tabs[i].Current = true
+		for _, topic := range landingTopics {
+			h.Analysis = append(h.Analysis, homeTopic{ID: topic.id, Title: topic.title})
 		}
-		name := shortEvent(events[i].event)
-		var analysis []*chart
-		for _, c := range events[i].Charts {
-			switch c.ID {
-			case "barriers", "record", "countries", "practice", "finals":
-				analysis = append(analysis, c)
+		if err := h.buildCharts(data, byCompetition, year); err != nil {
+			return nil, fmt.Errorf("landing %s: %w", tabs[i].Text, err)
+		}
+		homes[tabs[i].Path] = h
+	}
+	return homes, nil
+}
+
+func (h *home) buildCharts(data *snapshot.Snapshot, byCompetition []uint32, year int) error {
+	a := landingAttendance(data, byCompetition, year)
+	h.Cards = a.hero()
+	speed, err := landingSpeed(data, year)
+	if err != nil {
+		return err
+	}
+	countries, err := landingCountries(data, year, a)
+	if err != nil {
+		return err
+	}
+	charts := [][]*chart{speed, landingRecords(data, year), countries, landingPractice(data, year, a), landingFinals(data, year)}
+	for i, topic := range charts {
+		for _, c := range topic {
+			c.Subheading = true
+			if note := periodNote(data, year); note != "" {
+				c.Note += note
+			} else if year != 0 {
+				c.Note += fmt.Sprintf(" Selected year: %d.", year)
 			}
 		}
-		tabs = append(tabs, link{Path: path, Text: strings.TrimPrefix(name, "3x3x3 "), Icon: id})
-		homes[path] = &home{Summary: summary, Highlights: highlights, Cards: events[i].Cards, Analysis: analysis, More: &link{Path: events[i].Path, Text: "More about " + name}}
+		h.Analysis[i].Charts = topic
 	}
-	for path, h := range homes {
-		for _, t := range tabs {
-			t.Current = t.Path == path
-			h.Tabs = append(h.Tabs, t)
-		}
-	}
-	return homes
+	h.Analysis = slices.DeleteFunc(h.Analysis, func(topic homeTopic) bool { return len(topic.Charts) == 0 })
+	return nil
 }
 
 func chartYears(data *snapshot.Snapshot) (first int, names []string) {

@@ -31,7 +31,8 @@ func speedChart(data *snapshot.Snapshot, event int) (*chart, error) {
 	if err != nil || len(all) == 0 {
 		return nil, err
 	}
-	c := lineChart(speedTitle(data.Events[event]), speedNote(data.Events[event], s), "blue", years, all, s)
+	c := lineChart(speedTitle(data.Events[event]), speedNote(data.Events[event], s)+unfinishedYear(data), "blue", years, all, s)
+	c.ID = "speed"
 	c.Head[0] = "Year"
 	labelYears(c, first)
 	return c, nil
@@ -65,7 +66,7 @@ func speedNote(e snapshot.Event, s scale) string {
 	} else if e.Format == "multi" {
 		better = "Higher is better."
 	}
-	return fmt.Sprintf("Best %s single of each person in the year, in %s. %s", e.Name, s.name, better)
+	return fmt.Sprintf("Compare the leading and median %s singles each year, in %s. Each competitor contributes their best single. %s", e.Name, s.name, better)
 }
 
 func worldResults(data *snapshot.Snapshot, ranking snapshot.Ranking, kind snapshot.Kind) []int32 {
@@ -138,6 +139,7 @@ func speedLines(e snapshot.Event, first int, results [][]int32) *chart {
 		return nil
 	}
 	c := lineChart(speedTitle(e), speedNote(e, s), "blue", years, all, s)
+	c.ID = "speed"
 	c.Head[0] = "Year"
 	labelYears(c, first)
 	return c
@@ -228,7 +230,8 @@ func levelColumns(e snapshot.Event, kind snapshot.Kind, stored []int32) *chart {
 	case width > 1:
 		groups = fmt.Sprintf(", in groups of %g %s", width, s.name)
 	}
-	c := columnChart("Level", "People by their best "+e.Name+" "+kindName(kind)+groups+".", "orange", names, counts, "People")
+	c := columnChart("Level", fmt.Sprintf("Distribution of competitors by their all-time best %s %s%s. Each person is counted once.", e.Name, kindName(kind), groups), "orange", names, counts, "People")
+	c.ID = "level"
 	c.Head[0] = "Best " + kindName(kind)
 	c.Labels = labels
 	return c
@@ -261,11 +264,12 @@ func growthChart(data *snapshot.Snapshot, event int) *chart {
 	for _, competed := range peopleByYear(data, from, to, first) {
 		addYears(counts, competed)
 	}
-	return growthColumns(data, "People who competed in "+data.Events[event].Name+" each year.", first, counts)
+	return growthColumns(data, fmt.Sprintf("Annual participation in %s. Each person counts once per year, even if they did not record a valid result.", data.Events[event].Name), first, counts)
 }
 
 func growthColumns(data *snapshot.Snapshot, note string, first int, counts []int) *chart {
 	c := columnChart("Growth", note+unfinishedYear(data), "green", yearNames(first, len(counts)), counts, "People")
+	c.ID = "growth"
 	c.Columns[len(c.Columns)-1].Faint = unfinishedYear(data) != ""
 	c.Head[0] = "Year"
 	labelYears(c, first)

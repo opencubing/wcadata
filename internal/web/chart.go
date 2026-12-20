@@ -12,28 +12,32 @@ import (
 // SVG units, about one pixel on a card.
 const (
 	chartWidth  = 360
-	chartHeight = 200
+	chartHeight = 180
 	plotLeft    = 38
 	plotTop     = 18
 	plotBottom  = chartHeight - 24
 	columnInset = 6
-	wideHeight  = 280
+	wideHeight  = 244
 
-	tooltipWidth = 128
-	tooltipLine  = 17
+	tooltipLine    = 14
+	tooltipPadding = 7
+	tooltipGap     = 6
 )
 
 type chart struct {
 	Title, Note string
+	Observation string
 	ID, Name    string
-	Icon        string
+	IndexLabel  string
+	CSVPath     string
 	Color       string
 	XName       string
 	Wide        bool
+	Subheading  bool
 	PlainTips   bool
+	Range       *rangeControl
 
 	Width, Height int
-	TipWidth      int
 	Left, Right   float64
 	Top, Bottom   float64
 	Grid          []gridLine
@@ -75,6 +79,7 @@ type barValue struct {
 	label
 	Inside bool
 	Color  string
+	Slot   int
 }
 
 type line struct {
@@ -92,12 +97,13 @@ type dot struct {
 }
 
 type band struct {
-	X, Width, Middle float64
-	HitY, HitHeight  float64
-	TipX, TipY       float64
-	TipHeight        float64
-	Tip              []label
-	Points           []point
+	X, Width, Middle    float64
+	HitY, HitHeight     float64
+	TipX, TipY          float64
+	TipWidth, TipHeight float64
+	Tip                 []label
+	TipGroups           []string
+	Points              []point
 
 	Icon        string
 	IconX       float64
@@ -115,7 +121,7 @@ type point struct {
 func newSizedChart(title, note, color string, width, height int, left, right, top, bottom, highest, step float64, bands int, axis func(float64) string) *chart {
 	c := &chart{
 		Title: title, Note: note, Color: color,
-		Width: width, Height: height, TipWidth: tooltipWidth,
+		Width: width, Height: height,
 		Left: left, Right: right, Top: top, Bottom: bottom,
 	}
 	if axis != nil {
@@ -166,16 +172,47 @@ func axisStep(highest float64) float64 {
 	return 10 * unit
 }
 
-func (c *chart) setTip(i int, texts ...string) {
+func (c *chart) setTip(i int, y, offset float64, texts ...string) {
 	b := &c.Bands[i]
-	b.TipX = b.Middle + 8
-	if b.Middle > float64(c.Width)/2 {
-		b.TipX = b.Middle - 8 - float64(c.TipWidth)
+	iconSpace := 0.0
+	if b.Icon != "" {
+		iconSpace = 15
 	}
-	b.TipX, b.TipY = round(b.TipX), c.Top
-	b.TipHeight = float64(len(texts)*tooltipLine + 10)
+	b.TipWidth = 0
 	for j, text := range texts {
-		b.Tip = append(b.Tip, label{b.TipX + 9, c.Top + float64((j+1)*tooltipLine), text})
+		var width float64
+		for _, r := range text {
+			switch {
+			case r >= 0x2e80:
+				width += 11
+			case strings.ContainsRune("MWmw@%&", r):
+				width += 10
+			case strings.ContainsRune("ilI.,:'|! ", r):
+				width += 4
+			default:
+				width += 7
+			}
+		}
+		if j == 0 {
+			width += iconSpace
+		}
+		b.TipWidth = max(b.TipWidth, width+2*tooltipPadding)
+	}
+	b.TipHeight = float64(len(texts)*tooltipLine + 2*tooltipPadding - 2)
+	b.TipX = b.Middle + offset + tooltipGap
+	left := b.Middle - offset - tooltipGap - b.TipWidth
+	if b.TipX+b.TipWidth > float64(c.Width)-2 && left >= 2 {
+		b.TipX = left
+	}
+	b.TipX = round(max(2, min(b.TipX, float64(c.Width)-2-b.TipWidth)))
+	b.TipY = round(max(c.Top, min(y, c.Bottom-b.TipHeight)))
+	b.Tip = b.Tip[:0]
+	for j, text := range texts {
+		x := b.TipX + tooltipPadding
+		if j == 0 {
+			x += iconSpace
+		}
+		b.Tip = append(b.Tip, label{x, b.TipY + float64(tooltipPadding+10+j*tooltipLine), text})
 	}
 }
 
@@ -193,14 +230,14 @@ func columnChart(title, note, color string, names []string, values []int, unit s
 		if v > 0 {
 			labeled = append(labeled, i)
 		}
-		c.setTip(i, text, names[i])
+		c.setTip(i, c.Top, 0, text, names[i])
 		c.Rows = append(c.Rows, []string{names[i], text})
 	}
 	slices.SortStableFunc(labeled, func(a, b int) int { return cmp.Compare(values[b], values[a]) })
 	for _, i := range labeled {
 		b := c.Bands[i]
 		width, y := max(0, min(b.Width-2, 24)), c.y(float64(values[i]), top)
-		c.addBarValue(b, width, y, c.Bottom, c.barCountText(values[i], b.Width))
+		c.addBarValue(i, width, y, c.Bottom, c.barCountText(values[i], b.Width))
 	}
 	c.Head = []string{"", unit}
 	return c
@@ -273,15 +310,20 @@ func linesChart(title, note, color string, names []string, all []series, scale s
 	c.spreadLabels()
 	for j, name := range names {
 		tip, row := []string{name}, []string{name}
-		for _, s := range all {
+		groups := []string{""}
+		for i, s := range all {
 			text := "none"
 			if !math.IsNaN(s.values[j]) {
 				text = format(s.values[j])
 				tip = append(tip, text+"  "+s.name)
+				groups = append(groups, "series-"+strconv.Itoa(i))
 			}
 			row = append(row, text)
 		}
-		c.setTip(j, tip...)
+		c.setTip(j, c.Top, 0, tip...)
+		if len(all) > 1 {
+			c.Bands[j].TipGroups = groups
+		}
 		c.Rows = append(c.Rows, row)
 	}
 	return c

@@ -35,6 +35,7 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 	}
 	events := &section{Path: "/events", Name: "Events", Heading: "Speedcubing by event",
 		Intro: "Almost everyone solves the 3x3x3. This is what happens in the others."}
+	debutEvents, debutReturn := debutInsights(data, uses)
 	events.add("popular", "Most popular", popular)
 	events.add("growing", "Growing", growingEvents(data, uses))
 	faster, distance, gap, err := compareEvents(data)
@@ -49,13 +50,14 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 		return nil, err
 	}
 	if popular != nil && together != nil {
-		popular.More = &link{Path: "/events#together", Text: "See which events go together"}
+		popular.More = &link{Path: "#together", Text: "See which events go together"}
 	}
 	events.add("together", "Events together", together)
 	events.add("failed", "Most failed", failedRounds(data, uses))
+	events.Charts = append(events.Charts, present(debutEvents)...)
 
 	countries := &section{Path: "/countries", Name: "Countries", Heading: "Speedcubing by country",
-		Intro: "Which countries are the fastest, who has the best people and where the most are starting."}
+		Intro: "Compare competitive depth, participation and retention across countries."}
 	if lead != nil {
 		c := *lead.Chart
 		c.Title = "Which countries are the fastest?"
@@ -66,12 +68,12 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 		}
 	}
 	people := &section{Path: "/people", Name: "People", Heading: "The people who compete",
-		Intro: "How often people compete, how many events they try and what changes with practice."}
+		Intro: "Look at how often people compete, how many events they enter and how results vary with competition experience."}
 	times := careerCompetitions(competitions)
 	people.add("times", "Competitions per person", times)
 	people.add("events", "Events per person", careerEvents(data))
 	level := &section{Path: levelPath, Name: "Find your level", Heading: "How good is your time?",
-		Intro: "Look for your time and see how many people are as fast."}
+		Intro: "Compare your time with competitors' best official results."}
 	if cube := slices.IndexFunc(data.Events, func(e snapshot.Event) bool { return e.ID == "333" }); cube >= 0 {
 		top, err := topCountries(data, cube)
 		if err != nil {
@@ -90,33 +92,36 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 		practiceChart := practice(data, cube)
 		people.add("practice", "Practice", practiceChart)
 		if times != nil && practiceChart != nil {
-			times.More = &link{Path: "/people#practice", Text: "See how practice helps"}
+			times.More = &link{Path: "#practice", Text: "Compare results across competition visits"}
 		}
 		people.add("finals", "Finals", slowerFinals(data, cube))
 		level.add("compare", "How you compare", shares)
 	}
 	people.add("competitions", "Most competitions", mostCompetitions(data, competitions))
 	people.add("records", "World records", worldRecords(data))
+	people.Charts = append(people.Charts, present(debutReturn)...)
 	countries.add("growing", "Growing", growingCountries(data))
 	countries.add("staying", "Who keeps competing", stayingCountries(data))
+	countries.Charts = append(countries.Charts, present(calendarBalance(data, sizes))...)
 
 	trends := &section{Path: "/trends", Name: "Trends", Heading: "How speedcubing changes",
-		Intro: "Who takes part, how often competitions happen and how many countries are represented."}
+		Intro: "Track changes in the competition calendar, turnout and the countries represented in official results."}
 	competitors, staying := competitorStack(data), retention(data)
 	if competitors != nil && staying != nil {
-		competitors.More = &link{Path: "/trends#staying", Text: "See who keeps competing"}
+		competitors.More = &link{Path: "#staying", Text: "See who keeps competing"}
 	}
 	trends.add("competitors", "Competitors", competitors)
 	trends.add("staying", "Who keeps competing", staying)
 	held, size, months, reach := competitionTrends(data, sizes)
 	if held != nil && size != nil {
-		held.More = &link{Path: "/trends#size", Text: "See how big competitions are"}
+		held.More = &link{Path: "#size", Text: "See how big competitions are"}
 	}
 	trends.add("held", "Competitions held", held)
 	trends.add("size", "Competition size", size)
 	trends.add("months", "By month", months)
 	trends.add("reach", "Countries competing", reach)
 	trends.add("gender", "Women competing", genderTrend(data))
+	trends.Charts = append(trends.Charts, present(visitsPerPerson(data, sizes))...)
 
 	all := []*section{events, countries, people, trends, level}
 	return slices.DeleteFunc(all, func(s *section) bool { return len(s.Charts) == 0 }), nil
@@ -174,12 +179,12 @@ func popularEvents(data *snapshot.Snapshot) (*chart, error) {
 		b.Icon = e.event.ID
 		bars = append(bars, b)
 	}
-	c := countChart("Which events are the most popular?", "People with at least one valid result in each event.", "orange", bars)
+	c := countChart("Which events are the most popular?", "Number of distinct competitors with a valid single in each event. A person can count in more than one event.", "orange", bars)
 	c.Head = []string{"Event", "People"}
 	return c, nil
 }
 
-func competitionAttendance(data *snapshot.Snapshot) (visits, sizes []int) {
+func resultsByCompetition(data *snapshot.Snapshot) []uint32 {
 	// Going by competition counts each person once, without a set of seven million pairs.
 	next := make([]uint32, len(data.CompetitionDate)+1)
 	for _, c := range data.ResultCompetition {
@@ -193,6 +198,14 @@ func competitionAttendance(data *snapshot.Snapshot) (visits, sizes []int) {
 		byCompetition[next[c]] = uint32(i)
 		next[c]++
 	}
+	return byCompetition
+}
+
+func competitionAttendance(data *snapshot.Snapshot) (visits, sizes []int) {
+	return countAttendance(data, resultsByCompetition(data))
+}
+
+func countAttendance(data *snapshot.Snapshot, byCompetition []uint32) (visits, sizes []int) {
 	visits, sizes = make([]int, len(data.PersonID)), make([]int, len(data.CompetitionDate))
 	last := make([]uint32, len(data.PersonID)) // competition counted last, plus one
 	for _, i := range byCompetition {
@@ -203,7 +216,6 @@ func competitionAttendance(data *snapshot.Snapshot) (visits, sizes []int) {
 			sizes[c-1]++
 		}
 	}
-
 	return visits, sizes
 }
 
@@ -212,7 +224,7 @@ func mostCompetitions(data *snapshot.Snapshot, competitions []int) *chart {
 	if len(bars) == 0 {
 		return nil
 	}
-	c := countChart("Who has competed the most?", "Competitions in which each person has taken part.", "green", bars)
+	c := countChart("Who has competed the most?", "Each competition counts once per person, regardless of the number of events or rounds entered.", "green", bars)
 	c.Head = []string{"Person", "Competitions", "Country"}
 	c.Legend = personLegend(data, competitions)
 	return c
@@ -308,7 +320,7 @@ func retentionBars(data *snapshot.Snapshot, r retained, color string, world *ret
 		}
 		bars = append(bars, b)
 	}
-	c := percentChart("Who keeps competing?", fmt.Sprintf("Share of the %s people who started from %d to %d and still competed that long after, or later.",
+	c := percentChart("Who keeps competing?", fmt.Sprintf("Of the %s competitors who made their debut from %d to %d, the share who returned after at least the number of years shown.",
 		formatCount(r.people), firstRetentionStart, lastRetentionStart(data)), color, bars)
 	c.Head = []string{"Since the first competition", "Share", "People"}
 	if world != nil {
@@ -352,7 +364,7 @@ func levelShares(data *snapshot.Snapshot, cube int) (*chart, error) {
 			Row: []string{formatCount(n)},
 		})
 	}
-	c := percentChart("How you compare", fmt.Sprintf("Share of the %s people with a %s %s whose best is under each time, in seconds.",
+	c := percentChart("How you compare", fmt.Sprintf("Of the %s competitors with a valid %s %s, the share whose all-time best is faster than each threshold, in seconds.",
 		formatCount(total), data.Events[cube].Name, kindName(kind)), "orange", bars)
 	c.Head = []string{"Time in seconds", "Share", "People"}
 	return c, nil
@@ -435,5 +447,5 @@ func unfinishedYear(data *snapshot.Snapshot) string {
 	if data.LastYear != data.ExportDate.UTC().Year() {
 		return ""
 	}
-	return fmt.Sprintf(" %d is not over yet.", data.LastYear)
+	return fmt.Sprintf(" %d data are year to date.", data.LastYear)
 }

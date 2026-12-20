@@ -85,7 +85,7 @@ func recordHistory(data *snapshot.Snapshot, event int) *chart {
 	axis := func(v float64) string { return compact(int(v)) }
 	step := max(1, axisStep(slowest))
 	s := scale{text: text, axis: axis, step: func(float64) float64 { return step }}
-	note := "World record by competition date, in " + unit + ". " + direction + " The table shows the record at the end of each year."
+	note := fmt.Sprintf("Each step marks a new %s world record on its competition date, in %s. %s The CSV reports the record at each year-end.", e.Name, unit, direction)
 	c := stepChart("How far has the world record fallen?", note+unfinishedYear(data), "blue", years, all, s, analysisWidth)
 	top := axisTop(slowest, step)
 	// The first record can be slower than any of the annual values.

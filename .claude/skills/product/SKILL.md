@@ -25,16 +25,16 @@ WCA Analysis turns the official results of speedcubing competitions into charts 
 
 The menu has Events, Countries, People, Trends and About, and "Find your level" as a button. A new chart goes in the section of its subject.
 
-Each event that is still held and each country with enough people has its own page, which starts with the same three cards: speed, level and growth. The front page shows the three cards of the selected event, then an analysis block with the event options and the chart categories in a left sidebar.
+Each active event and each country with enough people has its own page. The landing page defaults to All years and offers calendar year views. Its five sections cover speed, world records, countries, competition experience and finals. Give each chart a different question, with a finding supported by the selected period's data. Use cross-event or competition-wide comparisons when they explain more. Keep repeated views of the same measure on event or country pages, not in the landing feed.
 
 ## Text
 
 - The site is called WCA Analysis. Only the code, the command and the service are called `wcadata`.
-- Simple English: short sentences, common words, no jargon beyond what cubers use. Many readers are not native speakers.
+- Write in plain English with the voice of an independent speedcubing analyst. Use the terms cubers know: single, average, first round, final and DNF. Define a statistical term in context when readers need it to interpret a chart.
 - The title of a wide chart is a question when it can be ("Which events are the most popular?"). A small card has one or two words ("Speed").
-- The note under the title says what is measured, in which unit and, if it is not obvious, whether higher or lower is better.
-- Say "people" and "fastest". Avoid claims that the data does not prove, such as "strongest" or "best country".
-- Warn when a year is not over.
+- Use the note to identify who or what counts, the result type, unit and period, and the denominator for a share. Call out exclusions, sample limits and incomplete periods when they change how to read the chart.
+- Offer an observation when it helps the reader interpret a result. Tie it to a value, cohort or period the chart can verify. Distinguish association from causation: competition experience is not a measure of practice hours, and a finalist's result is not evidence of pressure.
+- Use one language per page, including tooltips, controls and image credits. Until localization is available, write these in English. When localizing, translate complete sentences and format dates, numbers and percentages for the active locale. Keep official event names and competition terms consistent within each locale.
 - A new way of measuring gets an entry under Methodology in `internal/web/about.html`.
 
 ## Decisions

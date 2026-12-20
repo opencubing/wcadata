@@ -168,8 +168,10 @@ func (p *fastest) draw(data *snapshot.Snapshot) *chart {
 	}
 	highest := bars[len(bars)-1].Value
 	c := barChart("Fastest countries",
-		fmt.Sprintf("Median of the %d best %s %ss of each country, in %s. Lower is better.", p.group, p.event.Name, kindName(p.kind), unit.name),
+		fmt.Sprintf("Compare the median %s result among each country's top %d competitors in %s. Results are in %s; lower is better.", kindName(p.kind), p.group, p.event.Name, unit.name),
 		bars, unit.step(highest))
+	c.ID = "fastest"
+	c.Name = "Fastest countries"
 	c.Head = []string{"Country", "Median", "Best", "Number " + strconv.Itoa(p.group), "People"}
 	c.Legend = continentLegend(data, indexes)
 	return c

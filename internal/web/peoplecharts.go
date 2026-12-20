@@ -20,7 +20,7 @@ var finalLimits = []int{700, 800, 900, 1000, 1200, 1500, 2000}
 const minSample = 100
 
 func careerCompetitions(competitions []int) *chart {
-	return careerColumns("How many competitions do people go to?", "People by the number of competitions in their whole career. A competition counts even if they had no valid result.",
+	return careerColumns("How many competitions do people go to?", "Competitors grouped by the number of distinct competitions in their careers. A competition counts even if none of their attempts produced a valid result.",
 		"Competitions", []string{"1", "2", "3-5", "6-10", "11-25", "26-50", "51+"}, []int{1, 2, 5, 10, 25, 50}, competitions)
 }
 
@@ -41,7 +41,7 @@ func careerEvents(data *snapshot.Snapshot) *chart {
 			without++
 		}
 	}
-	note := "People by the number of events in which they got a valid single, across their whole career."
+	note := "Career breadth measured by the number of distinct events in which each competitor recorded a valid single."
 	if without > 0 {
 		note += fmt.Sprintf(" People with no valid single are not shown (%s).", formatCount(without))
 	}
@@ -85,6 +85,10 @@ func careerColumns(title, note, unit string, names []string, limits, counts []in
 
 func practice(data *snapshot.Snapshot, event int) *chart {
 	from, to := data.EventResults(event)
+	return practicePeriod(data, event, from, to, practiceVisits, 4)
+}
+
+func practicePeriod(data *snapshot.Snapshot, event, from, to int, places []int, minVisits int) *chart {
 	people := len(data.PersonID)
 	// Results are sorted by competition, so the rounds of one come together.
 	visit := func(fn func(person uint32, visits int, average int32)) {
@@ -103,8 +107,7 @@ func practice(data *snapshot.Snapshot, event int) *chart {
 	}
 	total := make([]int, people)
 	visit(func(p uint32, visits int, _ int32) { total[p] = visits })
-	places := practiceVisits
-	for ; len(places) > 4; places = places[:len(places)-1] {
+	for ; len(places) > minVisits; places = places[:len(places)-1] {
 		reached := 0
 		for _, n := range total {
 			if n >= places[len(places)-1] {
@@ -143,12 +146,14 @@ func practice(data *snapshot.Snapshot, event int) *chart {
 		name, text := ordinal(places[i]), s.text(s.value(m))
 		bars = append(bars, bar{Name: name, Value: s.value(m), Text: text, Tip: []string{"median average", "at the " + name + " competition"}})
 	}
-	c := barChart("How much does practice help?",
-		fmt.Sprintf("Median %s average, in %s, at each competition of the %s people who went to %d or more. Lower is better.",
+	c := barChart("How do results change with competition experience?",
+		fmt.Sprintf("Median of each person's best %s average at each visit, in %s. The same %s competitors completed a valid average at %d or more competitions. This group does not represent everyone who starts competing.",
 			data.Events[event].Name, s.name, formatCount(len(best[0])), places[len(places)-1]),
 		bars, s.step(s.value(slowest)))
 	c.Color = "green"
 	c.Head = []string{"Competition", "Median average"}
+	c.Observation = fmt.Sprintf("For this group, the median average was %s at the first qualifying competition and %s at the %s, in %s. This measures competition experience, not time spent training.",
+		bars[0].Text, bars[len(bars)-1].Text, bars[len(bars)-1].Name, s.name)
 	return c
 }
 
@@ -166,18 +171,22 @@ func worldRecords(data *snapshot.Snapshot) *chart {
 	if len(bars) == 0 {
 		return nil
 	}
-	c := countChart("Who has broken the most world records?", "World records of each person, with singles and averages of all events.", "green", bars)
+	c := countChart("Who has broken the most world records?", "World-record results credited to each competitor across events, counting singles and averages separately.", "green", bars)
 	c.Head = []string{"Person", "World records", "Country"}
 	c.Legend = personLegend(data, records)
 	return c
 }
 
 func slowerFinals(data *snapshot.Snapshot, event int) *chart {
+	from, to := data.EventResults(event)
+	return finalsPeriod(data, event, from, to)
+}
+
+func finalsPeriod(data *snapshot.Snapshot, event, from, to int) *chart {
 	type pair struct{ first, final int32 }
 	var pairs []pair
 	first := make([]int32, len(data.PersonID))
 	in := make([]uint32, len(data.PersonID)) // competition of first, plus one
-	from, to := data.EventResults(event)
 	for start := from; start < to; {
 		competition := data.ResultCompetition[start]
 		end := start
@@ -251,7 +260,7 @@ func slowerFinals(data *snapshot.Snapshot, event int) *chart {
 		title = "Is the final worse than the first round?"
 	}
 	c := percentChart(title,
-		fmt.Sprintf("Share of finalists whose %s average got worse in the final, grouped by their first round.", data.Events[event].Name), "green", bars)
+		fmt.Sprintf("Among finalists with valid %s averages in both rounds, the share whose average was worse in the final. Groups are based on first-round performance.", data.Events[event].Name), "green", bars)
 	c.Head = []string{"First round", "Share", "Worse", "Finals"}
 	return c
 }

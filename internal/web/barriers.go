@@ -56,10 +56,14 @@ func roundTime(cs float64) int {
 }
 
 func limitName(limit int) string {
+	return "Under " + limitTime(limit)
+}
+
+func limitTime(limit int) string {
 	if limit < 6000 {
-		return "Under " + strconv.Itoa(limit/100) + " s"
+		return strconv.FormatFloat(float64(limit)/100, 'f', -1, 64) + " s"
 	}
-	return "Under " + clock(float64(limit)/100)
+	return clock(float64(limit) / 100)
 }
 
 // The share of the people of each year under a few round times.
@@ -72,20 +76,9 @@ func barriers(data *snapshot.Snapshot, event int) (*chart, error) {
 	if err != nil {
 		return nil, err
 	}
-	last := data.LastYear
-	if unfinishedYear(data) != "" {
-		last--
-	}
-	stored, err := yearResults(data, event, kind, last)
-	if err != nil {
+	last, limits, err := referenceBarriers(data, event, kind)
+	if err != nil || len(limits) < 2 {
 		return nil, err
-	}
-	if len(stored) < minBarrierPeople {
-		return nil, nil
-	}
-	limits := barrierLimits(stored)
-	if len(limits) < 2 {
-		return nil, nil
 	}
 	first, years := eventYears(data, event)
 	totals := make([]int, len(years))
@@ -105,25 +98,23 @@ func barriers(data *snapshot.Snapshot, event int) (*chart, error) {
 		}
 		totals[j] = len(stored)
 		for i, limit := range limits {
-			n := 0
-			for _, v := range stored {
-				if int(v) < limit {
-					n++
-				}
-			}
+			n := underLimit(stored, limit)
 			under[i][j] = n
 			all[i].values[j] = 100 * float64(n) / float64(len(stored))
 		}
 	}
-	note := fmt.Sprintf("Share of the people of each year with a %s %s under each time.", shortEvent(e), kindName(kind))
+	note := fmt.Sprintf("For each year, the share of competitors whose best %s %s was faster than each threshold. The thresholds stay fixed across all years.", shortEvent(e), kindName(kind))
 	c := linesChart("How many people are this fast?", note+unfinishedYear(data), "blue", years, all, percentLines, analysisWidth, wideHeight, analysisWidth-130, false)
 	c.ID, c.Name, c.XName, c.Wide = "barriers", "This fast", "Year", true
 	c.Head[0] = "Year"
 	c.Head = append(c.Head, "People")
 	labelYears(c, first)
+	if j := last - first; j >= 0 && j < len(totals) && totals[j] > 0 {
+		i := len(limits) / 2
+		c.Observation = fmt.Sprintf("In %d, %s of %s competitors with a valid result (%s) broke the %s threshold.",
+			last, formatCount(under[i][j]), formatCount(totals[j]), percent(all[i].values[j], under[i][j]), limitTime(limits[i]))
+	}
 
-	widest := 0
-	tips := make([][]string, len(years))
 	for j, name := range years {
 		tip := []string{name}
 		if totals[j] > 0 {
@@ -135,15 +126,7 @@ func barriers(data *snapshot.Snapshot, event int) (*chart, error) {
 			}
 			tip = append(tip, fmt.Sprintf("%s: %s (%s)", all[i].name, percent(all[i].values[j], under[i][j]), formatCount(under[i][j])))
 		}
-		for _, line := range tip {
-			widest = max(widest, len([]rune(line)))
-		}
-		tips[j] = tip
-	}
-	c.TipWidth = max(tooltipWidth, 24+7*widest)
-	for j := range c.Bands {
-		c.Bands[j].Tip = nil
-		c.setTip(j, tips[j]...)
+		c.setTip(j, c.Top, 0, tip...)
 	}
 
 	c.Rows = nil
@@ -163,4 +146,26 @@ func barriers(data *snapshot.Snapshot, event int) (*chart, error) {
 		c.Rows = append(c.Rows, append(row, total))
 	}
 	return c, nil
+}
+
+func referenceBarriers(data *snapshot.Snapshot, event int, kind snapshot.Kind) (int, []int, error) {
+	last := data.LastYear
+	if unfinishedYear(data) != "" {
+		last--
+	}
+	stored, err := yearResults(data, event, kind, last)
+	if err != nil || len(stored) < minBarrierPeople {
+		return last, nil, err
+	}
+	return last, barrierLimits(stored), nil
+}
+
+func underLimit(stored []int32, limit int) int {
+	n := 0
+	for _, v := range stored {
+		if int(v) < limit {
+			n++
+		}
+	}
+	return n
 }

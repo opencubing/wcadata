@@ -60,7 +60,7 @@ func growingEvents(data *snapshot.Snapshot, uses []eventUse) *chart {
 	}
 	sortBars(bars)
 	c := percentChart("Which events are growing?",
-		fmt.Sprintf("How many more people competed in the last 12 months than in %d, before the pandemic. Only events that grew.", baseYear), "orange", bars)
+		fmt.Sprintf("Participation in the latest 12 months compared with %d, the pre-pandemic baseline. Only events with higher participation are shown.", baseYear), "orange", bars)
 	c.Head = []string{"Event", "Growth", fmt.Sprintf("People in %d", baseYear), "Last 12 months"}
 	return c
 }
@@ -83,7 +83,7 @@ func failedRounds(data *snapshot.Snapshot, uses []eventUse) *chart {
 		return nil
 	}
 	sortBars(bars)
-	c := percentChart("Where do people fail the most?", "Share of the times that someone took part in a round and did not complete a single attempt.", "orange", bars)
+	c := percentChart("Which events have the most rounds without a valid result?", "Share of competitor-rounds with a DNF and no valid single. Rounds where the competitor did not start are excluded. This is not the failure rate of individual attempts.", "orange", bars)
 	c.Head = []string{"Event", "Share", "Failed", "Total"}
 	return c
 }
@@ -168,17 +168,17 @@ func compareEvents(data *snapshot.Snapshot) (faster, distance, gap *chart, err e
 	if len(changes) != 0 {
 		sortBars(changes)
 		span := max(0, changes[0].Value) - min(0, changes[len(changes)-1].Value)
-		faster = barChart("Which events got faster?", fmt.Sprintf("Drop in the median of the 100 fastest people, from %d to %d. A negative value means they got slower.", last-10, last), changes, max(1, axisStep(span)))
+		faster = barChart("Which events got faster?", fmt.Sprintf("Percentage improvement in the median result of the top 100 competitors from %d to %d. The top 100 is selected separately each year. Negative values indicate slower times.", last-10, last), changes, max(1, axisStep(span)))
 		faster.Color, faster.Head = "orange", []string{"Event", "Drop", strconv.Itoa(last - 10), strconv.Itoa(last), "Result type"}
 	}
 	if len(ratios) != 0 {
 		sortBars(ratios)
-		distance = barChart("How far is everyone from the fastest?", "The median person's best time divided by the fastest time, using the usual result type for each event.", ratios, axisStep(ratios[0].Value))
+		distance = barChart("How far is everyone from the fastest?", "The median best time divided by the fastest time for each event. Both use the same result type. A value of 2 means the median is twice as long.", ratios, axisStep(ratios[0].Value))
 		distance.Color, distance.Head = "orange", []string{"Event", "Ratio", "Median", "Fastest", "Result type"}
 	}
 	if len(gaps) != 0 {
 		sortBars(gaps)
-		gap = percentChart("How much faster is a best single?", "Median drop from a person's best average to their best single, as a share of the average. Only people with both count.", "orange", gaps)
+		gap = percentChart("How much faster is a best single?", "For each competitor, the gap between their best single and best average as a percentage of their average. Each bar shows the median gap among competitors with both results.", "orange", gaps)
 		gap.Head = []string{"Event", "Drop", "People"}
 	}
 	return faster, distance, gap, nil

@@ -37,7 +37,7 @@ func topCountries(data *snapshot.Snapshot, event int) (*chart, error) {
 		bars = append(bars, inCountry(data, c, countBar(data.Countries[c].Name, people[c], "people")))
 	}
 	c := countChart("Who fills the world top 100?",
-		fmt.Sprintf("People of each country among the %d best %s %ss.", topPeople, data.Events[event].Name, kindName(kind)), "", bars)
+		fmt.Sprintf("Country representation among the top %d competitors by %s %s, using one best result per person.", topPeople, data.Events[event].Name, kindName(kind)), "", bars)
 	c.Head = []string{"Country", "People"}
 	c.Legend = continentLegend(data, countries)
 	return c, nil
@@ -77,7 +77,7 @@ func growingCountries(data *snapshot.Snapshot) *chart {
 		bars = append(bars, inCountry(data, c, growthBar(data.Countries[c].Name, growth[c], earlier[c], "started the year before", recent[c], "in the last 12 months")))
 	}
 	c := percentChart("Where is cubing growing fastest?",
-		fmt.Sprintf("How many more people started in the last 12 months than in the 12 before. Only countries that grew, from at least %d people.", minNewcomers), "", bars)
+		fmt.Sprintf("Increase in first-time competitors in the latest 12 months compared with the previous 12. Only countries that grew from at least %d newcomers are shown.", minNewcomers), "", bars)
 	c.Head = []string{"Country", "Growth", "Year before", "Last 12 months"}
 	c.Legend = continentLegend(data, countries)
 	return c

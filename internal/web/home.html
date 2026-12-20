@@ -7,16 +7,14 @@
 {{- with .Home.Highlights}}
 <ul class="highlights">
 {{- range .}}
-<li><a href="{{.Path}}"><span class="new">New</span><strong>{{.Title}}</strong><span>{{.Text}}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></a></li>
+<li><a href="{{.Path}}"><span class="new">New</span><strong>{{.Title}}{{template "link-arrow"}}</strong><span>{{.Text}}</span></a></li>
 {{- end}}
 </ul>
 {{- end}}
 </div>
 {{- with .Home.Tabs}}
-<nav class="tabs" aria-label="Events">
-{{- range .}}
-<a href="{{.Path}}"{{if .Current}} aria-current="page"{{end}}>{{.Text}}</a>
-{{- end}}
+<nav class="capsules tabs" aria-label="Analysis period">
+{{- template "capsule-links" .}}
 </nav>
 {{- end}}
 <div class="cards">
@@ -25,47 +23,91 @@
 {{- end}}
 </div>
 {{- with .Home.Analysis}}
-<div class="analysis">
+<div class="analysis" style="timeline-scope: {{range $i, $topic := .}}{{if $i}}, {{end}}--chart-{{.ID}}{{end}}">
 <aside class="side" aria-label="Analysis filters">
 {{- with $.Home.Tabs}}
 <details class="side-select">
-<summary>{{range .}}{{if .Current}}<svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><use href="/icons-7.svg#{{.Icon}}"/></svg>{{.Text}}{{end}}{{end}}<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary>
-<nav aria-label="Events">
+<summary><svg class="year-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4m8-4v4M4 11h16"/></svg>{{range .}}{{if .Current}}{{.Text}}{{end}}{{end}}<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></summary>
+<nav aria-label="Analysis period">
 {{- range .}}
-<a href="{{.Path}}"{{if .Current}} aria-current="page"{{end}}><svg class="icon" viewBox="0 0 512 512" aria-hidden="true"><use href="/icons-7.svg#{{.Icon}}"/></svg>{{.Text}}</a>
+<a href="{{.Path}}"{{if .Current}} aria-current="page"{{end}}>{{.Text}}</a>
 {{- end}}
 </nav>
 </details>
 {{- end}}
 <nav class="side-list" aria-label="Charts">
 {{- range .}}
-<a href="#{{.ID}}" data-chart="{{.ID}}"><span class="mark" aria-hidden="true"></span>{{.Name}}</a>
+<a href="#{{.ID}}" data-chart="{{.ID}}" style="--chart-view: --chart-{{.ID}}"><span class="mark" aria-hidden="true"></span>{{.Title}}</a>
 {{- end}}
 </nav>
 </aside>
 <div class="analysis-charts">
 {{- range .}}
+<section class="analysis-topic" id="{{.ID}}" aria-labelledby="{{.ID}}-title" style="--chart-view: --chart-{{.ID}}">
+<h2 class="topic-title" id="{{.ID}}-title">{{.Title}}</h2>
+{{- range .Charts}}
 {{template "chart" .}}
 {{- end}}
-</div>
-</div>
+</section>
 {{- end}}
-{{- with .Home.More}}
-<a class="more" href="{{.Path}}">{{.Text}}</a>
+</div>
+</div>
 {{- end}}
 {{end}}
 
 {{define "chart"}}
 <section class="card {{.Color}}{{if .Wide}} wide{{end}}"{{with .ID}} id="{{.}}"{{end}}>
-<h2>{{with .Icon}}<svg class="icon" aria-hidden="true"><use href="/icons-7.svg#{{.}}"/></svg>{{end}}{{.Title}}</h2>
+{{- if .Range}}
+{{- range .Range.Presets}}<span class="range-anchor" id="barriers-{{.}}"></span>{{end}}
+<div class="range-content">{{template "distribution-content" .}}</div>
+<fieldset class="range-controls" data-event="{{.Range.Event}}" hidden>
+<legend>Competition years</legend>
+<div class="range-labels">
+<span data-first>{{.Range.First}}</span>
+<button class="range-reset" type="button" disabled>All time</button>
+<span data-last>{{.Range.Last}}</span>
+</div>
+<div class="range-track">
+<input type="range" name="first" aria-label="Start year" min="{{.Range.First}}" max="{{.Range.Last}}" value="{{.Range.First}}">
+<input type="range" name="last" aria-label="End year" min="{{.Range.First}}" max="{{.Range.Last}}" value="{{.Range.Last}}">
+</div>
+<p class="range-error" hidden>Could not load this range. The chart still shows the previous period. Try again.</p>
+</fieldset>
+{{- else}}
+{{template "chart-content" .}}
+{{- end}}
+</section>
+{{end}}
+
+{{define "distribution-content"}}
+{{- if .}}
+{{template "chart-content" .}}
+{{- else}}
+<div class="chart-head"><h2>How fast are competitors?</h2></div>
+<p class="range-empty" role="status">Fewer than 100 competitors have a valid result in this period. Choose a wider range.</p>
+{{- end}}
+{{end}}
+
+{{define "chart-content"}}
+{{- $c := .}}
+<div class="chart-head">
+{{if .Subheading}}<h3>{{.Title}}</h3>{{else}}<h2>{{.Title}}</h2>{{end}}
+{{template "chart-tools" .}}
+</div>
 <p>{{.Note}}</p>
+{{- with .Observation}}
+<p class="chart-observation"><strong>Reading the chart:</strong> {{.}}</p>
+{{- end}}
+<div class="chart-key">
 {{- with .Legend}}
 <ul class="legend">
 {{- range .}}
-<li class="{{.Color}}">{{.Name}}</li>
+<li class="{{.Color}}" data-group="{{.Color}}">{{.Name}}</li>
 {{- end}}
 </ul>
 {{- end}}
+<span class="chart-brand"><svg viewBox="0 0 256 256" aria-hidden="true"><use href="/brand-2.svg#mark"/></svg>WCA Analysis</span>
+</div>
 {{- if .Heat}}
 <div class="plot" role="region" aria-label="{{.Title}} chart" tabindex="0">
 <table class="heat">
@@ -76,7 +118,7 @@
 </tr></thead>
 <tbody>
 {{- range $i, $row := .Heat}}
-<tr><th scope="row">{{index $.Rows $i 0}}</th>
+<tr data-group="entry-{{$i}}" data-entry-label="{{index $.Rows $i 0}}"><th scope="row">{{index $.Rows $i 0}}</th>
 {{- range $row}}
 <td class="heat-{{.Tone}}" title="{{.Detail}}">{{.Text}}</td>
 {{- end}}
@@ -87,8 +129,7 @@
 </div>
 {{- else}}
 <div class="plot"{{if .Wide}} role="region" aria-label="{{.Title}} chart" tabindex="0"{{end}}>
-<svg viewBox="0 0 {{.Width}} {{.Height}}" role="{{if .Interactive}}group{{else}}img{{end}}" aria-label="{{.Title}}. The table below has the same data.">
-{{- $c := .}}
+<svg viewBox="0 0 {{.Width}} {{.Height}}" role="{{if .Interactive}}group{{else}}img{{end}}" aria-label="{{.Title}}. Full data available as CSV.">
 {{- range .Grid}}
 <path class="grid" d="M{{$c.Left}} {{.Y}}H{{$c.Right}}"/>{{if .Text}}<text class="axis end" x="{{$c.AxisX}}" y="{{.TextY}}">{{.Text}}</text>{{end}}
 {{- end}}
@@ -98,60 +139,59 @@
 {{- with .XName}}
 <text class="axis middle" x="{{$c.AxisMiddle}}" y="{{$c.XNameY}}">{{.}}</text>
 {{- end}}
-{{- range .Columns}}
-<path class="column{{with .Color}} {{.}}{{end}}{{if .Faint}} faint{{end}}" d="{{.Path}}"/>
+{{- range $i, $col := .Columns}}
+<path class="column{{with .Color}} {{.}}{{end}}{{if .Faint}} faint{{end}}" d="{{.Path}}" data-group="{{if $c.Legend}}{{.Color}}{{else}}entry-{{$i}}{{end}}"/>
 {{- end}}
 {{- range .Values}}
-<text class="middle value{{if .Inside}} inside{{with .Color}} {{.}}{{end}}{{end}}" x="{{.X}}" y="{{.Y}}">{{.Text}}</text>
+<text class="middle value{{if .Inside}} inside{{with .Color}} {{.}}{{end}}{{end}}" x="{{.X}}" y="{{.Y}}"{{if not $c.Legend}} data-group="entry-{{.Slot}}"{{else if .Color}} data-group="{{.Color}}"{{else}} data-total{{end}}>{{.Text}}</text>
 {{- end}}
-{{- range .Names}}
-<text class="end" transform="translate({{.X}} {{.Y}}) rotate(-45)">{{.Text}}</text>
+{{- range $i, $name := .Names}}
+<text class="end" transform="translate({{.X}} {{.Y}}) rotate(-45)" data-group="{{if $c.Legend}}{{(index $c.Bands $i).Color}}{{else}}entry-{{$i}}{{end}}">{{.Text}}</text>
 {{- end}}
 {{- range $i, $line := .Lines}}
+<g data-group="series-{{$i}}" data-series="{{.Name}}">
 <path class="line line{{$i}}" d="{{.Path}}"/>
 <circle class="dot{{$i}}" cx="{{.X}}" cy="{{.Y}}" r="4"/>
 <text x="{{.LabelX}}" y="{{.LabelY}}" dy="4">{{.Value}} <tspan class="axis">{{.Name}}</tspan></text>
+</g>
 {{- end}}
 {{- range .Dots}}
-{{if .Path}}<a href="{{.Path}}" aria-label="{{.Text}}">{{end -}}
+<g{{if $c.Legend}} data-group="{{.Class}}"{{end}}>
+{{- if .Path}}<a href="{{.Path}}" aria-label="{{.Text}}">{{end -}}
 <circle class="dot {{.Class}}" cx="{{.X}}" cy="{{.Y}}" r="{{.R}}"/>
-{{- if .Path}}</a>{{end}}
+{{- if .Path}}</a>{{end -}}
+</g>
 {{- end}}
-{{- range $band := .Bands}}
-{{if .Path}}<a href="{{.Path}}" aria-label="{{.Text}}">{{end -}}
+{{- range $i, $band := .Bands}}
+{{- with .Icon}}
+<use class="icon" href="/icons-7.svg#{{.}}" x="{{$band.IconX}}" y="{{$c.IconY}}" width="24" height="24" aria-hidden="true"{{if $c.Legend}} data-group="{{$band.Color}}"{{else if $c.Columns}} data-group="entry-{{$i}}"{{end}}/>
+{{- end}}
+{{- end}}
+{{- range $i, $band := .Bands}}
+<g{{if and $c.Legend $band.Color}} data-group="{{.Color}}"{{else if and $c.Columns (not $c.Legend)}} data-group="entry-{{$i}}" data-entry-label="{{index $c.Rows $i 0}}"{{end}}>
+{{- if .Path}}<a href="{{.Path}}" aria-label="{{.Text}}">{{end -}}
 <g class="band{{with .Color}} {{.}}{{end}}"{{if .Focus}} tabindex="0" role="img" aria-label="{{.Text}}"{{end}}>
-{{- with .Icon}}<use class="icon" href="/icons-7.svg#{{.}}" x="{{$band.IconX}}" y="{{$c.IconY}}" width="24" height="24"/>{{end -}}
+{{- with .Icon}}<rect class="hit icon-hit" x="{{$band.IconX}}" y="{{$c.IconY}}" width="24" height="24"/>{{end -}}
 <rect class="hit" x="{{.X}}" y="{{if .HitY}}{{.HitY}}{{else}}{{$c.Top}}{{end}}" width="{{.Width}}" height="{{if .HitHeight}}{{.HitHeight}}{{else}}{{$c.PlotHeight}}{{end}}"/>
 <g class="tip{{if or $c.Lines $c.PlainTips}} plain{{end}}">
 {{- if .Points}}<path class="cross" d="M{{.Middle}} {{$c.Top}}V{{$c.Bottom}}"/>{{end}}
 {{- $middle := .Middle}}
-{{- range .Points}}<circle class="dot{{.Line}}" cx="{{$middle}}" cy="{{.Y}}" r="4"/>{{end -}}
+{{- range .Points}}<circle class="dot{{.Line}}" cx="{{$middle}}" cy="{{.Y}}" r="4" data-group="series-{{.Line}}"/>{{end -}}
 <g class="tip-card">
-<rect class="box" x="{{.TipX}}" y="{{.TipY}}" width="{{$c.TipWidth}}" height="{{.TipHeight}}" rx="6"/>
-{{- with .Icon}}<use class="icon" href="/icons-7.svg#{{.}}" x="{{$band.TipX}}" y="{{$band.TipY}}" width="14" height="14" transform="translate(12 11)"/>{{end}}
-{{- range .Tip}}<text x="{{.X}}" y="{{.Y}}">{{.Text}}</text>{{end -}}
+<rect class="box" x="{{.TipX}}" y="{{.TipY}}" width="{{.TipWidth}}" height="{{.TipHeight}}" rx="5"/>
+{{- with .Icon}}<use class="icon" href="/icons-7.svg#{{.}}" x="{{$band.TipX}}" y="{{$band.TipY}}" width="11" height="11" transform="translate(7 7)"/>{{end}}
+{{- range $j, $text := .Tip}}<text x="{{.X}}" y="{{.Y}}"{{if lt $j (len $band.TipGroups)}} data-group="{{index $band.TipGroups $j}}"{{end}}>{{.Text}}</text>{{end -}}
 </g></g></g>{{if .Path}}</a>{{end}}
+</g>
 {{- end}}
 </svg>
 </div>
 {{- end}}
-<details>
-<summary>Show as table</summary>
-<div class="scroll" role="region" aria-label="{{.Title}} data" tabindex="0">
-<table>
-<thead><tr>{{range .Head}}<th scope="col">{{.}}</th>{{end}}</tr></thead>
-<tbody>
-{{- range .Rows}}
-<tr>{{range $i, $cell := .}}{{if $i}}<td>{{$cell}}</td>{{else}}<th scope="row">{{$cell}}</th>{{end}}{{end}}</tr>
-{{- end}}
-</tbody>
-</table>
-</div>
-</details>
 {{- with .More}}
-<a class="more" href="{{.Path}}">{{.Text}}</a>
+{{template "more-link" .}}
 {{- end}}
-</section>
 {{end}}
+
+{{define "more-link"}}<a class="more" href="{{.Path}}">{{.Text}}{{template "link-arrow"}}</a>{{end}}
 
 {{define "link-arrow"}}<svg class="link-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg>{{end}}

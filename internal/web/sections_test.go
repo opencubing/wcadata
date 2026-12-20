@@ -90,16 +90,16 @@ func TestSections(t *testing.T) {
 		{0, 0, 0, 599, 599, 0}, {0, 0, 1, 1200, 1200, 0}, {0, 1, 0, 600, 600, 0}, {1, 0, 0, 900, 900, 0}, {2, 0, 1, -1, -1, 0},
 	})
 	checkCharts(t, s, map[string]string{
-		"Which events are the most popular?":        "[[Cube 2] [Small 1]]",
-		"Who has competed the most?":                "[[P0 2 Aland] [P1 1 Bland]]",
-		"How many people compete each year?":        "[[2020 2 0 2] [2021 0 0 0] [2022 0 1 1]]",
-		"Who has broken the most world records?":    "",
-		"Who fills the world top 100?":              "",
-		"Where is cubing growing fastest?":          "",
-		"Which events are growing?":                 "",
-		"Who keeps competing?":                      "",
-		"How much does practice help?":              "",
-		"Is the final slower than the first round?": "",
+		"Which events are the most popular?":                 "[[Cube 2] [Small 1]]",
+		"Who has competed the most?":                         "[[P0 2 Aland] [P1 1 Bland]]",
+		"How many people compete each year?":                 "[[2020 2 0 2] [2021 0 0 0] [2022 0 1 1]]",
+		"Who has broken the most world records?":             "",
+		"Who fills the world top 100?":                       "",
+		"Where is cubing growing fastest?":                   "",
+		"Which events are growing?":                          "",
+		"Who keeps competing?":                               "",
+		"How do results change with competition experience?": "",
+		"Is the final slower than the first round?":          "",
 	})
 	visits, sizes := competitionAttendance(s)
 	sections, err := buildSections(s, nil, eventUses(s), visits, sizes)
@@ -180,8 +180,8 @@ func TestEventCharts(t *testing.T) {
 		{1, 0, 0, -1, 0, 0}, {1, 0, 1, 900, 0, 0}, {1, 1, 2, -1, 0, 0}, {1, 2, 0, 900, 0, 0},
 		{2, 0, 0, -1, 0, 0},
 	}), map[string]string{
-		"Which events are growing?":      "[[Cube +100% 2 4]]",
-		"Where do people fail the most?": "[[Small 50.0% 2 4] [Cube 16.7% 1 6]]",
+		"Which events are growing?":                                 "[[Cube +100% 2 4]]",
+		"Which events have the most rounds without a valid result?": "[[Small 50.0% 2 4] [Cube 16.7% 1 6]]",
 	})
 }
 
@@ -201,7 +201,7 @@ func TestPractice(t *testing.T) {
 		}
 	}
 	checkCharts(t, sectionsSnapshot(200, dates, crowd(50, 4, results)), map[string]string{
-		"How much does practice help?": "[[1st 29.00] [2nd 28.50] [3rd 28.00] [5th 27.00] [10th 24.50] [15th 22.00] [20th 19.50] [30th 14.50]]",
+		"How do results change with competition experience?": "[[1st 29.00] [2nd 28.50] [3rd 28.00] [5th 27.00] [10th 24.50] [15th 22.00] [20th 19.50] [30th 14.50]]",
 	})
 }
 
