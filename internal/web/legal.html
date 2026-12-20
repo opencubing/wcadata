@@ -1,0 +1,18 @@
+{{define "legal"}}
+<div class="intro">
+<h1>{{.Title}}</h1>
+</div>
+<div class="prose">
+{{- if eq .Legal "terms"}}
+<p>WCA Analysis is free to browse. Its charts are for reference and can change when the data changes. For official times and rankings, use the <a href="https://worldcubeassociation.org/results">World Cube Association results{{template "link-arrow"}}</a>.</p>
+<p>The WCA owns and maintains the competition results. If you want to reuse them, read the README included with the WCA public export. See <a href="/data-sources">Data sources</a> for more about the export.</p>
+{{- else if eq .Legal "data"}}
+<p>Our charts use the public export of the <a href="https://worldcubeassociation.org/results">World Cube Association results{{template "link-arrow"}}</a>. The export used on this site is dated {{.ExportDate}}.</p>
+<p>Each new export replaces the previous one. Corrections and removals made by the WCA appear here once we update to an export that includes them.</p>
+<p>For details on how we calculate the charts, read the <a href="/about#methodology">methodology</a>.</p>
+{{- else if eq .Legal "privacy"}}
+<p>You do not need an account to use WCA Analysis. The site does not set cookies or run tracking scripts. Your browser sends connection information, such as your IP address, so the site can deliver the page you request.</p>
+<p>The competition data on the site comes from the <a href="/data-sources">WCA public export</a>, not from your visits.</p>
+{{- end}}
+</div>
+{{end}}

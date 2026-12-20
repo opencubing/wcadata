@@ -35,15 +35,15 @@ Calm and editorial: white page, black text, thin serif titles, and color only in
 
 ## Logo
 
-Six pieces in the colors of the cube turn around an empty center. It goes at the left of the name, in a black pill. The tab icon is the same drawing on black. Do not make it closer to the WCA logo or to a 3x3x3 grid: it must not look like a copy or an official mark.
+The logo is the cubing sequence R U / R' U' in a two-by-two grid. The stepped counters of the R letters and unequal stems of the U letters recall charts. Keep it in one color: white to the left of the name in the black header pill, dark lavender in the footer and on the lavender tab icon. The same paths live in `internal/web/icons/brand-2.svg`. Give a changed icon a new asset name so browsers do not keep the old one.
 
 ## Footer
 
-The same on every page: the symbol and the name, large and in one color, a way to "Find your level", the main links, and the attribution with the date of the data. Its top edge is higher on the left and goes down in a diagonal. It has no form, because the site stores nothing from visitors.
+The same on every page: the symbol and the name, large and in one color, a way to "Find your level", and the main links. Keep the WCA attribution and data date separate from the bottom row with the site's copyright and links to the separate terms of use, data sources and privacy policy pages. Leave room for the back-to-top button when the row wraps. The footer's top edge is higher on the left and goes down in a diagonal. It has no form, because the site stores nothing from visitors.
 
 ## Shared links
 
-Every page shows `internal/web/share-1.png`, of 1200 by 630 px, when someone shares it. Other sites keep it, so a new image needs a new name. The README uses the same drawing.
+Every page shows `internal/web/share-2.png`, of 1200 by 630 px, when someone shares it. Other sites keep it, so a new image needs a new name. Keep the previous URL working for old links. The README uses the same drawing.
 
 ## Layout
 

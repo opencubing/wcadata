@@ -1,7 +1,7 @@
 {{define "about"}}
 <div class="intro">
 <h1>About WCA Analysis</h1>
-<p>Charts and analysis of speedcubing, made from the official results of every competition. This is not an official site of the World Cube Association. For rankings, results and competitions, go to <a href="https://www.worldcubeassociation.org/">theirs</a>.</p>
+<p>Charts and analysis of speedcubing, made from the official results of every competition. This is not an official site of the World Cube Association. For rankings, results and competitions, go to <a href="https://www.worldcubeassociation.org/">theirs{{template "link-arrow"}}</a>.</p>
 </div>
 <section class="prose" id="methodology">
 <h2>Methodology</h2>
@@ -46,6 +46,6 @@
 </section>
 <section class="prose" id="data">
 <h2>Data</h2>
-<p>Everything comes from the public export of the World Cube Association. This site uses the one of {{.ExportDate}}. Each new export replaces all the data, so corrections and removals made by the WCA also apply here.</p>
+<p>Our charts use the public results export of the World Cube Association. See <a href="/data-sources">Data sources</a> for the export date and how we handle updates.</p>
 </section>
 {{end}}

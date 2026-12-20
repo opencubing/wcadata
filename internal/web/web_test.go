@@ -69,7 +69,11 @@ func TestPages(t *testing.T) {
 		want    []string
 		wantNot []string
 	}{
-		{"/", 200, []string{`rel="canonical" href="/"`, "151 people", "as of March 4, 2022", `content="v1"`}, []string{"<script>", "NaN", "Inf"}},
+		{"/", 200, []string{`rel="canonical" href="/"`, "151 people", "as of March 4, 2022", `content="v1"`, `href="/terms-of-use"`, `href="/data-sources"`, `href="/privacy-policy"`}, []string{"<script>", "NaN", "Inf"}},
+		{"/about", 200, []string{`id="methodology"`, `id="data"`, `href="/data-sources"`}, nil},
+		{"/terms-of-use", 200, []string{`rel="canonical" href="/terms-of-use"`, `<h1>Terms of use</h1>`, "free to browse"}, nil},
+		{"/data-sources", 200, []string{`rel="canonical" href="/data-sources"`, `<h1>Data sources</h1>`, "dated March 4, 2022"}, nil},
+		{"/privacy-policy", 200, []string{`rel="canonical" href="/privacy-policy"`, `<h1>Privacy policy</h1>`, "does not set cookies"}, nil},
 		{"/rankings/333/single", 404, nil, nil},
 		{"/missing", 404, []string{"Page not found", `href="/"`, "as of March 4, 2022"}, []string{"canonical"}},
 	}
