@@ -10,7 +10,7 @@ Calm and editorial: white page, black text, thin serif titles, and color only in
 ## Rules
 
 - The server renders complete HTML. Pages must be readable and filters must work without JavaScript.
-- Plain CSS and plain browser APIs, no framework. Add JavaScript only for something HTML and CSS cannot do. Today there is none.
+- Plain CSS and plain browser APIs, no framework. Add JavaScript only for something HTML and CSS cannot do, and keep the content and controls usable without it.
 - Every view has its own stable URL. Reject unknown filter values instead of ignoring them: each accepted variant is one more page to cache.
 - Semantic HTML, real tables for tabular data, keyboard access, visible focus, WCAG AA contrast.
 - Light theme only.
@@ -18,7 +18,7 @@ Calm and editorial: white page, black text, thin serif titles, and color only in
 
 ## Color
 
-- Color identifies a topic or a series. Controls, links and the menu stay black and gray. The footer is the one exception: a block of lavender `#c394ff`, with everything on it in a dark shade of the same hue (`#2a0b45`, over 7:1), never black.
+- Color identifies a topic or a series. Controls and links stay black and gray, except for the footer and the analysis event capsule. They share lavender `#c394ff` and a dark shade of the same hue for text (`#2a0b45`, over 7:1 on lavender).
 - Cards have one color per topic: blue for speed, orange for level, green for growth. In the sections, orange is for events and levels, green for people and blue for trends.
 - Countries, and people from several countries, take the color of their continent, with a legend. They are the usual ones of the Olympic rings: Europe blue, Asia yellow, Africa black, Oceania green, America red, with pink for the south so that both can be told apart. Check any change with a color blindness simulation.
 - A paler bar is one to read with care: a year that is not over, or a value under the reference of the chart. The note says which.
@@ -48,16 +48,18 @@ Every page shows `internal/web/share-1.png`, of 1200 by 630 px, when someone sha
 ## Layout
 
 - The content is at most 1440 px wide.
-- Three cards per row, one under `60rem`.
+- The front page uses narrower desktop gutters, shared by the logo, the event capsule and the content. In its analysis, a black square marks each title. One card border encloses the title, note, plot and table controls.
+- Summary cards use three columns from `60rem` up. Below `60rem` they stack, at full width on the front page.
 - Wide charts take the full width and scroll sideways inside their card on a phone. The page itself never does.
 - Keep a chart card near or below 800 px with its title, note and plot in view. Shorten the plot instead of clipping it or shrinking its text. An open data table expands the card.
 - Controls are 2.5rem high. Navigation is round, filters have small corners.
 - The menu is in the center of the header. A black capsule slides to the section under the pointer or the keyboard focus and goes back, in gray, to the current one. It uses CSS anchors; a browser without them paints each section instead, and it does not move for people who ask for less motion.
 - The panel of the menu is one sheet for all sections: it changes its height and its content slides to the same side as the capsule. Its links are tiles with the icon of the event, the flag or a small chart in large. Each tile icon is its own drawing: a chart link gets an icon for that chart, not one reused for the whole section. Groups of up to six fill the sheet, and longer ones go in rows of six.
 - The menu opens in panels with a pointer that can hover or from the keyboard. On a phone each item leads to its section, which has the same links.
-- The logo of the header is fixed: it stays at the top left while the rest of the header scrolls away. On a narrow screen it is not fixed and scrolls away with the header: fixed only pays off next to the rail of the analysis block, and floating over the content it collided with it.
-- The front page opens with the event picker as one round gray strip (black capsule on the current event) and the three cards of the selected event. Below them the analysis block has a left rail that sticks while the wide charts scroll on the right: the same events as a black capsule that opens a `<details>`/`<summary>` dropdown (the site has no JavaScript, so this is the only way to collapse options), and the chart anchors as a plain list, each with a small square marker in the color of its chart.
-- The strip and the dropdown are one component in two forms: a scroll-driven animation (`view-timeline` of the strip, `timeline-scope` on body) pins the dropdown fixed under the logo and fades it in exactly as the strip leaves the viewport, and back. When the footer enters, the dropdown and the category list fade out together where they stand (never sliding, so nothing ever crosses the logo): a `fade-out` animation on the `view-timeline` of the footer, over its `entry` phase (`enter` is not a phase name and kills the whole declaration). The fade-out goes on the summary and the sheet, not the details, because two animations cannot share a property on one element. Browsers without it, phones and people who ask for less motion get the dropdown in the flow of the sidebar instead. On a phone the sidebar flattens into one row above the charts.
+- The front-page logo stays fixed at every width, including when the analysis is in one column. On other pages the logo scrolls with the header below `60rem`. Section anchors leave room for the fixed badges when they could cover a heading.
+- The front page opens with the event picker as one round gray strip (black capsule on the current event) and the three cards of the selected event. Below them the analysis block has a left rail that sticks while the wide charts scroll on the right: a lavender event capsule that opens a `<details>`/`<summary>` dropdown, and the chart anchors as a plain list. The square and text stay gray until their chart crosses the reading line 30% down the viewport, then both turn black without changing weight. Each chart and its anchor share a named view timeline scoped to the analysis block. Without timeline support the anchors still work and remain gray.
+- The chart list only appears from `72rem` up, where a rail and a wide plot fit side by side. Below that, the analysis uses one column without the list.
+- The strip and dropdown are two forms of the event picker. A scroll-driven animation fixes the dropdown under the logo as the strip leaves the viewport, on phones as well as on desktop. When the footer enters, the dropdown and any chart list fade out in place. The footer timeline's `entry` phase drives the summary and sheet separately from the dropdown's entrance animation. Without timeline support or with reduced motion, the dropdown stays in the normal flow.
 - Back to top is a white circle with an up arrow, fixed at the bottom right. A scroll-driven animation fades it in over the first scrolls and out again at the top; without support it simply stays visible.
 - On a phone of 360 px the logo and "Find your level" fit on one line.
 
@@ -69,8 +71,9 @@ Every page shows `internal/web/share-1.png`, of 1200 by 630 px, when someone sha
 - Bars are in order of value, highest first, unless the horizontal axis has its own order, such as years. A chart of speed puts the fastest first.
 - Single-series bars and columns use four light dotted guides, including zero, without Y-axis numbers. Put a small value inside each bar when it fits, or just beyond the end. Use plain text around 10 px with enough contrast against the bar, not outlined text. Dense charts can shorten or omit labels; the tooltip and table keep the exact values.
 - A bar of a country or a person has its flag under it, and a bar of an event its icon. The event icons are our own drawings, in the colors of the logo: never take them from an icon package. They are in `internal/web/icons`, one file for all pages with a new name after each change.
-- The bar under the pointer gets a gray band and a white tooltip: name, value in large, and the rest in gray. A bar leads to the page of its country or event, and that of a person to their WCA profile.
+- The bar under the pointer gets a gray band and a white tooltip with a neutral border and a light shadow: name, value in large, and the rest in gray. A bar leads to the page of its country or event, and that of a person to their WCA profile.
 - Every bar or point has a tooltip. Nothing is only in the tooltip: the table has it too.
+- A tooltip follows the mouse without leaving the visible plot. With the keyboard or without JavaScript it keeps its server-rendered position.
 - Columns for grouped counts go in the order of the groups, with horizontal labels. The tooltips on these columns also open on keyboard focus.
 - The hit area of a point is its visible size, no more: a bigger one lets a neighbor steal the hover, and what can be seen is what can be pointed.
 - A line breaks where a year has no data; it never joins across the gap.
@@ -95,4 +98,4 @@ Every page shows `internal/web/share-1.png`, of 1200 by 630 px, when someone sha
 | Own fonts instead of those of the system | The site looks the same everywhere, for 70 KB on the first visit |
 | Newsreader and Inter | Free licenses, an elegant title and numbers that are easy to read |
 | 1440 px at most | Wider pages felt empty and too stretched |
-| No JavaScript | The menu, tooltips and tables work with HTML and CSS |
+| JavaScript only for mouse coordinates | The menu, tooltips and tables work without it |

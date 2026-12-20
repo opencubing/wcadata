@@ -39,7 +39,7 @@
 {{- end}}
 <nav class="side-list" aria-label="Charts">
 {{- range .}}
-<a href="#{{.ID}}"><span class="mark {{.Color}}"></span>{{.Name}}</a>
+<a href="#{{.ID}}" data-chart="{{.ID}}"><span class="mark" aria-hidden="true"></span>{{.Name}}</a>
 {{- end}}
 </nav>
 </aside>
@@ -126,10 +126,11 @@
 {{- if .Points}}<path class="cross" d="M{{.Middle}} {{$c.Top}}V{{$c.Bottom}}"/>{{end}}
 {{- $middle := .Middle}}
 {{- range .Points}}<circle class="dot{{.Line}}" cx="{{$middle}}" cy="{{.Y}}" r="4"/>{{end -}}
+<g class="tip-card">
 <rect class="box" x="{{.TipX}}" y="{{.TipY}}" width="{{$c.TipWidth}}" height="{{.TipHeight}}" rx="6"/>
 {{- with .Icon}}<use class="icon" href="/icons-7.svg#{{.}}" x="{{$band.TipX}}" y="{{$band.TipY}}" width="14" height="14" transform="translate(12 11)"/>{{end}}
 {{- range .Tip}}<text x="{{.X}}" y="{{.Y}}">{{.Text}}</text>{{end -}}
-</g></g>{{if .Path}}</a>{{end}}
+</g></g></g>{{if .Path}}</a>{{end}}
 {{- end}}
 </svg>
 </div>

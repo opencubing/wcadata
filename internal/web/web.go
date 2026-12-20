@@ -32,6 +32,9 @@ var shareImage []byte
 //go:embed icons/icons-7.svg
 var icons []byte
 
+//go:embed tips-1.js
+var tips []byte
+
 type page struct {
 	Title      string
 	Version    string
@@ -192,6 +195,9 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 	})
 	mux.HandleFunc("GET /icons-7.svg", func(w http.ResponseWriter, r *http.Request) {
 		sendFile(w, "image/svg+xml", icons)
+	})
+	mux.HandleFunc("GET /tips-1.js", func(w http.ResponseWriter, r *http.Request) {
+		sendFile(w, "text/javascript; charset=utf-8", tips)
 	})
 	// cmd/deploy compares this body with the version it has just installed.
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
