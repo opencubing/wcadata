@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime/debug"
 	"syscall"
 	"time"
 
@@ -63,6 +64,9 @@ func serve(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
+	// Rendering every page at startup leaves far more garbage than the
+	// handler keeps; give it back to the system instead of holding the peak.
+	debug.FreeOSMemory()
 	srv := &http.Server{
 		Addr:              *addr,
 		Handler:           handler,
