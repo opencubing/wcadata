@@ -1,7 +1,6 @@
 package web
 
 import (
-	"fmt"
 	"slices"
 	"strconv"
 
@@ -26,7 +25,12 @@ func careerDNFs(data *snapshot.Snapshot) *chart {
 	for i, n := range data.ResultValidAttempts {
 		valid[data.ResultPerson[i]] += int(n)
 	}
-	var bars []bar
+	type leader struct {
+		bar
+		starts int
+		rate   string
+	}
+	var leaders []leader
 	var countries []int
 	rows := make([][]string, 0, len(people))
 	totalDNFs := 0
@@ -37,23 +41,33 @@ func careerDNFs(data *snapshot.Snapshot) *chart {
 		rate := percent(100*float64(n)/float64(starts), starts)
 		name := data.PersonName.At(p)
 		rows = append(rows, []string{name, string(data.PersonID[p][:]), strconv.Itoa(n), strconv.Itoa(valid[p]), rate})
-		if len(bars) < maxBars {
+		if len(leaders) < maxBars {
 			country := int(data.PersonCountry[p])
 			b := inCountry(data, country, countBar(name, n, "DNF attempts"))
 			b.Path = profile(data, p)
-			b.Tip = append(b.Tip, rate+" of "+formatCount(starts)+" attempts started")
-			bars = append(bars, b)
+			leaders = append(leaders, leader{b, starts, rate})
 			countries = append(countries, country)
 		}
 	}
-	c := countChart("Who recorded the most DNF attempts?",
-		"All-time totals of individual attempts marked Did Not Finish across all exported events, including retired events. DNSs and missing attempts are excluded. The DNF rate uses only valid attempts and DNFs. A high count can reflect more attempts, not a higher rate.", "green", bars)
-	c.Head = []string{"Competitor", "WCA ID", "DNF attempts", "Valid attempts", "DNF rate"}
-	c.Rows = rows
-	c.Legend = continentLegend(data, countries)
-	c.Observation = fmt.Sprintf("The export records %s DNF attempts across %s competitors.", formatCount(totalDNFs), formatCount(len(people)))
-	if slices.ContainsFunc(valid, func(n int) bool { return n > 0 }) {
-		c.More = &link{Path: "/events#solves-by-person", Text: "Compare valid attempts by competitor"}
-	}
-	return c
+	nPeople, legend := len(people), continentLegend(data, countries)
+	hasValid := slices.ContainsFunc(valid, func(n int) bool { return n > 0 })
+	return localizedChart(func(l locale) *chart {
+		bars := make([]bar, len(leaders))
+		for i, leader := range leaders {
+			b := leader.bar
+			b.Text = l.count(int(b.Value))
+			b.Tip = []string{l.text("DNF attempts"), l.text("%s of %s attempts started", l.percentText(leader.rate), l.count(leader.starts))}
+			bars[i] = b
+		}
+		c := countChart("Who recorded the most DNF attempts?",
+			l.text("All-time totals of individual attempts marked Did Not Finish across all exported events, including retired events. DNSs and missing attempts are excluded. The DNF rate uses only valid attempts and DNFs. A high count can reflect more attempts, not a higher rate."), "green", bars)
+		c.Head = l.labels("Competitor", "WCA ID", "DNF attempts", "Valid attempts", "DNF rate")
+		c.Rows = rows
+		c.Legend = legend
+		c.Observation = l.text("The export records %s DNF attempts across %s competitors.", l.count(totalDNFs), l.count(nPeople))
+		if hasValid {
+			c.More = &link{Path: "/events#solves-by-person", Text: "Compare valid attempts by competitor"}
+		}
+		return c
+	})
 }

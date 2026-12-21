@@ -6,33 +6,33 @@
 {{- else if not $p.Person}}
 <section class="profile-search" aria-labelledby="profile-title">
 <div class="profile-search-copy">
-<p class="profile-kicker">WCA competitor analytics</p>
-<h1 id="profile-title">Cubing Profile</h1>
-<p>See where your best result lands, how it changed over time and how close your latest competitions came to it.</p>
+<p class="profile-kicker">{{tr "WCA competitor analytics"}}</p>
+<h1 id="profile-title">{{tr "Cubing Profile"}}</h1>
+<p>{{tr "See where your best result lands, how it changed over time and how close your latest competitions came to it."}}</p>
 </div>
-<form class="profile-form" method="get" action="/level/search">
-<label for="wca-id">WCA ID</label>
+<form class="profile-form" method="get" action="{{href "/level/search"}}">
+<label for="wca-id">{{tr "WCA ID"}}</label>
 <div class="profile-input-row">
 <input id="wca-id" name="page" value="{{$p.ID}}" placeholder="2012PARK03" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" required aria-describedby="{{if $p.Error}}profile-error{{else}}profile-help{{end}}"{{if $p.Error}} aria-invalid="true"{{end}}>
-<button type="submit">View profile <span aria-hidden="true">&rarr;</span></button>
+<button type="submit">{{tr "View profile"}} <span aria-hidden="true">&rarr;</span></button>
 </div>
 {{- if $p.Error}}
-<p class="profile-error" id="profile-error" role="alert">{{$p.Error}}</p>
+<p class="profile-error" id="profile-error" role="alert">{{tr $p.Error}}</p>
 {{- else}}
-<p id="profile-help">Find your ID on your official WCA results profile.</p>
+<p id="profile-help">{{tr "Find your ID on your official WCA results profile."}}</p>
 {{- end}}
 </form>
 {{- with $p.Examples}}
 <div class="profile-examples">
-<p>No WCA ID? Try a profile.</p>
+<p>{{tr "No WCA ID? Try a profile."}}</p>
 <ul>
 {{- range .}}
-<li><a href="/level/person/{{.ID}}"{{if eq .ID $p.ID}} aria-current="page"{{end}}>{{template "profile-avatar" .}}<span>{{.Name}}</span></a></li>
+<li><a href="{{href (printf "/level/person/%s" .ID)}}"{{if eq .ID $p.ID}} aria-current="page"{{end}}>{{template "profile-avatar" .}}<span>{{.Name}}</span></a></li>
 {{- end}}
 </ul>
 </div>
 {{- end}}
-{{- if $p.Compare}}<a id="compare" class="more" href="/level/333">Compare a time without a WCA ID{{template "link-arrow"}}</a>{{end}}
+{{- if $p.Compare}}<a id="compare" class="more" href="{{href "/level/333"}}">{{tr "Compare a time without a WCA ID"}}{{template "link-arrow"}}</a>{{end}}
 </section>
 {{- else}}
 {{- with $p.Person}}
@@ -41,40 +41,40 @@
 <div class="profile-person heading">
 {{template "profile-avatar" .}}
 <div>
-<p class="profile-kicker">{{.ID}} <span aria-hidden="true">&middot;</span> {{.Country}}</p>
+<p class="profile-kicker">{{.ID}} <span aria-hidden="true">&middot;</span> {{region .CountryCode .Country}}</p>
 <h1 id="competitor-name">{{.Name}}</h1>
-<a href="{{$p.WCAURL}}">Official WCA profile{{template "link-arrow"}}</a>
-<a href="/level">Look up another ID{{template "link-arrow"}}</a>
+<a href="{{$p.WCAURL}}">{{tr "Official WCA profile"}}{{template "link-arrow"}}</a>
+<a href="{{href "/level"}}">{{tr "Look up another ID"}}{{template "link-arrow"}}</a>
 {{- if $p.Encounters.Peers}}
-<a href="#shared-competitions">Who was there?</a>
+<a href="#shared-competitions">{{tr "Who was there?"}}</a>
 {{- end}}
 </div>
 </div>
 </section>
 {{- with $p.Events}}
-<nav class="capsules profile-event-tabs profile-event-desktop" aria-label="Profile event">
+<nav class="capsules profile-event-tabs profile-event-desktop" aria-label="{{tr "Profile event"}}">
 {{template "capsule-links" .}}
 </nav>
 <details class="profile-event-picker">
-<summary><span>Event <strong>{{$p.Event}}</strong></span><span class="profile-event-change">Change event</span></summary>
-<nav class="capsules profile-event-tabs" aria-label="Profile event">
+<summary><span>{{tr "Event"}} <strong>{{tr $p.Event}}</strong></span><span class="profile-event-change">{{tr "Change event"}}</span></summary>
+<nav class="capsules profile-event-tabs" aria-label="{{tr "Profile event"}}">
 {{template "capsule-links" .}}
 </nav>
 </details>
-<section class="profile-benchmark" id="event-view" aria-label="{{$p.Event}} analysis">
+<section class="profile-benchmark" id="event-view" aria-label="{{tr "%s analysis" (tr $p.Event)}}">
 <div class="profile-finding">
-<p class="profile-kicker">{{$p.Event}} <span aria-hidden="true">&middot;</span> Best {{$p.Kind}}</p>
+<p class="profile-kicker">{{tr $p.Event}} <span aria-hidden="true">&middot;</span> {{tr "Best %s" (tr $p.Kind)}}</p>
 <h2>{{$p.Best}}</h2>
 {{- with $p.Standing}}
-<p class="profile-standing"><strong>{{.}}</strong> match or beat it</p>
+<p class="profile-standing"><strong>{{.}}</strong> {{tr "match or beat it"}}</p>
 {{- end}}
-<p class="profile-evidence">{{$p.Detail}}</p>
+<p class="profile-evidence">{{tr $p.Detail}}</p>
 </div>
 {{- with $p.Position}}{{template "chart" .}}{{end}}
 </section>
 {{- if or $p.Progress $p.Recent}}
 <section class="profile-trajectory" aria-labelledby="profile-trajectory-title">
-<h2 id="profile-trajectory-title">Against their own best</h2>
+<h2 id="profile-trajectory-title">{{tr "Against their own best"}}</h2>
 <div class="profile-charts">
 {{- with $p.Recent}}{{template "chart" .}}{{end}}
 {{- with $p.Progress}}{{template "chart" .}}{{end}}
@@ -82,18 +82,18 @@
 </section>
 {{- end}}
 {{- else}}
-<p class="profile-empty">This profile has no valid results in the current export, so there is no benchmark yet.</p>
+<p class="profile-empty">{{tr "This profile has no valid results in the current export, so there is no benchmark yet."}}</p>
 {{- end}}
 <section class="profile-encounters" id="shared-competitions" aria-labelledby="shared-title">
-<h2 id="shared-title">Who was at the same competitions?</h2>
+<h2 id="shared-title">{{tr "Who was at the same competitions?"}}</h2>
 {{- if $p.Encounters.Peers}}
-<p>WCA results show that <strong>{{$p.Encounters.Total}} other {{if eq $p.Encounters.Total "1"}}competitor{{else}}competitors{{end}}</strong> entered at least one of the same competitions as {{$p.Person.Name}}. The list shows who shared the most competitions, even when they entered different events.</p>
+<p>{{if eq $p.Encounters.Total "1"}}{{tr "WCA results show that one other competitor entered at least one of the same competitions as %s." $p.Person.Name}}{{else}}{{tr "WCA results show that %s other competitors entered at least one of the same competitions as %s." $p.Encounters.Total $p.Person.Name}}{{end}} {{tr "The list shows who shared the most competitions, even when they entered different events."}}</p>
 {{template "profile-peer-list" $p.Encounters.Peers}}
 {{- with $p.Encounters.More}}
-<a class="more profile-peers-more" href="{{.}}">View all {{$p.Encounters.Total}} competitors{{template "link-arrow"}}</a>
+<a class="more profile-peers-more" href="{{href .}}">{{tr "View all %s competitors" $p.Encounters.Total}}{{template "link-arrow"}}</a>
 {{- end}}
 {{- else}}
-<p>No shared competitions are recorded in this export.</p>
+<p>{{tr "No shared competitions are recorded in this export."}}</p>
 {{- end}}
 </section>
 </div>
@@ -106,44 +106,44 @@
 {{$person := .Person}}
 {{$list := .Directory}}
 <section class="profile-directory" aria-labelledby="shared-directory-title">
-<a class="profile-directory-back" href="/level/person/{{$person.ID}}#shared-competitions"><span aria-hidden="true">&larr;</span> Back to {{$person.Name}}'s profile</a>
+<a class="profile-directory-back" href="{{href (printf "/level/person/%s#shared-competitions" $person.ID)}}"><span aria-hidden="true">&larr;</span> {{tr "Back to %s's profile" $person.Name}}</a>
 <div class="profile-directory-heading">
 {{template "profile-avatar-placeholder"}}
 <div>
 <p class="profile-kicker">{{$person.Name}} <span aria-hidden="true">&middot;</span> {{$person.ID}}</p>
-<h1 id="shared-directory-title">Who was at the same competitions?</h1>
+<h1 id="shared-directory-title">{{tr "Who was at the same competitions?"}}</h1>
 </div>
 </div>
 {{- if $list.Peers}}
-<p>These competitors entered at least one of the same WCA competitions as {{$person.Name}}, even when they entered different events. People with the most competitions in common appear first.</p>
-<p class="profile-directory-range">Showing <strong>{{$list.First}}&ndash;{{$list.Last}}</strong> of <strong>{{$list.Total}}</strong> competitors</p>
+<p>{{tr "These competitors entered at least one of the same WCA competitions as %s, even when they entered different events. People with the most competitions in common appear first." $person.Name}}</p>
+<p class="profile-directory-range">{{tr "Showing %s to %s of %s competitors" $list.First $list.Last $list.Total}}</p>
 {{- if gt $list.Pages 1}}
-<nav class="profile-pagination profile-pagination-top" aria-label="Competitor pages">
+<nav class="profile-pagination profile-pagination-top" aria-label="{{tr "Competitor pages"}}">
 {{template "shared-page-links" $list}}
-<form action="/level/person/{{$person.ID}}/shared" method="get">
-<label for="shared-page">Page</label>
+<form action="{{href (printf "/level/person/%s/shared" $person.ID)}}" method="get">
+<label for="shared-page">{{tr "Page"}}</label>
 <input id="shared-page" type="number" name="page" min="1" max="{{$list.Pages}}" value="{{$list.Page}}" required aria-describedby="shared-page-total">
-<span id="shared-page-total">of {{$list.Pages}}</span>
-<button type="submit">Go</button>
+<span id="shared-page-total">{{tr "of %d" $list.Pages}}</span>
+<button type="submit">{{tr "Go"}}</button>
 </form>
 </nav>
 {{- end}}
 {{template "profile-peer-list" $list.Peers}}
 {{- if gt $list.Pages 1}}
-<nav class="profile-pagination" aria-label="Competitor pages after the list">
+<nav class="profile-pagination" aria-label="{{tr "Competitor pages after the list"}}">
 {{template "shared-page-links" $list}}
 </nav>
 {{- end}}
 {{- else}}
-<p>No shared competitions are recorded in this export.</p>
+<p>{{tr "No shared competitions are recorded in this export."}}</p>
 {{- end}}
 </section>
 {{end}}
 
 {{define "shared-page-links"}}
 <div class="profile-page-links">
-{{- with .Previous}}<a rel="prev" href="{{.}}"><span aria-hidden="true">&larr;</span> Previous</a>{{end}}
-{{- with .Next}}<a rel="next" href="{{.}}">Next <span aria-hidden="true">&rarr;</span></a>{{end}}
+{{- with .Previous}}<a rel="prev" href="{{href .}}"><span aria-hidden="true">&larr;</span> {{tr "Previous"}}</a>{{end}}
+{{- with .Next}}<a rel="next" href="{{href .}}">{{tr "Next"}} <span aria-hidden="true">&rarr;</span></a>{{end}}
 </div>
 {{end}}
 
@@ -151,12 +151,12 @@
 <ul class="profile-peers">
 {{- range .}}
 <li>
-<a href="/level/person/{{.ID}}">
+<a href="{{href (printf "/level/person/%s" .ID)}}">
 {{template "profile-avatar-placeholder"}}
 <span class="profile-peer-text">
 <strong>{{.Name}}{{template "link-arrow"}}</strong>
-<span>{{if eq .Count 1}}At the same competition once{{else}}At {{.Count}} of the same competitions{{end}}</span>
-<small>Last competition in common: {{.Competition}} ({{.LastDate}})</small>
+<span>{{if eq .Count 1}}{{tr "At the same competition once"}}{{else}}{{tr "At %d of the same competitions" .Count}}{{end}}</span>
+<small>{{tr "Last competition in common: %s (%s)" .Competition .LastDate}}</small>
 </span>
 </a>
 </li>

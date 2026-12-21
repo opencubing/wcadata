@@ -49,15 +49,21 @@ func finalSpreadChart(events []finalSpread) *chart {
 	if low == high {
 		low, high = -step, step
 	}
+	return localizedChart(func(l locale) *chart {
+		return l.finalSpread(events, widest, low, high, step)
+	})
+}
+
+func (l locale) finalSpread(events []finalSpread, widest finalSpread, low, high, step float64) *chart {
 	c := newSizedChart("How much can a finalist's pace change?",
-		"The dot is the median change in average time from first round to final; the line covers the middle half of matched results. Left of zero means faster. Only valid averages by the same person at the same competition count. Shows up to eight events with the most pairs, at least 100 each.",
+		l.text("The dot is the median change in average time from first round to final; the line covers the middle half of matched results. Left of zero means faster. Only valid averages by the same person at the same competition count. Shows up to eight events with the most pairs, at least 100 each."),
 		"orange", 740, 82+25*len(events), 165, 718, 18, float64(34+25*len(events)), 0, 0, len(events), nil)
 	c.ID, c.Wide, c.PlainTips = "finals-pace", true, true
-	c.Head = []string{"Event", "25th percentile", "Median time change", "75th percentile", "Paired results"}
+	c.Head = l.labels("Event", "25th percentile", "Median time change", "75th percentile", "Paired results")
 	c.XName = "Change in average time"
 	xAt := func(v float64) float64 { return round(c.Left + (v-low)/(high-low)*(c.Right-c.Left)) }
 	for v := low; v <= high+.0001; v += step {
-		c.Labels = append(c.Labels, label{xAt(v), c.Bottom + 17, fmt.Sprintf("%g%%", v)})
+		c.Labels = append(c.Labels, label{xAt(v), c.Bottom + 17, l.percentText(fmt.Sprintf("%g%%", v))})
 	}
 	asPercent := func(v float64) string {
 		if math.Abs(v) < .05 {
@@ -68,14 +74,15 @@ func finalSpreadChart(events []finalSpread) *chart {
 	for i, e := range events {
 		y := float64(34 + 25*i)
 		start, end, mid := xAt(e.low), xAt(e.high), xAt(e.mid)
-		c.Intervals = append(c.Intervals, interval{e.name, start, mid, end, y, c.AxisX()})
-		row := []string{e.name, asPercent(e.low), asPercent(e.mid), asPercent(e.high), formatCount(e.count)}
+		name := l.text(e.name)
+		c.Intervals = append(c.Intervals, interval{name, start, mid, end, y, c.AxisX()})
+		row := []string{name, asPercent(e.low), asPercent(e.mid), asPercent(e.high), formatCount(e.count)}
 		c.Rows = append(c.Rows, row)
-		tip := []string{e.name, "Median: " + row[2], "Middle half: " + row[1] + " to " + row[3], row[4] + " pairs"}
+		tip := []string{name, l.text("Median: %s", l.percentText(row[2])), l.text("Middle half: %s to %s", l.percentText(row[1]), l.percentText(row[3])), l.text("%s pairs", l.count(e.count))}
 		c.Bands[i] = band{X: start - 7, Width: end - start + 14, Middle: mid, HitY: y - 8, HitHeight: 16, Focus: true, Text: strings.Join(tip, ", ")}
 		c.setTip(i, y-10, 4, tip...)
 	}
-	c.Observation = fmt.Sprintf("%s had the widest middle half among the events shown: %s to %s, around a median of %s (%s pairs). This describes results, not the effect of pressure.",
-		widest.name, asPercent(widest.low), asPercent(widest.high), asPercent(widest.mid), formatCount(widest.count))
+	c.Observation = l.text("%s had the widest middle half among the events shown: %s to %s, around a median of %s (%s pairs). This describes results, not the effect of pressure.",
+		l.text(widest.name), l.percentText(asPercent(widest.low)), l.percentText(asPercent(widest.high)), l.percentText(asPercent(widest.mid)), l.count(widest.count))
 	return c
 }

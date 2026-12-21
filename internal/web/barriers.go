@@ -103,48 +103,48 @@ func barriers(data *snapshot.Snapshot, event int) (*chart, error) {
 			all[i].values[j] = 100 * float64(n) / float64(len(stored))
 		}
 	}
-	note := fmt.Sprintf("For each year, the share of competitors whose best %s %s was faster than each threshold. The thresholds stay fixed across all years.", shortEvent(e), kindName(kind))
-	c := linesChart("How many people are this fast?", note+unfinishedYear(data), "blue", years, all, percentLines, analysisWidth, wideHeight, analysisWidth-130, false)
-	c.ID, c.Name, c.XName, c.Wide = "barriers", "This fast", "Year", true
-	c.Head[0] = "Year"
-	c.Head = append(c.Head, "People")
-	labelYears(c, first)
-	if j := last - first; j >= 0 && j < len(totals) && totals[j] > 0 {
-		i := len(limits) / 2
-		c.Observation = fmt.Sprintf("In %d, %s of %s competitors with a valid result (%s) broke the %s threshold.",
-			last, formatCount(under[i][j]), formatCount(totals[j]), percent(all[i].values[j], under[i][j]), limitTime(limits[i]))
-	}
+	c := localizedChart(func(l locale) *chart {
+		note := l.text("For each year, the share of competitors whose best %s %s was faster than each threshold. The thresholds stay fixed across all years.",
+			l.text(shortEvent(e)), l.text(kindName(kind)))
+		metrics := make([]series, len(all))
+		for i, limit := range limits {
+			metrics[i] = series{l.text("Under %s", l.decimal(limitTime(limit))), all[i].values}
+		}
+		c := linesChart("How many people are this fast?", note+l.unfinishedYear(data), "blue", years, metrics, l.percentScale(), analysisWidth, wideHeight, analysisWidth-130, false)
+		c.ID, c.Name, c.XName, c.Wide = "barriers", "This fast", "Year", true
+		c.Head[0] = l.text("Year")
+		for i, limit := range limits {
+			c.Head[i+1] = l.text("Under %s", limitTime(limit))
+		}
+		c.Head = append(c.Head, l.text("People"))
+		labelYears(c, first)
+		if j := last - first; j >= 0 && j < len(totals) && totals[j] > 0 {
+			i := len(limits) / 2
+			c.Observation = l.text("In %d, %s of %s competitors with a valid result (%s) broke the %s threshold.",
+				last, l.count(under[i][j]), l.count(totals[j]), l.percentage(all[i].values[j], under[i][j]), l.decimal(limitTime(limits[i])))
+		}
 
-	for j, name := range years {
-		tip := []string{name}
-		if totals[j] > 0 {
-			tip[0] = fmt.Sprintf("%s: %s people", name, formatCount(totals[j]))
-		}
-		for i := range all {
-			if math.IsNaN(all[i].values[j]) {
-				continue
+		for j, name := range years {
+			tip, row := []string{name}, []string{name}
+			total := "none"
+			if totals[j] > 0 {
+				tip[0] = name + ": " + l.text("%s people", l.count(totals[j]))
+				total = formatCount(totals[j])
 			}
-			tip = append(tip, fmt.Sprintf("%s: %s (%s)", all[i].name, percent(all[i].values[j], under[i][j]), formatCount(under[i][j])))
-		}
-		c.setTip(j, c.Top, 0, tip...)
-	}
-
-	c.Rows = nil
-	for j, name := range years {
-		row := []string{name}
-		for i := range all {
-			text := "none"
-			if !math.IsNaN(all[i].values[j]) {
-				text = fmt.Sprintf("%s (%s)", percent(all[i].values[j], under[i][j]), formatCount(under[i][j]))
+			for i, metric := range metrics {
+				text := "none"
+				if v := metric.values[j]; !math.IsNaN(v) {
+					n := under[i][j]
+					tip = append(tip, fmt.Sprintf("%s: %s (%s)", metric.name, l.percentage(v, n), l.count(n)))
+					text = fmt.Sprintf("%s (%s)", percent(v, n), formatCount(n))
+				}
+				row = append(row, text)
 			}
-			row = append(row, text)
+			c.setTip(j, c.Top, 0, tip...)
+			c.Rows[j] = append(row, total)
 		}
-		total := "none"
-		if totals[j] > 0 {
-			total = formatCount(totals[j])
-		}
-		c.Rows = append(c.Rows, append(row, total))
-	}
+		return c
+	})
 	return c, nil
 }
 

@@ -30,6 +30,7 @@ type home struct {
 	Tabs       []link
 	Cards      []*chart
 	Analysis   []homeTopic
+	summary    func(locale) string
 }
 
 type highlight struct{ Path, Title, Text string }
@@ -50,8 +51,10 @@ func buildHomes(data *snapshot.Snapshot, byCompetition []uint32, highlights []hi
 			competitions++
 		}
 	}
-	summary := fmt.Sprintf("Charts and analysis of speedcubing, from %s official results of %s people in %s competitions.",
-		formatCount(len(data.ResultPerson)), formatCount(len(data.PersonID)), formatCount(competitions))
+	summary := func(l locale) string {
+		return l.text("Charts and analysis of speedcubing, from %s official results of %s people in %s competitions.",
+			l.count(len(data.ResultPerson)), l.count(len(data.PersonID)), l.count(competitions))
+	}
 
 	years := []int{0}
 	tabs := []link{{Path: "/", Text: "All years"}}
@@ -63,11 +66,12 @@ func buildHomes(data *snapshot.Snapshot, byCompetition []uint32, highlights []hi
 	}
 	homes := make(map[string]*home, len(years))
 	for i, year := range years {
-		h := &home{Year: year, Summary: summary, Highlights: highlights, Tabs: slices.Clone(tabs), Analysis: slices.Clone(landingTopics)}
+		h := &home{Year: year, summary: summary, Highlights: highlights, Tabs: slices.Clone(tabs), Analysis: slices.Clone(landingTopics)}
 		h.Tabs[i].Current = true
 		if err := h.buildCharts(data, byCompetition, year); err != nil {
 			return nil, fmt.Errorf("landing %s: %w", tabs[i].Text, err)
 		}
+		h.Summary = h.summary(locale{Tag: "en"})
 		homes[tabs[i].Path] = h
 	}
 	return homes, nil
@@ -89,8 +93,10 @@ func (h *home) buildCharts(data *snapshot.Snapshot, byCompetition []uint32, year
 		if meets == 1 {
 			competition = "competition"
 		}
-		h.Summary = fmt.Sprintf("Official WCA results for %d: %s competitors across %s %s. Explore participation, times and records for the year.",
-			year, formatCount(people), formatCount(meets), competition) + periodNote(data, year)
+		h.summary = func(l locale) string {
+			return l.text("Official WCA results for %d: %s competitors across %s %s. Explore participation, times and records for the year.",
+				year, l.count(people), l.count(meets), l.text(competition)) + l.periodNote(data, year)
+		}
 	}
 	h.Cards = a.hero()
 	speed, err := landingSpeed(data, year)
@@ -105,16 +111,45 @@ func (h *home) buildCharts(data *snapshot.Snapshot, byCompetition []uint32, year
 	for i, topic := range charts {
 		for _, c := range topic {
 			c.Subheading = true
-			if note := periodNote(data, year); note != "" {
-				c.Note += note
-			} else if year != 0 {
-				c.Note += fmt.Sprintf(" Selected year: %d.", year)
+			if year != 0 {
+				period := func(l locale) string {
+					if note := l.periodNote(data, year); note != "" {
+						return note
+					}
+					return " " + l.text("Selected year: %d.", year)
+				}
+				c.Note += period(locale{Tag: "en"})
+				build := c.localized
+				c.localized = func(l locale) *chart {
+					local := build(l)
+					local.Note += period(l)
+					return local
+				}
 			}
 		}
 		h.Analysis[i].Charts = topic
 	}
 	h.Analysis = slices.DeleteFunc(h.Analysis, func(topic homeTopic) bool { return len(topic.Charts) == 0 })
 	return nil
+}
+
+func (l locale) localizeHome(h *home, paths map[string]string, files map[string][]byte) (*home, error) {
+	local := *h
+	local.Summary = h.summary(l)
+	cards, err := l.localizeCharts(h.Cards, paths, files)
+	if err != nil {
+		return nil, err
+	}
+	local.Cards = cards
+	local.Analysis = slices.Clone(h.Analysis)
+	for i := range local.Analysis {
+		topic := &local.Analysis[i]
+		topic.Charts, err = l.localizeCharts(topic.Charts, paths, files)
+		if err != nil {
+			return nil, err
+		}
+	}
+	return &local, nil
 }
 
 func (h *home) addSectionCharts(sections []*section) {

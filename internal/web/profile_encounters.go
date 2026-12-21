@@ -82,16 +82,16 @@ func sharedPath(id string, page int) string {
 	return path
 }
 
-func (p *profileIndex) encounters(person int) profileEncounters {
+func (p *profileIndex) encounters(person int, l locale) profileEncounters {
 	entries, total := p.sharedEntries(person, false)
-	out := p.encounterView(entries, total)
+	out := p.encounterView(entries, total, l)
 	if total > len(entries) {
 		out.More = sharedPath(string(p.data.PersonID[person][:]), 1)
 	}
 	return out
 }
 
-func (p *profileIndex) sharedPage(person, page int) (*sharedDirectory, bool) {
+func (p *profileIndex) sharedPage(person, page int, l locale) (*sharedDirectory, bool) {
 	entries, total := p.sharedEntries(person, true)
 	pages := max(1, (total+sharedPageSize-1)/sharedPageSize)
 	if page < 1 || page > pages {
@@ -100,8 +100,8 @@ func (p *profileIndex) sharedPage(person, page int) (*sharedDirectory, bool) {
 	first := (page - 1) * sharedPageSize
 	last := min(first+sharedPageSize, total)
 	view := &sharedDirectory{
-		profileEncounters: p.encounterView(entries[first:last], total),
-		First:             formatCount(first + 1), Last: formatCount(last), Page: page, Pages: pages,
+		profileEncounters: p.encounterView(entries[first:last], total, l),
+		First:             l.count(first + 1), Last: l.count(last), Page: page, Pages: pages,
 	}
 	id := string(p.data.PersonID[person][:])
 	if page > 1 {
@@ -183,13 +183,13 @@ func (p *profileIndex) sharedEntries(person int, full bool) ([]sharedEntry, int)
 	return entries, total
 }
 
-func (p *profileIndex) encounterView(entries []sharedEntry, total int) profileEncounters {
-	out := profileEncounters{Total: formatCount(total), Peers: make([]profilePeer, 0, len(entries))}
+func (p *profileIndex) encounterView(entries []sharedEntry, total int, l locale) profileEncounters {
+	out := profileEncounters{Total: l.count(total), Peers: make([]profilePeer, 0, len(entries))}
 	for _, entry := range entries {
 		out.Peers = append(out.Peers, profilePeer{
 			profileCard: p.person(int(entry.person)), Count: int(entry.count),
 			Competition: p.data.CompetitionName.At(int(entry.latest)),
-			LastDate:    profileDate(p.data.CompetitionDate[entry.latest], "Jan 2006"),
+			LastDate:    l.profileDate(p.data.CompetitionDate[entry.latest], "Jan 2006"),
 		})
 	}
 	return out

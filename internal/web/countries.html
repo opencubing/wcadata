@@ -1,14 +1,14 @@
 {{define "countries"}}
 <div class="intro">
-<h1>Which countries are the fastest?</h1>
-<p>Compare countries using the same number of leading competitors in a given event, rather than the result of a single champion.</p>
+<h1>{{tr "Which countries are the fastest?"}}</h1>
+<p>{{tr "Compare countries using the same number of leading competitors in a given event, rather than the result of a single champion."}}</p>
 </div>
-<nav class="capsules" aria-label="Events">
+<nav class="capsules" aria-label="{{tr "Events"}}">
 {{- template "capsule-links" .Events}}
 </nav>
 <div class="heading">
-<h2>{{.Event}}</h2>
-<nav class="capsules" aria-label="Result type">
+<h2>{{tr .Event}}</h2>
+<nav class="capsules" aria-label="{{tr "Result type"}}">
 {{- template "capsule-links" .Kinds}}
 </nav>
 </div>

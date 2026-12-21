@@ -30,10 +30,11 @@ func competitorStack(data *snapshot.Snapshot) *chart {
 	for i, n := range totals {
 		groups[i] = []int{newPeople[i], n - newPeople[i]}
 	}
-	c := stackYears(data, "How many people compete each year?",
-		"Distinct competitors per year, split between those making their WCA debut and those who had competed before.",
-		"blue", first, years, groups, []legend{{"first-time", "First time"}, {"returning", "Returning"}}, false)
-	return c
+	return localizedChart(func(l locale) *chart {
+		return stackYears(data, "How many people compete each year?",
+			l.text("Distinct competitors per year, split between those making their WCA debut and those who had competed before."),
+			"blue", first, years, groups, []legend{{"first-time", "First time"}, {"returning", "Returning"}}, false, l)
+	})
 }
 
 func topHistory(data *snapshot.Snapshot, event int) (*chart, error) {
@@ -86,11 +87,15 @@ func topHistory(data *snapshot.Snapshot, event int) (*chart, error) {
 		}
 		groups[i] = kept
 	}
-	note := fmt.Sprintf("Continental representation among the 100 fastest %s %ss each year. A competitor is assigned to the country they represented when they set the result.", shortEvent(data.Events[event]), kindName(kind))
-	return stackYears(data, "How did the world top 100 change?", note, "mixed", first+start, years[start:], groups[start:], legendItems, true), nil
+	e := data.Events[event]
+	return localizedChart(func(l locale) *chart {
+		note := l.text("Continental representation among the 100 fastest %s %ss each year. A competitor is assigned to the country they represented when they set the result.",
+			l.text(shortEvent(e)), l.text(kindName(kind)))
+		return stackYears(data, "How did the world top 100 change?", note, "mixed", first+start, years[start:], groups[start:], legendItems, true, l)
+	}), nil
 }
 
-func stackYears(data *snapshot.Snapshot, title, note, color string, first int, years []string, groups [][]int, parts []legend, share bool) *chart {
+func stackYears(data *snapshot.Snapshot, title, note, color string, first int, years []string, groups [][]int, parts []legend, share bool, l locale) *chart {
 	totals := make([]int, len(years))
 	for i, group := range groups {
 		for _, n := range group {
@@ -99,34 +104,34 @@ func stackYears(data *snapshot.Snapshot, title, note, color string, first int, y
 	}
 	highest, width := float64(slices.Max(totals)), max(analysisWidth, 64+54*len(years))
 	step := max(1, axisStep(highest))
-	axis := func(v float64) string { return compact(int(v)) }
+	axis := func(v float64) string { return l.compactCount(int(v)) }
 	if share {
 		highest, width, step = 100, max(analysisWidth, 64+28*len(years)), 25
-		axis = func(v float64) string { return strconv.Itoa(int(v)) + "%" }
+		axis = func(v float64) string { return l.percentText(strconv.Itoa(int(v)) + "%") }
 	}
 	top := axisTop(highest, step)
-	unfinished := unfinishedYear(data)
+	unfinished := l.unfinishedYear(data)
 	c := newSizedChart(title, note+unfinished, color, width, wideHeight, 58, float64(width-8), 24, wideHeight-30, top, step, len(years), axis)
 	c.PlainTips = true
-	c.Legend, c.Head = parts, []string{"Year"}
+	c.Legend, c.Head = parts, l.labels("Year")
 	for _, part := range parts {
-		c.Head = append(c.Head, part.Name)
+		c.Head = append(c.Head, l.text(part.Name))
 	}
-	c.Head = append(c.Head, "Total people")
+	c.Head = append(c.Head, l.text("Total people"))
 	for i, year := range years {
 		total, sum := totals[i], 0.0
 		b := c.Bands[i]
 		tip, row := []string{year}, []string{year}
 		tipGroups := []string{""}
 		for j, part := range parts {
-			text := "none"
+			raw, text := "none", l.text("none")
 			if group := groups[i]; group != nil {
 				n := group[j]
 				size := float64(n)
-				text = formatCount(n)
+				raw, text = formatCount(n), l.count(n)
 				if share {
 					size = 100 * size / float64(total)
-					text = percent(size, n)
+					raw, text = percent(size, n), l.percentage(size, n)
 				}
 				if n > 0 {
 					left, right := round(b.Middle-b.Width*.34), round(b.Middle+b.Width*.34)
@@ -136,20 +141,20 @@ func stackYears(data *snapshot.Snapshot, title, note, color string, first int, y
 				}
 				sum += size
 			}
-			tip, row = append(tip, part.Name+": "+text), append(row, text)
+			tip, row = append(tip, l.text(part.Name)+": "+text), append(row, raw)
 			tipGroups = append(tipGroups, part.Color)
 		}
-		text := formatCount(total)
+		raw, text := formatCount(total), l.count(total)
 		if groups[i] == nil {
-			text = "none"
+			raw, text = "none", l.text("none")
 		}
 		if !share {
 			c.Values = append(c.Values, barValue{label: label{b.Middle, c.y(sum, top) - 6, text}})
 		}
-		c.setTip(i, c.Top, 0, append(tip, "Total people: "+text)...)
+		c.setTip(i, c.Top, 0, append(tip, l.text("Total people")+": "+text)...)
 		c.Bands[i].TipGroups = append(tipGroups, "")
-		c.Rows = append(c.Rows, append(row, text))
+		c.Rows = append(c.Rows, append(row, raw))
 	}
-	setWideYears(c, first)
+	c.localizeWideYears(first, l)
 	return c
 }

@@ -45,7 +45,7 @@ func newcomerReturn(data *snapshot.Snapshot, year int, a landingVisits) *chart {
 	} else {
 		for i := 1; i <= 4; i++ {
 			if s := cohorts[i]; s.eligible >= minSample {
-				bars = append(bars, shareBar("Q"+strconv.Itoa(i), s.returned, s.eligible))
+				bars = append(bars, shareBar(strconv.Itoa(i), s.returned, s.eligible))
 			}
 		}
 	}
@@ -56,26 +56,36 @@ func newcomerReturn(data *snapshot.Snapshot, year int, a landingVisits) *chart {
 	if year != 0 {
 		note = "Share of first-time competitors who entered a second competition within 90 days, grouped by debut quarter. Follow-up can extend into the next year. Only debuts with 90 days of follow-up in the export count."
 	}
+	return localizedChart(func(l locale) *chart {
+		return l.newcomerReturn(bars, note, year)
+	})
+}
+
+func (l locale) newcomerReturn(bars []bar, note string, year int) *chart {
 	names := make([]string, len(bars))
 	s := newSeries("Returned", len(bars))
 	for i, b := range bars {
 		names[i], s.values[i] = b.Name, b.Value
+		if year != 0 {
+			names[i] = l.text("Q%s", b.Name)
+		}
 	}
-	c := linesChart("How often do newcomers come back within 90 days?", note, "green",
-		names, []series{s}, percentLines, analysisWidth, wideHeight, analysisWidth-100, false)
+	c := linesChart("How often do newcomers come back within 90 days?", l.text(note), "green",
+		names, l.series([]series{s}), l.percentScale(), analysisWidth, wideHeight, analysisWidth-100, false)
 	c.ID, c.Wide, c.XName = "practice-return", true, "Debut cohort"
-	c.Head = []string{"Debut cohort", "Returned within 90 days", "Returned", "Eligible newcomers"}
+	c.Head = l.labels("Debut cohort", "Returned within 90 days", "Returned", "Eligible newcomers")
 	c.Rows = nil
 	for i, b := range bars {
 		c.Bands[i].Focus = true
-		c.Rows = append(c.Rows, append([]string{b.Name, b.Text}, b.Row...))
-		c.setTip(i, c.Top, 0, b.Name, b.Text+" returned", b.Tip[0]+" eligible")
+		c.Rows = append(c.Rows, append([]string{names[i], b.Text}, b.Row...))
+		c.setTip(i, c.Top, 0, names[i], l.text("%s returned", l.percentText(b.Text)),
+			l.text("%s of %s eligible", l.groupedCount(b.Row[0]), l.groupedCount(b.Row[1])))
 		if len(bars) <= 14 || i%2 == 0 {
-			c.Labels = append(c.Labels, label{c.Bands[i].Middle, c.Bottom + 16, b.Name})
+			c.Labels = append(c.Labels, label{c.Bands[i].Middle, c.Bottom + 16, names[i]})
 		}
 	}
 	latest := bars[len(bars)-1]
-	c.Observation = fmt.Sprintf("In the latest cohort shown (%s), %s of %s eligible newcomers returned within 90 days.", latest.Name, latest.Text, latest.Row[1])
+	c.Observation = l.text("In the latest cohort shown (%s), %s of %s eligible newcomers returned within 90 days.", names[len(names)-1], l.percentText(latest.Text), l.groupedCount(latest.Row[1]))
 	return c
 }
 
@@ -122,11 +132,12 @@ func experienceGain(data *snapshot.Snapshot, year int) *chart {
 	for i, change := range changes {
 		bars = append(bars, signedBar(ordinal(i+2), medianChange(change), "%", formatCount(n)))
 	}
-	c := factBars("practice-improvement", "How much faster are repeat competitors by visit five?",
+	return localizedFacts("practice-improvement", "How much faster are repeat competitors by visit five?",
 		"Median change from each person's first qualifying visit to later visits, using their best 3x3x3 average per competition. All bars use the same people with at least five valid visits in the selected period. Positive values mean faster times.", "green",
-		[]string{"Visit", "Median improvement", "Competitors"}, bars)
-	c.Observation = fmt.Sprintf("At visit five, the median change was %s among %s competitors who reached five qualifying visits. This does not measure time spent practicing.", bars[3].Text, formatCount(n))
-	return c
+		[]string{"Visit", "Median improvement", "Competitors"}, bars, nil,
+		func(l locale, bars []bar) string {
+			return l.text("At visit five, the median change was %s among %s competitors who reached five qualifying visits. This does not measure time spent practicing.", bars[len(bars)-1].Text, l.count(n))
+		})
 }
 
 func eventBreadth(data *snapshot.Snapshot, year int, visits []int) *chart {
@@ -163,9 +174,10 @@ func eventBreadth(data *snapshot.Snapshot, year int, visits []int) *chart {
 	if len(bars) < 2 {
 		return nil
 	}
-	c := factBars("practice-breadth", "Do frequent competitors branch out into more events?",
+	return localizedFacts("practice-breadth", "Do frequent competitors branch out into more events?",
 		"Mean number of distinct events with a valid single, by competitions entered in the period. Competitors without a valid single count as zero. This compares different people, not the same people over time.", "orange",
-		[]string{"Competitions entered", "Mean distinct events", "Competitors"}, bars)
-	c.Observation = fmt.Sprintf("The least frequent group averaged %s events, compared with %s for the most frequent group shown.", bars[0].Text, bars[len(bars)-1].Text)
-	return c
+		[]string{"Competitions entered", "Mean distinct events", "Competitors"}, bars, nil,
+		func(l locale, bars []bar) string {
+			return l.text("The least frequent group averaged %s events, compared with %s for the most frequent group shown.", bars[0].Text, bars[len(bars)-1].Text)
+		})
 }

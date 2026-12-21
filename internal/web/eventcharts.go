@@ -46,46 +46,67 @@ func eventUses(data *snapshot.Snapshot) []eventUse {
 }
 
 func growingEvents(data *snapshot.Snapshot, uses []eventUse) *chart {
-	var bars []bar
+	var eligible []int
 	for i, u := range uses {
 		if u.base > 0 && u.recent > u.base {
-			growth := 100 * float64(u.recent-u.base) / float64(u.base)
-			b := growthBar(data.Events[i].Name, growth, u.base, fmt.Sprintf("in %d", baseYear), u.recent, "in the last 12 months")
-			b.Icon = data.Events[i].ID
-			bars = append(bars, b)
+			eligible = append(eligible, i)
 		}
 	}
-	if len(bars) == 0 {
+	if len(eligible) == 0 {
 		return nil
 	}
-	sortBars(bars)
-	c := percentChart("Which events are growing?",
-		fmt.Sprintf("Participation in the latest 12 months compared with %d, the pre-pandemic baseline. Only events with higher participation are shown.", baseYear), "orange", bars)
-	c.Head = []string{"Event", "Growth", fmt.Sprintf("People in %d", baseYear), "Last 12 months"}
-	return c
+	return localizedChart(func(l locale) *chart {
+		var bars []bar
+		for _, i := range eligible {
+			u, e := uses[i], data.Events[i]
+			growth := 100 * float64(u.recent-u.base) / float64(u.base)
+			bars = append(bars, bar{Name: l.text(e.Name), Icon: e.ID, Value: growth, Text: l.percentText(fmt.Sprintf("+%.0f%%", growth)),
+				Tip: []string{l.text("%s in the last 12 months", l.count(u.recent)), l.text("%s in %d", l.count(u.base), baseYear)},
+				Row: []string{formatCount(u.base), formatCount(u.recent)}})
+		}
+		sortBars(bars)
+		c := percentChart("Which events are growing?",
+			l.text("Participation in the latest 12 months compared with %d, the pre-pandemic baseline. Only events with higher participation are shown.", baseYear), "orange", bars)
+		c.Head = []string{l.text("Event"), l.text("Growth"), l.text("People in %d", baseYear), l.text("Last 12 months")}
+		for i, b := range bars {
+			c.Rows[i][1] = fmt.Sprintf("+%.0f%%", b.Value)
+		}
+		return c
+	})
 }
 
 func failedRounds(data *snapshot.Snapshot, uses []eventUse) *chart {
-	var bars []bar
+	var eligible []int
 	for i, u := range uses {
-		if u.recent == 0 || u.rounds == 0 {
-			continue
+		if u.recent > 0 && u.rounds > 0 {
+			eligible = append(eligible, i)
 		}
-		share := 100 * float64(u.failed) / float64(u.rounds)
-		text := percent(share, u.failed)
-		bars = append(bars, bar{
-			Name: data.Events[i].Name, Value: share, Text: text, Icon: data.Events[i].ID,
-			Tip: []string{"of results", formatCount(u.failed) + " failed", formatCount(u.rounds) + " in total"},
-			Row: []string{formatCount(u.failed), formatCount(u.rounds)},
-		})
 	}
-	if len(bars) == 0 {
+	if len(eligible) == 0 {
 		return nil
 	}
-	sortBars(bars)
-	c := percentChart("Which events have the most rounds without a valid result?", "Share of competitor-rounds with a DNF and no valid single. Rounds where the competitor did not start are excluded. This is not the failure rate of individual attempts.", "orange", bars)
-	c.Head = []string{"Event", "Share", "Failed", "Total"}
-	return c
+	return localizedChart(func(l locale) *chart {
+		var bars []bar
+		raw := make(map[string]string, len(eligible))
+		for _, i := range eligible {
+			u, e := uses[i], data.Events[i]
+			share := 100 * float64(u.failed) / float64(u.rounds)
+			raw[e.ID] = percent(share, u.failed)
+			bars = append(bars, bar{
+				Name: l.text(e.Name), Value: share, Text: l.percentText(raw[e.ID]), Icon: e.ID,
+				Tip: []string{l.text("of results"), l.text("%s failed", l.count(u.failed)), l.text("%s in total", l.count(u.rounds))},
+				Row: []string{formatCount(u.failed), formatCount(u.rounds)},
+			})
+		}
+		sortBars(bars)
+		c := percentChart("Which events have the most rounds without a valid result?",
+			l.text("Share of competitor-rounds with a DNF and no valid single. Rounds where the competitor did not start are excluded. This is not the failure rate of individual attempts."), "orange", bars)
+		c.Head = l.labels("Event", "Share", "Failed", "Total")
+		for i, b := range bars {
+			c.Rows[i][1] = raw[b.Icon]
+		}
+		return c
+	})
 }
 
 func sortBars(bars []bar) {
@@ -168,20 +189,55 @@ func compareEvents(data *snapshot.Snapshot) (faster, distance, gap *chart, err e
 	if len(changes) != 0 {
 		sortBars(changes)
 		span := max(0, changes[0].Value) - min(0, changes[len(changes)-1].Value)
-		faster = barChart("Which events got faster?", fmt.Sprintf("Percentage improvement in the median result of the top 100 competitors from %d to %d. The top 100 is selected separately each year. Negative values indicate slower times.", last-10, last), changes, max(1, axisStep(span)))
-		faster.Color, faster.Head = "orange", []string{"Event", "Drop", strconv.Itoa(last - 10), strconv.Itoa(last), "Result type"}
+		faster = localizedChart(func(l locale) *chart {
+			return l.eventComparison("Which events got faster?", l.text("Percentage improvement in the median result of the top 100 competitors from %d to %d. The top 100 is selected separately each year. Negative values indicate slower times.", last-10, last),
+				changes, max(1, axisStep(span)), l.labels("Event", "Drop", strconv.Itoa(last-10), strconv.Itoa(last), "Result type"), func(b *bar) {
+					b.Text = l.percentText(b.Text)
+					b.Tip = []string{fmt.Sprintf("%d: %s", last-10, l.decimal(b.Row[0])), fmt.Sprintf("%d: %s", last, l.decimal(b.Row[1])), l.text(b.Row[2])}
+					b.Row = []string{b.Row[0], b.Row[1], l.text(b.Row[2])}
+				})
+		})
 	}
 	if len(ratios) != 0 {
 		sortBars(ratios)
-		distance = barChart("How far is everyone from the fastest?", "The median best time divided by the fastest time for each event. Both use the same result type. A value of 2 means the median is twice as long.", ratios, axisStep(ratios[0].Value))
-		distance.Color, distance.Head = "orange", []string{"Event", "Ratio", "Median", "Fastest", "Result type"}
+		distance = localizedChart(func(l locale) *chart {
+			c := l.eventComparison("How far is everyone from the fastest?", l.text("The median best time divided by the fastest time for each event. Both use the same result type. A value of 2 means the median is twice as long."),
+				ratios, axisStep(ratios[0].Value), l.labels("Event", "Ratio", "Median", "Fastest", "Result type"), func(b *bar) {
+					b.Text = l.text("%s times", l.decimal(fmt.Sprintf("%.1f", b.Value)))
+					b.Tip = []string{l.text("%s median", l.decimal(b.Row[0])), l.text("%s best", l.decimal(b.Row[1])), l.text(b.Row[2])}
+					b.Row = []string{b.Row[0], b.Row[1], l.text(b.Row[2])}
+				})
+			for i, b := range ratios {
+				c.Rows[i][1] = l.text("%s times", fmt.Sprintf("%.1f", b.Value))
+			}
+			return c
+		})
 	}
 	if len(gaps) != 0 {
 		sortBars(gaps)
-		gap = percentChart("How much faster is a best single?", "For each competitor, the gap between their best single and best average as a percentage of their average. Each bar shows the median gap among competitors with both results.", "orange", gaps)
-		gap.Head = []string{"Event", "Drop", "People"}
+		gap = localizedChart(func(l locale) *chart {
+			return l.eventComparison("How much faster is a best single?", l.text("For each competitor, the gap between their best single and best average as a percentage of their average. Each bar shows the median gap among competitors with both results."),
+				gaps, max(1, axisStep(max(0, gaps[0].Value))), l.labels("Event", "Drop", "People"), func(b *bar) {
+					b.Text = l.percentText(b.Text)
+					b.Tip = []string{l.text("%s people with both", l.groupedCount(b.Row[0]))}
+				})
+		})
 	}
 	return faster, distance, gap, nil
+}
+
+func (l locale) eventComparison(title, note string, rows []bar, step float64, head []string, translate func(*bar)) *chart {
+	bars := slices.Clone(rows)
+	for i := range bars {
+		bars[i].Name = l.text(bars[i].Name)
+		translate(&bars[i])
+	}
+	c := barChart(title, note, bars, step)
+	c.Color, c.Head = "orange", head
+	for i, row := range rows {
+		c.Rows[i][1] = row.Text
+	}
+	return c
 }
 
 func middleResult(values []int32) float64 {

@@ -52,20 +52,26 @@ func csvCell(value string) string {
 	return "'" + value
 }
 
-func chartData(csvFiles map[string][]byte, etag, exportDate string) http.HandlerFunc {
+func chartData(csvFiles map[string][]byte, etag, exportDate string, l locale) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		body, ok := csvFiles[r.URL.Path]
 		if !ok {
-			http.NotFound(w, r)
+			if l.Tag == "en" {
+				http.NotFound(w, r)
+			} else {
+				w.Header().Set("Content-Language", l.Tag)
+				http.Error(w, l.text("Page not found"), http.StatusNotFound)
+			}
 			return
 		}
 		name := "wca-analysis-" + strings.ReplaceAll(strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, chartDataPrefix), ".csv"), "/", "-") + "-" + exportDate + ".csv"
 		setCache(w.Header())
 		w.Header().Set("ETag", etag)
 		w.Header().Set("X-Robots-Tag", "noindex")
+		w.Header().Set("Content-Language", l.Tag)
 		w.Header().Set("Content-Type", "text/csv; charset=utf-8")
 		w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", name))
-		w.Header().Set("Link", `</data-sources>; rel="describedby", <https://worldcubeassociation.org/results>; rel="via"`)
+		w.Header().Set("Link", fmt.Sprintf(`<%s>; rel="describedby", <https://worldcubeassociation.org/results>; rel="via"`, l.href("/data-sources")))
 		http.ServeContent(w, r, name, time.Time{}, bytes.NewReader(body))
 	}
 }

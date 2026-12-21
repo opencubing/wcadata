@@ -2,6 +2,7 @@ package web
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
@@ -43,29 +44,50 @@ func landingRecords(data *snapshot.Snapshot, year int) []*chart {
 				Tip: []string{recordTime(start), recordTime(end)}, Row: []string{fmt.Sprintf("%.2f", start), fmt.Sprintf("%.2f", end)}})
 		}
 	}
-	frequency := factBars("record-activity", "Which events saw the most world-record results?",
+	frequency := localizedFacts("record-activity", "Which events saw the most world-record results?",
 		"Official results marked as world records by the WCA, counting single and average separately. A tied record counts when it is marked as such in the export.", "blue",
-		[]string{"Event", "Record results", "Singles", "Averages"}, leadingFacts(activity))
-	if frequency != nil {
-		frequency.Observation = fmt.Sprintf("%s leads the chart with %s world-record results: %s singles and %s averages.", activity[0].Name, activity[0].Text, activity[0].Row[0], activity[0].Row[1])
-	}
-	drought := factBars("record-drought", "Which long-standing records finally fell?",
+		[]string{"Event", "Record results", "Singles", "Averages"}, leadingFacts(activity), func(l locale, b *bar) { b.Tip = l.labels("world-record results") },
+		func(l locale, bars []bar) string {
+			b := bars[0]
+			return l.text("%s leads the chart with %s world-record results: %s singles and %s averages.", b.Name, b.Text, l.groupedCount(b.Row[0]), l.groupedCount(b.Row[1]))
+		})
+	drought := localizedFacts("record-drought", "Which long-standing records finally fell?",
 		"The longest gap between strictly better world-best singles in each timed event, excluding marks set before the modern WCA era in 2003. A gap counts in the period when it ended.", "orange",
-		[]string{"Event", "Days the old mark stood", "Set on", "Beaten on"}, leadingFacts(droughts))
-	if drought != nil {
-		drought.Observation = fmt.Sprintf("The longest gap shown was %s days in %s, from %s to %s.", droughts[0].Text, droughts[0].Name, droughts[0].Row[0], droughts[0].Row[1])
-	}
+		[]string{"Event", "Days the old mark stood", "Set on", "Beaten on"}, leadingFacts(droughts),
+		func(l locale, b *bar) { b.Tip = l.labels("days between marks") },
+		func(l locale, bars []bar) string {
+			b := bars[0]
+			set, beaten := b.Row[0], b.Row[1]
+			if l.Tag != "en" {
+				start, _ := time.Parse(time.DateOnly, set)
+				end, _ := time.Parse(time.DateOnly, beaten)
+				set, beaten = l.date(start), l.date(end)
+			}
+			return l.text("The longest gap shown was %s days in %s, from %s to %s.", b.Text, b.Name, set, beaten)
+		})
 	note := "Percentage drop from the first recorded world-best single to the best on the export date. Includes timed events where the mark improved."
 	if year != 0 {
 		note = "Percentage drop from the best single before January 1 to the best by the end of the period. Includes timed events whose standing mark improved."
 	}
-	improvement := factBars("record-improvement", "Where did the world best move most?",
-		note, "blue", []string{"Event", "Reduction", "Starting seconds", "Ending seconds"}, leadingFacts(gains))
+	improvement := localizedFacts("record-improvement", "Where did the world best move most?",
+		note, "blue", []string{"Event", "Reduction", "Starting seconds", "Ending seconds"}, leadingFacts(gains),
+		func(l locale, b *bar) {
+			b.Tip = []string{l.recordTime(b.Tip[0]), l.recordTime(b.Tip[1])}
+		}, func(l locale, bars []bar) string {
+			b := bars[0]
+			return l.text("%s went from %s to %s, a reduction of %s.", b.Name, b.Tip[0], b.Tip[1], b.Text)
+		})
 	if improvement != nil {
-		improvement.Observation = fmt.Sprintf("%s went from %s to %s, a reduction of %s.", gains[0].Name, gains[0].Tip[0], gains[0].Tip[1], gains[0].Text)
 		improvement.More = &link{Path: "https://www.worldcubeassociation.org/results/records", Text: "See official world records"}
 	}
 	return present(frequency, drought, improvement)
+}
+
+func (l locale) recordTime(s string) string {
+	if n, ok := strings.CutSuffix(s, " seconds"); ok {
+		return l.text("%s seconds", l.decimal(n))
+	}
+	return l.decimal(s)
 }
 
 func recordTime(seconds float64) string {

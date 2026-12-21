@@ -22,7 +22,7 @@ func siteOrigin(site string) (string, error) {
 	return site, nil
 }
 
-func addSearchRoutes(mux *http.ServeMux, pages map[string][]byte, site, etag string) error {
+func addSearchRoutes(mux *http.ServeMux, pages map[string]staticPage, site, etag string) error {
 	type entry struct {
 		Location string `xml:"loc"`
 	}

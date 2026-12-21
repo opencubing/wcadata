@@ -114,29 +114,36 @@ func (a landingVisits) hero() []*chart {
 		if !slices.ContainsFunc(item.values, func(n int) bool { return n > 0 }) {
 			continue
 		}
-		unit, note := "Year", item.note+" Modern WCA era, from 2003."
-		if a.year != 0 {
-			unit, note = "Month", fmt.Sprintf("%s By month in %d.", item.note, a.year)
-		}
-		note += periodNote(a.data, a.year)
-		c := columnChart(item.title, note, item.color, a.labels, item.values, item.title)
-		if item.id == "competitions" {
-			c.More = &link{Path: "/trends#competitions", Text: "Who has competed the most, all time?"}
-			for i := range c.Bands {
-				c.Bands[i].Focus = true
-				c.Bands[i].Text = a.labels[i] + ": " + c.Rows[i][1] + " competitions"
+		c := localizedChart(func(l locale) *chart {
+			note, unit := l.text(item.note), "Year"
+			if a.year == 0 {
+				note += " " + l.text("Modern WCA era, from 2003.") + l.unfinishedYear(a.data)
+			} else {
+				unit = "Month"
+				note += " " + l.text("By month in %d.", a.year) + l.periodNote(a.data, a.year)
 			}
-		}
-		c.ID, c.Head[0] = item.id, unit
-		if a.year == 0 {
-			c.Note += unfinishedYear(a.data)
-			labelYears(c, a.firstYear)
-		} else {
-			labelMonths(c, a.labels)
-		}
-		if len(c.Columns) > 0 && (a.year == a.data.ExportDate.UTC().Year() || a.year == 0 && unfinishedYear(a.data) != "") {
-			c.Columns[len(c.Columns)-1].Faint = true
-		}
+			names := l.labels(a.labels...)
+			c := l.columnChart(item.title, note, item.color, names, item.values, l.text(item.title))
+			if item.id == "competitions" {
+				c.More = &link{Path: "/trends#competitions", Text: "Who has competed the most, all time?"}
+				for i := range c.Bands {
+					c.Bands[i].Focus = true
+					c.Bands[i].Text = names[i] + ": " + l.text("%s competitions", l.count(item.values[i]))
+				}
+			}
+			c.ID, c.Head[0] = item.id, l.text(unit)
+			if a.year == 0 {
+				labelYears(c, a.firstYear)
+			} else {
+				for i := 0; i < len(a.labels); i += 2 {
+					c.Labels = append(c.Labels, label{c.Bands[i].Middle, c.Bottom + 16, l.shortMonth(a.labels[i])})
+				}
+			}
+			if len(c.Columns) > 0 && (a.year == a.data.ExportDate.UTC().Year() || a.year == 0 && unfinishedYear(a.data) != "") {
+				c.Columns[len(c.Columns)-1].Faint = true
+			}
+			return c
+		})
 		cards = append(cards, c)
 	}
 	return cards
@@ -185,23 +192,26 @@ func landingCountries(data *snapshot.Snapshot, year int, a landingVisits) ([]*ch
 			}
 		}
 	}
-	elite := factBars("countries-elite-share", "Where is the 3x3 elite more concentrated?",
+	elite := localizedFacts("countries-elite-share", "Where is the 3x3 elite more concentrated?",
 		"Each continent's share of the fastest 100 3x3x3 averages minus its share of all competitors with a valid average, in percentage points. Ties at the cutoff are included. Competitors count for the continent they represented at their best result.", "blue",
-		[]string{"Continent", "Difference", "Elite share", "All competitor share", "Elite competitors", "All competitors"}, leadingFacts(representation))
-	if elite != nil {
-		elite.Observation = fmt.Sprintf("%s accounts for %s of the fastest group and %s of all 3x3x3 competitors with a valid average.", representation[0].Name, representation[0].Row[0], representation[0].Row[1])
-	}
-	travel := factBars("countries-visitors", "Where are competitions most international?",
+		[]string{"Continent", "Difference", "Elite share", "All competitor share", "Elite competitors", "All competitors"}, leadingFacts(representation), nil,
+		func(l locale, bars []bar) string {
+			b := bars[0]
+			return l.text("%s accounts for %s of the fastest group and %s of all 3x3x3 competitors with a valid average.", b.Name, l.percentText(b.Row[0]), l.percentText(b.Row[1]))
+		})
+	travel := localizedFacts("countries-visitors", "Where are competitions most international?",
 		"Share of competitor visits where the result shows a country different from the host country. Each person counts once per competition. Multi-country designations are excluded. Hosts need at least 100 eligible visits.", "green",
-		[]string{"Host country", "Share representing another country", "Visiting entries", "Competitor visits"}, leadingFacts(international))
-	if travel != nil {
-		travel.Observation = fmt.Sprintf("%s: %s of competitor visits were by people representing another country.", international[0].Name, international[0].Text)
-	}
-	size := factBars("countries-size", "Where are typical competitions largest?",
+		[]string{"Host country", "Share representing another country", "Visiting entries", "Competitor visits"}, leadingFacts(international), displayShare,
+		func(l locale, bars []bar) string {
+			return l.text("%s: %s of competitor visits were by people representing another country.", bars[0].Name, bars[0].Text)
+		})
+	size := localizedFacts("countries-size", "Where are typical competitions largest?",
 		"Median number of competitors at a competition, grouped by the host continent. Each person counts once at that competition, including those without a valid result. At least 10 competitions per continent.", "orange",
-		[]string{"Continent", "Median competitors", "Competitions"}, leadingFacts(typical))
+		[]string{"Continent", "Median competitors", "Competitions"}, leadingFacts(typical), nil,
+		func(l locale, bars []bar) string {
+			return l.text("The median was %s competitors in %s across %s competitions.", bars[0].Text, bars[0].Name, l.groupedCount(bars[0].Row[0]))
+		})
 	if size != nil {
-		size.Observation = fmt.Sprintf("The median was %s competitors in %s across %s competitions.", typical[0].Text, typical[0].Name, typical[0].Row[0])
 		size.More = &link{Path: "/trends#size", Text: "Explore competition size over time"}
 	}
 	return present(elite, travel, size), nil

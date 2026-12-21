@@ -1,7 +1,6 @@
 package web
 
 import (
-	"fmt"
 	"math"
 	"math/bits"
 	"slices"
@@ -31,11 +30,8 @@ func speedChart(data *snapshot.Snapshot, event int) (*chart, error) {
 	if err != nil || len(all) == 0 {
 		return nil, err
 	}
-	c := lineChart(speedTitle(data.Events[event]), speedNote(data.Events[event], s)+unfinishedYear(data), "blue", years, all, s)
-	c.ID = "speed"
-	c.Head[0] = "Year"
-	labelYears(c, first)
-	return c, nil
+	e := data.Events[event]
+	return speedCard(e, first, years, all, s, func(l locale) string { return l.unfinishedYear(data) }), nil
 }
 
 func speedData(data *snapshot.Snapshot, event int) (first int, years []string, all []series, s scale, err error) {
@@ -59,14 +55,15 @@ func speedTitle(e snapshot.Event) string {
 	return "Results"
 }
 
-func speedNote(e snapshot.Event, s scale) string {
+func (l locale) speedNote(e snapshot.Event, s scale) string {
 	better := "Lower is better."
 	if e.Format == "time" {
 		better = "Lower is faster."
 	} else if e.Format == "multi" {
 		better = "Higher is better."
 	}
-	return fmt.Sprintf("Compare the leading and median %s singles each year, in %s. Each competitor contributes their best single. %s", e.Name, s.name, better)
+	return l.text("Compare the leading and median %s singles each year, in %s. Each competitor contributes their best single. %s",
+		l.eventInSentence(e), l.text(s.name), l.text(better))
 }
 
 func worldResults(data *snapshot.Snapshot, ranking snapshot.Ranking, kind snapshot.Kind) []int32 {
@@ -138,11 +135,27 @@ func speedLines(e snapshot.Event, first int, results [][]int32) *chart {
 	if len(all) == 0 {
 		return nil
 	}
-	c := lineChart(speedTitle(e), speedNote(e, s), "blue", years, all, s)
-	c.ID = "speed"
-	c.Head[0] = "Year"
-	labelYears(c, first)
-	return c
+	return speedCard(e, first, years, all, s, nil)
+}
+
+func speedCard(e snapshot.Event, first int, years []string, all []series, s scale, lastYearNote func(locale) string) *chart {
+	return localizedChart(func(l locale) *chart {
+		note := l.speedNote(e, s)
+		if lastYearNote != nil {
+			note += lastYearNote(l)
+		}
+		metrics := l.series(all)
+		if len(metrics) == 3 {
+			if place := l.Messages["Single position "+all[1].name]; place != "" {
+				metrics[1].name = place
+			}
+		}
+		c := lineChart(speedTitle(e), note, "blue", years, metrics, l.scale(s))
+		c.ID, c.Head[0] = "speed", l.text("Year")
+		labelYears(c, first)
+		c.setSeriesRows(all, s.text)
+		return c
+	})
 }
 
 // Seconds for times, and moves or points for the rest.
@@ -191,50 +204,60 @@ func levelColumns(e snapshot.Event, kind snapshot.Kind, stored []int32) *chart {
 	// Points and moves are whole numbers, so a group ends before the next one.
 	whole := e.Format == "multi" || e.Format == "number" && kind == snapshot.Single
 	open := start+float64(columns)*width <= highest
-	names := make([]string, columns)
-	var labels []label
-	for i := range names {
-		from := start + float64(i)*width
-		to, x := from+width, float64(i)
-		if whole {
-			to, x = to-1, x+0.5
-		}
-		text := s.axis(from)
-		switch {
-		case open && i == columns-1:
-			names[i] = text + s.suffix() + " or more"
-			text, x = text+"+", float64(i)+0.5
-		case from == to:
-			names[i] = text + s.suffix()
-			if from == 1 {
-				names[i] = strings.TrimSuffix(names[i], "s")
+	return localizedChart(func(l locale) *chart {
+		names, csvNames := make([]string, columns), make([]string, columns)
+		var labels []label
+		for i := range names {
+			from := start + float64(i)*width
+			to, x := from+width, float64(i)
+			if whole {
+				to, x = to-1, x+0.5
 			}
-		default:
-			names[i] = text + " to " + s.axis(to) + s.suffix()
+			raw := s.axis(from)
+			text := l.decimal(raw)
+			unit := ""
+			if !s.minutes {
+				unit = " " + l.text(s.name)
+			}
+			switch {
+			case open && i == columns-1:
+				names[i], csvNames[i] = l.text("%s or more", text+unit), l.text("%s or more", raw+unit)
+				text, x = text+"+", float64(i)+0.5
+			case from == to:
+				if from == 1 && !s.minutes {
+					unit = " " + l.text(strings.TrimSuffix(s.name, "s"))
+				}
+				names[i], csvNames[i] = text+unit, raw+unit
+			default:
+				end := s.axis(to)
+				names[i], csvNames[i] = l.text("%s to %s", text, l.decimal(end)+unit), l.text("%s to %s", raw, end+unit)
+			}
+			if i%2 == 0 {
+				const axisCharWidth = 8
+				middle := columnInset + x*(chartWidth-2*columnInset)/float64(columns)
+				halfWidth := float64(len(text)) * axisCharWidth / 2
+				middle = min(chartWidth-halfWidth, max(halfWidth, middle))
+				labels = append(labels, label{round(middle), chartHeight - 6, text})
+			}
 		}
-		if i%2 == 0 {
-			const axisCharWidth = 8
-			middle := columnInset + x*(chartWidth-2*columnInset)/float64(columns)
-			halfWidth := float64(len(text)) * axisCharWidth / 2
-			middle = min(chartWidth-halfWidth, max(halfWidth, middle))
-			labels = append(labels, label{round(middle), chartHeight - 6, text})
-		}
-	}
 
-	groups := ", in " + s.name
-	switch {
-	case s.minutes && width > 60:
-		groups = fmt.Sprintf(", in groups of %g minutes", width/60)
-	case s.minutes:
-		groups = fmt.Sprintf(", in groups of %g seconds", width)
-	case width > 1:
-		groups = fmt.Sprintf(", in groups of %g %s", width, s.name)
-	}
-	c := columnChart("Level", fmt.Sprintf("Distribution of competitors by their all-time best %s %s%s. Each person is counted once.", e.Name, kindName(kind), groups), "orange", names, counts, "People")
-	c.ID = "level"
-	c.Head[0] = "Best " + kindName(kind)
-	c.Labels = labels
-	return c
+		groups := l.text(", in %s", l.text(s.name))
+		switch {
+		case s.minutes && width > 60:
+			groups = l.text(", in groups of %g minutes", width/60)
+		case s.minutes:
+			groups = l.text(", in groups of %g seconds", width)
+		case width > 1:
+			groups = l.text(", in groups of %g %s", width, l.text(s.name))
+		}
+		note := l.text("Distribution of competitors by their all-time best %s %s%s. Each person is counted once.", l.eventInSentence(e), l.text(kindName(kind)), groups)
+		c := l.columnChart("Level", note, "orange", names, counts, l.text("People"))
+		c.ID, c.Head[0], c.Labels = "level", l.text("Best "+kindName(kind)), labels
+		for i := range names {
+			c.Rows[i][0] = csvNames[i]
+		}
+		return c
+	})
 }
 
 // A bit for each year. The lowest one is the first.
@@ -264,18 +287,27 @@ func growthChart(data *snapshot.Snapshot, event int) *chart {
 	for _, competed := range peopleByYear(data, from, to, first) {
 		addYears(counts, competed)
 	}
-	return growthColumns(data, fmt.Sprintf("Annual participation in %s. Each person counts once per year, even if they did not record a valid result.", data.Events[event].Name), first, counts)
+	e := data.Events[event]
+	return growthCard(data, func(l locale) string {
+		return l.text("Annual participation in %s. Each person counts once per year, even if they did not record a valid result.", l.eventInSentence(e))
+	}, first, counts)
 }
 
 func growthColumns(data *snapshot.Snapshot, note string, first int, counts []int) *chart {
-	c := columnChart("Growth", note+unfinishedYear(data), "green", yearNames(first, len(counts)), counts, "People")
-	c.ID = "growth"
-	c.Columns[len(c.Columns)-1].Faint = unfinishedYear(data) != ""
-	c.Head[0] = "Year"
-	labelYears(c, first)
-	return c
+	return growthCard(data, func(l locale) string { return l.text(note) }, first, counts)
 }
 
+func growthCard(data *snapshot.Snapshot, note func(locale) string, first int, counts []int) *chart {
+	names := yearNames(first, len(counts))
+	return localizedChart(func(l locale) *chart {
+		unfinished := l.unfinishedYear(data)
+		c := l.columnChart("Growth", note(l)+unfinished, "green", names, counts, l.text("People"))
+		c.ID, c.Head[0] = "growth", l.text("Year")
+		c.Columns[len(c.Columns)-1].Faint = unfinished != ""
+		labelYears(c, first)
+		return c
+	})
+}
 func labelYears(c *chart, first int) {
 	every := 5
 	if len(c.Bands) <= 6 {

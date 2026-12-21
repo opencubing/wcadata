@@ -30,6 +30,48 @@ func factBars(id, title, note, color string, head []string, bars []bar) *chart {
 	return c
 }
 
+func localizedFacts(id, title, note, color string, head []string, rows []bar, display func(locale, *bar), observe func(locale, []bar) string) *chart {
+	if len(rows) == 0 {
+		return nil
+	}
+	return localizedChart(func(l locale) *chart {
+		bars := slices.Clone(rows)
+		for i := range bars {
+			b := &bars[i]
+			b.Name = l.text(b.Name)
+			b.Text = l.factValue(b.Text)
+			if display != nil {
+				display(l, b)
+			}
+		}
+		c := factBars(id, title, l.text(note), color, l.labels(head...), bars)
+		for i, b := range rows {
+			c.Rows[i][1] = b.Text
+		}
+		c.Observation = observe(l, bars)
+		return c
+	})
+}
+
+func (l locale) factValue(value string) string {
+	switch {
+	case strings.HasSuffix(value, "%"):
+		return l.percentText(value)
+	case strings.HasSuffix(value, " times"):
+		return l.text("%s times", l.decimal(strings.TrimSuffix(value, " times")))
+	case strings.HasSuffix(value, " pp"):
+		return l.text("%s pp", l.decimal(strings.TrimSuffix(value, " pp")))
+	case strings.Contains(value, "."):
+		return l.decimal(value)
+	default:
+		return l.groupedCount(value)
+	}
+}
+
+func displayShare(l locale, b *bar) {
+	b.Tip = []string{l.text("%s of %s", l.groupedCount(b.Row[0]), l.groupedCount(b.Row[1]))}
+}
+
 func leadingFacts(bars []bar) []bar {
 	sortBars(bars)
 	return bars[:min(len(bars), 10)]
@@ -82,17 +124,21 @@ func landingSpeed(data *snapshot.Snapshot, year int) ([]*chart, error) {
 		}
 		if len(values) >= minSample {
 			if event.ID == "333" {
-				thresholds = barrierDistribution(event, kind, values)
+				sample := samplesFromResults(values)
+				thresholds = localizedChart(func(l locale) *chart {
+					c := l.distributionChart(event, kind, sample)
+					if kind == snapshot.Average {
+						c.Observation = l.subTenObservation(sample.subTen, sample.total)
+					}
+					return c
+				})
 				thresholds.ID = "speed-thresholds"
 				thresholds.Title = "How rare is a sub-10 average?"
 				thresholds.More = &link{Path: "/events/333#barriers", Text: "Explore 3x3x3 time barriers"}
 				if year != 0 {
 					thresholds.More.Path = fmt.Sprintf("/events/333#barriers-%d", year)
 				}
-				if kind == snapshot.Average {
-					n, _ := slices.BinarySearch(values, int32(tenSeconds))
-					thresholds.Observation = subTenObservation(n, len(values))
-				} else {
+				if kind != snapshot.Average {
 					thresholds.Title = "How rare are fast 3x3x3 results?"
 				}
 			}
@@ -125,17 +171,20 @@ func landingSpeed(data *snapshot.Snapshot, year int) ([]*chart, error) {
 			consistency = append(consistency, signedBar(factEvent(event), medianChange(shares), "%", formatCount(len(shares))))
 		}
 	}
-	elite := factBars("speed-elite-gap", "Where is the gap to the fastest 1% widest?",
+	elite := localizedFacts("speed-elite-gap", "Where is the gap to the fastest 1% widest?",
 		"Median personal best divided by the time needed to reach the fastest 1%. Each event uses either averages or singles throughout. Includes timed events with at least 100 competitors.", "blue",
-		[]string{"Event", "Ratio", "Result type", "Median seconds", "Fastest 1% cutoff seconds", "Competitors"}, leadingFacts(gaps))
-	if elite != nil {
-		elite.Observation = fmt.Sprintf("In %s, the median best took %s as long as the fastest 1%% cutoff.", gaps[0].Name, gaps[0].Text)
-	}
-	singles := factBars("speed-single-gap", "Where does one great solve tell the least?",
+		[]string{"Event", "Ratio", "Result type", "Median seconds", "Fastest 1% cutoff seconds", "Competitors"}, leadingFacts(gaps),
+		func(l locale, b *bar) {
+			b.Row = slices.Clone(b.Row)
+			b.Row[0] = l.text(b.Row[0])
+		}, func(l locale, bars []bar) string {
+			return l.text("In %s, the median best took %s as long as the fastest 1%% cutoff.", bars[0].Name, bars[0].Text)
+		})
+	singles := localizedFacts("speed-single-gap", "Where does one great solve tell the least?",
 		"For each competitor, compare their best single with their best average in the same event. Bars show the median percentage by which the single is faster. Includes timed events with at least 100 paired results.", "orange",
-		[]string{"Event", "Median single advantage", "Competitors with both results"}, leadingFacts(consistency))
-	if singles != nil {
-		singles.Observation = fmt.Sprintf("%s has the largest gap shown: a typical competitor's best single was %s faster than their best average.", consistency[0].Name, strings.TrimPrefix(consistency[0].Text, "+"))
-	}
+		[]string{"Event", "Median single advantage", "Competitors with both results"}, leadingFacts(consistency), nil,
+		func(l locale, bars []bar) string {
+			return l.text("%s has the largest gap shown: a typical competitor's best single was %s faster than their best average.", bars[0].Name, strings.TrimPrefix(bars[0].Text, "+"))
+		})
 	return present(thresholds, elite, singles), nil
 }

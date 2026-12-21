@@ -2,7 +2,6 @@ package web
 
 import (
 	"cmp"
-	"fmt"
 	"maps"
 	"slices"
 	"strconv"
@@ -20,7 +19,9 @@ var finalLimits = []int{700, 800, 900, 1000, 1200, 1500, 2000}
 const minSample = 100
 
 func careerCompetitions(competitions []int) *chart {
-	return careerColumns("How many competitions do people go to?", "Competitors grouped by the number of distinct competitions in their careers. A competition counts even if none of their attempts produced a valid result.",
+	return careerColumns("How many competitions do people go to?", func(l locale) string {
+		return l.text("Competitors grouped by the number of distinct competitions in their careers. A competition counts even if none of their attempts produced a valid result.")
+	},
 		"Competitions", []string{"1", "2", "3-5", "6-10", "11-25", "26-50", "51+"}, []int{1, 2, 5, 10, 25, 50}, competitions)
 }
 
@@ -41,15 +42,17 @@ func careerEvents(data *snapshot.Snapshot) *chart {
 			without++
 		}
 	}
-	note := "Career breadth measured by the number of distinct events in which each competitor recorded a valid single."
-	if without > 0 {
-		note += fmt.Sprintf(" People with no valid single are not shown (%s).", formatCount(without))
-	}
-	return careerColumns("How many events do people try?", note,
+	return careerColumns("How many events do people try?", func(l locale) string {
+		note := l.text("Career breadth measured by the number of distinct events in which each competitor recorded a valid single.")
+		if without > 0 {
+			note += " " + l.text("People with no valid single are not shown (%s).", l.count(without))
+		}
+		return note
+	},
 		"Events", []string{"1", "2", "3", "4", "5", "6-10", "11+"}, []int{1, 2, 3, 4, 5, 10}, counts)
 }
 
-func careerColumns(title, note, unit string, names []string, limits, counts []int) *chart {
+func careerColumns(title string, note func(locale) string, unit string, names []string, limits, counts []int) *chart {
 	groups := make([]int, len(names))
 	people := 0
 	for _, n := range counts {
@@ -66,21 +69,20 @@ func careerColumns(title, note, unit string, names []string, limits, counts []in
 	if people == 0 {
 		return nil
 	}
-	var bars []bar
-	for i, n := range groups {
-		bars = append(bars, countBar(names[i], n, "people"))
-	}
-	c := countChart(title, note, "green", bars)
-	c.Head = []string{unit, "People"}
-	for i := range c.Bands {
-		b := &c.Bands[i]
-		b.Focus = true
-		b.Text = unit + " " + b.Text + " people"
-		c.Labels = append(c.Labels, label{b.Middle, c.Bottom + 18, names[i]})
-	}
-	c.Names = nil
-	c.Height = int(c.Bottom) + 30
-	return c
+	return localizedChart(func(l locale) *chart {
+		var bars []bar
+		for i, n := range groups {
+			bars = append(bars, bar{Name: names[i], Value: float64(n), Text: l.count(n), Tip: []string{l.text("people")}})
+		}
+		c := countChart(title, note(l), "green", bars)
+		c.Head = l.labels(unit, "People")
+		horizontalColumns(c)
+		for i, n := range groups {
+			c.Bands[i].Text = l.text("%s %s people", l.text(unit), c.Bands[i].Text)
+			c.Rows[i][1] = formatCount(n)
+		}
+		return c
+	})
 }
 
 func practice(data *snapshot.Snapshot, event int) *chart {
@@ -141,20 +143,28 @@ func practicePeriod(data *snapshot.Snapshot, event, from, to int, places []int, 
 	}
 	slowest := slices.Max(medians)
 	s := scaleOf(data.Events[event], snapshot.Average, slowest)
-	var bars []bar
-	for i, m := range medians {
-		name, text := ordinal(places[i]), s.text(s.value(m))
-		bars = append(bars, bar{Name: name, Value: s.value(m), Text: text, Tip: []string{"median average", "at the " + name + " competition"}})
-	}
-	c := barChart("How do results change with competition experience?",
-		fmt.Sprintf("Median of each person's best %s average at each visit, in %s. The same %s competitors completed a valid average at %d or more competitions. This group does not represent everyone who starts competing.",
-			data.Events[event].Name, s.name, formatCount(len(best[0])), places[len(places)-1]),
-		bars, s.step(s.value(slowest)))
-	c.Color = "green"
-	c.Head = []string{"Competition", "Median average"}
-	c.Observation = fmt.Sprintf("For this group, the median average was %s at the first qualifying competition and %s at the %s, in %s. This measures competition experience, not time spent training.",
-		bars[0].Text, bars[len(bars)-1].Text, bars[len(bars)-1].Name, s.name)
-	return c
+	e, sampleSize := data.Events[event], len(best[0])
+	return localizedChart(func(l locale) *chart {
+		var bars []bar
+		for i, m := range medians {
+			place := places[i]
+			name := l.text(ordinal(place))
+			bars = append(bars, bar{Name: name, Value: s.value(m), Text: l.decimal(s.text(s.value(m))),
+				Tip: []string{l.text("median average"), l.text("at the %s competition", name)}})
+		}
+		c := barChart("How do results change with competition experience?",
+			l.text("Median of each person's best %s average at each visit, in %s. The same %s competitors completed a valid average at %d or more competitions. This group does not represent everyone who starts competing.",
+				l.eventInSentence(e), l.text(s.name), l.count(sampleSize), places[len(places)-1]),
+			bars, s.step(s.value(slowest)))
+		c.Color = "green"
+		c.Head = l.labels("Competition", "Median average")
+		c.Observation = l.text("For this group, the median average was %s at the first qualifying competition and %s at the %s, in %s. This measures competition experience, not time spent training.",
+			bars[0].Text, bars[len(bars)-1].Text, bars[len(bars)-1].Name, l.text(s.name))
+		for i, m := range medians {
+			c.Rows[i][1] = s.text(s.value(m))
+		}
+		return c
+	})
 }
 
 func worldRecords(data *snapshot.Snapshot) *chart {
@@ -167,14 +177,8 @@ func worldRecords(data *snapshot.Snapshot) *chart {
 			records[data.ResultPerson[i]]++
 		}
 	}
-	bars := personBars(data, records, "world records")
-	if len(bars) == 0 {
-		return nil
-	}
-	c := countChart("Who has broken the most world records?", "World-record results credited to each competitor across events, counting singles and averages separately.", "green", bars)
-	c.Head = []string{"Person", "World records", "Country"}
-	c.Legend = personLegend(data, records)
-	return c
+	return careerLeaders(data, records, "Who has broken the most world records?",
+		"World-record results credited to each competitor across events, counting singles and averages separately.", "World records", "world records", "")
 }
 
 func slowerFinals(data *snapshot.Snapshot, event int) *chart {
@@ -233,36 +237,47 @@ func finalsPeriod(data *snapshot.Snapshot, event, from, to int) *chart {
 	s := scaleOf(data.Events[event], snapshot.Average, float64(limits[len(limits)-1]))
 	limit := func(i int) string { return s.axis(s.value(float64(limits[i]))) }
 	suffix := strings.Replace(s.suffix(), " seconds", " s", 1)
-	var bars []bar
-	for i, n := range finals {
-		if n == 0 {
-			continue
-		}
-		var name string
-		switch i {
-		case 0:
-			name = "Under " + limit(0) + suffix
-		case len(limits):
-			name = limit(i-1) + suffix + " or more"
-		default:
-			name = limit(i-1) + " to " + limit(i) + suffix
-		}
-		share := 100 * float64(slower[i]) / float64(n)
-		text := percent(share, slower[i])
-		bars = append(bars, bar{
-			Name: name, Value: share, Text: text,
-			Tip: []string{"worse in the final", formatCount(slower[i]) + " finals", "of " + formatCount(n)},
-			Row: []string{formatCount(slower[i]), formatCount(n)},
-		})
-	}
 	title := "Is the final slower than the first round?"
-	if data.Events[event].Format != "time" {
+	e := data.Events[event]
+	if e.Format != "time" {
 		title = "Is the final worse than the first round?"
 	}
-	c := percentChart(title,
-		fmt.Sprintf("Among finalists with valid %s averages in both rounds, the share whose average was worse in the final. Groups are based on first-round performance.", data.Events[event].Name), "green", bars)
-	c.Head = []string{"First round", "Share", "Worse", "Finals"}
-	return c
+	return localizedChart(func(l locale) *chart {
+		var bars []bar
+		var shares []string
+		for i, n := range finals {
+			if n == 0 {
+				continue
+			}
+			unit := suffix
+			if s.name == "moves" {
+				unit = " " + l.text(s.name)
+			}
+			var name string
+			switch i {
+			case 0:
+				name = l.text("Under %s", limit(0)+unit)
+			case len(limits):
+				name = l.text("%s or more", limit(i-1)+unit)
+			default:
+				name = l.text("%s to %s", limit(i-1), limit(i)+unit)
+			}
+			share := 100 * float64(slower[i]) / float64(n)
+			shares = append(shares, percent(share, slower[i]))
+			bars = append(bars, bar{
+				Name: name, Value: share, Text: l.percentage(share, slower[i]),
+				Tip: []string{l.text("worse in the final"), l.text("%s finals", l.count(slower[i])), l.text("of %s", l.count(n))},
+				Row: []string{formatCount(slower[i]), formatCount(n)},
+			})
+		}
+		c := percentChart(title,
+			l.text("Among finalists with valid %s averages in both rounds, the share whose average was worse in the final. Groups are based on first-round performance.", l.eventInSentence(e)), "green", bars)
+		c.Head = l.labels("First round", "Share", "Worse", "Finals")
+		for i, share := range shares {
+			c.Rows[i][1] = share
+		}
+		return c
+	})
 }
 
 func ordinal(n int) string {

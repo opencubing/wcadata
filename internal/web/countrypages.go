@@ -2,7 +2,6 @@ package web
 
 import (
 	"cmp"
-	"fmt"
 	"slices"
 	"strings"
 
@@ -84,7 +83,7 @@ func buildCountryPages(data *snapshot.Snapshot, uses []eventUse, competitions, s
 			staying = retentionBars(data, stayed[c], color, &world)
 			staying.ID, staying.Name = "retention", "Returning competitors"
 		}
-		regular := countChart("Who has competed the most?", "Each competition counts once per person, regardless of the number of events or rounds entered.", color, regulars[c])
+		regular := countryRegulars(regulars[c], color)
 		regular.ID, regular.Name = "regulars", "Competition regulars"
 		regular.Head = []string{"Person", "Competitions"}
 		if best[c] != nil {
@@ -94,10 +93,16 @@ func buildCountryPages(data *snapshot.Snapshot, uses []eventUse, competitions, s
 		if events[c] != nil {
 			events[c].Color = color
 		}
+		n := people[c]
+		share := 100 * float64(n) / float64(total)
+		intro := func(l locale) (string, string) {
+			return l.region(country.ISO2, country.Name), l.text("%s people have competed, %s of the world. It is number %d of all countries by people.",
+				l.count(n), l.percentage(share, n), place+1)
+		}
+		heading, description := intro(locale{Tag: "en"})
 		pages = append(pages, &countryPage{continent: country.Continent, section: section{
-			Path: "/countries/" + id, Name: "Countries", Heading: country.Name, Icon: strings.ToLower(country.ISO2),
-			Intro: fmt.Sprintf("%s people have competed, %s of the world. It is number %d of all countries by people.",
-				formatCount(people[c]), percent(100*float64(people[c])/float64(total), people[c]), place+1),
+			Path: "/countries/" + id, Name: "Countries", Heading: heading, Icon: strings.ToLower(country.ISO2),
+			Intro: description, introduction: intro,
 			Cards:  present(speeds[c], levels[c], growth),
 			Charts: present(best[c], events[c], hostedCompetitions(data, first, hosted[c], color), newcomers, staying, regular),
 		}})
@@ -131,7 +136,12 @@ func cubeCards(data *snapshot.Snapshot, first, years int) (speeds, levels []*cha
 	for c, averages := range resultsByCountry(data, ranking, snapshot.Average) {
 		speeds[c] = speedLines(data.Events[cube], first, singles[c])
 		if speeds[c] != nil {
-			speeds[c].Note += unfinishedYear(data)
+			build := speeds[c].localized
+			speeds[c] = localizedChart(func(l locale) *chart {
+				chart := build(l)
+				chart.Note += l.unfinishedYear(data)
+				return chart
+			})
 		}
 		if len(averages) >= minCountryPeople {
 			levels[c] = levelColumns(data.Events[cube], snapshot.Average, averages)
@@ -186,7 +196,6 @@ func bestEvents(data *snapshot.Snapshot, uses []eventUse) ([]*chart, error) {
 			text := percent(share, top[c])
 			bars[c] = append(bars[c], bar{
 				Name: e.Name, Value: share, Text: text, Icon: e.ID, Faint: round(share) < 10,
-				Tip: []string{"in the best 10% of the world", formatCount(top[c]) + " of " + formatCount(n) + " people"},
 				Row: []string{formatCount(top[c]), formatCount(n)},
 			})
 		}
@@ -197,11 +206,39 @@ func bestEvents(data *snapshot.Snapshot, uses []eventUse) ([]*chart, error) {
 			continue
 		}
 		sortBars(b)
-		charts[c] = percentChart("Which events are its best?",
-			"Share of this country's competitors in the global top 10% for each event. Pale bars mark shares below the 10% worldwide benchmark.", "", b)
-		charts[c].Head = []string{"Event", "Share", "In the best 10%", "People"}
+		charts[c] = localizedChart(func(l locale) *chart {
+			bars := slices.Clone(b)
+			for i := range bars {
+				p := &bars[i]
+				p.Name, p.Text = l.text(p.Name), l.percentText(p.Text)
+				p.Tip = []string{l.text("in the best 10% of the world"), l.text("%s of %s people", l.groupedCount(p.Row[0]), l.groupedCount(p.Row[1]))}
+			}
+			chart := percentChart("Which events are its best?",
+				l.text("Share of this country's competitors in the global top 10% for each event. Pale bars mark shares below the 10% worldwide benchmark."), "", bars)
+			chart.Head = l.labels("Event", "Share", "In the best 10%", "People")
+			for i, row := range b {
+				chart.Rows[i][1] = row.Text
+			}
+			return chart
+		})
 	}
 	return charts, nil
+}
+
+func countryRegulars(rows []bar, color string) *chart {
+	return localizedChart(func(l locale) *chart {
+		bars := slices.Clone(rows)
+		for i := range bars {
+			bars[i].Text = l.count(int(bars[i].Value))
+			bars[i].Tip = l.labels("competitions")
+		}
+		c := countChart("Who has competed the most?", l.text("Each competition counts once per person, regardless of the number of events or rounds entered."), color, bars)
+		c.Head = l.labels("Person", "Competitions")
+		for i, row := range rows {
+			c.Rows[i][1] = row.Text
+		}
+		return c
+	})
 }
 
 func regularsByCountry(data *snapshot.Snapshot, competitions []int) [][]bar {

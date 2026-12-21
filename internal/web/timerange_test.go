@@ -58,6 +58,35 @@ func TestTimeDistributionRange(t *testing.T) {
 	}
 }
 
+func TestLocalizedTimeDistributionFragment(t *testing.T) {
+	data := rangeSnapshot()
+	data.Events[0].Name = "3x3x3 Cube"
+	h, err := New(data, "test-range-es", "https://example.com")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		path string
+		code int
+		want string
+	}{
+		{"/es/events/333", 200, `data-event="es/333"`},
+		{"/es/events/333", 200, "<title>Estadísticas de 3×3: tiempos y percentiles | WCA Analysis</title>"},
+		{"/es/events/333", 200, `hreflang="en" href="https://example.com/events/333"`},
+		{"/chart-range/es/333/2024-2025", 200, "80 de 200 competidores (40,0\u202f%) bajaron de 10 segundos de promedio."},
+		{"/chart-range/es/333/2024-2025", 200, `href="/chart-data/es/events/333/time-distribution-2024-2025.csv"`},
+		{"/chart-range/es/333/2026-2026", 200, "Menos de 100 competidores"},
+		{"/chart-range/es/333/2025-2024", 404, "No encontramos la página"},
+		{"/chart-data/es/events/333/time-distribution-2024-2025.csv", 200, "Menos de 10 s,40.0%,80,200\n"},
+	} {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, tc.path, nil))
+		if w.Code != tc.code || w.Header().Get("Content-Language") != "es" || !strings.Contains(w.Body.String(), tc.want) {
+			t.Errorf("%s: got HTTP %d, want %d with %q and Content-Language: es", tc.path, w.Code, tc.code, tc.want)
+		}
+	}
+}
+
 func BenchmarkTimeDistributionFragment(b *testing.B) {
 	h, err := New(rangeSnapshot(), "test-range", "https://example.com")
 	if err != nil {

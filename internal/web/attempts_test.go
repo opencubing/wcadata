@@ -43,4 +43,32 @@ func TestCareerDNFChartAndFullExport(t *testing.T) {
 	if got := rows[len(rows)-1][1]; got != "2020TE0020" {
 		t.Errorf("last WCA ID = %s", got)
 	}
+
+	w = httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest("GET", "/es/people", nil))
+	for _, want := range []string{
+		"<h1>Quiénes compiten en speedcubing</h1>", "¿Quién acumula más DNF?", "40,0\u202f% de 10 intentos iniciados",
+		`href="/chart-data/es/people/dnfs.csv"`, `hreflang="en" href="https://example.com/people"`,
+	} {
+		if w.Code != 200 || !strings.Contains(w.Body.String(), want) {
+			t.Errorf("Spanish competitor page missing %q (HTTP %d)", want, w.Code)
+		}
+	}
+	w = httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest("GET", "/chart-data/es/people/dnfs.csv", nil))
+	localized, err := csv.NewReader(w.Body).ReadAll()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if w.Code != 200 || len(localized) != len(rows) || localized[0][0] != "Competidor" {
+		t.Fatalf("Spanish export should have localized headings and retain every row (HTTP %d)", w.Code)
+	}
+	if w.Header().Get("Content-Language") != "es" || !strings.Contains(w.Header().Get("Link"), "</es/data-sources>") {
+		t.Errorf("Spanish download lost its language or localized attribution: %v", w.Header())
+	}
+	for i, row := range localized[1:] {
+		if strings.Join(row, ",") != strings.Join(rows[i+1], ",") {
+			t.Fatalf("Spanish export changed row %d: %v != %v", i+1, row, rows[i+1])
+		}
+	}
 }

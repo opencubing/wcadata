@@ -30,17 +30,26 @@ func topCountries(data *snapshot.Snapshot, event int) (*chart, error) {
 	for _, e := range entries {
 		people[data.ResultCountry[e.Result]]++
 	}
-	var bars []bar
-	var countries []int
-	for _, c := range largest(people) {
-		countries = append(countries, c)
-		bars = append(bars, inCountry(data, c, countBar(data.Countries[c].Name, people[c], "people")))
-	}
-	c := countChart("Who fills the world top 100?",
-		fmt.Sprintf("Country representation among the top %d competitors by %s %s, using one best result per person.", topPeople, data.Events[event].Name, kindName(kind)), "", bars)
-	c.Head = []string{"Country", "People"}
-	c.Legend = continentLegend(data, countries)
-	return c, nil
+	countries := largest(people)
+	legend, e := continentLegend(data, countries), data.Events[event]
+	return localizedChart(func(l locale) *chart {
+		var bars []bar
+		for _, i := range countries {
+			country := data.Countries[i]
+			b := countBar(l.region(country.ISO2, country.Name), people[i], l.text("people"))
+			b.Text = l.count(people[i])
+			bars = append(bars, inCountry(data, i, b))
+		}
+		c := countChart("Who fills the world top 100?",
+			l.text("Country representation among the top %d competitors by %s %s, using one best result per person.",
+				topPeople, l.eventInSentence(e), l.text(kindName(kind))), "", bars)
+		c.Head = l.labels("Country", "People")
+		c.Legend = legend
+		for i, country := range countries {
+			c.Rows[i][1] = formatCount(people[country])
+		}
+		return c
+	}), nil
 }
 
 // Whole years would leave little to compare each January.
@@ -72,15 +81,25 @@ func growingCountries(data *snapshot.Snapshot) *chart {
 	}
 	slices.SortStableFunc(countries, func(a, b int) int { return descending(growth[a], growth[b]) })
 	countries = countries[:min(len(countries), maxBars)]
-	var bars []bar
-	for _, c := range countries {
-		bars = append(bars, inCountry(data, c, growthBar(data.Countries[c].Name, growth[c], earlier[c], "started the year before", recent[c], "in the last 12 months")))
-	}
-	c := percentChart("Where is cubing growing fastest?",
-		fmt.Sprintf("Increase in first-time competitors in the latest 12 months compared with the previous 12. Only countries that grew from at least %d newcomers are shown.", minNewcomers), "", bars)
-	c.Head = []string{"Country", "Growth", "Year before", "Last 12 months"}
-	c.Legend = continentLegend(data, countries)
-	return c
+	legend := continentLegend(data, countries)
+	return localizedChart(func(l locale) *chart {
+		var bars []bar
+		for _, c := range countries {
+			country := data.Countries[c]
+			b := growthBar(l.region(country.ISO2, country.Name), growth[c], earlier[c], "started the year before", recent[c], "in the last 12 months")
+			b.Text = l.percentText(b.Text)
+			b.Tip = []string{l.text("%s in the last 12 months", l.count(recent[c])), l.text("%s started the year before", l.count(earlier[c]))}
+			bars = append(bars, inCountry(data, c, b))
+		}
+		c := percentChart("Where is cubing growing fastest?",
+			l.text("Increase in first-time competitors in the latest 12 months compared with the previous 12. Only countries that grew from at least %d newcomers are shown.", minNewcomers), "", bars)
+		c.Head = l.labels("Country", "Growth", "Year before", "Last 12 months")
+		c.Legend = legend
+		for i, b := range bars {
+			c.Rows[i][1] = fmt.Sprintf("+%.0f%%", b.Value)
+		}
+		return c
+	})
 }
 
 func inCountry(data *snapshot.Snapshot, country int, b bar) bar {

@@ -2,7 +2,6 @@ package web
 
 import (
 	"cmp"
-	"fmt"
 	"slices"
 
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
@@ -62,7 +61,7 @@ func buildEventPages(data *snapshot.Snapshot, uses []eventUse, countries []*fast
 		fastest := fastestFor(countries, e.ID, kind)
 		var more *link
 		if fastest != nil {
-			more = &link{Path: fastest.Path, Text: "Compare the fastest countries in " + shortEvent(e)}
+			more = &link{Path: fastest.Path, Text: "Compare the fastest countries in this event"}
 		}
 		practiceChart, finals := practice(data, i), slowerFinals(data, i)
 		var distributions *timeDistributions
@@ -74,7 +73,7 @@ func buildEventPages(data *snapshot.Snapshot, uses []eventUse, countries []*fast
 			}
 			if distributions != nil {
 				bounds := distributions.bounds
-				distribution = distributions.chart(bounds)
+				distribution = localizedChart(func(l locale) *chart { return distributions.chart(bounds, l) })
 				distribution.Range = &rangeControl{yearSpan: bounds, Event: e.ID}
 				for _, year := range landingYears {
 					if year >= bounds.First && year <= bounds.Last {
@@ -92,9 +91,14 @@ func buildEventPages(data *snapshot.Snapshot, uses []eventUse, countries []*fast
 		if finals != nil {
 			finals.ID, finals.Name = "finals", "Finals"
 		}
+		recent := uses[i].recent
+		intro := func(l locale) (string, string) {
+			return l.text(e.Name), l.text("%s people have an official result, and %s competed in the last 12 months.", l.count(people), l.count(recent))
+		}
+		heading, description := intro(locale{Tag: "en"})
 		pages = append(pages, &eventPage{event: e, distributions: distributions, section: section{
-			Path: "/events/" + e.ID, Name: "Events", Heading: e.Name, Icon: e.ID,
-			Intro:  fmt.Sprintf("%s people have an official result, and %s competed in the last 12 months.", formatCount(people), formatCount(uses[i].recent)),
+			Path: "/events/" + e.ID, Name: "Events", Icon: e.ID,
+			Heading: heading, Intro: description, introduction: intro,
 			Cards:  present(speed, level, growthChart(data, i)),
 			Charts: append(present(barriersChart, distribution, recordHistory(data, i), top, countryScatter(data, fastest, nil), practiceChart, finals), eventSolves(data, i)...),
 			More:   more,

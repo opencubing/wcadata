@@ -1,13 +1,21 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{.Language}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <meta name="version" content="{{.Version}}">
-<meta name="wca-export-credit" content="Results: World Cube Association | {{.ExportDate}} | worldcubeassociation.org">
+<meta name="wca-export-credit" content="{{tr "Results"}}: World Cube Association | {{.ExportDate}} | worldcubeassociation.org">
 <title>{{.Title}} | WCA Analysis</title>
 {{- with .Canonical}}
 <link rel="canonical" href="{{$.Site}}{{.}}">
+{{- if not $.NoIndex}}
+{{- range $.Languages}}
+<link rel="alternate" hreflang="{{.Tag}}" href="{{$.Site}}{{.Path}}">
+{{- if eq .Tag "en"}}
+<link rel="alternate" hreflang="x-default" href="{{$.Site}}{{.Path}}">
+{{- end}}
+{{- end}}
+{{- end}}
 {{- with $.Description}}
 <meta name="description" content="{{.}}">
 <meta property="og:description" content="{{.}}">
@@ -19,7 +27,7 @@
 <meta property="og:image" content="{{$.Site}}/share-2.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A chart made of cube stickers: how many people have each 3x3x3 average.">
+<meta property="og:image:alt" content="{{tr "A chart made of cube stickers: how many people have each 3x3x3 average."}}">
 <meta name="twitter:card" content="summary_large_image">
 {{- if eq . "/"}}
 <script type="application/ld+json">
@@ -390,7 +398,7 @@ footer li a { display: block; padding: .3rem 0 }
 {{if .Profile}}{{template "profile-style"}}{{end}}
 </head>
 <body id="top"{{if .Home}} class="front"{{end}}>
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<a class="skip-link" href="#main-content">{{tr "Skip to main content"}}</a>
 {{template "site-header" .}}
 <main id="main-content" tabindex="-1">
 {{- if .Home}}
@@ -407,47 +415,54 @@ footer li a { display: block; padding: .3rem 0 }
 {{template "legal" .}}
 {{- else}}
 <div>
-<h1>Page not found</h1>
-<p class="lede">There is nothing at this address. <a href="/">See the charts</a>.</p>
+<h1>{{tr "Page not found"}}</h1>
+<p class="lede">{{tr "There is nothing at this address."}} <a href="{{href "/"}}">{{tr "See the charts"}}</a>.</p>
 </div>
 {{- end}}
 </main>
 <footer>
-<a class="brand" href="/"><svg viewBox="0 0 256 256" aria-hidden="true"><use href="/brand-2.svg#mark"/></svg><span>WCA<br>Analysis</span></a>
+<a class="brand" href="{{href "/"}}"><svg viewBox="0 0 256 256" aria-hidden="true"><use href="/brand-2.svg#mark"/></svg><span>WCA<br>Analysis</span></a>
 {{- with .Level}}
 <div class="ask">
-<h2>How many people are as fast as you?</h2>
-<a href="{{.Path}}">{{.Text}}</a>
+<h2>{{tr "How many people are as fast as you?"}}</h2>
+<a href="{{href .Path}}">{{tr .Text}}</a>
 </div>
 {{- end}}
-<nav aria-label="Footer">
+<nav aria-label="{{tr "Footer"}}">
 {{- range .Footer}}
 <div>
-<h2>{{.Name}}</h2>
+<h2>{{tr .Name}}</h2>
 <ul>
 {{- range .Links}}
-<li><a href="{{.Path}}">{{.Text}}</a></li>
+<li><a href="{{href .Path}}">{{tr .Text}}</a></li>
 {{- end}}
 </ul>
 </div>
 {{- end}}
 </nav>
 <div class="legal">
-<p>Based on competition results owned and maintained by the <a href="https://www.worldcubeassociation.org/">World Cube Association{{template "link-arrow"}}</a> as of {{.ExportDate}}.</p>
+<p>{{tr "Based on competition results owned and maintained by the"}} <a href="https://www.worldcubeassociation.org/">World Cube Association{{template "link-arrow"}}</a> {{tr "as of %s." .ExportDate}}</p>
 <div class="legal-row">
 <div class="footer-credit">
 <p>&copy; 2026 WCA Analysis</p>
-<p>Built by <a href="https://github.com/bryanlundberg">Bryan Lundberg{{template "link-arrow"}}</a></p>
+<p>{{tr "Built by"}} <a href="https://github.com/bryanlundberg">Bryan Lundberg{{template "link-arrow"}}</a></p>
 </div>
-<nav class="legal-links" aria-label="Legal">
-<a href="/terms-of-use"{{if eq .Legal "terms"}} aria-current="page"{{end}}>Terms of use</a>
-<a href="/data-sources"{{if eq .Legal "data"}} aria-current="page"{{end}}>Data sources</a>
-<a href="/privacy-policy"{{if eq .Legal "privacy"}} aria-current="page"{{end}}>Privacy policy</a>
+<nav class="legal-links" aria-label="{{tr "Legal"}}">
+<a href="{{href "/terms-of-use"}}"{{if eq .Legal "terms"}} aria-current="page"{{end}}>{{tr "Terms of use"}}</a>
+<a href="{{href "/data-sources"}}"{{if eq .Legal "data"}} aria-current="page"{{end}}>{{tr "Data sources"}}</a>
+<a href="{{href "/privacy-policy"}}"{{if eq .Legal "privacy"}} aria-current="page"{{end}}>{{tr "Privacy policy"}}</a>
 </nav>
+{{- with .Languages}}
+<nav class="legal-links" aria-label="{{tr "Language"}}">
+{{- range .}}
+<a href="{{.Path}}" lang="{{.Tag}}" hreflang="{{.Tag}}"{{if eq .Tag $.Language}} aria-current="page"{{end}}>{{.Name}}</a>
+{{- end}}
+</nav>
+{{- end}}
 </div>
 </div>
 </footer>
-<a class="top-link" href="#top" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 11l7-7 7 7"/></svg></a>
+<a class="top-link" href="#top" aria-label="{{tr "Back to top"}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 11l7-7 7 7"/></svg></a>
 <script type="module" src="/menu-5.js"></script>
 {{if or .Home .Countries .Charts}}<script type="module" src="/tips-1.js"></script><script type="module" src="/chart-tools-6.js"></script>{{end}}
 {{with .Profile}}{{if or .Examples (and .Person (not .Directory))}}<script type="module" src="/profile-3.js"></script>{{end}}{{if or .Position .Progress .Recent}}<script type="module" src="/tips-1.js"></script><script type="module" src="/chart-tools-6.js"></script>{{end}}{{end}}

@@ -155,29 +155,29 @@
 
 {{define "site-header"}}
 <header class="site-header">
-<a class="home" href="/"><svg viewBox="0 0 256 256" aria-hidden="true"><use href="/brand-3.svg#mark"/></svg>WCA Analysis</a>
-<nav class="header-index" aria-label="Main">
+<a class="home" href="{{href "/"}}"><svg viewBox="0 0 256 256" aria-hidden="true"><use href="/brand-3.svg#mark"/></svg>WCA Analysis</a>
+<nav class="header-index" aria-label="{{tr "Main"}}">
 {{- range $section, $_ := .Menu}}
 <div class="header-item">
-<a href="{{.Path}}"{{if eq .Text $.Section}} aria-current="true"{{end}}>{{.Text}}</a>
+<a href="{{href .Path}}"{{if eq .Text $.Section}} aria-current="true"{{end}}>{{tr .Text}}</a>
 <div class="menu-panel desk-panel" id="directory-{{$section}}">
 <div class="menu-directory">
-<div class="menu-rail" role="group" aria-label="{{.Text}} categories">
+<div class="menu-rail" role="group" aria-label="{{tr "%s categories" (tr .Text)}}">
 {{- range $category, $group := .Groups}}
-<button type="button" aria-controls="directory-{{$section}}-{{$category}}" aria-pressed="{{eq $category 0}}">{{$group.Name}}</button>
+<button type="button" aria-controls="directory-{{$section}}-{{$category}}" aria-pressed="{{eq $category 0}}">{{tr $group.Name}}</button>
 {{- end}}
 </div>
 <div class="directory-content">
 <div class="directory-keys">
-<h2>Key links</h2>
+<h2>{{tr "Key links"}}</h2>
 <ul>
-<li><a href="{{.Path}}"{{if eq .Text $.Section}} aria-current="true"{{end}}>{{.Text}} overview</a></li>
-{{- range .Quick}}<li><a href="{{.Path}}">{{.Text}}</a></li>{{end}}
+<li><a href="{{href .Path}}"{{if eq .Text $.Section}} aria-current="true"{{end}}>{{tr "%s overview" (tr .Text)}}</a></li>
+{{- range .Quick}}<li><a href="{{href .Path}}">{{tr .Text}}</a></li>{{end}}
 </ul>
 </div>
 {{- range $category, $group := .Groups}}
 <section class="directory-shelf" id="directory-{{$section}}-{{$category}}" aria-labelledby="directory-title-{{$section}}-{{$category}}">
-<h2 id="directory-title-{{$section}}-{{$category}}">{{$group.Name}}</h2>
+<h2 id="directory-title-{{$section}}-{{$category}}">{{tr $group.Name}}</h2>
 {{template "header-links" $group.Links}}
 </section>
 {{- end}}
@@ -188,22 +188,22 @@
 {{- end}}
 </nav>
 {{- with .Level}}
-<a class="level header-profile" href="{{.Path}}"{{if eq .Text $.Section}} aria-current="true"{{end}}>{{.Text}}</a>
+<a class="level header-profile" href="{{href .Path}}"{{if eq .Text $.Section}} aria-current="true"{{end}}>{{tr .Text}}</a>
 {{- end}}
 <details class="mobile-index">
-<summary>Explore</summary>
-<nav class="menu-panel mobile-panel" aria-label="Main">
+<summary>{{tr "Explore"}}</summary>
+<nav class="menu-panel mobile-panel" aria-label="{{tr "Main"}}">
 <div class="mobile-links">
 {{- range .Menu}}
 <details class="mobile-topic" name="mobile-menu">
-<summary{{if eq .Text $.Section}} data-current{{end}}>{{.Text}}</summary>
-<a class="menu-overview" href="{{.Path}}"{{if eq .Text $.Section}} aria-current="true"{{end}}>{{.Text}} overview</a>
-{{- range .Quick}}<a class="menu-overview" href="{{.Path}}">{{.Text}}</a>{{end}}
+<summary{{if eq .Text $.Section}} data-current{{end}}>{{tr .Text}}</summary>
+<a class="menu-overview" href="{{href .Path}}"{{if eq .Text $.Section}} aria-current="true"{{end}}>{{tr "%s overview" (tr .Text)}}</a>
+{{- range .Quick}}<a class="menu-overview" href="{{href .Path}}">{{tr .Text}}</a>{{end}}
 {{template "header-groups" .}}
 </details>
 {{- end}}
 {{- with .Level}}
-<a class="level" href="{{.Path}}"{{if eq .Text $.Section}} aria-current="true"{{end}}>{{.Text}}</a>
+<a class="level" href="{{href .Path}}"{{if eq .Text $.Section}} aria-current="true"{{end}}>{{tr .Text}}</a>
 {{- end}}
 </div>
 </nav>
@@ -215,12 +215,12 @@
 <div class="menu-links">
 {{- range .Groups}}
 {{- if .Links}}
-<div class="menu-column"><h2>{{.Name}}</h2>{{template "header-links" .Links}}</div>
+<div class="menu-column"><h2>{{tr .Name}}</h2>{{template "header-links" .Links}}</div>
 {{- end}}
 {{- end}}
 </div>
 {{end}}
 
 {{define "header-links"}}
-<ul>{{range .}}<li><a href="{{.Path}}">{{.Text}}</a></li>{{end}}</ul>
+<ul>{{range .}}<li><a href="{{href .Path}}">{{tr .Text}}</a></li>{{end}}</ul>
 {{end}}

@@ -1,83 +1,83 @@
 {{define "about"}}
 <div class="intro">
-<h1>About WCA Analysis</h1>
-<p>Charts and analysis of speedcubing, made from the official results of every competition. This is not an official site of the World Cube Association. For rankings, results and competitions, go to <a href="https://www.worldcubeassociation.org/">theirs{{template "link-arrow"}}</a>.</p>
+<h1>{{tr "About WCA Analysis"}}</h1>
+<p>{{tr "Charts and analysis of speedcubing, made from the official results of every competition. This is not an official site of the World Cube Association."}} {{tr "Find rankings, results and competitions on the"}} <a href="https://www.worldcubeassociation.org/">{{tr "official WCA site"}}{{template "link-arrow"}}</a>.</p>
 </div>
 <section class="prose" id="methodology">
-<h2>Methodology</h2>
+<h2>{{tr "Methodology"}}</h2>
 <dl>
-<dt>One person, one result</dt>
-<dd>Comparisons of speed use the best result of each person, so nobody counts twice.</dd>
-<dt>Median</dt>
-<dd>The result in the middle: half of the people are better and half are worse. A few extreme results do not change it.</dd>
-<dt>Average or single</dt>
-<dd>Events are usually compared by average. When fewer than half of the people have one, as in multi-blind, they are compared by single.</dd>
-<dt>Attempts that fail</dt>
-<dd>A DNF or a DNS is never ranked or averaged.</dd>
-<dd>Career DNF volume counts each individual attempt the WCA records as Did Not Finish, even when the same round has a valid result. It includes all exported events, including retired events, and groups by WCA ID. Each Multi-Blind attempt counts once. The DNF rate divides those attempts by the person's valid attempts plus DNFs, excluding Did Not Start and missing attempts. A high count does not necessarily mean a high rate.</dd>
-<dd>The public export records the final timed result, with any +2 seconds already added. It does not identify those penalties separately, so valid attempts cannot be split into penalized and penalty-free solves.</dd>
-<dt>Official solves and attempts</dt>
-<dd>Competition volume counts individual valid attempts, not round entries or averages. DNFs, DNSs and missing attempts are excluded. An accepted Fewest Moves solution or a valid Multi-Blind attempt counts once, regardless of the number of cubes. The global view includes retired events. Attempts count for the country represented in the result and its WCA continent; each WCA ID keeps its full total across events and changes of country.</dd>
-<dt>Competitions and events per person</dt>
-<dd>Each competition counts once per person with a result entry, even if none of their attempts were valid. Each event counts once per person, and only if they got a valid single in it. Both charts use each person's whole career.</dd>
-<dt>Countries</dt>
-<dd>A result counts for the country that the person represented that day. Counts of people use their current country.</dd>
-<dt>Time barriers</dt>
-<dd>For each period, people count once with their best valid result in that period. The event history uses fixed thresholds from the 2%, 10% and 30% marks of the last complete year. The distribution uses closer thresholds for faster results and wider ones for slower results, ending with a threshold that includes every valid result. Shares are cumulative and exclude times exactly equal to the threshold.</dd>
-<dt>Time distribution by year range</dt>
-<dd>The event distribution opens on all available years. A range includes both selected calendar years and uses each competitor's fastest valid result anywhere in that range, not an average of annual shares. Cutoffs adapt to the selected results. A distribution needs at least 100 competitors; the current year ends at the export date.</dd>
-<dt>Landing page year views</dt>
-<dd>The year selector limits the analysis to the selected calendar year. In the summary, competitors count once per month or year. The 90-day return metric uses the year of debut and may follow a person into the next year. Record comparisons carry forward marks already standing on January 1. Data for an unfinished year end on the export date.</dd>
-<dt>Fastest 1% and single-to-average gap</dt>
-<dd>For a timed event, divide its median personal best by the cutoff for the fastest 1%. Separately, take the median of each person's percentage gap between their best single and best average, using people with both. Each comparison needs at least 100 competitors in the period.</dd>
-<dt>Record activity and time between marks</dt>
-<dd>Record activity counts the export's world-record flags, including ties marked by the WCA, with separate counts for singles and averages. Record gaps count calendar days between strictly improving timed singles set from 2003 onward; the gap counts in the period when it ended. Record progress compares the standing single before the year began (or the first recorded best in All years) with the best by the end of the period.</dd>
-<dt>International visits and continental representation</dt>
-<dd>An international visit is a person-competition with a result for a country other than the host, based on the country recorded in the result. The 3x3 elite comparison subtracts each continent's share of all valid 3x3x3 averages, one best per competitor, from its share of the fastest 100 competitors. Ties at the cutoff are included.</dd>
-<dt>Return, improvement and breadth</dt>
-<dd>The 90-day return rate includes only debutants who can be followed for the full 90 days from their first competition. Repeat-visit improvement compares each person's best valid 3x3x3 average on visits two through five with their first qualifying visit in the period. Event breadth counts valid events per competitor and groups people by how many competitions they entered.</dd>
-<dt>First rounds and finals</dt>
-<dd>Leader conversion uses competitions with a separate first round and final and a unique fastest valid average in each. Pace compares valid averages for the same person, competition and event. Its interval runs from the 25th to the 75th percentile of those paired percentage changes, with linear interpolation between observations; the dot is the 50th percentile. DNF share compares the same two rounds among finalists with a valid single or DNF in both. A no start or a missing result is not a DNF.</dd>
-<dt>Competition size and calendar</dt>
-<dd>Only competitions with a result entry count. Size counts each person once per competition. The 90th percentile is the smallest size that at least 90% of competitions do not exceed. Monthly averages use three complete calendar years. On a country page, a competition counts where it took place, regardless of the countries represented by its competitors. The worldwide chart of countries competing instead counts countries represented in results.</dd>
-<dt>Calendar concentration</dt>
-<dd>For each host country, pool competitions from the last three complete calendar years by month of their start date. Divide the total in that country's three busiest months by all its competitions. This measures seasonality, not how far competitors need to travel. Multi-country designations are excluded.</dd>
-<dt>Calendar season by continent</dt>
-<dd>Pool competitions with results in the latest three complete calendar years. Assign them to the continent of the single host country and the month of the competition's start date. Each cell divides the month's count by the continent's total for those three years.</dd>
-<dt>Events at debut and return after debut</dt>
-<dd>The first recorded competition start date defines a person's debut. For each event, compare the number of its competitors who entered it on that date with everyone who entered it. Return after debut compares newcomers with and without a valid single in any event at debut. A return is an entry on a later date within 90 days. Only debutants with a full observation window count. The timing curve counts each person's earliest later competition start date once and keeps everyone eligible in the denominator, including people who did not return.</dd>
-<dt>Visits per active competitor</dt>
-<dd>Divide the sum of each competition's turnout by the distinct competitors that calendar year. Two competitions by the same person count as two visits but one competitor. The current calendar year is excluded.</dd>
-<dt>Women in competition</dt>
-<dd>Each competitor counts once per year, even without a valid result. The share uses the gender recorded in the current export and excludes people whose gender is not recorded. We only store and show worldwide totals by year for this measure, never gender by person or country.</dd>
-<dt>First-time and returning competitors</dt>
-<dd>Each person counts once in a year, even without a valid result. The year of their first competition counts as first time; any later year in which they compete counts as returning.</dd>
-<dt>World records over time</dt>
-<dd>For each date, the event history shows the best valid single and average achieved up to then. Its CSV shows what stood at the end of each year, or on the export date if the year is unfinished. Multi-Blind is not included.</dd>
-<dt>Comparing times across events</dt>
-<dd>For change over a decade, compare the medians of the 100 fastest people in both complete years using the usual result type. Distance divides the median person's best by the fastest result. The single-to-average gap uses the median of each person's drop from their best average to their best single, divided by that average.</dd>
-<dt>Participation and speed by country</dt>
-<dd>The shaded area on the Countries overview marks at least 5,000 competitors with a valid 3x3x3 average and a median under 8 seconds among the 100 fastest. The cutoffs are reference values, not an overall ranking. A competitor counts for each country they represented when setting an eligible result.</dd>
-<dt>Events together</dt>
-<dd>Each cell counts people with a valid single in both events, as a share of the people with a valid single in the row event. The order matters: the same overlap can be a big share of one event and a small share of the other.</dd>
-<dt>Events by country</dt>
-<dd>The event share is the number of people with a valid single divided by all people who competed, including those without a valid result. Each person belongs to their current country for this chart.</dd>
-<dt>Continents in the top 100</dt>
-<dd>Each year uses its own top 100, not the all-time top 100. A person counts for the continent of the country they represented when they set that result. Years with fewer than 100 people with a valid result are left out.</dd>
-<dt>Compare results</dt>
-<dd>Compare your result with each person's best in the same event, using its usual result type. For Multi-Blind, the comparison is by points, not the time used to break ties.</dd>
-<dt>Cubing Profile</dt>
-<dd>Within the selected event, the profile uses a person's best average when available, otherwise their best single. The worldwide curve samples thresholds against one all-time best of that same type per competitor, including ties and the selected person. It requires at least 30 comparable competitors and excludes Multi-Blind. The midpoint is the lower middle result when there are two. Recent form takes the best valid result of the selected type per competition and measures its percentage difference from the profile's all-time best. The progression uses competition start dates and keeps the best valid result to date.</dd>
-<dt>Shared competitions</dt>
-<dd>Two competitors share a competition when both have an entry in its published results, even in different events or without a valid result. Each competition counts once for the pair. The profile previews up to 12 peers and links to the full list when there are more. Both views sort by shared count, then by the most recent shared competition start date and WCA ID. This measures overlap in the published results, not whether two people interacted.</dd>
-<dt>Last 12 months</dt>
-<dd>They end on the date of the data, so that an unfinished year is not compared with a whole one.</dd>
-<dt>Multi-blind points</dt>
-<dd>One for each solved cube, minus one for each cube that was not.</dd>
+<dt>{{tr "One person, one result"}}</dt>
+<dd>{{tr "Comparisons of speed use the best result of each person, so nobody counts twice."}}</dd>
+<dt>{{tr "Median"}}</dt>
+<dd>{{tr "The result in the middle: half of the people are better and half are worse. A few extreme results do not change it."}}</dd>
+<dt>{{tr "Average or single"}}</dt>
+<dd>{{tr "Events are usually compared by average. When fewer than half of the people have one, as in multi-blind, they are compared by single."}}</dd>
+<dt>{{tr "Attempts that fail"}}</dt>
+<dd>{{tr "A DNF or a DNS is never ranked or averaged."}}</dd>
+<dd>{{tr "Career DNF volume counts each individual attempt the WCA records as Did Not Finish, even when the same round has a valid result. It includes all exported events, including retired events, and groups by WCA ID. Each Multi-Blind attempt counts once. The DNF rate divides those attempts by the person's valid attempts plus DNFs, excluding Did Not Start and missing attempts. A high count does not necessarily mean a high rate."}}</dd>
+<dd>{{tr "The public export records the final timed result, with any +2 seconds already added. It does not identify those penalties separately, so valid attempts cannot be split into penalized and penalty-free solves."}}</dd>
+<dt>{{tr "Official solves and attempts"}}</dt>
+<dd>{{tr "Competition volume counts individual valid attempts, not round entries or averages. DNFs, DNSs and missing attempts are excluded. An accepted Fewest Moves solution or a valid Multi-Blind attempt counts once, regardless of the number of cubes. The global view includes retired events. Attempts count for the country represented in the result and its WCA continent; each WCA ID keeps its full total across events and changes of country."}}</dd>
+<dt>{{tr "Competitions and events per person"}}</dt>
+<dd>{{tr "Each competition counts once per person with a result entry, even if none of their attempts were valid. Each event counts once per person, and only if they got a valid single in it. Both charts use each person's whole career."}}</dd>
+<dt>{{tr "Countries"}}</dt>
+<dd>{{tr "A result counts for the country that the person represented that day. Counts of people use their current country."}}</dd>
+<dt>{{tr "Time barriers"}}</dt>
+<dd>{{tr "For each period, people count once with their best valid result in that period. The event history uses fixed thresholds from the 2%, 10% and 30% marks of the last complete year. The distribution uses closer thresholds for faster results and wider ones for slower results, ending with a threshold that includes every valid result. Shares are cumulative and exclude times exactly equal to the threshold."}}</dd>
+<dt>{{tr "Time distribution by year range"}}</dt>
+<dd>{{tr "The event distribution opens on all available years. A range includes both selected calendar years and uses each competitor's fastest valid result anywhere in that range, not an average of annual shares. Cutoffs adapt to the selected results. A distribution needs at least 100 competitors; the current year ends at the export date."}}</dd>
+<dt>{{tr "Landing page year views"}}</dt>
+<dd>{{tr "The year selector limits the analysis to the selected calendar year. In the summary, competitors count once per month or year. The 90-day return metric uses the year of debut and may follow a person into the next year. Record comparisons carry forward marks already standing on January 1. Data for an unfinished year end on the export date."}}</dd>
+<dt>{{tr "Fastest 1% and single-to-average gap"}}</dt>
+<dd>{{tr "For a timed event, divide its median personal best by the cutoff for the fastest 1%. Separately, take the median of each person's percentage gap between their best single and best average, using people with both. Each comparison needs at least 100 competitors in the period."}}</dd>
+<dt>{{tr "Record activity and time between marks"}}</dt>
+<dd>{{tr "Record activity counts the export's world-record flags, including ties marked by the WCA, with separate counts for singles and averages. Record gaps count calendar days between strictly improving timed singles set from 2003 onward; the gap counts in the period when it ended. Record progress compares the standing single before the year began (or the first recorded best in All years) with the best by the end of the period."}}</dd>
+<dt>{{tr "International visits and continental representation"}}</dt>
+<dd>{{tr "An international visit is a person-competition with a result for a country other than the host, based on the country recorded in the result. The 3x3 elite comparison subtracts each continent's share of all valid 3x3x3 averages, one best per competitor, from its share of the fastest 100 competitors. Ties at the cutoff are included."}}</dd>
+<dt>{{tr "Return, improvement and breadth"}}</dt>
+<dd>{{tr "The 90-day return rate includes only debutants who can be followed for the full 90 days from their first competition. Repeat-visit improvement compares each person's best valid 3x3x3 average on visits two through five with their first qualifying visit in the period. Event breadth counts valid events per competitor and groups people by how many competitions they entered."}}</dd>
+<dt>{{tr "First rounds and finals"}}</dt>
+<dd>{{tr "Leader conversion uses competitions with a separate first round and final and a unique fastest valid average in each. Pace compares valid averages for the same person, competition and event. Its interval runs from the 25th to the 75th percentile of those paired percentage changes, with linear interpolation between observations; the dot is the 50th percentile. DNF share compares the same two rounds among finalists with a valid single or DNF in both. A no start or a missing result is not a DNF."}}</dd>
+<dt>{{tr "Competition size and calendar"}}</dt>
+<dd>{{tr "Only competitions with a result entry count. Size counts each person once per competition. The 90th percentile is the smallest size that at least 90% of competitions do not exceed. Monthly averages use three complete calendar years. On a country page, a competition counts where it took place, regardless of the countries represented by its competitors. The worldwide chart of countries competing instead counts countries represented in results."}}</dd>
+<dt>{{tr "Calendar concentration"}}</dt>
+<dd>{{tr "For each host country, pool competitions from the last three complete calendar years by month of their start date. Divide the total in that country's three busiest months by all its competitions. This measures seasonality, not how far competitors need to travel. Multi-country designations are excluded."}}</dd>
+<dt>{{tr "Calendar season by continent"}}</dt>
+<dd>{{tr "Pool competitions with results in the latest three complete calendar years. Assign them to the continent of the single host country and the month of the competition's start date. Each cell divides the month's count by the continent's total for those three years."}}</dd>
+<dt>{{tr "Events at debut and return after debut"}}</dt>
+<dd>{{tr "The first recorded competition start date defines a person's debut. For each event, compare the number of its competitors who entered it on that date with everyone who entered it. Return after debut compares newcomers with and without a valid single in any event at debut. A return is an entry on a later date within 90 days. Only debutants with a full observation window count. The timing curve counts each person's earliest later competition start date once and keeps everyone eligible in the denominator, including people who did not return."}}</dd>
+<dt>{{tr "Visits per active competitor"}}</dt>
+<dd>{{tr "Divide the sum of each competition's turnout by the distinct competitors that calendar year. Two competitions by the same person count as two visits but one competitor. The current calendar year is excluded."}}</dd>
+<dt>{{tr "Women in competition"}}</dt>
+<dd>{{tr "Each competitor counts once per year, even without a valid result. The share uses the gender recorded in the current export and excludes people whose gender is not recorded. We only store and show worldwide totals by year for this measure, never gender by person or country."}}</dd>
+<dt>{{tr "First-time and returning competitors"}}</dt>
+<dd>{{tr "Each person counts once in a year, even without a valid result. The year of their first competition counts as first time; any later year in which they compete counts as returning."}}</dd>
+<dt>{{tr "World records over time"}}</dt>
+<dd>{{tr "For each date, the event history shows the best valid single and average achieved up to then. Its CSV shows what stood at the end of each year, or on the export date if the year is unfinished. Multi-Blind is not included."}}</dd>
+<dt>{{tr "Comparing times across events"}}</dt>
+<dd>{{tr "For change over a decade, compare the medians of the 100 fastest people in both complete years using the usual result type. Distance divides the median person's best by the fastest result. The single-to-average gap uses the median of each person's drop from their best average to their best single, divided by that average."}}</dd>
+<dt>{{tr "Participation and speed by country"}}</dt>
+<dd>{{tr "The shaded area on the Countries overview marks at least 5,000 competitors with a valid 3x3x3 average and a median under 8 seconds among the 100 fastest. The cutoffs are reference values, not an overall ranking. A competitor counts for each country they represented when setting an eligible result."}}</dd>
+<dt>{{tr "Events together"}}</dt>
+<dd>{{tr "Each cell counts people with a valid single in both events, as a share of the people with a valid single in the row event. The order matters: the same overlap can be a big share of one event and a small share of the other."}}</dd>
+<dt>{{tr "Events by country"}}</dt>
+<dd>{{tr "The event share is the number of people with a valid single divided by all people who competed, including those without a valid result. Each person belongs to their current country for this chart."}}</dd>
+<dt>{{tr "Continents in the top 100"}}</dt>
+<dd>{{tr "Each year uses its own top 100, not the all-time top 100. A person counts for the continent of the country they represented when they set that result. Years with fewer than 100 people with a valid result are left out."}}</dd>
+<dt>{{tr "Compare results"}}</dt>
+<dd>{{tr "Compare your result with each person's best in the same event, using its usual result type. For Multi-Blind, the comparison is by points, not the time used to break ties."}}</dd>
+<dt>{{tr "Cubing Profile"}}</dt>
+<dd>{{tr "Within the selected event, the profile uses a person's best average when available, otherwise their best single. The worldwide curve samples thresholds against one all-time best of that same type per competitor, including ties and the selected person. It requires at least 30 comparable competitors and excludes Multi-Blind. The midpoint is the lower middle result when there are two. Recent form takes the best valid result of the selected type per competition and measures its percentage difference from the profile's all-time best. The progression uses competition start dates and keeps the best valid result to date."}}</dd>
+<dt>{{tr "Shared competitions"}}</dt>
+<dd>{{tr "Two competitors share a competition when both have an entry in its published results, even in different events or without a valid result. Each competition counts once for the pair. The profile previews up to 12 peers and links to the full list when there are more. Both views sort by shared count, then by the most recent shared competition start date and WCA ID. This measures overlap in the published results, not whether two people interacted."}}</dd>
+<dt>{{tr "Last 12 months"}}</dt>
+<dd>{{tr "They end on the date of the data, so that an unfinished year is not compared with a whole one."}}</dd>
+<dt>{{tr "Multi-blind points"}}</dt>
+<dd>{{tr "One for each solved cube, minus one for each cube that was not."}}</dd>
 </dl>
 </section>
 <section class="prose" id="data">
-<h2>Data</h2>
-<p>Our charts use the public results export of the World Cube Association. See <a href="/data-sources">Data sources</a> for the export date and how we handle updates.</p>
+<h2>{{tr "Data"}}</h2>
+<p>{{tr "Our charts use the public results export of the World Cube Association."}} {{tr "For the export date and how we handle updates, see"}} <a href="{{href "/data-sources"}}">{{tr "Data sources"}}</a>.</p>
 </section>
 {{end}}

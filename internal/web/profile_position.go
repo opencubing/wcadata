@@ -89,7 +89,7 @@ func profileShare(n, total int) string {
 	return fmt.Sprintf("%.1f%%", share)
 }
 
-func profilePosition(e snapshot.Event, kind snapshot.Kind, value int32, results []int32, name string) (*chart, string, string) {
+func profilePosition(e snapshot.Event, kind snapshot.Kind, value int32, results []int32, name string, l locale) (*chart, string, string) {
 	if len(results) < 30 {
 		return nil, "", ""
 	}
@@ -99,16 +99,16 @@ func profilePosition(e snapshot.Event, kind snapshot.Kind, value int32, results 
 		return sort.Search(total, func(i int) bool { return results[i] > v })
 	}
 	markerCount := limit(value)
-	share := profileShare(markerCount, total)
-	detail := fmt.Sprintf("%s of %s competitors match or beat this result, including ties and this profile.",
-		formatCount(markerCount), formatCount(total))
+	share := l.percentText(profileShare(markerCount, total))
+	detail := l.text("%s of %s competitors match or beat this result, including ties and this profile.",
+		l.count(markerCount), l.count(total))
 	c := newSizedChart("Where does this result sit?",
-		fmt.Sprintf("The curve shows the share who meet or beat each threshold with their all-time best %s. The dashed line marks the worldwide midpoint.", kindName(kind)),
-		"blue", 480, 226, 48, 445, 24, 181, 100, 25, 1, func(v float64) string { return fmt.Sprintf("%g%%", v) })
+		l.text("The curve shows the share who meet or beat each threshold with their all-time best %s. The dashed line marks the worldwide midpoint.", l.text(kindName(kind))),
+		"blue", 480, 226, 48, 445, 24, 181, 100, 25, 1, func(v float64) string { return l.percentText(fmt.Sprintf("%g%%", v)) })
 	c.ID, c.Name, c.XName = "world-position", "position-"+e.ID, "Result (better on the left)"
-	c.Head = []string{"Result threshold", "Share meeting threshold", "Competitors meeting threshold", "Valid competitors", "Reference"}
-	c.Observation = fmt.Sprintf("The dot marks the best %s for %s: %s (%s match or beat it). The worldwide midpoint is %s.",
-		kindName(kind), name, profileResult(e, kind, value), share, profileResult(e, kind, middle))
+	c.Head = []string{l.text("Result threshold"), l.text("Share meeting threshold"), l.text("Competitors meeting threshold"), l.text("Valid competitors"), l.text("Reference")}
+	c.Observation = l.text("The dot marks the best %s for %s: %s (%s match or beat it). The worldwide midpoint is %s.",
+		l.text(kindName(kind)), name, l.profileResult(e, kind, value), share, l.profileResult(e, kind, middle))
 	lo, hi := results[0], results[total-1]
 	adjust, reverse := func(v float64) float64 { return v }, func(v float64) float64 { return v }
 	if float64(hi)/float64(lo) >= 5 {
@@ -123,7 +123,7 @@ func profilePosition(e snapshot.Event, kind snapshot.Kind, value int32, results 
 	for i := 0; i <= 80; i++ {
 		v := at(float64(i) / 80)
 		points = append(points, v)
-		if text := profileAxis(e, kind, v); i%20 == 0 && !ticks[text] {
+		if text := l.decimal(profileAxis(e, kind, v)); i%20 == 0 && !ticks[text] {
 			c.Labels = append(c.Labels, label{x(v), c.Bottom + 16, text})
 			ticks[text] = true
 		}
@@ -141,17 +141,17 @@ func profilePosition(e snapshot.Event, kind snapshot.Kind, value int32, results 
 		}
 		var ref []string
 		if v == value {
-			ref = append(ref, "Profile best")
+			ref = append(ref, l.text("Profile best"))
 			c.Position = &plotPosition{X: x(v), Y: y, MedianX: x(middle), Callout: profileCallout(name, x(v), y, float64(c.Width))}
 		}
 		if v == middle {
-			ref = append(ref, "Worldwide midpoint")
+			ref = append(ref, l.text("Worldwide midpoint"))
 		}
-		c.Rows = append(c.Rows, []string{profileResult(e, kind, v), profileShare(n, total), formatCount(n), formatCount(total), strings.Join(ref, "; ")})
+		c.Rows = append(c.Rows, []string{l.profileCSVResult(e, kind, v), profileShare(n, total), formatCount(n), formatCount(total), strings.Join(ref, "; ")})
 	}
 	c.Lines = []line{{Path: curve.String()}}
 	m := c.Position
-	tip := []string{m.Callout.Label, profileResult(e, kind, value), share + " match or beat it"}
+	tip := []string{m.Callout.Label, l.profileResult(e, kind, value), l.text("%s match or beat it", share)}
 	c.Bands[0] = band{X: m.X - 8, Width: 16, Middle: m.X, HitY: m.Y - 8, HitHeight: 16, Focus: true,
 		Text: strings.Join([]string{name, tip[1], tip[2]}, ", ")}
 	c.setTip(0, m.Y-8, 0, tip...)
