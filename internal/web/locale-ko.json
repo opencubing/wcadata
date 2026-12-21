@@ -1174,6 +1174,14 @@
     "Still competing": "계속 참가",
     "After two years": "2년 뒤",
     "Progress in two years": "2년간의 발전",
-    "A person's first average is their best valid 3x3x3 average at the first competition where they had one. Their best average two years later is the best up to the second anniversary of that competition. Only people whose two years ended by the export date and who had a valid average after the first anniversary count. The table shows how many of each group that leaves.": "첫 평균은 유효한 3x3x3 평균을 처음 낸 대회에서의 최고 평균입니다. 2년 뒤 최고 평균은 그 대회로부터 정확히 2년이 되는 날까지의 최고 기록입니다. 내보내기 날짜까지 2년이 지났고 1년이 지난 뒤에도 유효 평균이 있는 사람만 셉니다. 표에는 그룹마다 남은 인원이 나와 있습니다."
+    "A person's first average is their best valid 3x3x3 average at the first competition where they had one. Their best average two years later is the best up to the second anniversary of that competition. Only people whose two years ended by the export date and who had a valid average after the first anniversary count. The table shows how many of each group that leaves.": "첫 평균은 유효한 3x3x3 평균을 처음 낸 대회에서의 최고 평균입니다. 2년 뒤 최고 평균은 그 대회로부터 정확히 2년이 되는 날까지의 최고 기록입니다. 내보내기 날짜까지 2년이 지났고 1년이 지난 뒤에도 유효 평균이 있는 사람만 셉니다. 표에는 그룹마다 남은 인원이 나와 있습니다.",
+    "How long does it take to break 20, 15 and 10 seconds?": "20초, 15초, 10초 벽을 깨는 데 얼마나 걸릴까요?",
+    "Share of people with a 3x3 average under each barrier, by months since their first valid average. Each line counts only people who started above that barrier at least five years ago: %s, %s and %s people. Those who stopped competing stay in the total.": "3x3 평균이 각 기록 장벽 미만인 사람의 비율을 첫 유효 평균 이후 개월 수에 따라 나타낸 것입니다. 각 선은 5년 이상 전에 그 장벽보다 느린 평균으로 시작한 사람만 셉니다(순서대로 %s명, %s명, %s명). 대회를 그만둔 사람도 전체에 포함됩니다.",
+    "Within five years, %s broke 20 seconds, %s broke 15 and %s broke 10. Half of those who made it had done so by month %d, %d and %d.": "5년 안에 20초를 깬 사람은 %s, 15초는 %s, 10초는 %s입니다. 성공한 사람의 절반은 각각 %d개월, %d개월, %d개월 안에 해냈습니다.",
+    "%d months": "%d개월",
+    "Months since first average": "첫 평균 이후 개월 수",
+    "Breaking barriers": "기록 장벽 깨기",
+    "Breaking 20, 15 and 10 seconds": "20초, 15초, 10초 깨기",
+    "For each barrier, take the people whose best valid 3x3x3 average on their first day was not under it and whose fifth anniversary came by the export date. Count the months from that day to the first competition with an average under the barrier; a started month counts as a whole one. The date is that of the competition, so someone may have been that fast at home earlier. People who stopped competing count as not having broken it.": "장벽마다, 첫날의 가장 좋은 유효 3x3x3 평균이 그 장벽 미만이 아니었고 내보내기 날짜까지 5년이 지난 사람을 대상으로 합니다. 그날부터 평균이 장벽 미만인 첫 대회까지의 개월 수를 세며, 시작된 달은 한 달로 셉니다. 날짜는 대회 날짜이므로 집에서는 더 일찍 그만큼 빨랐을 수 있습니다. 대회를 그만둔 사람은 깨지 못한 것으로 셉니다."
   }
 }

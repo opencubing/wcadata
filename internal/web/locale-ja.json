@@ -1174,6 +1174,14 @@
     "Still competing": "継続した人数",
     "After two years": "2年後",
     "Progress in two years": "2年間の上達",
-    "A person's first average is their best valid 3x3x3 average at the first competition where they had one. Their best average two years later is the best up to the second anniversary of that competition. Only people whose two years ended by the export date and who had a valid average after the first anniversary count. The table shows how many of each group that leaves.": "最初の平均とは、有効な3x3x3の平均を初めて記録した大会でのベスト平均です。2年後のベスト平均は、その大会からちょうど2年後の日までのベストです。エクスポート日までに2年が経過し、1年を過ぎた後にも有効な平均がある人だけを数えます。表には各グループに残る人数を示します。"
+    "A person's first average is their best valid 3x3x3 average at the first competition where they had one. Their best average two years later is the best up to the second anniversary of that competition. Only people whose two years ended by the export date and who had a valid average after the first anniversary count. The table shows how many of each group that leaves.": "最初の平均とは、有効な3x3x3の平均を初めて記録した大会でのベスト平均です。2年後のベスト平均は、その大会からちょうど2年後の日までのベストです。エクスポート日までに2年が経過し、1年を過ぎた後にも有効な平均がある人だけを数えます。表には各グループに残る人数を示します。",
+    "How long does it take to break 20, 15 and 10 seconds?": "20秒・15秒・10秒を切るまでどのくらいかかる？",
+    "Share of people with a 3x3 average under each barrier, by months since their first valid average. Each line counts only people who started above that barrier at least five years ago: %s, %s and %s people. Those who stopped competing stay in the total.": "3x3の平均が各タイムの壁を切った人の割合を、最初の有効な平均からの月数別に示したもの。各線は、5年以上前にその壁より遅い平均で始めた人だけを数えます（順に%s人、%s人、%s人）。大会に出なくなった人も全体に含みます。",
+    "Within five years, %s broke 20 seconds, %s broke 15 and %s broke 10. Half of those who made it had done so by month %d, %d and %d.": "5年以内に20秒を切った人は%s、15秒は%s、10秒は%sでした。切った人の半数は、それぞれ%dか月、%dか月、%dか月までに達成しています。",
+    "%d months": "%dか月",
+    "Months since first average": "最初の平均からの月数",
+    "Breaking barriers": "タイムの壁を切る",
+    "Breaking 20, 15 and 10 seconds": "20秒・15秒・10秒を切るまで",
+    "For each barrier, take the people whose best valid 3x3x3 average on their first day was not under it and whose fifth anniversary came by the export date. Count the months from that day to the first competition with an average under the barrier; a started month counts as a whole one. The date is that of the competition, so someone may have been that fast at home earlier. People who stopped competing count as not having broken it.": "各タイムの壁について、最初の日の最も良い有効な3x3x3平均がその壁を切っておらず、エクスポート日までに5年が経過した人を対象とします。その日から、平均が壁を切った最初の大会までの月数を数え、始まった月は1か月とします。日付は大会のものなので、自宅ではもっと早くその速さに達していた可能性があります。大会に出なくなった人は、切っていないものとして数えます。"
   }
 }

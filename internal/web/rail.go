@@ -33,7 +33,7 @@ func (s *section) ChartGroups() []chartGroup {
 	case s.Path == "/people":
 		categories = []chartCategory{
 			{"Getting started", []string{"return-timing", "debut-return", "times", "events"}},
-			{"Performance", []string{"practice", "personal-bests", "debut-level", "finals"}},
+			{"Performance", []string{"practice", "personal-bests", "debut-level", "breaking", "finals"}},
 			{"Career milestones", []string{"competitions", "records"}},
 			{"Attempt outcomes", []string{"dnfs"}},
 		}
