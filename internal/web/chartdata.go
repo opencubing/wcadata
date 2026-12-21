@@ -52,18 +52,19 @@ func csvCell(value string) string {
 	return "'" + value
 }
 
-func chartData(csvFiles map[string][]byte, etag string) http.HandlerFunc {
+func chartData(csvFiles map[string][]byte, etag, exportDate string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		body, ok := csvFiles[r.URL.Path]
 		if !ok {
 			http.NotFound(w, r)
 			return
 		}
-		name := "wca-analysis-" + strings.ReplaceAll(strings.TrimPrefix(r.URL.Path, chartDataPrefix), "/", "-")
+		name := "wca-analysis-" + strings.ReplaceAll(strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, chartDataPrefix), ".csv"), "/", "-") + "-" + exportDate + ".csv"
 		setCache(w.Header())
 		w.Header().Set("ETag", etag)
 		w.Header().Set("Content-Type", "text/csv; charset=utf-8")
 		w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", name))
+		w.Header().Set("Link", `</data-sources>; rel="describedby", <https://worldcubeassociation.org/results>; rel="via"`)
 		http.ServeContent(w, r, name, time.Time{}, bytes.NewReader(body))
 	}
 }

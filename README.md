@@ -38,7 +38,8 @@ go run ./cmd/wcadata
 | [Code](.claude/skills/code/SKILL.md) | Style, good practices and tests |
 | [Working rules](AGENTS.md) | Commands, permissions and rules of the WCA data |
 | [Contributing](CONTRIBUTING.md) | How to send a change |
+| [Operating checklist](COMPLIANCE.md) | Privacy requests, releases, accessibility and advertising |
 
 ## Data
 
-This is not an official WCA site. It is based on competition results owned and maintained by the World Cube Association, published at https://worldcubeassociation.org/results. The image above uses the export of December 19, 2026.
+This is an independent site based on [competition results](https://worldcubeassociation.org/results) owned and maintained by the World Cube Association. The image above uses the export of December 19, 2026.

@@ -54,7 +54,11 @@ func serve(ctx context.Context, args []string) error {
 		// Each run may be a different build, so browsers must not reuse pages.
 		version += time.Now().Format("-150405")
 	}
-	handler, err := web.New(data, version, cmp.Or(*site, "http://"+*addr))
+	operator := web.Operator{
+		Name:         os.Getenv("WCADATA_OPERATOR"),
+		PrivacyEmail: os.Getenv("WCADATA_PRIVACY_EMAIL"),
+	}
+	handler, err := web.NewWithOperator(data, version, cmp.Or(*site, "http://"+*addr), operator)
 	if err != nil {
 		return err
 	}

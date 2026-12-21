@@ -10,7 +10,8 @@ import (
 )
 
 func TestChartDataDownload(t *testing.T) {
-	h, err := New(pagesSnapshot(), "v1", "https://example.com")
+	data := pagesSnapshot()
+	h, err := New(data, "v1", "https://example.com")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -27,8 +28,10 @@ func TestChartDataDownload(t *testing.T) {
 		t.Fatal("events page should offer a direct download instead of an expandable table")
 	}
 	w := get(path, "")
+	filename := `attachment; filename="wca-analysis-events-popular-` + data.ExportDate.UTC().Format("2006-01-02") + `.csv"`
 	if w.Code != http.StatusOK || w.Header().Get("Content-Type") != "text/csv; charset=utf-8" ||
-		w.Header().Get("Content-Disposition") != `attachment; filename="wca-analysis-events-popular.csv"` {
+		w.Header().Get("Content-Disposition") != filename ||
+		!strings.Contains(w.Header().Get("Link"), `</data-sources>; rel="describedby"`) {
 		t.Fatalf("download: status %d, headers %v", w.Code, w.Header())
 	}
 	rows, err := csv.NewReader(w.Body).ReadAll()

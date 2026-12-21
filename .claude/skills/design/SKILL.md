@@ -78,6 +78,7 @@ Every page shows `internal/web/share-2.png`, of 1200 by 630 px, when someone sha
 - The bar under the pointer gets a gray band and a compact white tooltip with a neutral border and a light shadow. Draw tooltips above the flags and event icons, without taking away the icon's link. Size the box to its own lines, and use weight rather than oversized type to emphasize the name and main value. A bar leads to the page of its country or event, and that of a person to their WCA profile.
 - Every bar or point has a tooltip. Nothing is only in the tooltip: the CSV has it too.
 - A tooltip follows the mouse without leaving the visible plot. With the keyboard or without JavaScript it keeps its server-rendered position.
+- In a line chart, a pointer click or tap leaves no selection. Keyboard focus shows the crosshair and tooltip instead of outlining a whole year band.
 - Columns for grouped counts go in the order of the groups, with horizontal labels. The tooltips on these columns also open on keyboard focus.
 - The hit area of a point is its visible size, no more: a bigger one lets a neighbor steal the hover, and what can be seen is what can be pointed.
 - A line breaks where a year has no data; it never joins across the gap.

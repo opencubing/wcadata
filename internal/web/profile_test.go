@@ -70,6 +70,14 @@ func TestCubingProfile(t *testing.T) {
 			if w.Code != tc.status || w.Header().Get("Location") != tc.location {
 				t.Fatalf("got %d and location %q, want %d and %q", w.Code, w.Header().Get("Location"), tc.status, tc.location)
 			}
+			if strings.HasPrefix(tc.path, "/level/search") &&
+				(w.Header().Get("Cache-Control") != "no-store" || w.Header().Get("ETag") != "") {
+				t.Errorf("profile lookup can be cached: %v", w.Header())
+			}
+			if strings.HasPrefix(tc.path, "/chart-data/level/person/") && tc.status == 200 &&
+				w.Header().Get("X-Robots-Tag") != "noindex" {
+				t.Error("a personal CSV is missing its noindex directive")
+			}
 			for _, want := range tc.want {
 				if !strings.Contains(w.Body.String(), want) {
 					t.Errorf("missing %q", want)

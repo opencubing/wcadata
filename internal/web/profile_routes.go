@@ -10,14 +10,17 @@ import (
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-func addProfileRoutes(mux *http.ServeMux, index *profileIndex, render func(page) ([]byte, error), etag string, compare bool) {
+func addProfileRoutes(mux *http.ServeMux, index *profileIndex, render func(page) ([]byte, error), etag string, compare bool, exportDate string) {
 	landing := profileView{Examples: index.examples(), Compare: compare}
 	sendProfile := func(w http.ResponseWriter, r *http.Request, address string, status int, view *profileView) {
-		w.Header().Set("ETag", etag)
+		lookup := r.URL.Path == levelPath+"/search"
+		if !lookup {
+			w.Header().Set("ETag", etag)
+		}
 		if view.Person != nil {
 			w.Header().Set("X-Robots-Tag", "noindex")
 		}
-		if status == http.StatusOK && strings.Contains(r.Header.Get("If-None-Match"), etag) {
+		if !lookup && status == http.StatusOK && strings.Contains(r.Header.Get("If-None-Match"), etag) {
 			setCache(w.Header())
 			w.WriteHeader(http.StatusNotModified)
 			return
@@ -35,9 +38,14 @@ func addProfileRoutes(mux *http.ServeMux, index *profileIndex, render func(page)
 			http.Error(w, "Could not render profile", http.StatusInternalServerError)
 			return
 		}
-		send(w, status, body)
+		if lookup {
+			writeHTML(w, status, body)
+		} else {
+			send(w, status, body)
+		}
 	}
 	mux.HandleFunc("GET "+levelPath+"/search", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
 		query := r.URL.Query()
 		if !query.Has("page") {
 			sendProfile(w, r, levelPath, http.StatusOK, &landing)
@@ -138,7 +146,8 @@ func addProfileRoutes(mux *http.ServeMux, index *profileIndex, render func(page)
 						http.Error(w, "Could not export chart", http.StatusInternalServerError)
 						return
 					}
-					chartData(map[string][]byte{r.URL.Path: body}, etag)(w, r)
+					w.Header().Set("X-Robots-Tag", "noindex")
+					chartData(map[string][]byte{r.URL.Path: body}, etag, exportDate)(w, r)
 					return
 				}
 			}

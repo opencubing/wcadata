@@ -4,17 +4,25 @@
 </div>
 <div class="prose">
 {{- if eq .Legal "terms"}}
-<p>WCA Analysis is free to browse. Its charts are for reference and can change when the data changes. For official times and rankings, use the <a href="https://worldcubeassociation.org/results">World Cube Association results{{template "link-arrow"}}</a>.</p>
-<p>The WCA owns and maintains the competition results. If you want to reuse them, read the README included with the WCA public export. See <a href="/data-sources">Data sources</a> for more about the export.</p>
+<p>WCA Analysis is an independent site, not affiliated with or endorsed by the World Cube Association. Its charts are free to browse and are not official rankings. See <a href="/data-sources">Data sources</a> for the terms on reusing competition results.</p>
 {{- else if eq .Legal "data"}}
-<p>Our charts use the public export of the <a href="https://worldcubeassociation.org/results">World Cube Association results{{template "link-arrow"}}</a>. The export used on this site is dated {{.ExportDate}}.</p>
-<p>Each new export replaces the previous one. Corrections and removals made by the WCA appear here once we update to an export that includes them.</p>
+<p>Charts use the public export of <a href="https://worldcubeassociation.org/results">official competition results{{template "link-arrow"}}</a>. The <a href="https://www.worldcubeassociation.org/export/results">export README{{template "link-arrow"}}</a> explains the terms on reusing the data.</p>
+<p>Each update replaces the previous export, reflecting corrections and removals made by the WCA.</p>
 <p>Cubing Profile displays public, approved profile thumbnails from the WCA when available. The photos are not part of the results export.</p>
+<p>SVG downloads show the source and export date. CSV downloads carry the date in the filename so the file can contain just the data. Keep the source and date with anything you republish.</p>
 <p>For details on how we calculate the charts, read the <a href="/about#methodology">methodology</a>.</p>
 {{- else if eq .Legal "privacy"}}
-<p>You do not need an account to use WCA Analysis. The site does not set cookies or run tracking scripts. Your browser sends connection information, such as your IP address, so the site can deliver the page you request.</p>
-<p>The competition data on the site comes from the <a href="/data-sources">WCA public export</a>, not from your visits.</p>
-<p>Cubing Profile uses the WCA ID you enter to open a public results profile, without creating an account. Your browser contacts the WCA's servers for thumbnails on individual profiles and the example profiles, sharing ordinary connection information and the public WCA ID. The tab can reuse thumbnail URLs for up to one hour. Your browser also remembers when it can next request a thumbnail if the WCA is unavailable or limits requests. This storage is not sent to WCA Analysis and is not used for tracking.</p>
+{{- with .Operator.Name}}<p>{{.}} operates WCA Analysis.</p>{{end}}
+<h2>Visiting the site</h2>
+<p>There are no accounts, advertising trackers or analytics scripts. Cloudflare delivers and protects the site, and AWS hosts it. These services process connection information such as IP addresses and requested URLs to deliver pages and handle abuse. Cloudflare may set security cookies depending on how it handles a request. See the <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy notice</a> and <a href="https://aws.amazon.com/privacy/">AWS privacy notice</a>.</p>
+<h2>Competition data and photos</h2>
+<p>Names, WCA IDs, represented countries and competition results come from the <a href="/data-sources">public WCA export</a>. We use them to publish speedcubing statistics and competitor profiles. A profile lookup uses the WCA ID you enter to find the public profile, not to identify who is browsing.</p>
+<p>On profiles and examples, your browser asks the WCA for approved thumbnails, sending the public WCA ID and ordinary connection information. It may reuse a thumbnail URL for up to one hour in the same tab and store a retry time across tabs. This storage is not used for tracking. See the <a href="https://www.worldcubeassociation.org/privacy">WCA privacy statement</a>.</p>
+<h2>Corrections and privacy requests</h2>
+{{- with .Operator.PrivacyEmail}}
+<p>To report an error on this site or make a privacy request, email <a href="mailto:{{.}}">{{.}}</a>. Include the affected page or public WCA ID. Do not send identity documents or other sensitive information unless requested through a secure channel.</p>
+{{- end}}
+<p>For changes to the official record or removal from the WCA database, use the <a href="https://www.worldcubeassociation.org/faq">WCA privacy and removal instructions</a>. Changes from the WCA appear here after the site updates to an export that includes them.</p>
 {{- end}}
 </div>
 {{end}}
