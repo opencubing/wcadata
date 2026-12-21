@@ -155,7 +155,7 @@ func addProfileRoutes(mux *http.ServeMux, index *profileIndex, render func(page)
 						http.Error(w, l.text("Could not export chart"), http.StatusInternalServerError)
 						return
 					}
-					chartData(map[string][]byte{r.URL.Path: body}, etag, exportDate, l)(w, r)
+					serveCSV(w, r, body, etag, exportDate, l)
 					return
 				}
 			}

@@ -16,15 +16,32 @@ type staticPage struct {
 }
 
 func compressPage(writer *gzip.Writer, body []byte, language string) (staticPage, error) {
+	compressed, err := compress(writer, body)
+	if err != nil {
+		return staticPage{}, err
+	}
+	return staticPage{body: compressed, size: len(body), language: language}, nil
+}
+
+func compress(writer *gzip.Writer, body []byte) ([]byte, error) {
 	var buf bytes.Buffer
 	writer.Reset(&buf)
 	if _, err := writer.Write(body); err != nil {
-		return staticPage{}, err
+		return nil, err
 	}
 	if err := writer.Close(); err != nil {
-		return staticPage{}, err
+		return nil, err
 	}
-	return staticPage{body: bytes.Clone(buf.Bytes()), size: len(body), language: language}, nil
+	return bytes.Clone(buf.Bytes()), nil
+}
+
+func decompress(body []byte) ([]byte, error) {
+	reader, err := gzip.NewReader(bytes.NewReader(body))
+	if err != nil {
+		return nil, err
+	}
+	defer reader.Close()
+	return io.ReadAll(reader)
 }
 
 func acceptsGzip(values []string) bool {
