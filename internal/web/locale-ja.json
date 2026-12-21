@@ -1230,6 +1230,15 @@
     "Share with four events or fewer": "4種目以下の割合",
     "In %d, competitions averaged %s events, and %s of them held four or fewer. The highest average was %s, in %d.": "%d年は1大会あたり平均%s種目で、4種目以下の大会は%sでした。平均が最も高かったのは%s種目で、%d年です。",
     "Events per competition": "1大会あたりの種目数",
-    "Count the different events with a result entry at each competition, whatever their number of rounds or competitors, and average them over the competitions of the year. The list of official events has changed over time, so part of the difference between distant years comes from events that were added or removed.": "ラウンド数や選手数に関係なく、各大会で記録がある種目の数を数え、その年の大会で平均します。公式種目は時とともに変わってきたため、離れた年どうしの差の一部は種目の追加や廃止によるものです。"
+    "Count the different events with a result entry at each competition, whatever their number of rounds or competitors, and average them over the competitions of the year. The list of official events has changed over time, so part of the difference between distant years comes from events that were added or removed.": "ラウンド数や選手数に関係なく、各大会で記録がある種目の数を数え、その年の大会で平均します。公式種目は時とともに変わってきたため、離れた年どうしの差の一部は種目の追加や廃止によるものです。",
+    "Whose competitors travel abroad the most?": "海外の大会によく出るのはどの国・地域の選手？",
+    "Share of competition visits made outside the country a competitor represented, over the last 24 months. Each person counts once per competition, and multi-country competitions are excluded. Only countries that hosted at least %d competitions and whose competitors made at least %d visits are shown, up to %d.": "直近24か月の大会参加のうち、選手が代表する国・地域の外で行われた大会への参加の割合。1人は1大会につき1回数え、複数国での大会は除きます。%d大会以上を開催し、選手の参加が%d件以上ある国・地域のみを、最大%dまで表示します。",
+    "visits abroad": "海外での参加",
+    "Share abroad": "海外の割合",
+    "Visits abroad": "海外での参加数",
+    "Competitions at home": "国・地域内の大会数",
+    "%s: %s of its competitors' visits were outside the country, compared with %s across all countries.": "%s：選手の大会参加の%sが国・地域の外でした。全体では%sです。",
+    "Competing abroad": "海外の大会への参加",
+    "Each person counts once per competition, for the country they represented there. A visit is abroad when the competition took place in another country. The period is 24 months so that a single large championship does not decide the result. Small countries and those with close neighbors tend to have higher shares. Countries that hosted few or no competitions are left out, because their competitors have little choice.": "1人は1大会につき1回、その大会で代表した国・地域に数えます。大会が別の国・地域で行われた場合を海外での参加とします。1つの大きな選手権で結果が決まらないよう、期間は24か月です。小さな国・地域や近くに隣国がある国・地域では割合が高くなりがちです。開催がほとんどない、またはまったくない国・地域は、選手に選択の余地がほとんどないため除きます。"
   }
 }

@@ -1230,6 +1230,15 @@
     "Share with four events or fewer": "不超过四个项目的占比",
     "In %d, competitions averaged %s events, and %s of them held four or fewer. The highest average was %s, in %d.": "%d年，每场比赛平均有%s个项目，其中%s的比赛不超过四个。最高平均数为%s个，出现在%d年。",
     "Events per competition": "每场比赛的项目数",
-    "Count the different events with a result entry at each competition, whatever their number of rounds or competitors, and average them over the competitions of the year. The list of official events has changed over time, so part of the difference between distant years comes from events that were added or removed.": "统计每场比赛中有成绩记录的不同项目，不论轮次或选手数量，再对当年的比赛取平均。官方项目列表随时间变化，因此相隔较远的年份之间，部分差异来自新增或取消的项目。"
+    "Count the different events with a result entry at each competition, whatever their number of rounds or competitors, and average them over the competitions of the year. The list of official events has changed over time, so part of the difference between distant years comes from events that were added or removed.": "统计每场比赛中有成绩记录的不同项目，不论轮次或选手数量，再对当年的比赛取平均。官方项目列表随时间变化，因此相隔较远的年份之间，部分差异来自新增或取消的项目。",
+    "Whose competitors travel abroad the most?": "哪些国家和地区的选手最常出境参赛？",
+    "Share of competition visits made outside the country a competitor represented, over the last 24 months. Each person counts once per competition, and multi-country competitions are excluded. Only countries that hosted at least %d competitions and whose competitors made at least %d visits are shown, up to %d.": "最近24个月内，在选手所代表的国家或地区以外参赛的人次占比。每人每场比赛计一次，不含跨国举办的比赛。仅显示至少举办过%d场比赛、且选手参赛至少%d人次的国家和地区，最多%d个。",
+    "visits abroad": "境外参赛人次",
+    "Share abroad": "境外占比",
+    "Visits abroad": "境外参赛人次",
+    "Competitions at home": "境内比赛数",
+    "%s: %s of its competitors' visits were outside the country, compared with %s across all countries.": "%s：其选手有%s的参赛人次在境外，而所有国家和地区合计为%s。",
+    "Competing abroad": "出境参赛",
+    "Each person counts once per competition, for the country they represented there. A visit is abroad when the competition took place in another country. The period is 24 months so that a single large championship does not decide the result. Small countries and those with close neighbors tend to have higher shares. Countries that hosted few or no competitions are left out, because their competitors have little choice.": "每人每场比赛计一次，计入其在该场比赛中代表的国家或地区。比赛在其他国家或地区举行时，即为境外参赛。时间范围为24个月，以免单场大型锦标赛左右结果。面积小或邻近其他国家的地方占比往往较高。很少或没有举办比赛的国家和地区不计入，因为其选手几乎没有选择。"
   }
 }

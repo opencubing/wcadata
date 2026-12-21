@@ -1230,6 +1230,15 @@
     "Share with four events or fewer": "4종목 이하 비율",
     "In %d, competitions averaged %s events, and %s of them held four or fewer. The highest average was %s, in %d.": "%d년에는 대회당 평균 %s종목이 열렸고, 4종목 이하인 대회는 %s였습니다. 평균이 가장 높았던 값은 %s종목으로 %d년이었습니다.",
     "Events per competition": "대회당 종목 수",
-    "Count the different events with a result entry at each competition, whatever their number of rounds or competitors, and average them over the competitions of the year. The list of official events has changed over time, so part of the difference between distant years comes from events that were added or removed.": "라운드 수나 참가자 수와 관계없이 대회마다 기록이 등록된 서로 다른 종목을 세고, 그해 대회들의 평균을 냅니다. 공식 종목 목록은 시간에 따라 바뀌었으므로, 멀리 떨어진 해 사이의 차이 중 일부는 추가되거나 폐지된 종목 때문입니다."
+    "Count the different events with a result entry at each competition, whatever their number of rounds or competitors, and average them over the competitions of the year. The list of official events has changed over time, so part of the difference between distant years comes from events that were added or removed.": "라운드 수나 참가자 수와 관계없이 대회마다 기록이 등록된 서로 다른 종목을 세고, 그해 대회들의 평균을 냅니다. 공식 종목 목록은 시간에 따라 바뀌었으므로, 멀리 떨어진 해 사이의 차이 중 일부는 추가되거나 폐지된 종목 때문입니다.",
+    "Whose competitors travel abroad the most?": "어느 국가의 참가자가 해외 대회에 가장 많이 나갈까요?",
+    "Share of competition visits made outside the country a competitor represented, over the last 24 months. Each person counts once per competition, and multi-country competitions are excluded. Only countries that hosted at least %d competitions and whose competitors made at least %d visits are shown, up to %d.": "최근 24개월 동안 참가자가 대표한 국가 밖에서 열린 대회 참가의 비율입니다. 한 사람은 대회당 한 번 세며, 여러 국가에서 열린 대회는 제외합니다. 대회를 %d개 이상 개최하고 참가자의 참가 횟수가 %d회 이상인 국가만 최대 %d개국까지 표시합니다.",
+    "visits abroad": "해외 참가",
+    "Share abroad": "해외 비율",
+    "Visits abroad": "해외 참가 횟수",
+    "Competitions at home": "국내 대회 수",
+    "%s: %s of its competitors' visits were outside the country, compared with %s across all countries.": "%s: 참가자의 대회 참가 중 %s가 국외였으며, 전체 국가에서는 %s였습니다.",
+    "Competing abroad": "해외 대회 참가",
+    "Each person counts once per competition, for the country they represented there. A visit is abroad when the competition took place in another country. The period is 24 months so that a single large championship does not decide the result. Small countries and those with close neighbors tend to have higher shares. Countries that hosted few or no competitions are left out, because their competitors have little choice.": "한 사람은 대회당 한 번, 그 대회에서 대표한 국가로 셉니다. 대회가 다른 국가에서 열렸으면 해외 참가입니다. 큰 선수권 대회 하나가 결과를 좌우하지 않도록 기간은 24개월로 합니다. 작은 국가와 가까운 이웃이 있는 국가는 비율이 높은 편입니다. 대회를 거의 또는 전혀 열지 않은 국가는 참가자에게 선택지가 거의 없으므로 제외합니다."
   }
 }
