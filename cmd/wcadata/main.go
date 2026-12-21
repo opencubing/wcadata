@@ -57,6 +57,7 @@ func serve(ctx context.Context, args []string) error {
 	operator := web.Operator{
 		Name:         os.Getenv("WCADATA_OPERATOR"),
 		PrivacyEmail: os.Getenv("WCADATA_PRIVACY_EMAIL"),
+		Country:      os.Getenv("WCADATA_OPERATOR_COUNTRY"),
 	}
 	handler, err := web.NewWithOperator(data, version, cmp.Or(*site, "http://"+*addr), operator)
 	if err != nil {

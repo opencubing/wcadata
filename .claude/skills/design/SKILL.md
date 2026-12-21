@@ -18,7 +18,7 @@ Calm and editorial: white page, black text, thin serif titles, and color only in
 
 ## Color
 
-- Color identifies a topic or a series. Controls and links stay black and gray, except for the footer and the analysis event capsule. They share lavender `#c394ff` and a dark shade of the same hue for text (`#2a0b45`, over 7:1 on lavender).
+- Color identifies a topic or a series. Keep those colors separate from the brand: crimson `#a6192e` on the footer, favicon, and primary profile controls, with white text; use pale red `#ffd9db` and dark red `#611120` for the analysis selector and other soft accents.
 - Cards have one color per topic: blue for speed, orange for level, green for growth. In the sections, orange is for events and levels, green for people and blue for trends.
 - Countries, and people from several countries, take the color of their continent, with a legend. They are the usual ones of the Olympic rings: Europe blue, Asia yellow, Africa black, Oceania green, America red, with pink for the south so that both can be told apart. Check any change with a color blindness simulation.
 - A paler bar is one to read with care: a year that is not over, or a value under the reference of the chart. The note says which.
@@ -35,11 +35,11 @@ Calm and editorial: white page, black text, thin serif titles, and color only in
 
 ## Logo
 
-The logo is the cubing sequence R U / R' U' in a two-by-two grid. The stepped counters of the R letters and unequal stems of the U letters recall charts. Keep it in one color: white to the left of the name in the black header pill, dark lavender in the footer and on the lavender tab icon. The same paths live in `internal/web/icons/brand-2.svg`. Give a changed icon a new asset name so browsers do not keep the old one.
+The logo is the cubing sequence R U / R' U' in a two-by-two grid. The stepped counters of the R letters and unequal stems of the U letters recall charts. Keep the mark in one color: white in the black header pill and on the crimson footer and favicon. The favicon lives in `internal/web/icons/brand-3.svg`. Give a changed icon a new asset name so browsers do not keep the old one.
 
 ## Footer
 
-The same on every page: the symbol and the name, large and in one color, a link to Cubing Profile, and the main links. Keep the WCA attribution and data date separate from the bottom row with the site's copyright and links to the separate terms of use, data sources and privacy policy pages. Leave room for the back-to-top button when the row wraps. The footer's top edge is higher on the left and goes down in a diagonal. It has no form, because the site stores nothing from visitors.
+The same on every page: the symbol and the name, large and in one color, a link to Cubing Profile, and the main links. Keep the WCA attribution and data date separate from the bottom row with the site's copyright, the maintainer's GitHub credit and links to the separate terms of use, data sources and privacy policy pages. Leave room for the back-to-top button when the row wraps. The footer's top edge is higher on the left and goes down in a diagonal. It has no form, because the site stores nothing from visitors.
 
 ## Shared links
 
@@ -57,7 +57,7 @@ Every page shows `internal/web/share-2.png`, of 1200 by 630 px, when someone sha
 - The header is an editorial index: plain section links with a small adjacent disclosure for a curated group of text links. Do not use puzzle, flag or chart icons in the header menu. The small panels work with touch and keyboard without scripting; Escape and outside click are enhancements. Label future research as planned rather than linking to an empty page.
 - The front-page logo stays fixed at every width, including when the analysis is in one column. On other pages the logo scrolls with the header below `60rem`. Section anchors leave room for the fixed badges when they could cover a heading.
 - Group period, category and view links in the same gray capsule control. Its black capsule slides to the hovered or keyboard-focused link, then returns to the selected link or disappears if none is selected. Keep the selected link identifiable by weight, and move the capsule instantly for reduced motion. Category and view links wrap when needed.
-- The landing page opens with its period links, followed by the summary cards and the analysis topics. The compact lavender calendar capsule is the second form of the same selector and shares its height with the logo badge. The rail links jump to whole topics and highlight in black while the reading line 30% down the viewport is inside that topic.
+- The landing page opens with its period links, followed by the summary cards and the analysis topics. The compact pale-red calendar capsule is the second form of the same selector and shares its height with the logo badge. The rail links jump to whole topics and highlight in black while the reading line 30% down the viewport is inside that topic.
 - The left chart index appears from `72rem` up. On the landing page it tracks topics; on other analysis views it groups links by subject and highlights the individual chart that crosses the same reading line. Below that width, the analysis uses one column without the index. Keep direct chart links and the scroll highlight usable without JavaScript.
 - A scroll-driven animation fixes the period dropdown under the logo as the strip leaves the viewport, on phones as well as on desktop. When the footer enters, the dropdown and topic list fade out. Without timeline support or with reduced motion, the dropdown stays in the normal flow.
 - Back to top is a white circle with an up arrow, fixed to the bottom-right corner of the viewport, independent of the content gutter. A scroll-driven animation fades it in over the first scrolls and out again at the top; without support it simply stays visible.

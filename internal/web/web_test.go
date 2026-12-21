@@ -108,15 +108,21 @@ func TestPages(t *testing.T) {
 
 func TestPrivacyContact(t *testing.T) {
 	data := testSnapshot()
-	h, err := NewWithOperator(data, "v1", "https://example.com", Operator{Name: "Example Operator", PrivacyEmail: "privacy@example.com"})
+	h, err := NewWithOperator(data, "v1", "https://example.com", Operator{Name: "Example Operator", PrivacyEmail: "privacy@example.com", Country: "Canada"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, httptest.NewRequest("GET", "/privacy-policy", nil))
-	if body := w.Body.String(); !strings.Contains(body, "Example Operator operates WCA Analysis.") ||
+	if body := w.Body.String(); !strings.Contains(body, "Example Operator operates WCA Analysis from Canada.") ||
 		!strings.Contains(body, `href="mailto:privacy@example.com"`) {
 		t.Fatal("privacy notice is missing the configured operator or contact")
+	}
+	w = httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest("GET", "/", nil))
+	if body := w.Body.String(); !strings.Contains(body, `href="https://github.com/bryanlundberg">Bryan Lundberg`) ||
+		!strings.Contains(body, `rel="icon" href="/brand-3.svg"`) {
+		t.Fatal("the page is missing the maintainer credit or red favicon")
 	}
 	for _, operator := range []Operator{{Name: "Incomplete"}, {Name: "Invalid", PrivacyEmail: "privacy@example.com?bcc=other@example.com"}} {
 		if _, err := NewWithOperator(data, "v1", "https://example.com", operator); err == nil {

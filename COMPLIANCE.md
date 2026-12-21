@@ -2,7 +2,7 @@
 
 ## Before publishing
 
-- Set `WCADATA_OPERATOR` to the responsible person or organization and `WCADATA_PRIVACY_EMAIL` to a working public mailbox they monitor. Set both in the service environment, not in Git. Test delivery before publishing. The privacy page displays neither field when both are unset.
+- Set `WCADATA_OPERATOR` to the responsible person or organization, `WCADATA_PRIVACY_EMAIL` to a working public mailbox they monitor, and `WCADATA_OPERATOR_COUNTRY` to their country of operation. Set them in the service environment, not in Git. Test delivery before publishing. The privacy page omits the operator details when they are not configured.
 - Record where the operator is established, where the site is directed and which laws apply. Public results do not make names, WCA IDs or photos anonymous. Where required, document the lawful basis and, if relying on legitimate interests, the balancing assessment, including minors and the effect of shared-competition profiles. Complete any required notice on legal basis, rights, transfers, retention and complaints.
 - Check the actual Cloudflare and AWS settings, including bot cookies, analytics, traffic and security logs, access, retention, and processing locations. Review provider terms and any necessary data processing agreements or transfer safeguards. Set the shortest retention needed and update the notice to match. Check whether the deployed browser storage requires consent in applicable jurisdictions; do not enable nonessential storage until that review is done.
 - Smoke-test `/terms-of-use`, `/data-sources`, `/privacy-policy`, a profile and its downloads, and `/healthz` on the public hostname. Confirm `www` still redirects with its path and query intact. Do not deploy from an unreviewed tree.
