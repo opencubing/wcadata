@@ -57,6 +57,7 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 	events.add("together", "Events together", together)
 	events.add("failed", "Most failed", failedRounds(data, uses))
 	events.Charts = append(events.Charts, present(debutEvents)...)
+	events.Charts = append(events.Charts, eventSolves(data, allSolveEvents)...)
 
 	countries := &section{Path: "/countries", Name: "Countries", Heading: "Speedcubing by country",
 		Intro: "Compare competitive depth, participation and retention across countries."}
@@ -107,7 +108,8 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 		people.add("finals", "Finals", slowerFinals(data, cube))
 		level.add("compare", "How you compare", shares)
 	}
-	people.add("competitions", "Most competitions", mostCompetitions(data, competitions))
+	attendanceLeaders := mostCompetitions(data, competitions)
+	people.add("competitions", "Most competitions", attendanceLeaders)
 	people.add("records", "World records", worldRecords(data))
 	people.Charts = append(people.Charts, present(debutReturn)...)
 	people.add("return-timing", "When newcomers return", returnTiming)
@@ -131,6 +133,7 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 	trends.add("size", "Competition size", size)
 	trends.add("months", "By month", months)
 	trends.add("seasonality", "Calendar by continent", calendarSeasonality(data, sizes))
+	trends.Charts = append(trends.Charts, present(attendanceLeaders)...)
 	trends.add("reach", "Countries competing", reach)
 	trends.add("gender", "Women competing", genderTrend(data))
 	trends.Charts = append(trends.Charts, present(visitsPerPerson(data, sizes))...)
@@ -236,9 +239,10 @@ func mostCompetitions(data *snapshot.Snapshot, competitions []int) *chart {
 	if len(bars) == 0 {
 		return nil
 	}
-	c := countChart("Who has competed the most?", "Each competition counts once per person, regardless of the number of events or rounds entered.", "green", bars)
+	c := countChart("Who has competed the most?", "All-time totals from official results. Each competition counts once per person with a result entry, regardless of how many events or rounds they entered.", "green", bars)
 	c.Head = []string{"Person", "Competitions", "Country"}
 	c.Legend = personLegend(data, competitions)
+	c.Observation = fmt.Sprintf("%s has competed in %s different competitions.", bars[0].Name, bars[0].Text)
 	return c
 }
 

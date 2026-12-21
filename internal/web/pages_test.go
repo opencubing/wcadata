@@ -72,6 +72,41 @@ func TestEventPages(t *testing.T) {
 	}
 }
 
+func TestCompetitionLeadersOnTrends(t *testing.T) {
+	h, err := New(sectionsSnapshot(2, []uint32{20210101, 20220101}, []testResult{
+		{0, 0, 0, 800, 900, snapshot.FirstRound},
+		{0, 0, 0, 850, 950, snapshot.FinalRound},
+		{1, 0, 0, 500, 550, 0},
+		{0, 1, 0, 900, 950, 0},
+		{0, 1, 1, 950, 1000, 0},
+	}), "v1", "https://example.com")
+	if err != nil {
+		t.Fatal(err)
+	}
+	get := func(path string) string {
+		t.Helper()
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+		if w.Code != 200 {
+			t.Fatalf("%s: status %d", path, w.Code)
+		}
+		return w.Body.String()
+	}
+	if !strings.Contains(get("/"), `href="/trends#competitions"`) {
+		t.Error("the homepage does not link to the competition leaders")
+	}
+	if !strings.Contains(get("/trends"), `href="/chart-data/trends/competitions.csv"`) {
+		t.Error("Trends is missing its competition leaders chart download")
+	}
+	got := get("/chart-data/trends/competitions.csv")
+	if want := "Person,Competitions,Country\nP0,2,Aland\nP1,1,Bland\n"; got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+	if get("/chart-data/people/competitions.csv") != got {
+		t.Error("Trends and People should show the same attendance totals")
+	}
+}
+
 func TestLevelChartOpenEnd(t *testing.T) {
 	var results []testResult
 	for p := range 100 {

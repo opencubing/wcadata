@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math"
 	"slices"
+	"sort"
 	"strconv"
 	"time"
 
@@ -14,7 +15,7 @@ import (
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-var Tables = []string{"events", "continents", "countries", "persons", "competitions", "results"}
+var Tables = []string{"events", "continents", "countries", "persons", "competitions", "results", "result_attempts"}
 
 func Convert(dir string, exportDate time.Time) (*snapshot.Snapshot, error) {
 	s := &snapshot.Snapshot{}
@@ -229,6 +230,7 @@ func readCompetitions(s *snapshot.Snapshot, dir string, countries map[string]uin
 
 func readResults(s *snapshot.Snapshot, dir string, countries map[string]uint16, events map[string]uint8, persons map[snapshot.PersonID]uint32, competitions map[string]uint32) ([]uint8, error) {
 	type result struct {
+		id                  uint32
 		person, competition uint32
 		single, average     int32
 		country             uint16
@@ -236,7 +238,7 @@ func readResults(s *snapshot.Snapshot, dir string, countries map[string]uint16, 
 		flags               snapshot.Flags
 	}
 	var rows []result
-	err := export.ReadTable(dir, "results", []string{"person_id", "competition_id", "event_id", "best", "average", "person_country_id", "round_type_id", "regional_single_record", "regional_average_record"}, func(v [][]byte) error {
+	err := export.ReadTable(dir, "results", []string{"person_id", "competition_id", "event_id", "best", "average", "person_country_id", "round_type_id", "regional_single_record", "regional_average_record", "id"}, func(v [][]byte) error {
 		id, err := personID(v[0])
 		if err != nil {
 			return err
@@ -272,9 +274,23 @@ func readResults(s *snapshot.Snapshot, dir string, countries map[string]uint16, 
 		if string(v[8]) == worldRecord {
 			flags |= snapshot.AverageRecord
 		}
-		rows = append(rows, result{person, competition, int32(single), int32(average), country, event, flags})
+		roundID, err := resultID(v[9])
+		if err != nil {
+			return err
+		}
+		rows = append(rows, result{roundID, person, competition, int32(single), int32(average), country, event, flags})
 		return nil
 	})
+	if err != nil {
+		return nil, err
+	}
+	slices.SortFunc(rows, func(a, b result) int { return cmp.Compare(a.id, b.id) })
+	for i := 1; i < len(rows); i++ {
+		if rows[i-1].id == rows[i].id {
+			return nil, fmt.Errorf("repeated result ID %d", rows[i].id)
+		}
+	}
+	valid, err := readValidAttempts(dir, len(rows), func(i int) uint32 { return rows[i].id })
 	if err != nil {
 		return nil, err
 	}
@@ -294,6 +310,7 @@ func readResults(s *snapshot.Snapshot, dir string, countries map[string]uint16, 
 	s.ResultSingle = make([]int32, len(rows))
 	s.ResultAverage = make([]int32, len(rows))
 	s.ResultFlags = make([]snapshot.Flags, len(rows))
+	s.ResultValidAttempts = make([]uint8, len(rows))
 	resultEvent := make([]uint8, len(rows))
 	for i := range rows {
 		r := &rows[i]
@@ -302,8 +319,54 @@ func readResults(s *snapshot.Snapshot, dir string, countries map[string]uint16, 
 		s.ResultPerson[to], s.ResultCountry[to], s.ResultCompetition[to] = r.person, r.country, r.competition
 		s.ResultSingle[to], s.ResultAverage[to] = r.single, r.average
 		s.ResultFlags[to], resultEvent[to] = r.flags, r.event
+		s.ResultValidAttempts[to] = valid[i]
 	}
 	return resultEvent, nil
+}
+
+func resultID(value []byte) (uint32, error) {
+	id, err := strconv.ParseUint(string(value), 10, 32)
+	if err != nil || id == 0 {
+		return 0, fmt.Errorf("invalid result ID %q", value)
+	}
+	return uint32(id), nil
+}
+
+func readValidAttempts(dir string, results int, idAt func(int) uint32) ([]uint8, error) {
+	valid := make([]uint8, results)
+	var lastID uint32
+	i := 0
+	err := export.ReadTable(dir, "result_attempts", []string{"result_id", "value"}, func(v [][]byte) error {
+		id, err := resultID(v[0])
+		if err != nil {
+			return err
+		}
+		if id != lastID {
+			// Attempts normally arrive grouped in result order; look up any out-of-order ID.
+			if i < results && idAt(i) < id {
+				i++
+			}
+			if i >= results || idAt(i) != id {
+				i = sort.Search(results, func(n int) bool { return idAt(n) >= id })
+				if i == results || idAt(i) != id {
+					return fmt.Errorf("attempt for unknown result ID %d", id)
+				}
+			}
+			lastID = id
+		}
+		value, err := number(v[1])
+		if err != nil {
+			return err
+		}
+		if value > 0 {
+			if valid[i] == math.MaxUint8 {
+				return fmt.Errorf("too many valid attempts for result ID %d", id)
+			}
+			valid[i]++
+		}
+		return nil
+	})
+	return valid, err
 }
 
 const worldRecord = "WR"

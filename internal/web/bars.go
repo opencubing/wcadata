@@ -127,10 +127,14 @@ func (c *chart) barCountText(n int, width float64) string {
 	if n < 1000 || c.barLabelWidth(text) <= width {
 		return text
 	}
-	thousands := float64(n) / 1000
-	text = strings.TrimSuffix(fmt.Sprintf("%.1f", thousands), ".0") + "K"
+	scale, suffix := 1000.0, "K"
+	if n >= 1_000_000 {
+		scale, suffix = 1_000_000, "M"
+	}
+	value := float64(n) / scale
+	text = strings.TrimSuffix(fmt.Sprintf("%.1f", value), ".0") + suffix
 	if c.barLabelWidth(text) > width {
-		text = fmt.Sprintf("%.0fK", thousands)
+		text = fmt.Sprintf("%.0f%s", value, suffix)
 	}
 	return text
 }
