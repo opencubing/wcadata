@@ -100,6 +100,15 @@ resource "aws_vpc_security_group_ingress_rule" "ssh" {
   to_port           = 22
 }
 
+resource "aws_vpc_security_group_ingress_rule" "ssh_additional" {
+  count             = var.additional_ssh_cidr == null ? 0 : 1
+  security_group_id = aws_security_group.web.id
+  cidr_ipv4         = var.additional_ssh_cidr
+  ip_protocol       = "tcp"
+  from_port         = 22
+  to_port           = 22
+}
+
 resource "aws_vpc_security_group_egress_rule" "all" {
   security_group_id = aws_security_group.web.id
   cidr_ipv4         = "0.0.0.0/0"

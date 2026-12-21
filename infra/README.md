@@ -38,7 +38,14 @@ go run ./cmd/deploy
 
 It builds for Linux ARM, uploads the binary over SSH, gets the newest WCA export on the server, restarts the service and checks that it answers. If that fails, it goes back to the previous release. Changes take up to a minute to show through CloudFront.
 
-If your IP changes, update `ssh_cidr` in `infra/terraform.tfvars` and apply again.
+If your IP changes, update `ssh_cidr` in `infra/terraform.tfvars` and apply again. To allow another single IPv4 address without replacing the primary rule, set `additional_ssh_cidr` to that address with a `/32` mask.
+
+## Use a Cloudflare Tunnel
+
+1. Delegate DNS to Cloudflare and create a remotely managed tunnel. Install `cloudflared` on the EC2 instance using [Cloudflare's Amazon Linux package repository](https://pkg.cloudflare.com/).
+2. From Bash on the maintainer's computer, run `bash infra/connect-tunnel.sh` and paste the tunnel token at the hidden prompt. If the local Cloudflare CLI is authenticated, `cloudflared tunnel token TUNNEL_ID | bash infra/connect-tunnel.sh` transfers the token directly. Keep it out of Terraform, Git, and terminal arguments.
+3. When the connector is Healthy, publish the domain as a public hostname in the tunnel with `http://127.0.0.1:80` as its service. Cloudflare handles DNS and HTTPS; no CloudFront alias or ACM certificate is needed.
+4. Verify HTTPS and `/healthz`, then deploy with `go run ./cmd/deploy -url https://example.com` so the application uses the new public URL for shared pages. Configure Cloudflare cache rules separately and keep health checks and lookup redirects uncached.
 
 ## What each resource is for
 

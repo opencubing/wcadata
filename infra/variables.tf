@@ -35,6 +35,17 @@ variable "ssh_cidr" {
   }
 }
 
+variable "additional_ssh_cidr" {
+  description = "Optional second IPv4 address for SSH, without replacing the primary rule."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.additional_ssh_cidr == null ? true : can(cidrnetmask(var.additional_ssh_cidr)) && endswith(var.additional_ssh_cidr, "/32") && var.additional_ssh_cidr != var.ssh_cidr
+    error_message = "Use a single IPv4 address (/32) different from ssh_cidr."
+  }
+}
+
 variable "ssh_public_key_path" {
   description = "SSH public key used to manage the server."
   type        = string
