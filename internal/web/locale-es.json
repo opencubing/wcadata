@@ -911,6 +911,16 @@
     "One for each solved cube, minus one for each cube that was not.": "Un punto por cada cubo resuelto, menos un punto por cada cubo que quedó sin resolver.",
     "Data": "Datos",
     "Our charts use the public results export of the World Cube Association.": "Nuestras gráficas usan el archivo público de resultados de la World Cube Association.",
-    "For the export date and how we handle updates, see": "Para ver la fecha del archivo y cómo incorporamos las actualizaciones, consulta"
+    "For the export date and how we handle updates, see": "Para ver la fecha del archivo y cómo incorporamos las actualizaciones, consulta",
+    "Asia": "Asia",
+    "Single": "Single",
+    "Average": "Promedio",
+    "Compare a result": "Compara un resultado",
+    "Cubes": "Cubos",
+    "Blindfolded": "A ciegas",
+    "3x3x3 variants": "Variantes del 3×3",
+    "Other puzzles": "Otros puzzles",
+    "Top 100 over time": "Top 100 en el tiempo",
+    "Feet": "Pies"
   }
 }
