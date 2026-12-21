@@ -1174,6 +1174,18 @@
     "Months since first average": "Số tháng từ trung bình đầu tiên",
     "Breaking barriers": "Vượt các mốc thời gian",
     "Breaking 20, 15 and 10 seconds": "Xuống dưới 20, 15 và 10 giây",
-    "For each barrier, take the people whose best valid 3x3x3 average on their first day was not under it and whose fifth anniversary came by the export date. Count the months from that day to the first competition with an average under the barrier; a started month counts as a whole one. The date is that of the competition, so someone may have been that fast at home earlier. People who stopped competing count as not having broken it.": "Với mỗi mốc, chúng tôi lấy những người có trung bình 3x3x3 hợp lệ tốt nhất trong ngày đầu tiên không dưới mốc đó và đã tròn năm năm kể từ ngày ấy tính đến ngày xuất dữ liệu. Chúng tôi đếm số tháng từ ngày đó đến cuộc thi đầu tiên có trung bình dưới mốc; tháng đã bắt đầu được tính trọn. Ngày được dùng là ngày của cuộc thi, nên một người có thể đã nhanh như vậy ở nhà từ trước. Những người đã ngừng thi đấu được tính là chưa vượt mốc."
+    "For each barrier, take the people whose best valid 3x3x3 average on their first day was not under it and whose fifth anniversary came by the export date. Count the months from that day to the first competition with an average under the barrier; a started month counts as a whole one. The date is that of the competition, so someone may have been that fast at home earlier. People who stopped competing count as not having broken it.": "Với mỗi mốc, chúng tôi lấy những người có trung bình 3x3x3 hợp lệ tốt nhất trong ngày đầu tiên không dưới mốc đó và đã tròn năm năm kể từ ngày ấy tính đến ngày xuất dữ liệu. Chúng tôi đếm số tháng từ ngày đó đến cuộc thi đầu tiên có trung bình dưới mốc; tháng đã bắt đầu được tính trọn. Ngày được dùng là ngày của cuộc thi, nên một người có thể đã nhanh như vậy ở nhà từ trước. Những người đã ngừng thi đấu được tính là chưa vượt mốc.",
+    "A sub-10 average is a familiar milestone, but how rare is it in competition?": "Trung bình dưới 10 giây là một cột mốc quen thuộc, nhưng ở cuộc thi nó hiếm đến mức nào?",
+    "Some records fall more than once in a season; others stand for years.": "Có kỷ lục bị phá nhiều lần trong một mùa; có kỷ lục đứng vững nhiều năm.",
+    "Hosting large competitions and producing fast solvers are different measures of a cubing scene.": "Tổ chức cuộc thi lớn và đào tạo người giải nhanh là hai thước đo khác nhau của một cộng đồng.",
+    "A first-round lead is no guarantee of a win.": "Dẫn đầu sau vòng một không đảm bảo chiến thắng.",
+    "Records by event": "Kỷ lục theo nội dung",
+    "Longest-standing records": "Kỷ lục đứng vững lâu nhất",
+    "Biggest record gains": "Bước tiến kỷ lục lớn nhất",
+    "First-round leaders": "Người dẫn đầu vòng một",
+    "DNFs in finals": "DNF ở chung kết",
+    "International competitions": "Cuộc thi quốc tế",
+    "3x3 elite by continent": "Nhóm 3×3 hàng đầu theo châu lục",
+    "Records and finals": "Kỷ lục và chung kết"
   }
 }

@@ -1187,6 +1187,18 @@
     "Months since first average": "Місяці від першого середнього",
     "Breaking barriers": "Подолання бар’єрів",
     "Breaking 20, 15 and 10 seconds": "Вийти з 20, 15 і 10 секунд",
-    "For each barrier, take the people whose best valid 3x3x3 average on their first day was not under it and whose fifth anniversary came by the export date. Count the months from that day to the first competition with an average under the barrier; a started month counts as a whole one. The date is that of the competition, so someone may have been that fast at home earlier. People who stopped competing count as not having broken it.": "Для кожного бар’єра беремо людей, чиє найкраще зараховане середнє 3x3x3 першого дня не було швидшим за нього і в кого до дати експорту минуло п’ять років. Рахуємо місяці від того дня до перших змагань із середнім, швидшим за бар’єр; розпочатий місяць вважаємо повним. Дата — це дата змагань, тож удома людина могла бути такою швидкою й раніше. Ті, хто припинив змагатися, вважаються такими, що не подолали бар’єр."
+    "For each barrier, take the people whose best valid 3x3x3 average on their first day was not under it and whose fifth anniversary came by the export date. Count the months from that day to the first competition with an average under the barrier; a started month counts as a whole one. The date is that of the competition, so someone may have been that fast at home earlier. People who stopped competing count as not having broken it.": "Для кожного бар’єра беремо людей, чиє найкраще зараховане середнє 3x3x3 першого дня не було швидшим за нього і в кого до дати експорту минуло п’ять років. Рахуємо місяці від того дня до перших змагань із середнім, швидшим за бар’єр; розпочатий місяць вважаємо повним. Дата — це дата змагань, тож удома людина могла бути такою швидкою й раніше. Ті, хто припинив змагатися, вважаються такими, що не подолали бар’єр.",
+    "A sub-10 average is a familiar milestone, but how rare is it in competition?": "Середнє швидше за 10 секунд — відома віха, але наскільки вона рідкісна на змаганнях?",
+    "Some records fall more than once in a season; others stand for years.": "Деякі рекорди падають кілька разів за сезон, інші тримаються роками.",
+    "Hosting large competitions and producing fast solvers are different measures of a cubing scene.": "Великі змагання і швидкі спідкубери — це різні виміри кубінгової спільноти.",
+    "A first-round lead is no guarantee of a win.": "Лідерство після першого раунду не гарантує перемоги.",
+    "Records by event": "Рекорди за дисциплінами",
+    "Longest-standing records": "Найтриваліші рекорди",
+    "Biggest record gains": "Найбільші покращення рекордів",
+    "First-round leaders": "Лідери першого раунду",
+    "DNFs in finals": "DNF у фіналах",
+    "International competitions": "Міжнародні змагання",
+    "3x3 elite by continent": "Еліта 3×3 за континентами",
+    "Records and finals": "Рекорди та фінали"
   }
 }

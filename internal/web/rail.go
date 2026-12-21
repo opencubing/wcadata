@@ -23,12 +23,14 @@ func (s *section) ChartGroups() []chartGroup {
 			{"Participation", []string{"popular", "debut-events", "growing", "together"}},
 			{"Competition volume", []string{"solves-by-country", "solves-by-continent", "solves-by-person"}},
 			{"Speed and progression", []string{"faster", "distance", "gap"}},
+			{"World records", []string{"record-activity", "record-drought", "record-improvement"}},
+			{"Finals", []string{"finals-leaders", "finals-dnf"}},
 			{"Reliability", []string{"failed"}},
 		}
 	case s.Path == "/countries":
 		categories = []chartCategory{
-			{"Competitive depth", []string{"fastest", "size", "top", "top-history", "winning"}},
-			{"Participation and access", []string{"calendar-balance", "growing", "staying"}},
+			{"Competitive depth", []string{"fastest", "size", "top", "top-history", "elite-share", "winning"}},
+			{"Participation and access", []string{"visitors", "calendar-balance", "growing", "staying"}},
 		}
 	case s.Path == "/people":
 		categories = []chartCategory{

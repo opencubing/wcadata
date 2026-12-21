@@ -32,14 +32,18 @@ func buildMenu(sections []*section, events []*eventPage, countries []*countryPag
 					link{Path: "growing", Text: "Growing events"}, link{Path: "failed", Text: "Result reliability"},
 					link{Path: "faster", Text: "Which events got faster?"}, link{Path: "distance", Text: "Distance from the world best"},
 					link{Path: "gap", Text: "Singles vs averages"}), nil},
+				{"", "Records and finals", menuCharts(s,
+					link{Path: "record-activity", Text: "Records by event"}, link{Path: "record-drought", Text: "Longest-standing records"},
+					link{Path: "record-improvement", Text: "Biggest record gains"}, link{Path: "finals-leaders", Text: "First-round leaders"},
+					link{Path: "finals-dnf", Text: "DNFs in finals"}), nil},
 				{"", "Event profiles", menuEvents(events), nil},
 				{"", "Attempt volume", menuCharts(s, link{Path: "solves-by-country", Text: "Attempts by country"}, link{Path: "solves-by-continent", Text: "Attempts by continent"}, link{Path: "solves-by-person", Text: "Attempts by competitor"}), nil},
 			}
 		case "/countries":
 			item.Quick = menuCharts(s, link{Path: "fastest", Text: "Fastest countries"})
 			item.Groups = []group{
-				{"", "Competitive depth", menuCharts(s, link{Path: "size", Text: "Participation and speed"}, link{Path: "top", Text: "World top 100 by country"}, link{Path: "top-history", Text: "World top 100 over time"}, link{Path: "winning", Text: "Winning average by country"}), nil},
-				{"", "Local participation", menuCharts(s, link{Path: "calendar-balance", Text: "Calendar balance"}, link{Path: "growing", Text: "Growing scenes"}, link{Path: "staying", Text: "Who keeps competing?"}), nil},
+				{"", "Competitive depth", menuCharts(s, link{Path: "size", Text: "Participation and speed"}, link{Path: "top", Text: "World top 100 by country"}, link{Path: "top-history", Text: "World top 100 over time"}, link{Path: "elite-share", Text: "3x3 elite by continent"}, link{Path: "winning", Text: "Winning average by country"}), nil},
+				{"", "Local participation", menuCharts(s, link{Path: "visitors", Text: "International competitions"}, link{Path: "calendar-balance", Text: "Calendar balance"}, link{Path: "growing", Text: "Growing scenes"}, link{Path: "staying", Text: "Who keeps competing?"}), nil},
 				{"", "Country profiles", menuCountryProfiles(countries), nil},
 			}
 		case "/people":

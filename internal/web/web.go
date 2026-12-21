@@ -137,6 +137,9 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 	if err != nil {
 		return nil, err
 	}
+	if err := addFindings(sections, data, byCompetition); err != nil {
+		return nil, err
+	}
 	eventPages, err := buildEventPages(data, uses, countries)
 	if err != nil {
 		return nil, err

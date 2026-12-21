@@ -1182,6 +1182,18 @@
     "Months since first average": "첫 평균 이후 개월 수",
     "Breaking barriers": "기록 장벽 깨기",
     "Breaking 20, 15 and 10 seconds": "20초, 15초, 10초 깨기",
-    "For each barrier, take the people whose best valid 3x3x3 average on their first day was not under it and whose fifth anniversary came by the export date. Count the months from that day to the first competition with an average under the barrier; a started month counts as a whole one. The date is that of the competition, so someone may have been that fast at home earlier. People who stopped competing count as not having broken it.": "장벽마다, 첫날의 가장 좋은 유효 3x3x3 평균이 그 장벽 미만이 아니었고 내보내기 날짜까지 5년이 지난 사람을 대상으로 합니다. 그날부터 평균이 장벽 미만인 첫 대회까지의 개월 수를 세며, 시작된 달은 한 달로 셉니다. 날짜는 대회 날짜이므로 집에서는 더 일찍 그만큼 빨랐을 수 있습니다. 대회를 그만둔 사람은 깨지 못한 것으로 셉니다."
+    "For each barrier, take the people whose best valid 3x3x3 average on their first day was not under it and whose fifth anniversary came by the export date. Count the months from that day to the first competition with an average under the barrier; a started month counts as a whole one. The date is that of the competition, so someone may have been that fast at home earlier. People who stopped competing count as not having broken it.": "장벽마다, 첫날의 가장 좋은 유효 3x3x3 평균이 그 장벽 미만이 아니었고 내보내기 날짜까지 5년이 지난 사람을 대상으로 합니다. 그날부터 평균이 장벽 미만인 첫 대회까지의 개월 수를 세며, 시작된 달은 한 달로 셉니다. 날짜는 대회 날짜이므로 집에서는 더 일찍 그만큼 빨랐을 수 있습니다. 대회를 그만둔 사람은 깨지 못한 것으로 셉니다.",
+    "A sub-10 average is a familiar milestone, but how rare is it in competition?": "평균 10초 이내는 익숙한 목표지만, 대회에서는 얼마나 드물까요?",
+    "Some records fall more than once in a season; others stand for years.": "어떤 기록은 한 시즌에 여러 번 깨지고, 어떤 기록은 몇 년씩 유지됩니다.",
+    "Hosting large competitions and producing fast solvers are different measures of a cubing scene.": "큰 대회를 여는 것과 빠른 선수를 길러내는 것은 큐빙 커뮤니티의 서로 다른 지표입니다.",
+    "A first-round lead is no guarantee of a win.": "1라운드 선두가 우승을 보장하지는 않습니다.",
+    "Records by event": "종목별 기록",
+    "Longest-standing records": "가장 오래 유지된 기록",
+    "Biggest record gains": "가장 큰 기록 단축",
+    "First-round leaders": "1라운드 선두",
+    "DNFs in finals": "결승의 DNF",
+    "International competitions": "국제적인 대회",
+    "3x3 elite by continent": "대륙별 3×3 최상위권",
+    "Records and finals": "기록과 결승"
   }
 }

@@ -107,8 +107,14 @@ func (h *home) buildCharts(data *snapshot.Snapshot, byCompetition []uint32, year
 	if err != nil {
 		return err
 	}
-	charts := [][]*chart{speed, landingRecords(data, year), countries, landingPractice(data, year, a), landingFinals(data, year)}
+	charts := [][]*chart{speed, nil, countries, nil, nil}
+	if year != 0 {
+		charts[1], charts[3], charts[4] = landingRecords(data, year), landingPractice(data, year, a), landingFinals(data, year)
+	}
 	for i, topic := range charts {
+		if year == 0 {
+			topic = slices.DeleteFunc(topic, func(c *chart) bool { return c.More == nil })
+		}
 		for _, c := range topic {
 			c.Subheading = true
 			if year != 0 {
@@ -129,8 +135,17 @@ func (h *home) buildCharts(data *snapshot.Snapshot, byCompetition []uint32, year
 		}
 		h.Analysis[i].Charts = topic
 	}
-	h.Analysis = slices.DeleteFunc(h.Analysis, func(topic homeTopic) bool { return len(topic.Charts) == 0 })
+	if year == 0 {
+		h.Analysis[0].Preamble = "A sub-10 average is a familiar milestone, but how rare is it in competition?"
+	}
+	if year != 0 {
+		h.dropEmptyTopics()
+	}
 	return nil
+}
+
+func (h *home) dropEmptyTopics() {
+	h.Analysis = slices.DeleteFunc(h.Analysis, func(topic homeTopic) bool { return len(topic.Charts) == 0 })
 }
 
 func (l locale) localizeHome(h *home, paths map[string]string, files map[string][]byte) (*home, error) {
@@ -154,15 +169,17 @@ func (l locale) localizeHome(h *home, paths map[string]string, files map[string]
 
 func (h *home) addSectionCharts(sections []*section) {
 	for _, feature := range []struct {
-		topic, preamble string
-		ids             []string
+		topic, section, preamble string
+		ids                      []string
 	}{
-		{"countries", countriesPreamble, []string{"top-history", "fastest"}},
-		{"people", "Showing up and breaking records are two ways to leave a mark on speedcubing. See who has competed most often and who has set the most world records.", []string{"competitions", "records"}},
-		{"trends", "Growth is not just about bringing in more newcomers. Look at how long competitors stay active and how many countries are represented each year.", []string{"staying", "reach"}},
-		{"events", "Popularity tells only part of the story. Compare how many people compete in each event, how far typical results sit from the fastest, and how often rounds end without a valid result.", []string{"popular", "distance", "failed"}},
+		{"record", "events", "Some records fall more than once in a season; others stand for years.", []string{"record-activity"}},
+		{"finals", "events", "A first-round lead is no guarantee of a win.", []string{"finals-leaders"}},
+		{"countries", "countries", "Hosting large competitions and producing fast solvers are different measures of a cubing scene.", []string{"top-history", "fastest"}},
+		{"people", "people", "Showing up and breaking records are two ways to leave a mark on speedcubing. See who has competed most often and who has set the most world records.", []string{"competitions", "records"}},
+		{"trends", "trends", "Growth is not just about bringing in more newcomers. Look at how long competitors stay active and how many countries are represented each year.", []string{"staying", "reach"}},
+		{"events", "events", "Popularity tells only part of the story. Compare how many people compete in each event, how far typical results sit from the fastest, and how often rounds end without a valid result.", []string{"popular", "distance", "failed"}},
 	} {
-		i := slices.IndexFunc(sections, func(s *section) bool { return s.Path == "/"+feature.topic })
+		i := slices.IndexFunc(sections, func(s *section) bool { return s.Path == "/"+feature.section })
 		if i < 0 {
 			continue
 		}
@@ -174,7 +191,7 @@ func (h *home) addSectionCharts(sections []*section) {
 				continue
 			}
 			c := *s.Charts[j]
-			c.ID, c.Subheading = feature.topic+"-"+id, true
+			c.ID, c.Subheading = feature.section+"-"+id, true
 			c.Bands = slices.Clone(c.Bands)
 			c.More = &link{Path: s.Path + "#" + id, Text: "See on the " + s.Name + " page"}
 			charts = append(charts, &c)
@@ -186,9 +203,11 @@ func (h *home) addSectionCharts(sections []*section) {
 		if j < 0 {
 			h.Analysis = append(h.Analysis, homeTopic{ID: feature.topic, Title: s.Name, Preamble: feature.preamble, Charts: charts})
 		} else {
+			h.Analysis[j].Preamble = feature.preamble
 			h.Analysis[j].Charts = append(h.Analysis[j].Charts, charts...)
 		}
 	}
+	h.dropEmptyTopics()
 }
 
 func chartYears(data *snapshot.Snapshot) (first int, names []string) {

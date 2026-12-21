@@ -1182,6 +1182,18 @@
     "Months since first average": "距首个平均的月数",
     "Breaking barriers": "突破成绩门槛",
     "Breaking 20, 15 and 10 seconds": "突破20秒、15秒和10秒",
-    "For each barrier, take the people whose best valid 3x3x3 average on their first day was not under it and whose fifth anniversary came by the export date. Count the months from that day to the first competition with an average under the barrier; a started month counts as a whole one. The date is that of the competition, so someone may have been that fast at home earlier. People who stopped competing count as not having broken it.": "对每个门槛，取首日最佳有效三阶平均未低于该门槛、且到导出日期已满五年的人。计算从那天到首次在比赛中取得低于门槛的平均所经过的月数，不足一个月按一个月计。日期为比赛日期，因此有人可能更早就在家中达到这个速度。已不再参赛的人按未突破计算。"
+    "For each barrier, take the people whose best valid 3x3x3 average on their first day was not under it and whose fifth anniversary came by the export date. Count the months from that day to the first competition with an average under the barrier; a started month counts as a whole one. The date is that of the competition, so someone may have been that fast at home earlier. People who stopped competing count as not having broken it.": "对每个门槛，取首日最佳有效三阶平均未低于该门槛、且到导出日期已满五年的人。计算从那天到首次在比赛中取得低于门槛的平均所经过的月数，不足一个月按一个月计。日期为比赛日期，因此有人可能更早就在家中达到这个速度。已不再参赛的人按未突破计算。",
+    "A sub-10 average is a familiar milestone, but how rare is it in competition?": "三阶平均进10秒是常见的里程碑，但在比赛中到底有多少见？",
+    "Some records fall more than once in a season; others stand for years.": "有些纪录一个赛季内被打破不止一次，有些则保持多年。",
+    "Hosting large competitions and producing fast solvers are different measures of a cubing scene.": "举办大型比赛和培养快速选手是衡量一个魔方圈的两种不同指标。",
+    "A first-round lead is no guarantee of a win.": "初赛领先并不保证夺冠。",
+    "Records by event": "各项目纪录",
+    "Longest-standing records": "保持最久的纪录",
+    "Biggest record gains": "纪录提升幅度",
+    "First-round leaders": "初赛领先者",
+    "DNFs in finals": "决赛中的DNF",
+    "International competitions": "国际化比赛",
+    "3x3 elite by continent": "各大洲三阶顶尖选手",
+    "Records and finals": "纪录与决赛"
   }
 }

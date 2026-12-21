@@ -1186,6 +1186,18 @@
     "Months since first average": "Miesiące od pierwszej średniej",
     "Breaking barriers": "Przełamywanie barier",
     "Breaking 20, 15 and 10 seconds": "Zejście poniżej 20, 15 i 10 sekund",
-    "For each barrier, take the people whose best valid 3x3x3 average on their first day was not under it and whose fifth anniversary came by the export date. Count the months from that day to the first competition with an average under the barrier; a started month counts as a whole one. The date is that of the competition, so someone may have been that fast at home earlier. People who stopped competing count as not having broken it.": "Dla każdej bariery bierzemy osoby, których najlepsza ważna średnia 3x3x3 pierwszego dnia nie była poniżej niej i którym do daty eksportu minęło pięć lat. Liczymy miesiące od tego dnia do pierwszych zawodów ze średnią poniżej bariery; rozpoczęty miesiąc liczy się jako cały. Data to data zawodów, więc ktoś mógł być tak szybki w domu wcześniej. Osoby, które przestały startować, liczą się jako te, które bariery nie przełamały."
+    "For each barrier, take the people whose best valid 3x3x3 average on their first day was not under it and whose fifth anniversary came by the export date. Count the months from that day to the first competition with an average under the barrier; a started month counts as a whole one. The date is that of the competition, so someone may have been that fast at home earlier. People who stopped competing count as not having broken it.": "Dla każdej bariery bierzemy osoby, których najlepsza ważna średnia 3x3x3 pierwszego dnia nie była poniżej niej i którym do daty eksportu minęło pięć lat. Liczymy miesiące od tego dnia do pierwszych zawodów ze średnią poniżej bariery; rozpoczęty miesiąc liczy się jako cały. Data to data zawodów, więc ktoś mógł być tak szybki w domu wcześniej. Osoby, które przestały startować, liczą się jako te, które bariery nie przełamały.",
+    "A sub-10 average is a familiar milestone, but how rare is it in competition?": "Średnia poniżej 10 sekund to znany kamień milowy, ale jak rzadka jest na zawodach?",
+    "Some records fall more than once in a season; others stand for years.": "Niektóre rekordy padają kilka razy w sezonie, inne stoją latami.",
+    "Hosting large competitions and producing fast solvers are different measures of a cubing scene.": "Organizowanie dużych zawodów i wychowywanie szybkich zawodników to dwie różne miary sceny.",
+    "A first-round lead is no guarantee of a win.": "Prowadzenie po pierwszej rundzie nie gwarantuje zwycięstwa.",
+    "Records by event": "Rekordy według konkurencji",
+    "Longest-standing records": "Najtrwalsze rekordy",
+    "Biggest record gains": "Największe skoki rekordów",
+    "First-round leaders": "Liderzy pierwszej rundy",
+    "DNFs in finals": "DNF w finałach",
+    "International competitions": "Międzynarodowe zawody",
+    "3x3 elite by continent": "Czołówka 3×3 według kontynentów",
+    "Records and finals": "Rekordy i finały"
   }
 }
