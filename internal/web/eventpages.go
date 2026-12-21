@@ -96,7 +96,7 @@ func buildEventPages(data *snapshot.Snapshot, uses []eventUse, countries []*fast
 			Path: "/events/" + e.ID, Name: "Events", Heading: e.Name, Icon: e.ID,
 			Intro:  fmt.Sprintf("%s people have an official result, and %s competed in the last 12 months.", formatCount(people), formatCount(uses[i].recent)),
 			Cards:  present(speed, level, growthChart(data, i)),
-			Charts: present(barriersChart, distribution, recordHistory(data, i), top, countryScatter(data, fastest, nil), practiceChart, finals),
+			Charts: append(present(barriersChart, distribution, recordHistory(data, i), top, countryScatter(data, fastest, nil), practiceChart, finals), eventSolves(data, i)...),
 			More:   more,
 		}})
 	}

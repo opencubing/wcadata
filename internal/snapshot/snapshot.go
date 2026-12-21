@@ -65,12 +65,13 @@ type Snapshot struct {
 	GenderByYear []GenderYear
 
 	// Sorted by event and then by competition, encoded as in the export: DNF is -1, DNS -2 and none 0.
-	ResultPerson      []uint32
-	ResultCountry     []uint16 // represented at that time
-	ResultCompetition []uint32
-	ResultSingle      []int32
-	ResultAverage     []int32
-	ResultFlags       []Flags
+	ResultPerson        []uint32
+	ResultCountry       []uint16 // represented at that time
+	ResultCompetition   []uint32
+	ResultSingle        []int32
+	ResultAverage       []int32
+	ResultFlags         []Flags
+	ResultValidAttempts []uint8
 
 	// One more than there are events.
 	EventStart []uint32

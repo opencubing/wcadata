@@ -121,6 +121,7 @@ func (a landingVisits) hero() []*chart {
 		note += periodNote(a.data, a.year)
 		c := columnChart(item.title, note, item.color, a.labels, item.values, item.title)
 		if item.id == "competitions" {
+			c.More = &link{Path: "/trends#competitions", Text: "Who has competed the most, all time?"}
 			for i := range c.Bands {
 				c.Bands[i].Focus = true
 				c.Bands[i].Text = a.labels[i] + ": " + c.Rows[i][1] + " competitions"

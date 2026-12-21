@@ -27,19 +27,23 @@ var fixture = map[string]string{
 		"Cat f 2003CATT01 1 Cland\n" +
 		"Eve NULL 2003EVEE01 1 Aland",
 	"competitions": "country_id id name year month day\nBland C2 Second 2021 1 5\nCland C1 First 2020 12 31\nAland C3 Third 2021 6 1\nAland C4 Future 2030 1 1",
-	"results": "person_id competition_id event_id best average person_country_id round_type_id regional_single_record regional_average_record\n" +
-		"2001ANNN01 C2 333 900 1100 Aland 2 NULL NULL\n" +
-		"2001ANNN01 C1 333 1000 1200 Aland f NR NR\n" +
-		"2002BOBB01 C1 333 900 0 Bland 2 NULL NULL\n" +
-		"2001DEED01 C1 333 950 -1 Cland 2 NULL NULL\n" +
-		"2001DEED01 C2 333 970 0 Aland 2 NULL NULL\n" +
-		"2003CATT01 C3 333 800 1100 Cland c NULL WR\n" +
-		"2003CATT01 C1 333 800 1500 Cland 1 WR WR\n" +
-		"2003EVEE01 C2 333 -1 -1 Aland 2 NULL NULL\n" +
-		"2003EVEE01 C3 333 -2 0 Aland 2 NULL NULL\n" +
-		"2001ANNN01 C2 333fm 25 2633 Aland 2 NULL NULL\n" +
-		"2001ANNN01 C2 333mbf 970360001 0 Aland 2 NULL NULL\n" +
-		"2002BOBB01 C2 333mbf 1970299999 0 Bland 2 NULL NULL",
+	"results": "person_id competition_id event_id best average person_country_id round_type_id regional_single_record regional_average_record id\n" +
+		"2001ANNN01 C2 333 900 1100 Aland 2 NULL NULL 101\n" +
+		"2001ANNN01 C1 333 1000 1200 Aland f NR NR 102\n" +
+		"2002BOBB01 C1 333 900 0 Bland 2 NULL NULL 103\n" +
+		"2001DEED01 C1 333 950 -1 Cland 2 NULL NULL 104\n" +
+		"2001DEED01 C2 333 970 0 Aland 2 NULL NULL 105\n" +
+		"2003CATT01 C3 333 800 1100 Cland c NULL WR 106\n" +
+		"2003CATT01 C1 333 800 1500 Cland 1 WR WR 107\n" +
+		"2003EVEE01 C2 333 -1 -1 Aland 2 NULL NULL 108\n" +
+		"2003EVEE01 C3 333 -2 0 Aland 2 NULL NULL 109\n" +
+		"2001ANNN01 C2 333fm 25 2633 Aland 2 NULL NULL 110\n" +
+		"2001ANNN01 C2 333mbf 970360001 0 Aland 2 NULL NULL 111\n" +
+		"2002BOBB01 C2 333mbf 1970299999 0 Bland 2 NULL NULL 112",
+	"result_attempts": "attempt_number result_id value\n" +
+		"1 101 900\n2 101 -1\n3 101 -2\n4 101 0\n" +
+		"1 106 800\n2 106 1200\n1 107 800\n" +
+		"5 101 1100\n1 108 -1\n1 109 -2\n1 110 25\n1 111 970360001",
 	"ranks_single": "person_id event_id best world_rank continent_rank country_rank\n" +
 		"2003CATT01 333 800 1 1 1\n" +
 		"2002BOBB01 333 900 2 1 1\n" +
@@ -127,6 +131,9 @@ func TestConvert(t *testing.T) {
 	}
 
 	flags := map[string]snapshot.Flags{}
+	if want := []uint8{0, 0, 0, 1, 2, 0, 0, 2, 0, 1, 1, 0}; !slices.Equal(s.ResultValidAttempts, want) {
+		t.Errorf("valid attempts = %v, want %v", s.ResultValidAttempts, want)
+	}
 	from, to := s.EventResults(0)
 	for i := from; i < to; i++ {
 		if f := s.ResultFlags[i]; f != 0 {
@@ -178,6 +185,8 @@ func TestConvertRejectsUnknownData(t *testing.T) {
 		{"result value", "results", "2001ANNN01 C1 333 NULL 1 Aland 1 NULL NULL", "invalid syntax"},
 		{"result too large", "results", "2001ANNN01 C1 333 3000000000 1 Aland 1 NULL NULL", "out of range"},
 		{"round type", "results", "2001ANNN01 C1 333 1 1 Aland x NULL NULL", "unknown round type"},
+		{"orphan attempt", "result_attempts", "1 999 1000", "unknown result ID"},
+		{"invalid attempt", "result_attempts", "6 101 NULL", "invalid syntax"},
 		{"country", "persons", "Zed m 2009ZEDD01 1 Nowhere", "unknown country"},
 		{"WCA ID", "persons", "Zed m 2009ZED 1 Aland", "10 characters"},
 		{"repeated person", "persons", "Ann f 2001ANNN01 1 Aland", "repeated"},
@@ -189,7 +198,11 @@ func TestConvertRejectsUnknownData(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			tables := maps.Clone(fixture)
-			tables[tt.table] += "\n" + tt.row
+			row := tt.row
+			if tt.table == "results" {
+				row += " 900"
+			}
+			tables[tt.table] += "\n" + row
 			_, err := Convert(writeExport(t, tables), time.Now())
 			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
 				t.Errorf("got error %v, want %q", err, tt.wantErr)

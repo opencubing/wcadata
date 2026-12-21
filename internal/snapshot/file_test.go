@@ -9,17 +9,18 @@ import (
 
 func TestOpenRejectsBadFiles(t *testing.T) {
 	s := &Snapshot{
-		PersonID:           []PersonID{PersonID([]byte("2001ANNN01"))},
-		PersonCountry:      []uint16{0},
-		CompetitionDate:    []uint32{20200101},
-		CompetitionCountry: []uint16{0},
-		GenderByYear:       []GenderYear{{Women: 1, Known: 1}},
-		ResultPerson:       []uint32{0},
-		ResultCountry:      []uint16{0},
-		ResultCompetition:  []uint32{0},
-		ResultSingle:       []int32{900},
-		ResultAverage:      []int32{0},
-		ResultFlags:        []Flags{0},
+		PersonID:            []PersonID{PersonID([]byte("2001ANNN01"))},
+		PersonCountry:       []uint16{0},
+		CompetitionDate:     []uint32{20200101},
+		CompetitionCountry:  []uint16{0},
+		GenderByYear:        []GenderYear{{Women: 1, Known: 1}},
+		ResultPerson:        []uint32{0},
+		ResultCountry:       []uint16{0},
+		ResultCompetition:   []uint32{0},
+		ResultSingle:        []int32{900},
+		ResultAverage:       []int32{0},
+		ResultFlags:         []Flags{0},
+		ResultValidAttempts: []uint8{2},
 	}
 	s.Events = []Event{{ID: "333"}}
 	s.Countries = []Country{{ISO2: "AA"}}

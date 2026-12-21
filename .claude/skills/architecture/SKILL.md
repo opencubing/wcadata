@@ -46,6 +46,8 @@ Snapshots carry a format version, also in their name, so a release only sees the
 
 Competition venues use the competition's country, separate from the country in a result. Gender is read for the worldwide annual counts during conversion; the snapshot never stores gender by person.
 
+Conversion joins the WCA's `result_attempts` table by result ID and stores only the valid attempt count per round, one byte per result. Event volume charts sum those counts at startup for individual events and the global view. The global view rolls up country totals to WCA continents.
+
 ## Requests and cache
 
 - CloudFront caches each page. `s-maxage` controls it, browsers always revalidate, and nothing needs explicit invalidation.
