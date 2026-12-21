@@ -34,7 +34,7 @@ func buildMenu(sections []*section, events []*eventPage, countries []*countryPag
 			item.Quick = menuCharts(s, link{Path: "popular", Text: "Participation by event"})
 			item.Groups = []group{
 				{"", "Across events", menuCharts(s,
-					link{Path: "debut-events", Text: "Events at a first competition"}, link{Path: "together", Text: "Which events go together?"},
+					link{Path: "debut-events", Text: "Events at a first competition"}, link{Path: "first-entry", Text: "First time in an event"}, link{Path: "together", Text: "Which events go together?"},
 					link{Path: "growing", Text: "Growing events"}, link{Path: "failed", Text: "Result reliability"},
 					link{Path: "faster", Text: "Which events got faster?"}, link{Path: "distance", Text: "Distance from the world best"},
 					link{Path: "gap", Text: "Singles vs averages"}), nil},

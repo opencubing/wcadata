@@ -1256,6 +1256,14 @@
     "Difference in percentage points": "퍼센트포인트 차이",
     "%s: %s of its competitors entered %s, compared with %s worldwide.": "%s: 참가자의 %s가 %s 종목에 참가했으며, 세계 비율은 %s입니다.",
     "Standout events": "두드러지는 종목",
-    "For each country and event, divide the people who entered the event in the last 24 months by everyone who competed for that country in the period, and subtract the same share worldwide. The event with the largest difference stands out. Events with few competitors rarely do, because their shares are small everywhere. Local organizers decide which events are held, so the result reflects what is on offer as well as what people like.": "국가와 종목마다 최근 24개월 동안 그 종목에 참가한 사람 수를 같은 기간 그 국가 소속으로 대회에 나온 전체 인원으로 나누고, 세계 전체의 같은 비율을 뺍니다. 차이가 가장 큰 종목이 두드러지는 종목입니다. 참가자가 적은 종목은 어디서나 비율이 낮아 거의 나타나지 않습니다. 어떤 종목을 열지는 현지 주최자가 정하므로, 결과에는 선호뿐 아니라 개최 여건도 반영됩니다."
+    "For each country and event, divide the people who entered the event in the last 24 months by everyone who competed for that country in the period, and subtract the same share worldwide. The event with the largest difference stands out. Events with few competitors rarely do, because their shares are small everywhere. Local organizers decide which events are held, so the result reflects what is on offer as well as what people like.": "국가와 종목마다 최근 24개월 동안 그 종목에 참가한 사람 수를 같은 기간 그 국가 소속으로 대회에 나온 전체 인원으로 나누고, 세계 전체의 같은 비율을 뺍니다. 차이가 가장 큰 종목이 두드러지는 종목입니다. 참가자가 적은 종목은 어디서나 비율이 낮아 거의 나타나지 않습니다. 어떤 종목을 열지는 현지 주최자가 정하므로, 결과에는 선호뿐 아니라 개최 여건도 반영됩니다.",
+    "How long do people wait to try each event?": "각 종목에 도전하기까지 얼마나 걸릴까요?",
+    "Which competition of their career was the first where people entered each event; 1 is their debut. The bars show the median among people who debuted between ten and five years ago and entered the event within five years of it. Each event needs at least %d of them.": "각 종목에 처음 참가한 것이 그 사람의 몇 번째 대회였는지 보여 줍니다. 1은 첫 대회입니다. 막대는 5~10년 전에 첫 대회에 나가고 그 후 5년 안에 해당 종목에 참가한 사람들의 중앙값입니다. 종목마다 %d명 이상이 필요합니다.",
+    "median competition": "번째 대회(중앙값)",
+    "%s of %s people at their first one": "%[2]s명 중 %[1]s명이 첫 대회에서 참가",
+    "Median competition": "중앙값 대회 순번",
+    "Half of the people who entered %s had done so by competition number %s. For %s, it took until number %s.": "%s 종목에 참가한 사람의 절반은 %s번째 대회까지 처음 참가했습니다. %s 종목은 %s번째 대회까지 걸렸습니다.",
+    "First time in an event": "종목 첫 참가",
+    "Number each person's competitions in date order, whatever the events, and note the number of the first one where they entered an event, even without a valid result. Everyone gets the same five years after their debut, so recent newcomers do not look quicker than they are. People who never entered the event do not count, and not every competition offers every event, so part of the wait may be a lack of chances. Events that were added or removed in those years are left out.": "종목과 상관없이 각 사람의 대회에 날짜순으로 번호를 매기고, 어떤 종목에 처음 참가한 대회의 번호를 찾습니다. 유효 기록이 없어도 셉니다. 최근에 시작한 사람이 실제보다 빨라 보이지 않도록 모두 첫 대회 이후 같은 5년만 봅니다. 그 종목에 한 번도 참가하지 않은 사람은 세지 않습니다. 모든 대회가 모든 종목을 여는 것은 아니므로 기다림의 일부는 기회가 없었기 때문일 수 있습니다. 그 기간에 추가되거나 폐지된 종목은 제외합니다."
   }
 }

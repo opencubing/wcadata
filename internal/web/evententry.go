@@ -1,0 +1,90 @@
+package web
+
+import (
+	"cmp"
+	"slices"
+	"sort"
+	"strconv"
+
+	"github.com/bryanlundberg/wcadata/internal/snapshot"
+)
+
+// Everyone gets the same years to try an event, or recent newcomers would look quicker.
+const (
+	entryYears  = 5
+	entryCohort = 5 // years of debuts
+)
+
+func eventEntry(data *snapshot.Snapshot, uses []eventUse) *chart {
+	since, until := yearsAgo(data, entryYears+entryCohort), yearsAgo(data, entryYears)
+	type career struct {
+		debut, last, visits uint32
+		tried               uint64 // a bit per event
+	}
+	people := make([]career, len(data.PersonID))
+	waits := make([][]int, len(data.Events))
+	// By competition, and competitions are sorted by date.
+	for _, r := range resultsByCompetition(data) {
+		p, competition := &people[data.ResultPerson[r]], data.ResultCompetition[r]+1
+		date := data.CompetitionDate[competition-1]
+		if p.last == 0 {
+			p.debut = date
+		}
+		if p.last != competition {
+			p.last = competition
+			p.visits++
+		}
+		if p.debut <= since || p.debut > until || date > p.debut+entryYears*10000 {
+			continue
+		}
+		e := sort.Search(len(data.Events), func(i int) bool { return data.EventStart[i+1] > r })
+		if p.tried&(1<<e) == 0 {
+			p.tried |= 1 << e
+			waits[e] = append(waits[e], int(p.visits))
+		}
+	}
+	type entry struct {
+		event         snapshot.Event
+		median        float64
+		debut, people int
+	}
+	var entries []entry
+	for e, visits := range waits {
+		from, _ := data.EventResults(e)
+		// An event that was added or removed meanwhile could not be tried all along.
+		if len(visits) < minSample || uses[e].recent == 0 || data.CompetitionDate[data.ResultCompetition[from]] > since {
+			continue
+		}
+		slices.Sort(visits)
+		n := len(visits)
+		entries = append(entries, entry{data.Events[e], float64(visits[(n-1)/2]+visits[n/2]) / 2, sort.SearchInts(visits, 2), n})
+	}
+	if len(entries) < 2 {
+		return nil
+	}
+	share := func(e entry) float64 { return 100 * float64(e.debut) / float64(e.people) }
+	slices.SortStableFunc(entries, func(a, b entry) int {
+		return cmp.Or(cmp.Compare(a.median, b.median), cmp.Compare(share(b), share(a)))
+	})
+	return localizedChart(func(l locale) *chart {
+		var bars []bar
+		for _, e := range entries {
+			bars = append(bars, bar{
+				Name: l.text(factEvent(e.event)), Icon: e.event.ID, Value: e.median, Text: l.decimal(strconv.FormatFloat(e.median, 'f', -1, 64)),
+				Tip: []string{l.text("median competition"), l.text("%s of %s people at their first one", l.count(e.debut), l.count(e.people))},
+				Row: []string{percent(share(e), e.debut), formatCount(e.people)},
+			})
+		}
+		c := factBars("first-entry", "How long do people wait to try each event?",
+			l.text("Which competition of their career was the first where people entered each event; 1 is their debut. The bars show the median among people who debuted between ten and five years ago and entered the event within five years of it. Each event needs at least %d of them.", minSample),
+			"blue", l.labels("Event", "Median competition", "Share entering at debut", "People"), bars)
+		for i, e := range entries {
+			c.Rows[i][1] = strconv.FormatFloat(e.median, 'f', -1, 64)
+		}
+		// Events that most people enter at debut say nothing about waiting.
+		waited := max(0, slices.IndexFunc(bars[:len(bars)-1], func(b bar) bool { return b.Value > 1 }))
+		first, last := bars[waited], bars[len(bars)-1]
+		c.Observation = l.text("Half of the people who entered %s had done so by competition number %s. For %s, it took until number %s.", first.Name, first.Text, last.Name, last.Text)
+		return c
+	})
+}

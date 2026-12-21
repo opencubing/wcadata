@@ -62,6 +62,7 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 	events.add("together", "Events together", together)
 	events.add("failed", "Most failed", failedRounds(data, uses))
 	events.Charts = append(events.Charts, present(debutEvents)...)
+	events.add("first-entry", "First time in an event", eventEntry(data, uses))
 	events.Charts = append(events.Charts, eventSolves(data, allSolveEvents)...)
 
 	countries := &section{Path: "/countries", Name: "Countries", Heading: "Speedcubing by country",
