@@ -31,6 +31,7 @@ Calm and editorial: white page, black text, thin serif titles, and color only in
 - Numbers use tabular figures, so columns line up.
 - The logo has its own file, `logo-*.woff2`: Newsreader drawn for small sizes, with only the letters of "WCA Analysis". The large cut looks weak there. If the name changes, the file must be made again.
 - Browsers keep a font for a year. Give a changed file a new name, or people will keep seeing the old one.
+- Our fonts cover Latin only. Chinese, Japanese, Korean and Cyrillic text falls back to system fonts, to keep the download small. Newsreader lacks the Vietnamese letters, and Georgia stacks their marks badly, so Vietnamese titles use Times New Roman. Japanese titles break lines between phrases (`word-break: auto-phrase`), not in the middle of a word.
 - Sentence case everywhere. No labels in capitals.
 
 ## Logo
