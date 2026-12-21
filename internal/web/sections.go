@@ -111,6 +111,7 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 	attendanceLeaders := mostCompetitions(data, competitions)
 	people.add("competitions", "Most competitions", attendanceLeaders)
 	people.add("records", "World records", worldRecords(data))
+	people.add("dnfs", "DNF volume", careerDNFs(data))
 	people.Charts = append(people.Charts, present(debutReturn)...)
 	people.add("return-timing", "When newcomers return", returnTiming)
 	countries.add("growing", "Growing", growingCountries(data))

@@ -46,7 +46,7 @@ Snapshots carry a format version, also in their name, so a release only sees the
 
 Competition venues use the competition's country, separate from the country in a result. Gender is read for the worldwide annual counts during conversion; the snapshot never stores gender by person.
 
-Conversion joins the WCA's `result_attempts` table by result ID and stores only the valid attempt count per round, one byte per result. Event volume charts sum those counts at startup for individual events and the global view. The global view rolls up country totals to WCA continents.
+Conversion joins the WCA's `result_attempts` table by result ID. It stores the valid attempt count per round in one byte per result and counts DNFs by WCA ID in one four-byte total per person. Event volume charts sum valid attempts at startup for individual events and the global view, where country totals roll up to WCA continents.
 
 ## Requests and cache
 

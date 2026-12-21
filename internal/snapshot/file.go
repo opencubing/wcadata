@@ -12,7 +12,7 @@ import (
 // Magic, format version and JSON size (uint32), JSON header, columns. Each part starts at a multiple of 8 bytes, little-endian.
 const (
 	magic         = "wcadata\n"
-	formatVersion = 4 // raise it with any change to the columns or their meaning
+	formatVersion = 5 // raise it with any change to the columns or their meaning
 	prefixSize    = len(magic) + 8
 )
 
@@ -61,6 +61,7 @@ func (s *Snapshot) columns() []column {
 		columnOf("person name start", &s.PersonName.start),
 		columnOf("person name", &s.PersonName.text),
 		columnOf("person country", &s.PersonCountry),
+		columnOf("person dnfs", &s.PersonDNFs),
 		columnOf("competition id start", &s.CompetitionID.start),
 		columnOf("competition id", &s.CompetitionID.text),
 		columnOf("competition name start", &s.CompetitionName.start),
@@ -199,6 +200,7 @@ func (s *Snapshot) check() error {
 	}{
 		{"person names", s.PersonName.Len(), persons},
 		{"person countries", len(s.PersonCountry), persons},
+		{"person dnfs", len(s.PersonDNFs), persons},
 		{"competition ids", s.CompetitionID.Len(), competitions},
 		{"competition names", s.CompetitionName.Len(), competitions},
 		{"competition countries", len(s.CompetitionCountry), competitions},
