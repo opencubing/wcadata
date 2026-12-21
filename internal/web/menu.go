@@ -1,13 +1,19 @@
 package web
 
-import "slices"
+import (
+	"slices"
+	"strings"
+)
 
 type menuItem struct {
 	Path, Text string
 	Groups     []group
 	Links      []link
 	Quick      []link
+	People     []menuPerson
 }
+
+type menuPerson struct{ Path, Name, Flag string }
 
 // ID is its anchor in the page of its section, or empty if it is not there.
 type group struct {
@@ -83,6 +89,21 @@ func buildMenu(sections []*section, events []*eventPage, countries []*countryPag
 			}, nil},
 		},
 	}), level
+}
+
+func (p *profileIndex) menuPeople() []menuPerson {
+	var people []menuPerson
+	for _, id := range []string{
+		"2012PARK03", "2019WANY36", "2009ZEMD01", "2016KOLA02", "2023GENG02",
+		"2021ZAJD03", "2017GARR05", "2014SEBA01", "2015BORR01", "2016CHAP04",
+	} {
+		if i, ok := p.find(id); ok {
+			c := p.person(i)
+			name, _, _ := strings.Cut(c.Name, " (")
+			people = append(people, menuPerson{profilePath + c.ID, name, strings.ToLower(c.CountryCode)})
+		}
+	}
+	return people
 }
 
 func menuCharts(s *section, links ...link) []link {

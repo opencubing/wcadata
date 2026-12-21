@@ -159,6 +159,11 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 	if err != nil {
 		return nil, fmt.Errorf("build profile index: %w", err)
 	}
+	for i := range menu {
+		if menu[i].Path == "/people" {
+			menu[i].People = profiles.menuPeople()
+		}
+	}
 	profiles.roster = newCompetitionRoster(data, byCompetition, sizes)
 	compare := slices.ContainsFunc(sections, func(s *section) bool { return s.Path == comparePath })
 	renderPage := func(p page, l locale) ([]byte, error) {
