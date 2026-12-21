@@ -139,13 +139,13 @@ func addProfileRoutes(mux *http.ServeMux, index *profileIndex, render func(page)
 			return
 		}
 		chartType, event, ok := strings.Cut(name, "-")
-		if !ok || event == "" || (chartType != "position" && chartType != "progress" && chartType != "recent") {
+		if name != "years" && (!ok || event == "" || (chartType != "position" && chartType != "progress" && chartType != "recent")) {
 			notFound(w, r)
 			return
 		}
 		if n, ok := index.find(id); ok {
 			if p, ok := index.build(n, event, l); ok {
-				for _, c := range present(p.Position, p.Progress, p.Recent) {
+				for _, c := range present(p.Position, p.Progress, p.Recent, p.Years) {
 					if c.Name != name {
 						continue
 					}

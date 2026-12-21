@@ -1188,6 +1188,14 @@
     "International competitions": "Internationale Wettkämpfe",
     "3x3 elite by continent": "3×3-Spitze nach Kontinent",
     "Records and finals": "Rekorde und Finals",
-    "Competitor profiles": "Profile von Teilnehmenden"
+    "Competitor profiles": "Profile von Teilnehmenden",
+    "Career so far": "Bisherige Laufbahn",
+    "Countries visited": "Besuchte Länder",
+    "First year competing": "Erstes Wettkampfjahr",
+    "Standing in every event": "Platz in jeder Disziplin",
+    "Share of competitors who match or beat this person's best average in each event, or best single without an average. Lower is better. Events with fewer than 100 competitors are left out.": "Anteil der Teilnehmenden, die den besten Durchschnitt dieser Person in jeder Disziplin erreichen oder übertreffen; ohne Durchschnitt zählt der beste Single. Weniger ist besser. Disziplinen mit weniger als 100 Teilnehmenden fehlen.",
+    "How many competitions each year?": "Wie viele Wettkämpfe pro Jahr?",
+    "Each competition with a result entry counts once, whatever the events.": "Jeder Wettkampf mit einem Ergebniseintrag zählt einmal, egal in welchen Disziplinen.",
+    "Busiest year: %d (competitions: %s).": "Aktivstes Jahr: %d (Wettkämpfe: %s)."
   }
 }

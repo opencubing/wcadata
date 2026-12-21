@@ -56,12 +56,15 @@ func TestCubingProfile(t *testing.T) {
 			`data-avatar="2020TEST01"`, `id="world-position"`, `id="progress"`, `id="recent-form"`,
 			`class="position-photo"`, `aria-label="P0, 10.00 seconds, 6.2% match or beat it"`,
 			`href="/level/person/2020TEST01/222#event-view"`, "2 of 32 competitors match or beat this result",
+			"<dt>Competitions</dt><dd>3</dd>", "<dt>Countries visited</dt><dd>1</dd>", "Busiest year: 2020 (competitions: 2).",
 		}},
 		{"/level/person/2020TEST01/222", 200, "", []string{"5.00 s", "not enough comparable data"}},
 		{"/level/person/2020TEST01/444", 404, "", []string{"no valid result in that event"}},
 		{"/chart-data/level/person/2020TEST01/position-333.csv", 200, "", []string{"10.00 seconds,6.2%,2,32,Profile best\n"}},
 		{"/chart-data/level/person/2020TEST01/progress-333.csv", 200, "", []string{"2020-01-03,12.00 seconds\n2022-03-09,10.00 seconds\n"}},
 		{"/chart-data/level/person/2020TEST01/recent-333.csv", 200, "", []string{"2022-03-09,10.00 seconds,10.00 seconds,0.0%\nSome,2020-01-03,12.00 seconds,10.00 seconds,20.0%\n"}},
+		{"/chart-data/level/person/2020TEST01/years.csv", 200, "", []string{"Year,Competitions\n2020,2\n2021,0\n2022,1\n"}},
+		{"/chart-data/level/person/2020TEST01/none.csv", 404, "", nil},
 		{"/chart-data/level/person/2020TEST01/position-222.csv", 404, "", nil},
 	} {
 		t.Run(tc.path, func(t *testing.T) {

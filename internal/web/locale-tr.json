@@ -1188,6 +1188,14 @@
     "International competitions": "Uluslararası yarışmalar",
     "3x3 elite by continent": "Kıtalara göre 3×3 zirvesi",
     "Records and finals": "Rekorlar ve finaller",
-    "Competitor profiles": "Yarışmacı profilleri"
+    "Competitor profiles": "Yarışmacı profilleri",
+    "Career so far": "Şimdiye kadarki kariyer",
+    "Countries visited": "Ziyaret edilen ülkeler",
+    "First year competing": "İlk yarışma yılı",
+    "Standing in every event": "Her kategorideki yeri",
+    "Share of competitors who match or beat this person's best average in each event, or best single without an average. Lower is better. Events with fewer than 100 competitors are left out.": "Her kategoride bu kişinin en iyi ortalamasını, ortalaması yoksa en iyi teklisini yakalayan veya geçen yarışmacıların oranı. Düşük olması daha iyidir. 100'den az yarışmacısı olan kategoriler gösterilmez.",
+    "How many competitions each year?": "Her yıl kaç yarışma?",
+    "Each competition with a result entry counts once, whatever the events.": "Sonuç kaydı olan her yarışma, kategoriden bağımsız olarak bir kez sayılır.",
+    "Busiest year: %d (competitions: %s).": "En yoğun yıl: %d (yarışma: %s)."
   }
 }

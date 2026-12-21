@@ -50,6 +50,11 @@
 {{- end}}
 </div>
 </div>
+{{- with $p.Facts}}
+<dl class="profile-facts" aria-label="{{tr "Career so far"}}">
+{{- range .}}<div><dt>{{.Name}}</dt><dd>{{.Value}}</dd></div>{{end -}}
+</dl>
+{{- end}}
 </section>
 {{- with $p.Events}}
 <nav class="capsules profile-event-tabs profile-event-desktop" aria-label="{{tr "Profile event"}}">
@@ -81,6 +86,23 @@
 </div>
 </section>
 {{- end}}
+{{- if gt (len $p.Standings) 1}}
+<section class="profile-standings" aria-labelledby="profile-standings-title">
+<h2 id="profile-standings-title">{{tr "Standing in every event"}}</h2>
+<p>{{tr "Share of competitors who match or beat this person's best average in each event, or best single without an average. Lower is better. Events with fewer than 100 competitors are left out."}}</p>
+<ul>
+{{- range $p.Standings}}
+<li><a href="{{href .Path}}"{{if .Current}} aria-current="true"{{end}}>
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons-7.svg#{{.Icon}}"/></svg>
+<span class="profile-event-name">{{tr .Name}}<small>{{tr "Best %s" (tr .Kind)}}: {{.Best}}</small></span>
+<strong>{{.Share}}</strong>
+<svg class="profile-meter" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><path d="M0 2H100"/><path class="beaten" d="M0 2H{{.Beaten}}"/></svg>
+</a></li>
+{{- end}}
+</ul>
+</section>
+{{- end}}
+{{- with $p.Years}}{{template "chart" .}}{{end}}
 {{- else}}
 <p class="profile-empty">{{tr "This profile has no valid results in the current export, so there is no benchmark yet."}}</p>
 {{- end}}
@@ -211,6 +233,21 @@
 .profile-person .profile-avatar { width: 3.75rem }
 .profile-identity h1 { font-size: clamp(1.9rem, 4.5vw, 3.2rem); line-height: 1; overflow-wrap: anywhere }
 .profile-identity a { display: inline-block; margin-right: .5rem; font-size: .8125rem; text-underline-offset: .15em }
+.profile-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem 1rem; margin: 1rem 0 0 }
+.profile-facts div { display: flex; flex-direction: column-reverse; justify-content: flex-end }
+.profile-facts dt { font-size: .8125rem; color: var(--dim) }
+.profile-facts dd { margin: 0; font: 1.65rem/1.15 var(--serif); font-variant-numeric: tabular-nums }
+.profile-standings h2 { margin: 0; font: 1.65rem/1.2 var(--serif) }
+.profile-standings p { max-width: 64ch; margin: .25rem 0 .65rem; color: var(--dim); font-size: .875rem }
+.profile-standings ul { display: grid; gap: 0 1.25rem; list-style: none; margin: 0; padding: 0 }
+.profile-standings a { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) auto; gap: .35rem .65rem; align-items: center; padding: .6rem .4rem; border-top: 1px solid var(--line); text-decoration: none; font-size: .875rem }
+.profile-standings a:is(:hover, :focus-visible, [aria-current]) { background: var(--brand-wash) }
+.profile-standings .icon { width: 1.5rem; height: 1.5rem }
+.profile-event-name { display: grid }
+.profile-event-name small { color: var(--dim); font-size: .75rem }
+.profile-standings strong { font-variant-numeric: tabular-nums }
+.profile-meter { grid-column: 1 / -1; width: 100%; height: 4px; stroke: var(--line); stroke-width: 4 }
+.profile-meter .beaten { stroke: var(--brand) }
 .profile-event-picker { border-block: 1px solid var(--line); padding-block: .3rem }
 .profile-event-picker summary { display: flex; gap: .5rem; justify-content: space-between; align-items: center; min-height: 2.5rem; font-size: .875rem; cursor: pointer; list-style: none }
 .profile-event-picker summary::-webkit-details-marker { display: none }
@@ -272,9 +309,12 @@
   .profile-report .axis, .profile-report .position-label { font-size: calc(14px * var(--label-scale, 1)) }
 }
 @media (min-width: 35rem) {
+  .profile-facts { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+  .profile-standings ul { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   .profile-peers { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 }
 @media (min-width: 52rem) {
+  .profile-standings ul { grid-template-columns: repeat(3, minmax(0, 1fr)) }
   .profile-peers { grid-template-columns: repeat(3, minmax(0, 1fr)) }
   .profile-event-picker { display: none }
   .profile-event-desktop { display: flex }

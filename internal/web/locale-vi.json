@@ -1187,6 +1187,14 @@
     "International competitions": "Cuộc thi quốc tế",
     "3x3 elite by continent": "Nhóm 3×3 hàng đầu theo châu lục",
     "Records and finals": "Kỷ lục và chung kết",
-    "Competitor profiles": "Hồ sơ thí sinh"
+    "Competitor profiles": "Hồ sơ thí sinh",
+    "Career so far": "Hành trình đến nay",
+    "Countries visited": "Quốc gia đã đến",
+    "First year competing": "Năm đầu thi đấu",
+    "Standing in every event": "Vị trí ở từng nội dung",
+    "Share of competitors who match or beat this person's best average in each event, or best single without an average. Lower is better. Events with fewer than 100 competitors are left out.": "Tỷ lệ thí sinh bằng hoặc vượt trung bình tốt nhất của người này ở từng nội dung, hoặc single tốt nhất nếu không có trung bình. Càng thấp càng tốt. Không hiển thị nội dung có dưới 100 thí sinh.",
+    "How many competitions each year?": "Mỗi năm bao nhiêu cuộc thi?",
+    "Each competition with a result entry counts once, whatever the events.": "Mỗi cuộc thi có kết quả được ghi nhận tính một lần, bất kể nội dung.",
+    "Busiest year: %d (competitions: %s).": "Năm bận rộn nhất: %d (số cuộc thi: %s)."
   }
 }

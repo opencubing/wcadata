@@ -1195,6 +1195,14 @@
     "International competitions": "국제적인 대회",
     "3x3 elite by continent": "대륙별 3×3 최상위권",
     "Records and finals": "기록과 결승",
-    "Competitor profiles": "참가자 프로필"
+    "Competitor profiles": "참가자 프로필",
+    "Career so far": "지금까지의 활동",
+    "Countries visited": "방문한 국가",
+    "First year competing": "첫 출전 연도",
+    "Standing in every event": "종목별 위치",
+    "Share of competitors who match or beat this person's best average in each event, or best single without an average. Lower is better. Events with fewer than 100 competitors are left out.": "각 종목에서 이 참가자의 최고 평균(평균이 없으면 최고 싱글)과 같거나 더 빠른 참가자의 비율입니다. 낮을수록 좋습니다. 참가자가 100명 미만인 종목은 제외합니다.",
+    "How many competitions each year?": "해마다 몇 개 대회에 나갔을까요?",
+    "Each competition with a result entry counts once, whatever the events.": "결과 기록이 있는 대회를 종목과 상관없이 한 번씩 셉니다.",
+    "Busiest year: %d (competitions: %s).": "가장 활발했던 해: %d년(대회 수: %s)."
   }
 }

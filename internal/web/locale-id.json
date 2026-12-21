@@ -1187,6 +1187,14 @@
     "International competitions": "Kompetisi internasional",
     "3x3 elite by continent": "Elite 3×3 per benua",
     "Records and finals": "Rekor dan final",
-    "Competitor profiles": "Profil peserta"
+    "Competitor profiles": "Profil peserta",
+    "Career so far": "Perjalanan sejauh ini",
+    "Countries visited": "Negara yang dikunjungi",
+    "First year competing": "Tahun pertama berkompetisi",
+    "Standing in every event": "Posisi di setiap nomor",
+    "Share of competitors who match or beat this person's best average in each event, or best single without an average. Lower is better. Events with fewer than 100 competitors are left out.": "Persentase peserta yang menyamai atau melampaui rata-rata terbaik orang ini di setiap nomor, atau single terbaik jika tidak ada rata-rata. Makin rendah makin baik. Nomor dengan kurang dari 100 peserta tidak ditampilkan.",
+    "How many competitions each year?": "Berapa kompetisi setiap tahun?",
+    "Each competition with a result entry counts once, whatever the events.": "Setiap kompetisi dengan catatan hasil dihitung sekali, apa pun nomornya.",
+    "Busiest year: %d (competitions: %s).": "Tahun tersibuk: %d (kompetisi: %s)."
   }
 }
