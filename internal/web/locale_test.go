@@ -68,14 +68,14 @@ func TestLocalizedPages(t *testing.T) {
 			t.Errorf("Spanish privacy page does not include %q", want)
 		}
 	}
-	for _, path := range []string{"/es/untranslated", "/fr/privacy-policy"} {
+	for _, path := range []string{"/es/untranslated", "/xx/privacy-policy"} {
 		if w := get(path); w.Code != 404 {
 			t.Errorf("%s: unsupported URLs should not serve duplicate English content", path)
 		}
 	}
 	sitemap := get("/sitemap.xml").Body.String()
 	if !strings.Contains(sitemap, "<loc>https://example.com/es/privacy-policy</loc>") ||
-		strings.Contains(sitemap, "<loc>https://example.com/fr/privacy-policy</loc>") {
+		strings.Contains(sitemap, "<loc>https://example.com/xx/privacy-policy</loc>") {
 		t.Error("sitemap should include only available translations")
 	}
 }
@@ -171,29 +171,49 @@ func TestBrazilianPortugueseProfile(t *testing.T) {
 	}
 }
 
-func TestBrazilianPortugueseCatalogCoverage(t *testing.T) {
+// TestCatalogCoverage checks every translation against the Spanish catalog,
+// the most complete one, and checks that each message keeps its verbs.
+func TestCatalogCoverage(t *testing.T) {
 	locales, err := loadLocales()
 	if err != nil {
 		t.Fatal(err)
 	}
-	catalogs := make(map[string]locale)
+	var es locale
 	for _, l := range locales {
-		catalogs[l.Tag] = l
-	}
-	es, pt := catalogs["es"], catalogs["pt-BR"]
-	for key := range es.Messages {
-		if pt.Messages[key] == "" {
-			t.Errorf("Portuguese catalog missing %q", key)
+		if l.Tag == "es" {
+			es = l
 		}
 	}
-	for key := range es.Regions {
-		if pt.Regions[key] == "" {
-			t.Errorf("Portuguese catalog missing region %s", key)
+	verb := regexp.MustCompile(`%(\[\d+\])?[-+#0]*\d*(\[\d+\])?(\.\d+)?[a-zA-Z]`)
+	verbs := func(s string) string {
+		found := verb.FindAllString(strings.ReplaceAll(s, "%%", ""), -1)
+		letters := make([]string, len(found))
+		for i, v := range found {
+			letters[i] = v[len(v)-1:]
 		}
+		slices.Sort(letters)
+		return strings.Join(letters, "")
 	}
-	for page := range es.pages {
-		if !pt.pages[page] {
-			t.Errorf("Portuguese catalog missing route %s", page)
+	for _, l := range locales[1:] {
+		for key := range es.Messages {
+			if l.Messages[key] == "" {
+				t.Errorf("%s catalog missing %q", l.Tag, key)
+			}
+		}
+		for key, text := range l.Messages {
+			if want := verbs(key); want != "" && verbs(text) != want {
+				t.Errorf("%s: %q changes the verbs of %q", l.Tag, text, key)
+			}
+		}
+		for key := range es.Regions {
+			if l.Regions[key] == "" {
+				t.Errorf("%s catalog missing region %s", l.Tag, key)
+			}
+		}
+		for page := range es.pages {
+			if !l.pages[page] {
+				t.Errorf("%s catalog missing route %s", l.Tag, page)
+			}
 		}
 	}
 }
