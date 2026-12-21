@@ -1140,6 +1140,19 @@
     "Magic": "魔板",
     "Master Magic": "大魔板",
     "M. Magic": "大魔板",
-    "Feet": "脚拧"
+    "Feet": "脚拧",
+    "What average does it take to win?": "平均要多快才能夺冠？",
+    "Median average of the winner and of third place in %s finals, in %s. Only finals with at least three valid averages count, and only years with at least %d of them.": "%s决赛中冠军和第三名平均成绩的中位数，单位：%s。只统计至少有三个有效平均的决赛，且只显示这类决赛不少于%d场的年份。",
+    "In %d, the median winner averaged %s and third place %s, across %s finals.": "%d年，冠军平均成绩的中位数为%s，第三名为%s，共%s场决赛。",
+    "Winner": "冠军",
+    "Third place": "第三名",
+    "median winning average": "冠军平均的中位数",
+    "%s for third place": "第三名为%s",
+    "Where is it hardest to win at 3x3?": "在哪里最难赢得三阶冠军？",
+    "Median winning average in the 3x3 finals held in each country over the last 12 months, in seconds. Only finals with at least three valid averages count, and only countries with at least %d of them. Shows up to %d countries, fastest first.": "最近12个月在各国家和地区举行的三阶决赛中，冠军平均成绩的中位数，单位：秒。只统计至少有三个有效平均的决赛，且只包括这类决赛不少于%d场的国家和地区。最多显示%d个，按从快到慢排列。",
+    "%s has the fastest median winner, at %s. The slowest of the countries shown is %s, at %s.": "冠军中位数最快的是%s，为%s。在所显示的国家和地区中，最慢的是%s，为%s。",
+    "Winning average": "冠军平均",
+    "Winning average by country": "各国家和地区的冠军平均",
+    "For each final with at least three valid averages, take the fastest and the third-fastest average. The charts show the median of each across the finals of a year, or of a host country in the last 12 months. Each group needs at least 20 finals. Only timed events compared by average are included, and B finals are not.": "对每场至少有三个有效平均的决赛，取最快和第三快的平均。图表显示一年内的决赛，或最近12个月某个主办国家或地区的决赛中，两者各自的中位数。每组至少需要20场决赛。只包括按平均比较的计时项目，不含B组决赛。"
   }
 }

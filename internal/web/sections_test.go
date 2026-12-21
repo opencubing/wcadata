@@ -26,6 +26,7 @@ func sectionsSnapshot(persons int, dates []uint32, results []testResult) *snapsh
 	for i := range dates {
 		s.CompetitionID.Append(fmt.Sprint("C", i))
 		s.CompetitionName.Append("Some")
+		s.CompetitionCountry = append(s.CompetitionCountry, 0)
 	}
 	for i := range persons {
 		s.PersonID = append(s.PersonID, snapshot.PersonID([]byte(fmt.Sprintf("2020TE%04d", i))))

@@ -91,6 +91,13 @@ func buildEventPages(data *snapshot.Snapshot, uses []eventUse, countries []*fast
 		if finals != nil {
 			finals.ID, finals.Name = "finals", "Finals"
 		}
+		winning, err := winningAverage(data, i)
+		if err != nil {
+			return nil, err
+		}
+		if winning != nil {
+			winning.ID, winning.Name = "winning", "Winning average"
+		}
 		recent := uses[i].recent
 		intro := func(l locale) (string, string) {
 			return l.text(e.Name), l.text("%s people have an official result, and %s competed in the last 12 months.", l.count(people), l.count(recent))
@@ -100,7 +107,7 @@ func buildEventPages(data *snapshot.Snapshot, uses []eventUse, countries []*fast
 			Path: "/events/" + e.ID, Name: "Events", Icon: e.ID,
 			Heading: heading, Intro: description, introduction: intro,
 			Cards:  present(speed, level, growthChart(data, i)),
-			Charts: append(present(barriersChart, distribution, recordHistory(data, i), top, countryScatter(data, fastest, nil), practiceChart, finals), eventSolves(data, i)...),
+			Charts: append(present(barriersChart, distribution, recordHistory(data, i), top, countryScatter(data, fastest, nil), winning, practiceChart, finals), eventSolves(data, i)...),
 			More:   more,
 		}})
 	}

@@ -1132,6 +1132,19 @@
     "3x3x3 variants": "Biến thể 3×3",
     "Other puzzles": "Khối khác",
     "Top 100 over time": "Top 100 theo thời gian",
-    "Feet": "Chân"
+    "Feet": "Chân",
+    "What average does it take to win?": "Cần trung bình bao nhiêu để thắng?",
+    "Median average of the winner and of third place in %s finals, in %s. Only finals with at least three valid averages count, and only years with at least %d of them.": "Trung vị trung bình của người thắng và người hạng ba trong các trận chung kết %s, tính bằng %s. Chỉ tính các trận chung kết có ít nhất ba trung bình hợp lệ, và chỉ những năm có ít nhất %d trận như vậy.",
+    "In %d, the median winner averaged %s and third place %s, across %s finals.": "Năm %d, trung vị trung bình của người thắng là %s và của hạng ba là %s, trong %s trận chung kết.",
+    "Winner": "Người thắng",
+    "Third place": "Hạng ba",
+    "median winning average": "trung vị trung bình chiến thắng",
+    "%s for third place": "%s cho hạng ba",
+    "Where is it hardest to win at 3x3?": "Ở đâu khó thắng 3x3 nhất?",
+    "Median winning average in the 3x3 finals held in each country over the last 12 months, in seconds. Only finals with at least three valid averages count, and only countries with at least %d of them. Shows up to %d countries, fastest first.": "Trung vị trung bình chiến thắng trong các trận chung kết 3x3 tổ chức ở mỗi quốc gia trong 12 tháng qua, tính bằng giây. Chỉ tính các trận chung kết có ít nhất ba trung bình hợp lệ, và chỉ những quốc gia có ít nhất %d trận như vậy. Hiển thị tối đa %d quốc gia, nhanh nhất trước.",
+    "%s has the fastest median winner, at %s. The slowest of the countries shown is %s, at %s.": "%s có trung vị của người thắng nhanh nhất, với %s. Chậm nhất trong các quốc gia được hiển thị là %s, với %s.",
+    "Winning average": "Trung bình chiến thắng",
+    "Winning average by country": "Trung bình chiến thắng theo quốc gia",
+    "For each final with at least three valid averages, take the fastest and the third-fastest average. The charts show the median of each across the finals of a year, or of a host country in the last 12 months. Each group needs at least 20 finals. Only timed events compared by average are included, and B finals are not.": "Từ mỗi trận chung kết có ít nhất ba trung bình hợp lệ, chúng tôi lấy trung bình nhanh nhất và nhanh thứ ba. Biểu đồ hiển thị trung vị của từng giá trị trong các trận chung kết của một năm, hoặc của một quốc gia chủ nhà trong 12 tháng qua. Mỗi nhóm cần ít nhất 20 trận chung kết. Chỉ gồm các nội dung tính thời gian được so sánh theo trung bình, không gồm chung kết B."
   }
 }

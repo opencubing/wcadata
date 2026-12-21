@@ -1133,6 +1133,19 @@
     "3x3x3 variants": "3×3 varyantları",
     "Other puzzles": "Diğer bulmacalar",
     "Top 100 over time": "Zaman içinde ilk 100",
-    "Feet": "Ayakla"
+    "Feet": "Ayakla",
+    "What average does it take to win?": "Kazanmak için hangi ortalama gerekir?",
+    "Median average of the winner and of third place in %s finals, in %s. Only finals with at least three valid averages count, and only years with at least %d of them.": "%s finallerinde birincinin ve üçüncünün ortalamalarının medyanı (%s). Yalnızca en az üç geçerli ortalama bulunan finaller ve bu finallerden en az %d tane olan yıllar sayılır.",
+    "In %d, the median winner averaged %s and third place %s, across %s finals.": "%d yılında medyan ortalama birinci için %s, üçüncü için %s oldu (%s final).",
+    "Winner": "Birinci",
+    "Third place": "Üçüncü",
+    "median winning average": "kazanan ortalamanın medyanı",
+    "%s for third place": "üçüncü için %s",
+    "Where is it hardest to win at 3x3?": "3x3'te kazanmak en çok nerede zor?",
+    "Median winning average in the 3x3 finals held in each country over the last 12 months, in seconds. Only finals with at least three valid averages count, and only countries with at least %d of them. Shows up to %d countries, fastest first.": "Son 12 ayda her ülkede yapılan 3x3 finallerinde kazanan ortalamanın medyanı, saniye olarak. Yalnızca en az üç geçerli ortalama bulunan finaller ve bu finallerden en az %d tane olan ülkeler sayılır. En hızlıdan başlayarak en fazla %d ülke gösterilir.",
+    "%s has the fastest median winner, at %s. The slowest of the countries shown is %s, at %s.": "Kazanan ortalamanın medyanı en hızlı olan ülke: %s, %s. Gösterilen ülkeler arasında en yavaşı: %s, %s.",
+    "Winning average": "Kazanan ortalama",
+    "Winning average by country": "Ülkeye göre kazanan ortalama",
+    "For each final with at least three valid averages, take the fastest and the third-fastest average. The charts show the median of each across the finals of a year, or of a host country in the last 12 months. Each group needs at least 20 finals. Only timed events compared by average are included, and B finals are not.": "En az üç geçerli ortalama bulunan her finalden en hızlı ve en hızlı üçüncü ortalamayı alırız. Grafikler, bir yılın finallerinde veya son 12 ayda bir ev sahibi ülkenin finallerinde her birinin medyanını gösterir. Her grupta en az 20 final olmalıdır. Yalnızca ortalamayla karşılaştırılan süreli kategoriler dahildir, B finalleri dahil değildir."
   }
 }

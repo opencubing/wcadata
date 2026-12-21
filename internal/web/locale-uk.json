@@ -1145,6 +1145,19 @@
     "Date September": "вересня",
     "Date October": "жовтня",
     "Date November": "листопада",
-    "Date December": "грудня"
+    "Date December": "грудня",
+    "What average does it take to win?": "Яке середнє потрібне для перемоги?",
+    "Median average of the winner and of third place in %s finals, in %s. Only finals with at least three valid averages count, and only years with at least %d of them.": "Медіана середнього переможця й третього місця у фіналах (%s), одиниці: %s. Враховано лише фінали, де є щонайменше три зараховані середні, і лише роки, у яких таких фіналів щонайменше %d.",
+    "In %d, the median winner averaged %s and third place %s, across %s finals.": "%d рік: медіана середнього переможця %s, третього місця %s. Фіналів: %s.",
+    "Winner": "Переможець",
+    "Third place": "Третє місце",
+    "median winning average": "медіана переможного середнього",
+    "%s for third place": "%s за третє місце",
+    "Where is it hardest to win at 3x3?": "Де найважче перемогти в 3x3?",
+    "Median winning average in the 3x3 finals held in each country over the last 12 months, in seconds. Only finals with at least three valid averages count, and only countries with at least %d of them. Shows up to %d countries, fastest first.": "Медіана переможного середнього у фіналах 3x3, проведених у кожній країні за останні 12 місяців, у секундах. Враховано лише фінали, де є щонайменше три зараховані середні, і лише країни, у яких таких фіналів щонайменше %d. Показано країн: не більше %d, від найшвидшої.",
+    "%s has the fastest median winner, at %s. The slowest of the countries shown is %s, at %s.": "Найшвидша медіана переможця: %s, %s. Найповільніша серед показаних країн: %s, %s.",
+    "Winning average": "Переможне середнє",
+    "Winning average by country": "Переможне середнє за країнами",
+    "For each final with at least three valid averages, take the fastest and the third-fastest average. The charts show the median of each across the finals of a year, or of a host country in the last 12 months. Each group needs at least 20 finals. Only timed events compared by average are included, and B finals are not.": "У кожному фіналі, де є щонайменше три зараховані середні, беремо найкраще й третє середнє. Графіки показують медіану кожного з них у фіналах року або країни проведення за останні 12 місяців. У кожній групі має бути щонайменше 20 фіналів. Враховано лише дисципліни на час, які порівнюють за середнім, без фіналів B."
   }
 }
