@@ -27,7 +27,7 @@ The menu has Events, Countries, People, Trends and About, and "Cubing Profile" a
 
 Header shortcuts are curated, not a mirror of every chart. A panel can name a planned research topic, but it must not have dummy results, a fake link or a promise of a date.
 
-Each active event and each country with enough people has its own page. The landing page defaults to All years and offers calendar year views. Its core sections cover speed, world records, countries, competition experience and finals. The All years view also features selected charts from the topic pages with links back to their original context. Keep historical or rolling-period charts out of calendar year views. Give each chart a different question, with a finding supported by its data. Keep repeated views of the same measure on event or country pages, not in the landing feed.
+Each active event and each country with enough people has its own page. The landing page defaults to All years and offers calendar year views. The year views cover speed, world records, countries, competition experience and finals. The All years view is a short selection: every chart in it links to the page where it lives, so a new chart goes in its section and the header menu, not on the front page. Keep historical or rolling-period charts out of calendar year views. Give each chart a different question, with a finding supported by its data. Keep repeated views of the same measure on event or country pages, not in the landing feed.
 
 ## Text
 

@@ -1175,6 +1175,18 @@
     "Months since first average": "İlk ortalamadan bu yana geçen ay",
     "Breaking barriers": "Bariyerleri aşmak",
     "Breaking 20, 15 and 10 seconds": "20, 15 ve 10 saniyenin altına inmek",
-    "For each barrier, take the people whose best valid 3x3x3 average on their first day was not under it and whose fifth anniversary came by the export date. Count the months from that day to the first competition with an average under the barrier; a started month counts as a whole one. The date is that of the competition, so someone may have been that fast at home earlier. People who stopped competing count as not having broken it.": "Her bariyer için, ilk günündeki en iyi geçerli 3x3x3 ortalaması bariyerin altında olmayan ve beşinci yılını dışa aktarım tarihine kadar dolduran kişileri alırız. O günden, ortalamanın bariyerin altına indiği ilk yarışmaya kadar geçen ayları sayarız; başlamış bir ay tam sayılır. Tarih yarışmanın tarihidir, yani kişi evde daha önce bu kadar hızlı olmuş olabilir. Yarışmayı bırakanlar bariyeri aşmamış sayılır."
+    "For each barrier, take the people whose best valid 3x3x3 average on their first day was not under it and whose fifth anniversary came by the export date. Count the months from that day to the first competition with an average under the barrier; a started month counts as a whole one. The date is that of the competition, so someone may have been that fast at home earlier. People who stopped competing count as not having broken it.": "Her bariyer için, ilk günündeki en iyi geçerli 3x3x3 ortalaması bariyerin altında olmayan ve beşinci yılını dışa aktarım tarihine kadar dolduran kişileri alırız. O günden, ortalamanın bariyerin altına indiği ilk yarışmaya kadar geçen ayları sayarız; başlamış bir ay tam sayılır. Tarih yarışmanın tarihidir, yani kişi evde daha önce bu kadar hızlı olmuş olabilir. Yarışmayı bırakanlar bariyeri aşmamış sayılır.",
+    "A sub-10 average is a familiar milestone, but how rare is it in competition?": "10 saniyenin altında ortalama bilinen bir dönüm noktası, peki yarışmalarda ne kadar nadir?",
+    "Some records fall more than once in a season; others stand for years.": "Bazı rekorlar bir sezonda birden çok kez kırılır; bazıları yıllarca durur.",
+    "Hosting large competitions and producing fast solvers are different measures of a cubing scene.": "Büyük yarışmalar düzenlemek ile hızlı küpçüler yetiştirmek, bir küp sahnesinin farklı ölçüleridir.",
+    "A first-round lead is no guarantee of a win.": "İlk turda önde olmak kazanmayı garanti etmez.",
+    "Records by event": "Kategoriye göre rekorlar",
+    "Longest-standing records": "En uzun dayanan rekorlar",
+    "Biggest record gains": "En büyük rekor sıçramaları",
+    "First-round leaders": "İlk tur liderleri",
+    "DNFs in finals": "Finallerde DNF",
+    "International competitions": "Uluslararası yarışmalar",
+    "3x3 elite by continent": "Kıtalara göre 3×3 zirvesi",
+    "Records and finals": "Rekorlar ve finaller"
   }
 }

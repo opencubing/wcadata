@@ -1175,6 +1175,18 @@
     "Months since first average": "Monate seit dem ersten Durchschnitt",
     "Breaking barriers": "Zeitmarken unterbieten",
     "Breaking 20, 15 and 10 seconds": "20, 15 und 10 Sekunden unterbieten",
-    "For each barrier, take the people whose best valid 3x3x3 average on their first day was not under it and whose fifth anniversary came by the export date. Count the months from that day to the first competition with an average under the barrier; a started month counts as a whole one. The date is that of the competition, so someone may have been that fast at home earlier. People who stopped competing count as not having broken it.": "Für jede Zeitmarke nehmen wir die Personen, deren bester gültiger 3x3x3-Durchschnitt am ersten Tag nicht darunter lag und deren fünfter Jahrestag bis zum Exportdatum erreicht war. Wir zählen die Monate von diesem Tag bis zum ersten Wettkampf mit einem Durchschnitt unter der Marke; ein angefangener Monat zählt ganz. Das Datum ist das des Wettkampfs, zu Hause kann jemand schon früher so schnell gewesen sein. Wer aufgehört hat, zählt als nicht unterboten."
+    "For each barrier, take the people whose best valid 3x3x3 average on their first day was not under it and whose fifth anniversary came by the export date. Count the months from that day to the first competition with an average under the barrier; a started month counts as a whole one. The date is that of the competition, so someone may have been that fast at home earlier. People who stopped competing count as not having broken it.": "Für jede Zeitmarke nehmen wir die Personen, deren bester gültiger 3x3x3-Durchschnitt am ersten Tag nicht darunter lag und deren fünfter Jahrestag bis zum Exportdatum erreicht war. Wir zählen die Monate von diesem Tag bis zum ersten Wettkampf mit einem Durchschnitt unter der Marke; ein angefangener Monat zählt ganz. Das Datum ist das des Wettkampfs, zu Hause kann jemand schon früher so schnell gewesen sein. Wer aufgehört hat, zählt als nicht unterboten.",
+    "A sub-10 average is a familiar milestone, but how rare is it in competition?": "Ein Durchschnitt unter 10 Sekunden ist ein bekannter Meilenstein, aber wie selten ist er im Wettkampf?",
+    "Some records fall more than once in a season; others stand for years.": "Manche Rekorde fallen mehrmals pro Saison, andere halten jahrelang.",
+    "Hosting large competitions and producing fast solvers are different measures of a cubing scene.": "Große Wettkämpfe ausrichten und schnelle Cuber hervorbringen sind zwei verschiedene Maße einer Szene.",
+    "A first-round lead is no guarantee of a win.": "Eine Führung nach der ersten Runde garantiert keinen Sieg.",
+    "Records by event": "Rekorde nach Disziplin",
+    "Longest-standing records": "Langlebigste Rekorde",
+    "Biggest record gains": "Größte Rekordsprünge",
+    "First-round leaders": "Führende der ersten Runde",
+    "DNFs in finals": "DNFs in Finals",
+    "International competitions": "Internationale Wettkämpfe",
+    "3x3 elite by continent": "3×3-Spitze nach Kontinent",
+    "Records and finals": "Rekorde und Finals"
   }
 }

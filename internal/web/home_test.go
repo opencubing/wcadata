@@ -109,8 +109,16 @@ func TestLandingPeriods(t *testing.T) {
 	for _, path := range []string{"/", "/years/2026", "/years/2025", "/years/2024"} {
 		body := get(path, 200)
 		for _, title := range []string{"How rare is a sub-10 average?", "Where is the gap to the fastest 1% widest?", "Where does one great solve tell the least?"} {
-			if !strings.Contains(body, "<h3>"+title+"</h3>") {
-				t.Errorf("%s: missing text-only chart heading %q", path, title)
+			want := path != "/" || title == "How rare is a sub-10 average?"
+			if strings.Contains(body, "<h3>"+title+"</h3>") != want {
+				t.Errorf("%s: text-only chart heading %q present: want %v", path, title, want)
+			}
+		}
+		if path == "/" {
+			for _, c := range strings.Split(body, "<h3>")[1:] {
+				if title, _, _ := strings.Cut(c, "</h3>"); !strings.Contains(c, `class="more"`) {
+					t.Errorf("%q should link to its section", title)
+				}
 			}
 		}
 		if !strings.Contains(body, `href="`+path+`" aria-current="page"`) {

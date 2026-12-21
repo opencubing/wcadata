@@ -1182,6 +1182,18 @@
     "Months since first average": "最初の平均からの月数",
     "Breaking barriers": "タイムの壁を切る",
     "Breaking 20, 15 and 10 seconds": "20秒・15秒・10秒を切るまで",
-    "For each barrier, take the people whose best valid 3x3x3 average on their first day was not under it and whose fifth anniversary came by the export date. Count the months from that day to the first competition with an average under the barrier; a started month counts as a whole one. The date is that of the competition, so someone may have been that fast at home earlier. People who stopped competing count as not having broken it.": "各タイムの壁について、最初の日の最も良い有効な3x3x3平均がその壁を切っておらず、エクスポート日までに5年が経過した人を対象とします。その日から、平均が壁を切った最初の大会までの月数を数え、始まった月は1か月とします。日付は大会のものなので、自宅ではもっと早くその速さに達していた可能性があります。大会に出なくなった人は、切っていないものとして数えます。"
+    "For each barrier, take the people whose best valid 3x3x3 average on their first day was not under it and whose fifth anniversary came by the export date. Count the months from that day to the first competition with an average under the barrier; a started month counts as a whole one. The date is that of the competition, so someone may have been that fast at home earlier. People who stopped competing count as not having broken it.": "各タイムの壁について、最初の日の最も良い有効な3x3x3平均がその壁を切っておらず、エクスポート日までに5年が経過した人を対象とします。その日から、平均が壁を切った最初の大会までの月数を数え、始まった月は1か月とします。日付は大会のものなので、自宅ではもっと早くその速さに達していた可能性があります。大会に出なくなった人は、切っていないものとして数えます。",
+    "A sub-10 average is a familiar milestone, but how rare is it in competition?": "3×3の平均10秒切りはよく知られた節目ですが、大会ではどれほど珍しいのでしょうか。",
+    "Some records fall more than once in a season; others stand for years.": "1シーズンに何度も破られる記録もあれば、何年も破られない記録もあります。",
+    "Hosting large competitions and producing fast solvers are different measures of a cubing scene.": "大きな大会を開くことと速い選手を育てることは、コミュニティの別々の指標です。",
+    "A first-round lead is no guarantee of a win.": "1回戦でトップでも優勝が約束されるわけではありません。",
+    "Records by event": "種目別の世界記録",
+    "Longest-standing records": "最も長く続いた記録",
+    "Biggest record gains": "記録の更新幅",
+    "First-round leaders": "1回戦の首位",
+    "DNFs in finals": "決勝のDNF",
+    "International competitions": "国際的な大会",
+    "3x3 elite by continent": "大陸別の3×3上位層",
+    "Records and finals": "記録と決勝"
   }
 }

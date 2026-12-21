@@ -1175,6 +1175,18 @@
     "Months since first average": "Månader sedan första snittet",
     "Breaking barriers": "Komma under tidsgränserna",
     "Breaking 20, 15 and 10 seconds": "Under 20, 15 och 10 sekunder",
-    "For each barrier, take the people whose best valid 3x3x3 average on their first day was not under it and whose fifth anniversary came by the export date. Count the months from that day to the first competition with an average under the barrier; a started month counts as a whole one. The date is that of the competition, so someone may have been that fast at home earlier. People who stopped competing count as not having broken it.": "För varje tidsgräns tar vi de personer vars bästa giltiga 3x3x3-snitt den första dagen inte låg under den och som hade nått femårsdagen vid exportdatumet. Vi räknar månaderna från den dagen till den första tävlingen med ett snitt under gränsen; en påbörjad månad räknas som hel. Datumet är tävlingens, så någon kan ha varit lika snabb hemma tidigare. De som slutat tävla räknas som att de inte klarat gränsen."
+    "For each barrier, take the people whose best valid 3x3x3 average on their first day was not under it and whose fifth anniversary came by the export date. Count the months from that day to the first competition with an average under the barrier; a started month counts as a whole one. The date is that of the competition, so someone may have been that fast at home earlier. People who stopped competing count as not having broken it.": "För varje tidsgräns tar vi de personer vars bästa giltiga 3x3x3-snitt den första dagen inte låg under den och som hade nått femårsdagen vid exportdatumet. Vi räknar månaderna från den dagen till den första tävlingen med ett snitt under gränsen; en påbörjad månad räknas som hel. Datumet är tävlingens, så någon kan ha varit lika snabb hemma tidigare. De som slutat tävla räknas som att de inte klarat gränsen.",
+    "A sub-10 average is a familiar milestone, but how rare is it in competition?": "Ett snitt under 10 sekunder är en välkänd milstolpe, men hur ovanligt är det på tävling?",
+    "Some records fall more than once in a season; others stand for years.": "Vissa rekord faller flera gånger under en säsong; andra står sig i åratal.",
+    "Hosting large competitions and producing fast solvers are different measures of a cubing scene.": "Att arrangera stora tävlingar och att ha snabba kubare är olika mått på en kubscen.",
+    "A first-round lead is no guarantee of a win.": "En ledning efter första omgången garanterar ingen seger.",
+    "Records by event": "Rekord per gren",
+    "Longest-standing records": "Mest långlivade rekord",
+    "Biggest record gains": "Största rekordförbättringar",
+    "First-round leaders": "Ledare efter första omgången",
+    "DNFs in finals": "DNF i finaler",
+    "International competitions": "Internationella tävlingar",
+    "3x3 elite by continent": "3×3-eliten per kontinent",
+    "Records and finals": "Rekord och finaler"
   }
 }
