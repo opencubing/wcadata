@@ -135,7 +135,7 @@
 </div>
 {{- else}}
 <div class="plot{{if .Intervals}} intervals{{end}}"{{if .Wide}} role="region" aria-label="{{.Title}} chart" tabindex="0"{{end}}>
-<svg{{if or .Dots .Intervals .Lines}} class="focus-plot"{{end}} viewBox="0 0 {{.Width}} {{.Height}}" role="{{if .Interactive}}group{{else}}img{{end}}" aria-label="{{.Title}}.{{with .Quadrant}} Shaded quadrant: {{.Label}}.{{end}} Full data available as CSV.">
+<svg{{if or .Dots .Intervals .Lines}} class="focus-plot{{if .Lines}} line-plot{{end}}"{{end}} viewBox="0 0 {{.Width}} {{.Height}}" role="{{if .Interactive}}group{{else}}img{{end}}" aria-label="{{.Title}}.{{with .Quadrant}} Shaded quadrant: {{.Label}}.{{end}} Full data available as CSV.">
 {{- if .Position}}
 <path class="position-fill" d="{{(index .Lines 0).Path}}V{{.Bottom}}H{{.Left}}Z"/>
 {{- end}}
@@ -225,7 +225,7 @@
 {{- with .Icon}}<rect class="hit icon-hit" x="{{$band.IconX}}" y="{{$c.IconY}}" width="24" height="24"/>{{end -}}
 <rect class="hit" x="{{.X}}" y="{{if .HitY}}{{.HitY}}{{else}}{{$c.Top}}{{end}}" width="{{.Width}}" height="{{if .HitHeight}}{{.HitHeight}}{{else}}{{$c.PlotHeight}}{{end}}"/>
 <g class="tip{{if or $c.Lines $c.PlainTips}} plain{{end}}">
-{{- if .Points}}<path class="cross" d="M{{.PointX}} {{$c.Top}}V{{$c.Bottom}}"/>{{end}}
+{{- if or .Points $c.Lines}}<path class="cross" d="M{{.PointX}} {{$c.Top}}V{{$c.Bottom}}"/>{{end}}
 {{- if $c.Dots}}{{with index $c.Dots $i}}<circle class="active-dot dot {{.Class}}" cx="{{.X}}" cy="{{.Y}}" r="{{.R}}"/>{{end}}{{end}}
 {{- if $c.Intervals}}{{template "interval-mark" (index $c.Intervals $i)}}{{end}}
 {{- $middle := .PointX}}

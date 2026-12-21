@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <meta name="version" content="{{.Version}}">
-<meta name="wca-export-credit" content="WCA results export: {{.ExportDate}}">
-{{if and .Profile .Profile.Position}}<meta name="referrer" content="no-referrer">{{end}}
+<meta name="wca-export-credit" content="Results: World Cube Association | {{.ExportDate}} | worldcubeassociation.org">
 <title>{{.Title}} | WCA Analysis</title>
 {{- with .Canonical}}
 <link rel="canonical" href="{{.}}">
@@ -56,6 +55,9 @@ body {
 a { color: inherit; text-decoration-color: #999; text-underline-offset: .2em }
 a:hover { text-decoration-color: currentcolor }
 :focus-visible { outline: 3px solid #257de0; outline-offset: 2px }
+.skip-link { position: fixed; inset: .75rem auto auto 1rem; z-index: 5; padding: .65rem .9rem; border-radius: .25rem; background: #fff; color: var(--text) }
+.skip-link:not(:focus) { clip-path: inset(50%) }
+#main-content { scroll-margin-top: var(--analysis-offset) }
 header, main, footer { padding: 1.25rem var(--gutter) }
 h1, h2 { font-family: var(--serif); font-weight: 400; line-height: 1.08; text-wrap: balance }
 h1 { margin: 0; font-size: clamp(2.5rem, 1.6rem + 4vw, 4.75rem); letter-spacing: -.02em }
@@ -251,19 +253,30 @@ circle { stroke: #fff; stroke-width: 2 }
 .scatter-callout { pointer-events: none }
 .scatter-callout path { fill: none; stroke: #666 }
 .dot-emphasis { stroke: var(--text) }
-.focus-plot:has(.band:is(:hover, :focus-visible), a:focus-visible > .band) .plot-mark :is(path, circle) { fill-opacity: .24; stroke-opacity: .24 }
-.focus-plot:has(.band:is(:hover, :focus-visible), a:focus-visible > .band) .plot-mark text { fill-opacity: .6 }
+.focus-plot:has(.band:focus-visible, a:focus-visible > .band) .plot-mark :is(path, circle),
+.focus-plot:not(.line-plot):has(.band:hover) .plot-mark :is(path, circle) { fill-opacity: .24; stroke-opacity: .24 }
+.focus-plot:has(.band:focus-visible, a:focus-visible > .band) .plot-mark text,
+.focus-plot:not(.line-plot):has(.band:hover) .plot-mark text { fill-opacity: .6 }
 .focus-plot .active-dot { stroke: var(--text); stroke-width: 1.5 }
 .focus-plot .tip .interval-line { stroke-width: 4 }
 .hit { fill: transparent }
 .tip { visibility: hidden; pointer-events: none; font-size: 11px }
-.band:is(:hover, :focus-visible) .tip, :focus-visible > .band .tip { visibility: visible }
+.band:focus-visible .tip, :focus-visible > .band .tip,
+.plot svg:not(.line-plot) .band:hover .tip { visibility: visible }
+@media (hover: hover) {
+  .line-plot .band:hover .tip { visibility: visible }
+  .line-plot:has(.band:hover) .plot-mark :is(path, circle) { fill-opacity: .24; stroke-opacity: .24 }
+  .line-plot:has(.band:hover) .plot-mark text { fill-opacity: .6 }
+}
 .band:hover .tip-card { transform: var(--cursor-tip, none) }
 .band:is(:hover, :focus-visible) .hit:not(.icon-hit), :focus-visible > .band .hit:not(.icon-hit) { fill: #00000014 }
 .focus-plot .band .hit:not(.icon-hit) { fill: transparent }
 .plot a:focus-visible, .band:focus-visible { outline: none }
 .band:focus-visible .hit:not(.icon-hit), :focus-visible > .band .hit:not(.icon-hit) { stroke: #257de0; stroke-width: 2 }
 .cross { stroke: #999 }
+.line-plot .band[tabindex]:focus { outline: none }
+.line-plot .band[tabindex]:focus-visible .hit { stroke: none }
+.line-plot .band[tabindex]:focus-visible .cross { stroke: #0f4a96; stroke-width: 2 }
 .box { fill: #fff; stroke: var(--line); filter: drop-shadow(0 2px 3px #0002) }
 .tip text { fill: var(--dim) }
 .tip text:first-of-type, .wide .tip:not(.plain) text:nth-of-type(2) { fill: var(--text); font-weight: 600 }
@@ -397,6 +410,7 @@ footer li a { display: block; padding: .3rem 0 }
 {{if .Profile}}{{template "profile-style"}}{{end}}
 </head>
 <body id="top"{{if .Home}} class="front"{{end}}>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <header>
 <a class="home" href="/"><svg viewBox="0 0 256 256" aria-hidden="true"><use href="/brand-2.svg#mark"/></svg>WCA Analysis</a>
 <nav aria-label="Main">
@@ -429,7 +443,7 @@ footer li a { display: block; padding: .3rem 0 }
 <a class="level" href="{{.Path}}"{{if eq .Text $.Section}} aria-current="true"{{end}}>{{.Text}}</a>
 {{- end}}
 </header>
-<main>
+<main id="main-content" tabindex="-1">
 {{- if .Home}}
 {{template "home" .}}
 {{- else if .Countries}}
@@ -470,7 +484,7 @@ footer li a { display: block; padding: .3rem 0 }
 {{- end}}
 </nav>
 <div class="legal">
-<p>This information is based on competition results owned and maintained by the World Cube Association, published at <a href="https://worldcubeassociation.org/results">https://worldcubeassociation.org/results{{template "link-arrow"}}</a> as of {{.ExportDate}}.</p>
+<p>Based on competition results owned and maintained by the <a href="https://www.worldcubeassociation.org/">World Cube Association{{template "link-arrow"}}</a> as of {{.ExportDate}}.</p>
 <div class="legal-row">
 <p>&copy; 2026 WCA Analysis</p>
 <nav class="legal-links" aria-label="Legal">

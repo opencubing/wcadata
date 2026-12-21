@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"html/template"
 	"net/http"
+	"net/mail"
 	"path"
 	"slices"
 	"strconv"
@@ -54,6 +55,7 @@ type page struct {
 	Profile    *profileView
 	About      bool
 	Legal      string
+	Operator   Operator
 
 	Section string
 	Menu    []menuItem
@@ -63,7 +65,22 @@ type page struct {
 
 const aboutPath = "/about"
 
+type Operator struct {
+	Name         string
+	PrivacyEmail string
+}
+
 func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
+	return NewWithOperator(data, version, site, Operator{})
+}
+
+func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Operator) (http.Handler, error) {
+	if operator != (Operator{}) {
+		address, err := mail.ParseAddress(operator.PrivacyEmail)
+		if strings.TrimSpace(operator.Name) == "" || err != nil || address.Address != operator.PrivacyEmail || strings.ContainsAny(operator.PrivacyEmail, "?#%&") {
+			return nil, fmt.Errorf("set the operator name and a plain privacy email address together")
+		}
+	}
 	t, err := template.ParseFS(templates, "*.html")
 	if err != nil {
 		return nil, err
@@ -116,6 +133,7 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 	render := func(p page) ([]byte, error) {
 		p.Version, p.Site, p.Menu, p.Level, p.Footer = version, site, menu, level, footer
 		p.ExportDate = data.ExportDate.UTC().Format("January 2, 2006")
+		p.Operator = operator
 		var buf bytes.Buffer
 		err := t.ExecuteTemplate(&buf, "page.html", p)
 		return buf.Bytes(), err
@@ -229,8 +247,9 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 	}
 
 	mux := http.NewServeMux()
-	addProfileRoutes(mux, profiles, render, etag, compare)
-	mux.Handle("GET "+chartDataPrefix, chartData(csvFiles, etag))
+	exportDate := data.ExportDate.UTC().Format("2006-01-02")
+	addProfileRoutes(mux, profiles, render, etag, compare, exportDate)
+	mux.Handle("GET "+chartDataPrefix, chartData(csvFiles, etag, exportDate))
 	mux.Handle("GET /chart-range/{event}/{period}", serveTimeDistributions(t, distributions, etag))
 	for _, event := range eventPages {
 		if event.event.ID != "333" && slices.Contains(featuredEvents, event.event.ID) {
@@ -292,7 +311,13 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Write([]byte(version))
 	})
-	return mux, nil
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("Referrer-Policy", "no-referrer")
+		h.Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://avatars.worldcubeassociation.org; connect-src 'self' https://www.worldcubeassociation.org; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+		mux.ServeHTTP(w, r)
+	}), nil
 }
 
 func (p page) charts() []*chart {
@@ -323,6 +348,10 @@ func (c *chart) linkBars(paths map[string]string) {
 
 func send(w http.ResponseWriter, status int, body []byte) {
 	setCache(w.Header())
+	writeHTML(w, status, body)
+}
+
+func writeHTML(w http.ResponseWriter, status int, body []byte) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Content-Length", strconv.Itoa(len(body)))
 	w.WriteHeader(status)

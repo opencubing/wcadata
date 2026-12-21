@@ -69,11 +69,11 @@ func TestPages(t *testing.T) {
 		want    []string
 		wantNot []string
 	}{
-		{"/", 200, []string{`rel="canonical" href="/"`, "151 people", "as of March 4, 2022", `content="v1"`, `href="/terms-of-use"`, `href="/data-sources"`, `href="/privacy-policy"`}, []string{"<script>", "NaN", "Inf"}},
+		{"/", 200, []string{`rel="canonical" href="/"`, "151 people", "as of March 4, 2022", `href="https://www.worldcubeassociation.org/">World Cube Association`, `content="v1"`, `href="/terms-of-use"`, `href="/data-sources"`, `href="/privacy-policy"`}, []string{"<script>", "NaN", "Inf", `href="https://worldcubeassociation.org/results"`}},
 		{"/about", 200, []string{`id="methodology"`, `id="data"`, `href="/data-sources"`}, nil},
-		{"/terms-of-use", 200, []string{`rel="canonical" href="/terms-of-use"`, `<h1>Terms of use</h1>`, "free to browse"}, nil},
-		{"/data-sources", 200, []string{`rel="canonical" href="/data-sources"`, `<h1>Data sources</h1>`, "dated March 4, 2022"}, nil},
-		{"/privacy-policy", 200, []string{`rel="canonical" href="/privacy-policy"`, `<h1>Privacy policy</h1>`, "does not set cookies"}, nil},
+		{"/terms-of-use", 200, []string{`rel="canonical" href="/terms-of-use"`, `<h1>Terms of use</h1>`, "not affiliated with or endorsed"}, nil},
+		{"/data-sources", 200, []string{`rel="canonical" href="/data-sources"`, `<h1>Data sources</h1>`, `href="https://worldcubeassociation.org/results">official competition results`, "as of March 4, 2022"}, nil},
+		{"/privacy-policy", 200, []string{`rel="canonical" href="/privacy-policy"`, `<h1>Privacy policy</h1>`, "Cloudflare may set security cookies", "Corrections and privacy requests"}, nil},
 		{"/rankings/333/single", 404, nil, nil},
 		{"/missing", 404, []string{"Page not found", `href="/"`, "as of March 4, 2022"}, []string{"canonical"}},
 	}
@@ -88,6 +88,10 @@ func TestPages(t *testing.T) {
 			if !strings.Contains(w.Header().Get("Cache-Control"), "s-maxage=60") || (w.Header().Get("ETag") != "") != (tt.status == 200) {
 				t.Errorf("headers %v", w.Header())
 			}
+			if w.Header().Get("Referrer-Policy") != "no-referrer" || w.Header().Get("X-Content-Type-Options") != "nosniff" ||
+				!strings.Contains(w.Header().Get("Content-Security-Policy"), "frame-ancestors 'none'") {
+				t.Errorf("missing page protections: %v", w.Header())
+			}
 			for _, want := range tt.want {
 				if !strings.Contains(body, want) {
 					t.Errorf("no %q in the page", want)
@@ -99,6 +103,25 @@ func TestPages(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestPrivacyContact(t *testing.T) {
+	data := testSnapshot()
+	h, err := NewWithOperator(data, "v1", "https://example.com", Operator{Name: "Example Operator", PrivacyEmail: "privacy@example.com"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest("GET", "/privacy-policy", nil))
+	if body := w.Body.String(); !strings.Contains(body, "Example Operator operates WCA Analysis.") ||
+		!strings.Contains(body, `href="mailto:privacy@example.com"`) {
+		t.Fatal("privacy notice is missing the configured operator or contact")
+	}
+	for _, operator := range []Operator{{Name: "Incomplete"}, {Name: "Invalid", PrivacyEmail: "privacy@example.com?bcc=other@example.com"}} {
+		if _, err := NewWithOperator(data, "v1", "https://example.com", operator); err == nil {
+			t.Errorf("accepted an incomplete or invalid privacy contact")
+		}
 	}
 }
 

@@ -49,12 +49,13 @@ Competition venues use the competition's country, separate from the country in a
 ## Requests and cache
 
 - CloudFront caches each page. `s-maxage` controls it, browsers always revalidate, and nothing needs explicit invalidation.
-- The general pages are rendered once at startup. Cubing Profile pages are rendered on demand from the same snapshot through an in-memory index of results by person, and cached by public WCA ID and event in the path. The lookup form uses the existing `page` query parameter to redirect to that path.
+- The general pages are rendered once at startup. Cubing Profile pages are rendered on demand from the same snapshot through an in-memory index of results by person, and cached by public WCA ID and event in the path. The lookup form uses the existing `page` query parameter to redirect to that path; the lookup responses themselves are not cached.
 - Shared-competition counts read compact, deduplicated competition rosters built at startup. Only rosters for the selected person's competitions are visited; no pairwise graph is stored. The full list is rendered in pages of 30 with the existing `page` cache key.
 - The landing period is part of the path: `/` shows All years and each supported `/years/{year}` page is pre-rendered. The links do not require a new CloudFront query parameter.
 - Chart display settings and image export run in the browser. Chart links use fragments, so neither changes the page cache key.
 - Event time distributions precompute counts for each valid year range at startup. The page includes the all-time chart, and the slider fetches a cacheable HTML fragment by event and year range. The fragment renders only the precomputed counts, never scans results, and does not add a CDN query parameter.
 - Chart CSV downloads use the same snapshot as the pages and are cached by path. Only profile downloads are generated on demand. A download includes all chart rows, regardless of display settings.
+- Profile pages and their CSV downloads ask search engines not to index them. The lookup and profile pages do not send a referrer; this does not make their public URLs private.
 - The cache key accepts the query parameters `region`, `year` and `page`. CloudFront drops the others. A new filter must be added in `infra/main.tf` and applied before deploying the code that uses it.
 - Profile photos are optional. The browser requests approved thumbnails only for the open profile and example profiles in view, one at a time. It keeps thumbnail URLs for up to an hour in the tab and shares only the API cooldown time across tabs. Shared-competition lists use placeholders. No WCA API call is made by the Go server or needed to render profile data.
 - Pages have an `ETag` made of the release and the export, so revalidating an unchanged page does not send it again.
