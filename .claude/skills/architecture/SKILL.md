@@ -10,7 +10,7 @@ Sections marked **planned** are agreed but not built yet. Remove the mark when t
 ## Overview
 
 ```
-browser -> Cloudflare (HTTPS, cache) -> tunnel -> EC2 (Go binary) -> snapshot file on disk
+browser -> Cloudflare (HTTPS) -> tunnel -> EC2 (Go binary) -> snapshot file on disk
                                                                  ^
                                         WCA export -> conversion |
 ```
@@ -50,7 +50,7 @@ Conversion joins the WCA's `result_attempts` table by result ID. It stores the v
 
 ## Requests and cache
 
-- Cloudflare caches each page once a cache rule that follows the origin's `Cache-Control` is configured in its dashboard (planned): `s-maxage` controls it, browsers always revalidate, and nothing needs explicit invalidation.
+- Cloudflare does not cache pages: every request reaches the server, which serves them from memory. Browsers always revalidate. The `s-maxage` the server sends would let a CDN cache each page for a minute with no explicit invalidation.
 - The general pages are rendered once at startup. Cubing Profile pages are rendered on demand from the same snapshot through an in-memory index of results by person, and cached by public WCA ID and event in the path. The lookup form uses the existing `page` query parameter to redirect to that path; the lookup responses themselves are not cached.
 - Pre-rendered localized HTML and every chart CSV are stored once in gzip form to limit the memory cost per locale. Browsers that accept gzip get the stored bytes; other clients get the same bytes decompressed. The CDN already varies by encoding, and the two representations have distinct ETags.
 - Rendering every page at startup leaves several times more garbage than the handler keeps, so the server returns it to the system once the handler is built (`debug.FreeOSMemory`). Without that, the startup peak stays resident.
@@ -105,5 +105,6 @@ Each release runs as its own instance of the `wcadata@` systemd unit, so a deplo
 | Cloudflare Tunnel, free plan | HTTPS, DNS and cache with no open web port, at no cost | The free plan's limits get in the way |
 | Terraform state in a private S3 bucket | Survives the loss of a computer; versioned and locked | Never, without a concrete problem |
 | No spending alert | Maintainer's choice | The maintainer asks |
+| No CDN cache for pages | Maintainer's choice: visitors always get what the server serves | The server's load becomes a problem |
 
 When a decision changes, edit its row in the same change as the code.
