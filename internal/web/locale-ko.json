@@ -1220,6 +1220,16 @@
     "Overall, %s of %s competitors have reached a podium (%s). In 3x3 alone, it is %s.": "전체 참가자 %[2]s명 중 %[1]s명이 시상대에 올랐습니다(%[3]s). 3x3만 보면 %[4]s입니다.",
     "Podiums": "시상대",
     "Reaching a podium": "시상대 경험",
-    "The export's final results are ranked as in competition: by average and then by single, or by best single in blindfolded events. People tied for third all count, and a DNF never does. Finals with three people or fewer count, because they award places too. B finals do not. Competitions attended include every event, and people who compete often are also those who improved or enjoyed it enough to stay, so attending more does not by itself lead to a podium.": "결승 기록은 대회와 같은 방식으로 평균, 그다음 싱글 순으로 정렬하고, 블라인드 종목은 최고 싱글로 정렬합니다. 공동 3위는 모두 포함하고 DNF는 포함하지 않습니다. 3명 이하인 결승도 순위를 매기므로 포함합니다. B 결승은 제외합니다. 참가한 대회 수는 모든 종목을 기준으로 합니다. 자주 참가하는 사람은 실력이 늘었거나 계속할 만큼 즐긴 사람이기도 하므로, 많이 참가한다고 해서 그 자체로 시상대에 오르는 것은 아닙니다."
+    "The export's final results are ranked as in competition: by average and then by single, or by best single in blindfolded events. People tied for third all count, and a DNF never does. Finals with three people or fewer count, because they award places too. B finals do not. Competitions attended include every event, and people who compete often are also those who improved or enjoyed it enough to stay, so attending more does not by itself lead to a podium.": "결승 기록은 대회와 같은 방식으로 평균, 그다음 싱글 순으로 정렬하고, 블라인드 종목은 최고 싱글로 정렬합니다. 공동 3위는 모두 포함하고 DNF는 포함하지 않습니다. 3명 이하인 결승도 순위를 매기므로 포함합니다. B 결승은 제외합니다. 참가한 대회 수는 모든 종목을 기준으로 합니다. 자주 참가하는 사람은 실력이 늘었거나 계속할 만큼 즐긴 사람이기도 하므로, 많이 참가한다고 해서 그 자체로 시상대에 오르는 것은 아닙니다.",
+    "How many events does a competition hold?": "한 대회에서 몇 종목이 열릴까요?",
+    "Average number of different events with results at each competition, by year. Events that no longer exist count in the years when they were held. Each year needs at least %d competitions.": "연도별로 대회마다 기록이 있는 서로 다른 종목 수의 평균입니다. 폐지된 종목은 열렸던 해에 포함합니다. 대회가 %d개 이상인 해만 표시합니다.",
+    "events on average": "평균 종목 수",
+    "%s with four events or fewer": "4종목 이하 %s",
+    "Average events": "평균 종목 수",
+    "Median events": "종목 수 중앙값",
+    "Share with four events or fewer": "4종목 이하 비율",
+    "In %d, competitions averaged %s events, and %s of them held four or fewer. The highest average was %s, in %d.": "%d년에는 대회당 평균 %s종목이 열렸고, 4종목 이하인 대회는 %s였습니다. 평균이 가장 높았던 값은 %s종목으로 %d년이었습니다.",
+    "Events per competition": "대회당 종목 수",
+    "Count the different events with a result entry at each competition, whatever their number of rounds or competitors, and average them over the competitions of the year. The list of official events has changed over time, so part of the difference between distant years comes from events that were added or removed.": "라운드 수나 참가자 수와 관계없이 대회마다 기록이 등록된 서로 다른 종목을 세고, 그해 대회들의 평균을 냅니다. 공식 종목 목록은 시간에 따라 바뀌었으므로, 멀리 떨어진 해 사이의 차이 중 일부는 추가되거나 폐지된 종목 때문입니다."
   }
 }
