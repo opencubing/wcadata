@@ -1153,6 +1153,16 @@
     "%s has the fastest median winner, at %s. The slowest of the countries shown is %s, at %s.": "優勝者の中央値が最も速いのは%sで、%sです。表示した国・地域で最も遅いのは%sで、%sです。",
     "Winning average": "優勝者の平均",
     "Winning average by country": "国・地域別の優勝者の平均",
-    "For each final with at least three valid averages, take the fastest and the third-fastest average. The charts show the median of each across the finals of a year, or of a host country in the last 12 months. Each group needs at least 20 finals. Only timed events compared by average are included, and B finals are not.": "有効な平均が3つ以上ある決勝ごとに、最も速い平均と3番目に速い平均を取ります。グラフは、1年間の決勝、または直近12か月の開催国・地域ごとの決勝について、それぞれの中央値を示します。各グループには20回以上の決勝が必要です。平均で比べるタイム種目だけを対象とし、B決勝は含みません。"
+    "For each final with at least three valid averages, take the fastest and the third-fastest average. The charts show the median of each across the finals of a year, or of a host country in the last 12 months. Each group needs at least 20 finals. Only timed events compared by average are included, and B finals are not.": "有効な平均が3つ以上ある決勝ごとに、最も速い平均と3番目に速い平均を取ります。グラフは、1年間の決勝、または直近12か月の開催国・地域ごとの決勝について、それぞれの中央値を示します。各グループには20回以上の決勝が必要です。平均で比べるタイム種目だけを対象とし、B決勝は含みません。",
+    "How often do people beat their personal best?": "自己ベストはどのくらいの頻度で更新される？",
+    "Share of competitions where a person beat their earlier best %s %s, by how many competitions with a valid result they had reached in the event. A first competition has nothing to beat, so it does not count. Each group has at least %d people, and one person can count several times in the wider groups.": "それまでの自己ベスト（%s、%s）を更新した大会の割合を、その種目で有効な記録を残した大会が何回目かで分けたもの。1回目は更新する記録がないため数えません。各グループは%d人以上で、幅の広いグループでは同じ人が複数回数えられることがあります。",
+    "set a new best": "自己ベストを更新",
+    "Share with a new best": "更新した割合",
+    "New bests": "自己ベスト更新",
+    "People set a new best at %s of their second competitions, and at %s of those in the last group (%s).": "2回目の大会では%[1]s、最後のグループ（%[3]s）では%[2]sで自己ベストが更新されました。",
+    "Personal bests": "自己ベスト",
+    "Personal bests by experience": "経験別の自己ベスト更新",
+    "Take each person's best valid result in an event at each competition, in date order, and compare it with their best from all earlier competitions. Only a strictly better result is a new best. Later groups contain only the people who kept competing, so they do not show what would happen to everyone.": "各人の種目ごとの最も良い有効な記録を大会ごとに日付順で取り、それ以前のすべての大会での最も良い記録と比べます。それを上回った場合だけを更新とします。後のグループには大会に出続けた人だけが含まれるため、すべての人に当てはまるわけではありません。",
+    "4th": "4回目"
   }
 }

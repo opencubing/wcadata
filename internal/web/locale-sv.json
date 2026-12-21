@@ -1146,6 +1146,16 @@
     "%s has the fastest median winner, at %s. The slowest of the countries shown is %s, at %s.": "%s har det snabbaste mediansnittet för vinnaren, %s. Långsammast av länderna som visas är %s, med %s.",
     "Winning average": "Vinnande snitt",
     "Winning average by country": "Vinnande snitt per land",
-    "For each final with at least three valid averages, take the fastest and the third-fastest average. The charts show the median of each across the finals of a year, or of a host country in the last 12 months. Each group needs at least 20 finals. Only timed events compared by average are included, and B finals are not.": "Från varje final med minst tre giltiga snitt tar vi det snabbaste och det tredje snabbaste snittet. Diagrammen visar medianen av vart och ett i finalerna under ett år, eller i ett värdland de senaste 12 månaderna. Varje grupp behöver minst 20 finaler. Bara grenar på tid som jämförs med snitt ingår, och inte B-finaler."
+    "For each final with at least three valid averages, take the fastest and the third-fastest average. The charts show the median of each across the finals of a year, or of a host country in the last 12 months. Each group needs at least 20 finals. Only timed events compared by average are included, and B finals are not.": "Från varje final med minst tre giltiga snitt tar vi det snabbaste och det tredje snabbaste snittet. Diagrammen visar medianen av vart och ett i finalerna under ett år, eller i ett värdland de senaste 12 månaderna. Varje grupp behöver minst 20 finaler. Bara grenar på tid som jämförs med snitt ingår, och inte B-finaler.",
+    "How often do people beat their personal best?": "Hur ofta slår man sitt personbästa?",
+    "Share of competitions where a person beat their earlier best %s %s, by how many competitions with a valid result they had reached in the event. A first competition has nothing to beat, so it does not count. Each group has at least %d people, and one person can count several times in the wider groups.": "Andel tävlingar där en person slog sitt tidigare personbästa (%s, %s), efter hur många tävlingar med giltigt resultat personen hade nått i grenen. Den första räknas inte, eftersom det inte finns något att slå. Varje grupp har minst %d personer, och samma person kan räknas flera gånger i de bredare grupperna.",
+    "set a new best": "med nytt personbästa",
+    "Share with a new best": "Andel med nytt personbästa",
+    "New bests": "Nya personbästa",
+    "People set a new best at %s of their second competitions, and at %s of those in the last group (%s).": "Det blev nytt personbästa på %s av de andra tävlingarna och på %s av dem i den sista gruppen (%s).",
+    "Personal bests": "Personbästa",
+    "Personal bests by experience": "Personbästa efter erfarenhet",
+    "Take each person's best valid result in an event at each competition, in date order, and compare it with their best from all earlier competitions. Only a strictly better result is a new best. Later groups contain only the people who kept competing, so they do not show what would happen to everyone.": "Vi tar varje persons bästa giltiga resultat i en gren vid varje tävling, i datumordning, och jämför det med det bästa från alla tidigare tävlingar. Bara ett strikt bättre resultat är ett nytt personbästa. De senare grupperna innehåller bara dem som fortsatte tävla, så de visar inte vad som skulle hända för alla.",
+    "4th": "4:e"
   }
 }

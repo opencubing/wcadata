@@ -1153,6 +1153,16 @@
     "%s has the fastest median winner, at %s. The slowest of the countries shown is %s, at %s.": "冠军中位数最快的是%s，为%s。在所显示的国家和地区中，最慢的是%s，为%s。",
     "Winning average": "冠军平均",
     "Winning average by country": "各国家和地区的冠军平均",
-    "For each final with at least three valid averages, take the fastest and the third-fastest average. The charts show the median of each across the finals of a year, or of a host country in the last 12 months. Each group needs at least 20 finals. Only timed events compared by average are included, and B finals are not.": "对每场至少有三个有效平均的决赛，取最快和第三快的平均。图表显示一年内的决赛，或最近12个月某个主办国家或地区的决赛中，两者各自的中位数。每组至少需要20场决赛。只包括按平均比较的计时项目，不含B组决赛。"
+    "For each final with at least three valid averages, take the fastest and the third-fastest average. The charts show the median of each across the finals of a year, or of a host country in the last 12 months. Each group needs at least 20 finals. Only timed events compared by average are included, and B finals are not.": "对每场至少有三个有效平均的决赛，取最快和第三快的平均。图表显示一年内的决赛，或最近12个月某个主办国家或地区的决赛中，两者各自的中位数。每组至少需要20场决赛。只包括按平均比较的计时项目，不含B组决赛。",
+    "How often do people beat their personal best?": "个人最佳多久刷新一次？",
+    "Share of competitions where a person beat their earlier best %s %s, by how many competitions with a valid result they had reached in the event. A first competition has nothing to beat, so it does not count. Each group has at least %d people, and one person can count several times in the wider groups.": "选手刷新此前个人最佳（%s，%s）的比赛占比，按这是其在该项目中第几场有有效成绩的比赛分组。第一场没有可刷新的成绩，因此不计入。每组至少有%d人，在范围较宽的组中同一人可能被计入多次。",
+    "set a new best": "刷新个人最佳",
+    "Share with a new best": "刷新占比",
+    "New bests": "刷新个人最佳次数",
+    "People set a new best at %s of their second competitions, and at %s of those in the last group (%s).": "第二场比赛中有%[1]s刷新了个人最佳，最后一组（%[3]s）中为%[2]s。",
+    "Personal bests": "个人最佳",
+    "Personal bests by experience": "按经验看个人最佳",
+    "Take each person's best valid result in an event at each competition, in date order, and compare it with their best from all earlier competitions. Only a strictly better result is a new best. Later groups contain only the people who kept competing, so they do not show what would happen to everyone.": "按日期顺序取每人在某项目每场比赛中的最好有效成绩，与其此前所有比赛的最好成绩比较。只有严格更好的成绩才算刷新。靠后的组只包含持续参赛的人，因此不代表所有人的情况。",
+    "4th": "第4场"
   }
 }

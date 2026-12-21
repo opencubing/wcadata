@@ -1157,6 +1157,16 @@
     "%s has the fastest median winner, at %s. The slowest of the countries shown is %s, at %s.": "Najszybsza mediana zwycięzcy: %s, %s. Najwolniejsza wśród pokazanych krajów: %s, %s.",
     "Winning average": "Zwycięska średnia",
     "Winning average by country": "Zwycięska średnia według krajów",
-    "For each final with at least three valid averages, take the fastest and the third-fastest average. The charts show the median of each across the finals of a year, or of a host country in the last 12 months. Each group needs at least 20 finals. Only timed events compared by average are included, and B finals are not.": "Z każdego finału z co najmniej trzema ważnymi średnimi bierzemy najlepszą i trzecią średnią. Wykresy pokazują medianę każdej z nich w finałach danego roku albo kraju gospodarza w ostatnich 12 miesiącach. Każda grupa wymaga co najmniej 20 finałów. Uwzględniamy tylko konkurencje na czas porównywane według średniej, bez finałów B."
+    "For each final with at least three valid averages, take the fastest and the third-fastest average. The charts show the median of each across the finals of a year, or of a host country in the last 12 months. Each group needs at least 20 finals. Only timed events compared by average are included, and B finals are not.": "Z każdego finału z co najmniej trzema ważnymi średnimi bierzemy najlepszą i trzecią średnią. Wykresy pokazują medianę każdej z nich w finałach danego roku albo kraju gospodarza w ostatnich 12 miesiącach. Każda grupa wymaga co najmniej 20 finałów. Uwzględniamy tylko konkurencje na czas porównywane według średniej, bez finałów B.",
+    "How often do people beat their personal best?": "Jak często poprawia się rekord życiowy?",
+    "Share of competitions where a person beat their earlier best %s %s, by how many competitions with a valid result they had reached in the event. A first competition has nothing to beat, so it does not count. Each group has at least %d people, and one person can count several times in the wider groups.": "Odsetek zawodów, na których dana osoba pobiła swój wcześniejszy rekord życiowy (%s, %s), według tego, ile zawodów z ważnym wynikiem miała już w tej konkurencji. Pierwsze się nie liczą, bo nie ma czego pobić. Każda grupa liczy co najmniej %d osób, a jedna osoba może liczyć się kilka razy w szerszych grupach.",
+    "set a new best": "z nowym rekordem życiowym",
+    "Share with a new best": "Odsetek z nowym rekordem",
+    "New bests": "Nowe rekordy życiowe",
+    "People set a new best at %s of their second competitions, and at %s of those in the last group (%s).": "Nowy rekord życiowy padł na %s drugich zawodów i na %s zawodów z ostatniej grupy (%s).",
+    "Personal bests": "Rekordy życiowe",
+    "Personal bests by experience": "Rekordy życiowe a doświadczenie",
+    "Take each person's best valid result in an event at each competition, in date order, and compare it with their best from all earlier competitions. Only a strictly better result is a new best. Later groups contain only the people who kept competing, so they do not show what would happen to everyone.": "Bierzemy najlepszy ważny wynik każdej osoby w konkurencji na każdych zawodach, w kolejności dat, i porównujemy go z najlepszym ze wszystkich wcześniejszych zawodów. Nowym rekordem jest tylko wynik ściśle lepszy. W późniejszych grupach są tylko osoby, które dalej startowały, więc nie pokazują one, co stałoby się u wszystkich.",
+    "4th": "4"
   }
 }

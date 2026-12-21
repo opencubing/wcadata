@@ -1153,6 +1153,16 @@
     "%s has the fastest median winner, at %s. The slowest of the countries shown is %s, at %s.": "우승 평균의 중앙값이 가장 빠른 국가: %s, %s. 표시된 국가 중 가장 느린 국가: %s, %s.",
     "Winning average": "우승 평균",
     "Winning average by country": "국가별 우승 평균",
-    "For each final with at least three valid averages, take the fastest and the third-fastest average. The charts show the median of each across the finals of a year, or of a host country in the last 12 months. Each group needs at least 20 finals. Only timed events compared by average are included, and B finals are not.": "유효 평균이 3개 이상인 결승마다 가장 빠른 평균과 세 번째로 빠른 평균을 뽑습니다. 차트는 한 해의 결승, 또는 최근 12개월 동안 한 개최국에서 열린 결승에서 각각의 중앙값을 보여 줍니다. 그룹마다 결승이 20회 이상 필요합니다. 평균으로 비교하는 시간 종목만 포함하며 B 결승은 제외합니다."
+    "For each final with at least three valid averages, take the fastest and the third-fastest average. The charts show the median of each across the finals of a year, or of a host country in the last 12 months. Each group needs at least 20 finals. Only timed events compared by average are included, and B finals are not.": "유효 평균이 3개 이상인 결승마다 가장 빠른 평균과 세 번째로 빠른 평균을 뽑습니다. 차트는 한 해의 결승, 또는 최근 12개월 동안 한 개최국에서 열린 결승에서 각각의 중앙값을 보여 줍니다. 그룹마다 결승이 20회 이상 필요합니다. 평균으로 비교하는 시간 종목만 포함하며 B 결승은 제외합니다.",
+    "How often do people beat their personal best?": "개인 최고 기록은 얼마나 자주 경신될까요?",
+    "Share of competitions where a person beat their earlier best %s %s, by how many competitions with a valid result they had reached in the event. A first competition has nothing to beat, so it does not count. Each group has at least %d people, and one person can count several times in the wider groups.": "이전 개인 최고 기록(%s, %s)을 경신한 대회의 비율을, 해당 종목에서 유효 기록을 낸 몇 번째 대회인지에 따라 나눈 것입니다. 첫 대회는 경신할 기록이 없으므로 세지 않습니다. 그룹마다 %d명 이상이며, 범위가 넓은 그룹에서는 한 사람이 여러 번 집계될 수 있습니다.",
+    "set a new best": "개인 최고 기록 경신",
+    "Share with a new best": "경신 비율",
+    "New bests": "개인 최고 기록 경신 수",
+    "People set a new best at %s of their second competitions, and at %s of those in the last group (%s).": "두 번째 대회에서는 %[1]s, 마지막 그룹(%[3]s)에서는 %[2]s의 비율로 개인 최고 기록이 경신되었습니다.",
+    "Personal bests": "개인 최고 기록",
+    "Personal bests by experience": "경험별 개인 최고 기록",
+    "Take each person's best valid result in an event at each competition, in date order, and compare it with their best from all earlier competitions. Only a strictly better result is a new best. Later groups contain only the people who kept competing, so they do not show what would happen to everyone.": "각 사람이 한 종목에서 대회마다 낸 가장 좋은 유효 기록을 날짜순으로 뽑아 이전 모든 대회의 최고 기록과 비교합니다. 더 좋은 기록만 경신으로 봅니다. 뒤쪽 그룹에는 계속 대회에 나간 사람만 있으므로 모든 사람에게 일어날 일을 보여 주지는 않습니다.",
+    "4th": "4번째"
   }
 }
