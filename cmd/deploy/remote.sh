@@ -6,7 +6,6 @@ site=$2
 upload=/tmp/wcadata-$release
 root=/opt/wcadata
 data=/var/lib/wcadata
-unit=/etc/systemd/system/wcadata.service
 trap 'rm -f "$upload"' EXIT
 
 id wcadata >/dev/null 2>&1 || useradd --system --no-create-home --shell /sbin/nologin wcadata
@@ -24,17 +23,21 @@ if ! runuser -u wcadata -- env GOMEMLIMIT=500MiB nice "$root/releases/$release" 
   echo "could not update the data: using what the server has" >&2
 fi
 
-# The previous release may not accept the options of the new unit.
-if [ -f "$unit" ]; then cp "$unit" "$root/previous.service"; fi
-cat > "$unit" <<UNIT
+units=/etc/systemd/system
+# Each release runs as its own instance, so the old one serves until the new one is ready.
+cat > "$units/wcadata@.service" <<UNIT
 [Unit]
-Description=wcadata web server
+Description=wcadata web server %i
 Wants=network-online.target
 After=network-online.target
 
 [Service]
+Type=notify
 User=wcadata
-ExecStart=/opt/wcadata/current -addr :80 -data /var/lib/wcadata -url $site
+# Startup peaks at 1.4 GB without it, too much beside the release still serving.
+Environment=GOMEMLIMIT=700MiB
+ExecStart=/opt/wcadata/releases/%i -addr :80 -data /var/lib/wcadata -url $site
+TimeoutStartSec=5min
 Restart=always
 RestartSec=1
 AmbientCapabilities=CAP_NET_BIND_SERVICE
@@ -47,42 +50,56 @@ PrivateTmp=yes
 [Install]
 WantedBy=multi-user.target
 UNIT
+# Settings that the operator added to the single unit of earlier deploys.
+if [ -d "$units/wcadata.service.d" ] && [ ! -d "$units/wcadata@.service.d" ]; then
+  cp -r "$units/wcadata.service.d" "$units/wcadata@.service.d"
+fi
+systemctl daemon-reload
 
-previous=$(readlink "$root/current" || true)
+new=wcadata@$release.service
+running=$(systemctl list-units 'wcadata@*.service' --state=active --plain --no-legend | awk '{print $1}')
+# The single unit of earlier deploys does not share the port: stop it first, once.
+legacy=no
+if systemctl is-active --quiet wcadata.service; then
+  legacy=yes
+  systemctl stop wcadata.service
+fi
 
-# Renaming over the link is atomic, so "current" always exists.
-activate() {
-  ln -sfn "$1" "$root/next"
-  mv -Tf "$root/next" "$root/current"
-  systemctl restart wcadata
-}
-
+# Both releases answer on the port, so wait until the new one does.
 healthy() {
-  for _ in $(seq 20); do
+  for _ in $(seq 40); do
     [ "$(curl -fsS -m 2 http://127.0.0.1/healthz 2>/dev/null)" = "$release" ] && return 0
     sleep 0.5
   done
   return 1
 }
 
-systemctl daemon-reload
-systemctl enable --quiet wcadata
-
-if ! { activate "$root/releases/$release" && healthy; }; then
+if ! { systemctl start "$new" && healthy; }; then
   echo "release $release is not healthy" >&2
-  journalctl -u wcadata -n 20 --no-pager >&2 || true
-  if [ -n "$previous" ]; then
-    cp "$root/previous.service" "$unit"
-    systemctl daemon-reload
-    activate "$previous"
-    echo "went back to $(basename "$previous")" >&2
+  journalctl -u "$new" -n 20 --no-pager >&2 || true
+  systemctl stop "$new" || true
+  if [ "$legacy" = yes ]; then
+    systemctl start wcadata.service
+    echo "went back to the earlier unit" >&2
   else
-    systemctl stop wcadata
-    rm -f "$root/current"
+    echo "the running release keeps serving" >&2
   fi
   rm -f "$root/releases/$release"
   exit 1
 fi
+
+systemctl enable --quiet "$new"
+for unit in $running; do
+  [ "$unit" = "$new" ] || systemctl disable --now --quiet "$unit"
+done
+if [ "$legacy" = yes ] || [ -e "$units/wcadata.service" ]; then
+  systemctl disable --quiet wcadata.service || true
+  rm -rf "$units/wcadata.service" "$units/wcadata.service.d"
+  systemctl daemon-reload
+fi
+# Renaming over the link is atomic, so "current" always exists.
+ln -sfn "$root/releases/$release" "$root/next"
+mv -Tf "$root/next" "$root/current"
 
 # Release names are UTC timestamps.
 ls -1 "$root/releases" | sort -r | tail -n +6 | while read -r old; do

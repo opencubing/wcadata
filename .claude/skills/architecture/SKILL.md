@@ -85,9 +85,14 @@ A change that breaks a budget needs the user's agreement.
 
 ## Deploy
 
-`cmd/deploy` runs from the maintainer's computer; no hosting service has access to the repo. Releases are named by UTC time, the last five stay on the server, and a release that does not report its own version on `/healthz` is rolled back, together with its systemd unit. Before the switch, the new release runs `sync` on the server; if that fails, the deploy goes on with the data already there, and stops if there is none.
+`cmd/deploy` runs from the maintainer's computer; no hosting service has access to the repo. Releases are named by UTC time and the last five stay on the server. Before the switch, the new release runs `sync` on the server; if that fails, the deploy goes on with the data already there, and stops if there is none.
 
-A deploy restarts the service, so uncached pages can fail for a moment.
+Each release runs as its own instance of the `wcadata@` systemd unit, so a deploy never stops the site:
+
+- The new release renders every page before it opens the port, then tells systemd it is ready. Startup takes over a minute on the server, and the old release serves meanwhile.
+- Both bind port 80 with `SO_REUSEPORT`, so the kernel spreads connections between them. The deploy waits until `/healthz` reports the new version, then stops the old instance, which finishes its requests first.
+- A release that never reports its version is stopped, and the old one keeps serving.
+- The unit sets `GOMEMLIMIT=700MiB`: without it, startup peaks at 1.4 GB, which does not fit beside the running release on a `t4g.small`. With it, the peak is about 0.9 GB.
 
 ## Decisions
 
