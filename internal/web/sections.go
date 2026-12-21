@@ -35,7 +35,7 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 	}
 	events := &section{Path: "/events", Name: "Events", Heading: "Speedcubing by event",
 		Intro: "Almost everyone solves the 3x3x3. This is what happens in the others."}
-	debutEvents, debutReturn := debutInsights(data, uses)
+	debutEvents, debutReturn, returnTiming := debutInsights(data, uses)
 	events.add("popular", "Most popular", popular)
 	events.add("growing", "Growing", growingEvents(data, uses))
 	faster, distance, gap, err := compareEvents(data)
@@ -64,7 +64,15 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 		c.More = &link{Path: lead.Path, Text: "See all events"}
 		countries.add("fastest", "Fastest countries", &c)
 		if lead.event.ID == "333" {
-			countries.add("size", "People and speed", countryScatter(data, lead))
+			var target *scatterTarget
+			if lead.kind == snapshot.Average && lead.group == 100 {
+				target = &scatterTarget{5000, 8, "5,000+ competitors and a sub-8 s median"}
+			}
+			size := countryScatter(data, lead, target)
+			if size != nil && lead.kind == snapshot.Average {
+				highlightCountryDepth(data, lead, size)
+			}
+			countries.add("size", "People and speed", size)
 		}
 	}
 	people := &section{Path: "/people", Name: "People", Heading: "The people who compete",
@@ -100,6 +108,7 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 	people.add("competitions", "Most competitions", mostCompetitions(data, competitions))
 	people.add("records", "World records", worldRecords(data))
 	people.Charts = append(people.Charts, present(debutReturn)...)
+	people.add("return-timing", "When newcomers return", returnTiming)
 	countries.add("growing", "Growing", growingCountries(data))
 	countries.add("staying", "Who keeps competing", stayingCountries(data))
 	countries.Charts = append(countries.Charts, present(calendarBalance(data, sizes))...)
@@ -119,6 +128,7 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 	trends.add("held", "Competitions held", held)
 	trends.add("size", "Competition size", size)
 	trends.add("months", "By month", months)
+	trends.add("seasonality", "Calendar by continent", calendarSeasonality(data, sizes))
 	trends.add("reach", "Countries competing", reach)
 	trends.add("gender", "Women competing", genderTrend(data))
 	trends.Charts = append(trends.Charts, present(visitsPerPerson(data, sizes))...)

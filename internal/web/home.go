@@ -11,14 +11,16 @@ import (
 // The only earlier competition is the 1982 world championship.
 const firstChartYear = 2003
 
+const countriesPreamble = "Hosting large competitions and producing fast solvers are different measures of a cubing scene. Compare the size and international reach of competitions with where fast 3x3 results are concentrated."
+
 var featuredEvents = []string{"333", "222", "444", "pyram", "333oh"}
 var landingYears = []int{2026, 2025, 2024}
-var landingTopics = []struct{ id, title string }{
-	{"barriers", "This fast"},
-	{"record", "World record"},
-	{"countries", "Countries"},
-	{"practice", "Practice"},
-	{"finals", "Finals"},
+var landingTopics = []homeTopic{
+	{ID: "barriers", Title: "This fast", Preamble: "A sub-10 average is a familiar milestone, but how rare is it in competition? Put time barriers in context, compare the gap to the fastest competitors across events, and see when a single tells a different story from an average."},
+	{ID: "record", Title: "World record", Preamble: "Some records fall more than once in a season; others stand for years. See which events produced the most world-record results, which marks lasted longest before falling, and where the biggest improvements came."},
+	{ID: "countries", Title: "Countries", Preamble: countriesPreamble},
+	{ID: "practice", Title: "Practice", Preamble: "Official results do not tell us how many hours people practice. They do show who returns after debuting, how times change with competition experience, and whether repeat competitors branch out into more events."},
+	{ID: "finals", Title: "Finals", Preamble: "A first-round lead is no guarantee of a win. See how often that lead holds, how much the same competitor's average can change from opening round to final, and where valid singles are less common."},
 }
 
 type home struct {
@@ -32,8 +34,8 @@ type home struct {
 type highlight struct{ Path, Title, Text string }
 
 type homeTopic struct {
-	ID, Title string
-	Charts    []*chart
+	ID, Title, Preamble string
+	Charts              []*chart
 }
 
 func buildHomes(data *snapshot.Snapshot, byCompetition []uint32, highlights []highlight) (map[string]*home, error) {
@@ -60,11 +62,8 @@ func buildHomes(data *snapshot.Snapshot, byCompetition []uint32, highlights []hi
 	}
 	homes := make(map[string]*home, len(years))
 	for i, year := range years {
-		h := &home{Summary: summary, Highlights: highlights, Tabs: slices.Clone(tabs)}
+		h := &home{Summary: summary, Highlights: highlights, Tabs: slices.Clone(tabs), Analysis: slices.Clone(landingTopics)}
 		h.Tabs[i].Current = true
-		for _, topic := range landingTopics {
-			h.Analysis = append(h.Analysis, homeTopic{ID: topic.id, Title: topic.title})
-		}
 		if err := h.buildCharts(data, byCompetition, year); err != nil {
 			return nil, fmt.Errorf("landing %s: %w", tabs[i].Text, err)
 		}
@@ -98,6 +97,45 @@ func (h *home) buildCharts(data *snapshot.Snapshot, byCompetition []uint32, year
 	}
 	h.Analysis = slices.DeleteFunc(h.Analysis, func(topic homeTopic) bool { return len(topic.Charts) == 0 })
 	return nil
+}
+
+func (h *home) addSectionCharts(sections []*section) {
+	for _, feature := range []struct {
+		topic, preamble string
+		ids             []string
+	}{
+		{"countries", countriesPreamble, []string{"top-history", "fastest"}},
+		{"people", "Showing up and breaking records are two ways to leave a mark on speedcubing. See who has competed most often and who has set the most world records.", []string{"competitions", "records"}},
+		{"trends", "Growth is not just about bringing in more newcomers. Look at how long competitors stay active and how many countries are represented each year.", []string{"staying", "reach"}},
+		{"events", "Popularity tells only part of the story. Compare how many people compete in each event, how far typical results sit from the fastest, and how often rounds end without a valid result.", []string{"popular", "distance", "failed"}},
+	} {
+		i := slices.IndexFunc(sections, func(s *section) bool { return s.Path == "/"+feature.topic })
+		if i < 0 {
+			continue
+		}
+		s := sections[i]
+		var charts []*chart
+		for _, id := range feature.ids {
+			j := slices.IndexFunc(s.Charts, func(c *chart) bool { return c.ID == id })
+			if j < 0 {
+				continue
+			}
+			c := *s.Charts[j]
+			c.ID, c.Subheading = feature.topic+"-"+id, true
+			c.Bands = slices.Clone(c.Bands)
+			c.More = &link{Path: s.Path + "#" + id, Text: "See on the " + s.Name + " page"}
+			charts = append(charts, &c)
+		}
+		if len(charts) == 0 {
+			continue
+		}
+		j := slices.IndexFunc(h.Analysis, func(topic homeTopic) bool { return topic.ID == feature.topic })
+		if j < 0 {
+			h.Analysis = append(h.Analysis, homeTopic{ID: feature.topic, Title: s.Name, Preamble: feature.preamble, Charts: charts})
+		} else {
+			h.Analysis[j].Charts = append(h.Analysis[j].Charts, charts...)
+		}
+	}
 }
 
 func chartYears(data *snapshot.Snapshot) (first int, names []string) {

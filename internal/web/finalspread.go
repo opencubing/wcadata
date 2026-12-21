@@ -1,0 +1,81 @@
+package web
+
+import (
+	"cmp"
+	"fmt"
+	"math"
+	"slices"
+	"strings"
+)
+
+type finalSpread struct {
+	name           string
+	low, mid, high float64
+	count          int
+}
+
+type interval struct {
+	Name           string
+	Low, Mid, High float64
+	Y, LabelX      float64
+}
+
+func summarizeFinals(name string, changes []float64) finalSpread {
+	slices.Sort(changes)
+	at := func(q float64) float64 {
+		pos := q * float64(len(changes)-1)
+		i := int(pos)
+		return changes[i] + (pos-float64(i))*(changes[min(i+1, len(changes)-1)]-changes[i])
+	}
+	return finalSpread{name, at(.25), at(.5), at(.75), len(changes)}
+}
+
+func finalSpreadChart(events []finalSpread) *chart {
+	if len(events) == 0 {
+		return nil
+	}
+	slices.SortStableFunc(events, func(a, b finalSpread) int { return cmp.Compare(b.count, a.count) })
+	events = events[:min(len(events), 8)]
+	low, high := 0.0, 0.0
+	widest := events[0]
+	for _, e := range events {
+		low, high = min(low, e.low), max(high, e.high)
+		if e.high-e.low > widest.high-widest.low {
+			widest = e
+		}
+	}
+	step := max(1, axisStep(high-low))
+	low, high = math.Floor(low/step)*step, math.Ceil(high/step)*step
+	if low == high {
+		low, high = -step, step
+	}
+	c := newSizedChart("How much can a finalist's pace change?",
+		"The dot is the median change in average time from first round to final; the line covers the middle half of matched results. Left of zero means faster. Only valid averages by the same person at the same competition count. Shows up to eight events with the most pairs, at least 100 each.",
+		"orange", 740, 82+25*len(events), 165, 718, 18, float64(34+25*len(events)), 0, 0, len(events), nil)
+	c.ID, c.Wide, c.PlainTips = "finals-pace", true, true
+	c.Head = []string{"Event", "25th percentile", "Median time change", "75th percentile", "Paired results"}
+	c.XName = "Change in average time"
+	xAt := func(v float64) float64 { return round(c.Left + (v-low)/(high-low)*(c.Right-c.Left)) }
+	for v := low; v <= high+.0001; v += step {
+		c.Labels = append(c.Labels, label{xAt(v), c.Bottom + 17, fmt.Sprintf("%g%%", v)})
+	}
+	asPercent := func(v float64) string {
+		if math.Abs(v) < .05 {
+			return "0.0%"
+		}
+		return fmt.Sprintf("%+.1f%%", v)
+	}
+	for i, e := range events {
+		y := float64(34 + 25*i)
+		start, end, mid := xAt(e.low), xAt(e.high), xAt(e.mid)
+		c.Intervals = append(c.Intervals, interval{e.name, start, mid, end, y, c.AxisX()})
+		row := []string{e.name, asPercent(e.low), asPercent(e.mid), asPercent(e.high), formatCount(e.count)}
+		c.Rows = append(c.Rows, row)
+		tip := []string{e.name, "Median: " + row[2], "Middle half: " + row[1] + " to " + row[3], row[4] + " pairs"}
+		c.Bands[i] = band{X: start - 7, Width: end - start + 14, Middle: mid, HitY: y - 8, HitHeight: 16, Focus: true, Text: strings.Join(tip, ", ")}
+		c.setTip(i, y-10, 4, tip...)
+	}
+	c.Observation = fmt.Sprintf("%s had the widest middle half among the events shown: %s to %s, around a median of %s (%s pairs). This describes results, not the effect of pressure.",
+		widest.name, asPercent(widest.low), asPercent(widest.high), asPercent(widest.mid), formatCount(widest.count))
+	return c
+}

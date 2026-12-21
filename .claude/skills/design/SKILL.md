@@ -48,15 +48,13 @@ Every page shows `internal/web/share-2.png`, of 1200 by 630 px, when someone sha
 ## Layout
 
 - The content is at most 1440 px wide.
-- The front page uses narrower desktop gutters, shared by the logo, the event capsule and the content. In its analysis, a black square marks each title. One card border encloses the title, note, plot and toolbar.
+- The front page uses narrower desktop gutters, shared by the logo, the period capsule and the content. Its analysis category headings use small, monochrome icons; individual chart headings stay text-only. One card border encloses the title, note, plot and toolbar.
 - Summary cards use three columns from `60rem` up. Below `60rem` they stack, at full width on the front page.
 - Wide charts take the full width and scroll sideways inside their card on a phone. The page itself never does.
 - Keep chart cards compact. Use 22 px titles and 13 px notes at the default text size, and shorten the plot itself instead of clipping it.
 - Controls are 2.5rem high. Navigation is round, filters have small corners.
 - Put a small diagonal arrow after the title of a linked feature and after contextual links to another page or an external source. Skip it for menus, tabs and links that only jump within the page. The arrow is decorative and does not change how the link opens.
-- The menu is in the center of the header. A black capsule slides to the section under the pointer or the keyboard focus and goes back, in gray, to the current one. It uses CSS anchors; a browser without them paints each section instead, and it does not move for people who ask for less motion.
-- The panel of the menu is one sheet for all sections: it changes its height and its content slides to the same side as the capsule. Its links are tiles with the icon of the event, the flag or a small chart in large. Each tile icon is its own drawing: a chart link gets an icon for that chart, not one reused for the whole section. Groups of up to six fill the sheet, and longer ones go in rows of six.
-- The menu opens in panels with a pointer that can hover or from the keyboard. On a phone each item leads to its section, which has the same links.
+- The header is an editorial index: plain section links with a small adjacent disclosure for a curated group of text links. Do not use puzzle, flag or chart icons in the header menu. The small panels work with touch and keyboard without scripting; Escape and outside click are enhancements. Label future research as planned rather than linking to an empty page.
 - The front-page logo stays fixed at every width, including when the analysis is in one column. On other pages the logo scrolls with the header below `60rem`. Section anchors leave room for the fixed badges when they could cover a heading.
 - Group period, category and view links in the same gray capsule control. Its black capsule slides to the hovered or keyboard-focused link, then returns to the selected link or disappears if none is selected. Keep the selected link identifiable by weight, and move the capsule instantly for reduced motion. Category and view links wrap when needed.
 - The landing page opens with its period links, followed by the summary cards and the analysis topics. The compact lavender calendar capsule is the second form of the same selector and shares its height with the logo badge. The rail links jump to whole topics and highlight in black while the reading line 30% down the viewport is inside that topic.
@@ -86,6 +84,9 @@ Every page shows `internal/web/share-2.png`, of 1200 by 630 px, when someone sha
 - A record uses a step: it stays level until the date of the next record. The CSV gives the record at the end of each year instead of listing changes.
 - Stack columns only for parts of one total: two shades for first-time and returning competitors, or continent colors for the full top 100. Give the parts and their total in the CSV.
 - A heat map uses shades of one color and prints a percentage in every cell. Use row and column headings and put the underlying counts in the CSV.
+- To compare the spread of paired changes, use a line for the middle half and a dot for the median, with a visible zero reference. Keep the quartiles and sample size in the tooltip and CSV.
+- In non-bar charts, dim the other data marks on hover and keep axes, tooltips and reference lines legible. Apply the same emphasis when an interactive SVG mark receives keyboard focus. Exports keep the normal opacity.
+- Use shaded scatter quadrants only for named reference cuts. State both cutoffs and which direction is faster; keep all eligible points and avoid presenting the zone as a ranking.
 - Long names are cut under the bar and complete in the tooltip and the CSV.
 - Line, scatter and stacked charts keep labeled scales. Use a thin gray grid with round numbers.
 
@@ -104,4 +105,4 @@ Every page shows `internal/web/share-2.png`, of 1200 by 630 px, when someone sha
 | Own fonts instead of those of the system | The site looks the same everywhere, for 70 KB on the first visit |
 | Newsreader and Inter | Free licenses, an elegant title and numbers that are easy to read |
 | 1440 px at most | Wider pages felt empty and too stretched |
-| JavaScript only for cursor positioning and enhanced chart tools | The menu, default charts, tooltips and CSV export work without it |
+| JavaScript only for interaction enhancements | Menu disclosures, default charts, tooltips and CSV export work without it |

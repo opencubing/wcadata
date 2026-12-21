@@ -117,7 +117,15 @@ func recordHistory(data *snapshot.Snapshot, event int) *chart {
 		l.Path = path.String()
 	}
 	for i := range c.Bands {
-		c.Bands[i].Points = nil
+		b := &c.Bands[i]
+		b.MarkerX = min(c.Right, b.X+b.Width)
+		if i == len(years)-1 {
+			b.MarkerX = c.Lines[0].X
+		}
+		for j := range b.Points {
+			p := &b.Points[j]
+			p.Y = c.y(all[p.Line].values[i], top)
+		}
 	}
 	c.spreadLabels()
 	setWideYears(c, first)

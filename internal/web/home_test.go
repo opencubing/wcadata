@@ -21,6 +21,59 @@ func TestHomeSummary(t *testing.T) {
 	}
 }
 
+func TestHomeSectionChartsKeepOriginalData(t *testing.T) {
+	var results []testResult
+	for p := range 120 {
+		for e := range 2 {
+			for c := range 3 {
+				time := 1000 + 500*e + 5*p - 100*c
+				flags := snapshot.Flags(0)
+				if p == 0 && c == 2 {
+					flags = snapshot.SingleRecord
+				}
+				results = append(results, testResult{e, c, p, time, time + 50, flags})
+			}
+		}
+	}
+	s := sectionsSnapshot(120, []uint32{20150101, 20250101, 20260101}, results)
+	s.ExportDate = time.Date(2026, time.June, 1, 0, 0, 0, 0, time.UTC)
+	h, err := New(s, "v1", "https://example.com")
+	if err != nil {
+		t.Fatal(err)
+	}
+	get := func(path string) string {
+		t.Helper()
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+		if w.Code != 200 {
+			t.Fatalf("%s: status %d", path, w.Code)
+		}
+		return w.Body.String()
+	}
+	all, annual := get("/"), get("/years/2025")
+	for section, charts := range map[string][]string{
+		"countries": {"top-history", "fastest"},
+		"people":    {"competitions", "records"},
+		"trends":    {"staying", "reach"},
+		"events":    {"popular", "distance", "failed"},
+	} {
+		for _, chart := range charts {
+			id := section + "-" + chart
+			anchor := `id="` + id + `"`
+			if strings.Count(all, anchor) != 1 || strings.Contains(annual, anchor) {
+				t.Errorf("%s should appear once on All years and not on the annual page", id)
+			}
+			csv := "/chart-data/" + id + ".csv"
+			if !strings.Contains(all, `href="`+csv+`"`) || !strings.Contains(all, `href="/`+section+`#`+chart+`"`) {
+				t.Errorf("%s is missing the download or source link", id)
+			}
+			if get(csv) != get("/chart-data/"+section+"/"+chart+".csv") {
+				t.Errorf("%s does not match the source CSV", id)
+			}
+		}
+	}
+}
+
 func TestLandingPeriods(t *testing.T) {
 	dates := []uint32{20240101, 20240201, 20250101, 20250201, 20260101, 20260201}
 	times := []int{800, 900, 1000, 1100, 700, 800}
