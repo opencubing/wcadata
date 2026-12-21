@@ -142,7 +142,7 @@
 {{- with .Quadrant}}
 <path class="quadrant" d="M{{.X}} {{$c.Top}}H{{$c.Right}}V{{.Y}}H{{.X}}Z"/>
 <path class="quadrant" d="M{{$c.Left}} 4h11v10h-11Z"/>
-<text class="quadrant-key" x="{{$c.Left}}" y="13" dx="17">{{.Label}}</text>
+<text class="quadrant-key" x="{{$c.Left}}" y="13" dx="17">{{tr .Label}}</text>
 {{- end}}
 {{- range .Grid}}
 <path class="grid" d="M{{$c.Left}} {{.Y}}H{{$c.Right}}"/>{{if .Text}}<text class="axis end" x="{{$c.AxisX}}" y="{{.TextY}}">{{.Text}}</text>{{end}}
