@@ -10,7 +10,7 @@ output "ssh_host" {
 
 output "dictionary" {
   description = "What each AWS resource is for."
-  value = {
+  value = merge({
     "Server"                  = aws_instance.web.id
     "Server disk"             = aws_instance.web.root_block_device[0].volume_id
     "Server public IP"        = "${aws_eip.web.id} (${aws_eip.web.public_ip})"
@@ -22,5 +22,7 @@ output "dictionary" {
     "Network subnet"          = aws_subnet.public.id
     "Network internet access" = aws_internet_gateway.main.id
     "Network routes"          = aws_route_table.public.id
-  }
+    }, var.additional_ssh_cidr == null ? {} : {
+    "Additional SSH rule" = aws_vpc_security_group_ingress_rule.ssh_additional[0].id
+  })
 }

@@ -62,7 +62,8 @@ Conversion joins the WCA's `result_attempts` table by result ID and stores only 
 - Profile photos are optional. The browser requests approved thumbnails only for the open profile and example profiles in view, one at a time. It keeps thumbnail URLs for up to an hour in the tab and shares only the API cooldown time across tabs. Shared-competition lists use placeholders. No WCA API call is made by the Go server or needed to render profile data.
 - Pages have an `ETag` made of the release and the export, so revalidating an unchanged page does not send it again.
 - The site serves its own fonts from `/fonts/`. Their names carry a version, so browsers keep them for a year.
-- The server gets its public address with `-url`, because a link shared on other sites needs the whole address of its image. `cmd/deploy` takes it from Terraform.
+- The server gets its public address with `-url`, because a link shared on other sites needs the whole address of its image. `cmd/deploy` defaults to the Terraform output; pass the public URL explicitly when using the tunnel.
+- A Cloudflare Tunnel can serve the custom hostname without a CloudFront alias. `cloudflared` connects out from EC2 and forwards traffic to the local Go server. Cloudflare handles DNS and HTTPS; the connector credential stays out of Terraform state. See [the infrastructure guide](../../../infra/README.md).
 - `/healthz` returns the running release and is never cached.
 - The firewall only accepts web traffic from CloudFront. The hop from CloudFront to the server is plain HTTP, which is acceptable only while all content is public.
 
