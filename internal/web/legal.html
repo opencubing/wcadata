@@ -12,7 +12,7 @@
 <p>SVG downloads show the source and export date. CSV downloads carry the date in the filename so the file can contain just the data. Keep the source and date with anything you republish.</p>
 <p>For details on how we calculate the charts, read the <a href="/about#methodology">methodology</a>.</p>
 {{- else if eq .Legal "privacy"}}
-{{- with .Operator.Name}}<p>{{.}} operates WCA Analysis.</p>{{end}}
+{{- with .Operator.Name}}<p>{{.}} operates WCA Analysis{{with $.Operator.Country}} from {{.}}{{end}}.</p>{{end}}
 <h2>Visiting the site</h2>
 <p>There are no accounts, advertising trackers or analytics scripts. Cloudflare delivers and protects the site, and AWS hosts it. These services process connection information such as IP addresses and requested URLs to deliver pages and handle abuse. Cloudflare may set security cookies depending on how it handles a request. See the <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy notice</a> and <a href="https://aws.amazon.com/privacy/">AWS privacy notice</a>.</p>
 <h2>Competition data and photos</h2>

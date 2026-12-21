@@ -34,13 +34,13 @@ var shareImages embed.FS
 //go:embed icons/icons-7.svg
 var icons []byte
 
-//go:embed icons/brand-2.svg
-var brand []byte
+//go:embed icons/brand-2.svg icons/brand-3.svg
+var brand embed.FS
 
 //go:embed tips-1.js
 var tips []byte
 
-//go:embed chart-tools-4.js chart-tools-5.js chart-image-3.js chart-range-1.js menu-1.js profile-1.js profile-2.js profile-3.js
+//go:embed chart-tools-4.js chart-tools-5.js chart-tools-6.js chart-image-3.js chart-image-4.js chart-range-1.js menu-1.js profile-1.js profile-2.js profile-3.js
 var scripts embed.FS
 
 type page struct {
@@ -68,6 +68,7 @@ const aboutPath = "/about"
 type Operator struct {
 	Name         string
 	PrivacyEmail string
+	Country      string
 }
 
 func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
@@ -287,16 +288,22 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 			sendFile(w, "image/png", body)
 		})
 	}
-	mux.HandleFunc("GET /brand-2.svg", func(w http.ResponseWriter, r *http.Request) {
-		sendFile(w, "image/svg+xml", brand)
-	})
+	for _, name := range []string{"brand-2.svg", "brand-3.svg"} {
+		body, err := brand.ReadFile("icons/" + name)
+		if err != nil {
+			return nil, err
+		}
+		mux.HandleFunc("GET /"+name, func(w http.ResponseWriter, r *http.Request) {
+			sendFile(w, "image/svg+xml", body)
+		})
+	}
 	mux.HandleFunc("GET /icons-7.svg", func(w http.ResponseWriter, r *http.Request) {
 		sendFile(w, "image/svg+xml", icons)
 	})
 	mux.HandleFunc("GET /tips-1.js", func(w http.ResponseWriter, r *http.Request) {
 		sendFile(w, "text/javascript; charset=utf-8", tips)
 	})
-	for _, name := range []string{"chart-tools-4.js", "chart-tools-5.js", "chart-image-3.js", "chart-range-1.js", "menu-1.js", "profile-1.js", "profile-2.js", "profile-3.js"} {
+	for _, name := range []string{"chart-tools-4.js", "chart-tools-5.js", "chart-tools-6.js", "chart-image-3.js", "chart-image-4.js", "chart-range-1.js", "menu-1.js", "profile-1.js", "profile-2.js", "profile-3.js"} {
 		body, err := scripts.ReadFile(name)
 		if err != nil {
 			return nil, fmt.Errorf("read script: %w", err)

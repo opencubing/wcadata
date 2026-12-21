@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 272 272">
+  <title>WCA Analysis</title>
+  <defs>
+    <path id="mark" fill-rule="evenodd" d="M14 26h38c25 0 39 12 39 32 0 13-7 23-19 28l20 27H64L47 89h-9v24H14Zm24 20v22h14c10 0 15-4 15-10 0-5-4-8-10-8h-7v-4ZM136 33h24v45c0 11 5 16 15 16s15-5 15-16V23h24v55c0 24-14 36-39 36s-39-12-39-36ZM14 140h38c25 0 39 12 39 32 0 13-7 23-19 28l20 27H64l-17-24h-9v24H14Zm24 20v22h14c10 0 15-4 15-10 0-5-4-8-10-8h-7v-4ZM136 147h24v45c0 11 5 16 15 16s15-5 15-16v-55h24v55c0 24-14 36-39 36s-39-12-39-36ZM107 140h16l-8.04 30h-16Zm121-3h16l-8.04 30h-16Z"/>
+  </defs>
+  <rect x="-8" y="-8" width="272" height="272" rx="60" fill="#a6192e"/>
+  <use href="#mark" fill="#fff"/>
+</svg>
