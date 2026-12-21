@@ -1163,6 +1163,17 @@
     "Personal bests": "個人最佳",
     "Personal bests by experience": "按經驗看個人最佳",
     "Take each person's best valid result in an event at each competition, in date order, and compare it with their best from all earlier competitions. Only a strictly better result is a new best. Later groups contain only the people who kept competing, so they do not show what would happen to everyone.": "按日期順序取每人在某項目每場比賽中的最好有效成績，與其此前所有比賽的最好成績比較。只有嚴格更好的成績才算刷新。靠後的組只包含持續參賽的人，因此不代表所有人的情況。",
-    "4th": "第4場"
+    "4th": "第4場",
+    "How far do people get in two years?": "兩年能進步到什麼水準？",
+    "Median best 3x3 average two years after a person's first one, in seconds. People are grouped by their best average at that first competition, and only those with a valid average during the second year count. Many stop before then, so this does not predict what a newcomer will reach. Each group has at least %d people.": "從首個三階平均算起，兩年後最佳平均的中位數，單位：秒。按每人在那場首次比賽中的最佳平均分組，只統計第二年內仍有有效平均的人。許多人在此之前就不再參賽，因此這並不能預測新人會達到什麼水準。每組至少%d人。",
+    "First average %s: the median best after two years was %s, among the %s of %s people still competing in the second year.": "首個平均為%s：兩年後最佳平均的中位數為%s，第二年仍在參賽的有%[4]s人中的%[3]s人。",
+    "median best average": "最佳平均的中位數",
+    "%s of %s still competing": "%[2]s人中有%[1]s人仍在參賽",
+    "First average": "首個平均",
+    "Median best average": "最佳平均的中位數",
+    "Still competing": "仍在參賽",
+    "After two years": "兩年後",
+    "Progress in two years": "兩年的進步",
+    "A person's first average is their best valid 3x3x3 average at the first competition where they had one. Their best average two years later is the best up to the second anniversary of that competition. Only people whose two years ended by the export date and who had a valid average after the first anniversary count. The table shows how many of each group that leaves.": "首個平均是指一個人首次取得有效三階平均的那場比賽中的最佳平均。兩年後的最佳平均是截至那場比賽滿兩年之日的最佳成績。只統計在資料匯出日期前已滿兩年，且在滿一年之後仍有有效平均的人。表格顯示每組剩下多少人。"
   }
 }

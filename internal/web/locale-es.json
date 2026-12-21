@@ -944,6 +944,17 @@
     "Personal bests": "Mejores marcas personales",
     "Personal bests by experience": "Mejores marcas según la experiencia",
     "Take each person's best valid result in an event at each competition, in date order, and compare it with their best from all earlier competitions. Only a strictly better result is a new best. Later groups contain only the people who kept competing, so they do not show what would happen to everyone.": "Tomamos el mejor resultado válido de cada persona en un evento en cada competición, por orden de fecha, y lo comparamos con el mejor de todas sus competiciones anteriores. Solo cuenta como nueva marca un resultado estrictamente mejor. En los últimos grupos solo quedan quienes siguieron compitiendo, así que no muestran lo que le pasaría a todo el mundo.",
-    "4th": "4.ª"
+    "4th": "4.ª",
+    "How far do people get in two years?": "¿Hasta dónde se llega en dos años?",
+    "Median best 3x3 average two years after a person's first one, in seconds. People are grouped by their best average at that first competition, and only those with a valid average during the second year count. Many stop before then, so this does not predict what a newcomer will reach. Each group has at least %d people.": "Mediana del mejor promedio en 3x3 dos años después del primero, en segundos. Agrupamos a las personas por su mejor promedio en esa primera competición y solo contamos a quienes tuvieron un promedio válido durante el segundo año. Muchas lo dejan antes, así que esto no predice hasta dónde llegará quien empieza. Cada grupo tiene al menos %d personas.",
+    "First average %s: the median best after two years was %s, among the %s of %s people still competing in the second year.": "Primer promedio de %s: la mediana del mejor promedio a los dos años fue %s, entre las %s personas de %s que seguían compitiendo en el segundo año.",
+    "median best average": "mediana del mejor promedio",
+    "%s of %s still competing": "%s de %s seguían compitiendo",
+    "First average": "Primer promedio",
+    "Median best average": "Mediana del mejor promedio",
+    "Still competing": "Seguían compitiendo",
+    "After two years": "A los dos años",
+    "Progress in two years": "Progreso en dos años",
+    "A person's first average is their best valid 3x3x3 average at the first competition where they had one. Their best average two years later is the best up to the second anniversary of that competition. Only people whose two years ended by the export date and who had a valid average after the first anniversary count. The table shows how many of each group that leaves.": "El primer promedio de una persona es su mejor promedio válido de 3x3x3 en la primera competición en la que tuvo uno. Su mejor promedio a los dos años es el mejor hasta el segundo aniversario de esa competición. Solo contamos a quienes cumplieron los dos años antes de la fecha de la exportación y tuvieron un promedio válido después del primer aniversario. La tabla muestra cuántas personas de cada grupo quedan."
   }
 }

@@ -103,6 +103,7 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 		countries.add("winning", "Winning average", hardestCountries(data, cube))
 		practiceChart := practice(data, cube)
 		people.add("practice", "Practice", practiceChart)
+		people.add("debut-level", "After two years", debutProgress(data, cube))
 		if times != nil && practiceChart != nil {
 			times.More = &link{Path: "#practice", Text: "Compare results across competition visits"}
 		}

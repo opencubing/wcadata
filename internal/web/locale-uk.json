@@ -1168,6 +1168,17 @@
     "Personal bests": "Особисті рекорди",
     "Personal bests by experience": "Особисті рекорди за досвідом",
     "Take each person's best valid result in an event at each competition, in date order, and compare it with their best from all earlier competitions. Only a strictly better result is a new best. Later groups contain only the people who kept competing, so they do not show what would happen to everyone.": "Беремо найкращий зарахований результат кожної людини в дисципліні на кожних змаганнях у порядку дат і порівнюємо його з найкращим на всіх попередніх змаганнях. Новим рекордом вважаємо лише строго кращий результат. В останніх групах залишаються тільки ті, хто продовжував змагатися, тож вони не показують, що було б з усіма.",
-    "4th": "4-му"
+    "4th": "4-му",
+    "How far do people get in two years?": "Чого досягають за два роки?",
+    "Median best 3x3 average two years after a person's first one, in seconds. People are grouped by their best average at that first competition, and only those with a valid average during the second year count. Many stop before then, so this does not predict what a newcomer will reach. Each group has at least %d people.": "Медіана найкращого середнього в 3x3 через два роки після першого середнього, у секундах. Людей згруповано за найкращим середнім на тому першому змаганні; враховано лише тих, хто мав зараховане середнє протягом другого року. Багато хто припиняє раніше, тож це не прогноз для новачка. У кожній групі щонайменше %d людей.",
+    "First average %s: the median best after two years was %s, among the %s of %s people still competing in the second year.": "Перше середнє: %s. Медіана найкращого середнього через два роки: %s, серед тих, хто ще змагався на другому році (%s з %s).",
+    "median best average": "медіана найкращого середнього",
+    "%s of %s still competing": "ще змагалися: %s з %s",
+    "First average": "Перше середнє",
+    "Median best average": "Медіана найкращого середнього",
+    "Still competing": "Ще змагалися",
+    "After two years": "Через два роки",
+    "Progress in two years": "Прогрес за два роки",
+    "A person's first average is their best valid 3x3x3 average at the first competition where they had one. Their best average two years later is the best up to the second anniversary of that competition. Only people whose two years ended by the export date and who had a valid average after the first anniversary count. The table shows how many of each group that leaves.": "Перше середнє людини — це її найкраще зараховане середнє в 3x3x3 на першому змаганні, де вона його мала. Найкраще середнє через два роки — найкраще до другої річниці цього змагання. Враховано лише людей, у яких два роки минули до дати експорту і які мали зараховане середнє після першої річниці. Таблиця показує, скільки людей залишається в кожній групі."
   }
 }
