@@ -1210,6 +1210,16 @@
     "Median gap": "差の中央値",
     "%s has the closest finals: second place is typically %s slower than the winner. The widest gap is in %s, at %s.": "決勝が最も接戦なのは%sで、2位は優勝者より通常%s遅いです。差が最も大きいのは%sで、%sです。",
     "Closest finals": "接戦の決勝",
-    "Take each final of the last 12 months with at least three valid averages. Its gap is the second-fastest average minus the fastest, divided by the fastest, so a tie for first is a gap of zero. The chart shows the median gap of each event. Events decided by the best single, such as 3x3x3 Blindfolded, are left out, and so are B finals.": "直近12か月の決勝のうち、有効な平均が3つ以上あるものを使います。差は、2番目に速い平均から最も速い平均を引き、最も速い平均で割ったものです。1位が同タイムなら差は0です。グラフは種目ごとの差の中央値を示します。3×3目隠しのように単発ベストで決まる種目とB決勝は含みません。"
+    "Take each final of the last 12 months with at least three valid averages. Its gap is the second-fastest average minus the fastest, divided by the fastest, so a tie for first is a gap of zero. The chart shows the median gap of each event. Events decided by the best single, such as 3x3x3 Blindfolded, are left out, and so are B finals.": "直近12か月の決勝のうち、有効な平均が3つ以上あるものを使います。差は、2番目に速い平均から最も速い平均を引き、最も速い平均で割ったものです。1位が同タイムなら差は0です。グラフは種目ごとの差の中央値を示します。3×3目隠しのように単発ベストで決まる種目とB決勝は含みません。",
+    "How many people ever reach a podium?": "表彰台に上がったことがある人はどれくらい？",
+    "Share of competitors who finished in the top three of a final at least once, in any event, by how many competitions they have attended. A place needs a valid result, and ties share it. Finals with three people or fewer count too, so a podium can be easier to reach in small events. Each group has at least %d people.": "いずれかの種目の決勝で一度でも3位以内に入った選手の割合を、出場した大会数別に示します。順位には有効な記録が必要で、同記録は同順位です。3人以下の決勝も数えるため、小規模な種目では表彰台に上がりやすい場合があります。各グループは%d人以上です。",
+    "%s in 3x3": "3x3では%s",
+    "Share with a podium": "表彰台経験者の割合",
+    "People with a podium": "表彰台経験者",
+    "Share with a 3x3 podium": "3x3の表彰台経験者の割合",
+    "Overall, %s of %s competitors have reached a podium (%s). In 3x3 alone, it is %s.": "全体では、%[2]s人中%[1]s人が表彰台に上がっています（%[3]s）。3x3だけでは%[4]sです。",
+    "Podiums": "表彰台",
+    "Reaching a podium": "表彰台の経験",
+    "The export's final results are ranked as in competition: by average and then by single, or by best single in blindfolded events. People tied for third all count, and a DNF never does. Finals with three people or fewer count, because they award places too. B finals do not. Competitions attended include every event, and people who compete often are also those who improved or enjoyed it enough to stay, so attending more does not by itself lead to a podium.": "決勝の記録は大会と同じように、平均、次に単発の順で並べ、目隠し種目では単発ベストで並べます。3位タイの人は全員数え、DNFは数えません。3人以下の決勝でも順位がつくため数えます。B決勝は数えません。出場大会数は全種目が対象です。よく出場する人は、上達した人や続けたいほど楽しんだ人でもあるため、多く出場すること自体が表彰台につながるとは言えません。"
   }
 }

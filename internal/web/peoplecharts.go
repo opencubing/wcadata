@@ -18,11 +18,17 @@ var finalLimits = []int{700, 800, 900, 1000, 1200, 1500, 2000}
 
 const minSample = 100
 
+// The limits are the last number of competitions of each group but the last.
+var (
+	competitionGroups = []string{"1", "2", "3-5", "6-10", "11-25", "26-50", "51+"}
+	competitionLimits = []int{1, 2, 5, 10, 25, 50}
+)
+
 func careerCompetitions(competitions []int) *chart {
 	return careerColumns("How many competitions do people go to?", func(l locale) string {
 		return l.text("Competitors grouped by the number of distinct competitions in their careers. A competition counts even if none of their attempts produced a valid result.")
 	},
-		"Competitions", []string{"1", "2", "3-5", "6-10", "11-25", "26-50", "51+"}, []int{1, 2, 5, 10, 25, 50}, competitions)
+		"Competitions", competitionGroups, competitionLimits, competitions)
 }
 
 func careerEvents(data *snapshot.Snapshot) *chart {
