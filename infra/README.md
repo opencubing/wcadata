@@ -38,6 +38,8 @@ go run ./cmd/deploy
 
 It builds for Linux ARM, uploads the binary over SSH and gets the newest WCA export on the server. The new release starts beside the running one, which keeps serving until the new one answers and then stops. If the new release does not answer, it is stopped and the running one stays. Visitors get the new release as soon as it answers.
 
+The server also gets the newest export by itself every day at 02:00 UTC and switches to it without a restart. Check it with `systemctl list-timers wcadata-sync.timer` and `journalctl -u wcadata-sync -u 'wcadata@*'`.
+
 If your IP changes, update `ssh_cidr` in `infra/terraform.tfvars` and apply again. To allow another single IPv4 address without replacing the primary rule, set `additional_ssh_cidr` to that address with a `/32` mask.
 
 ## Connect the Cloudflare Tunnel

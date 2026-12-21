@@ -21,6 +21,22 @@ func Path(dir, export string) string {
 	return filepath.Join(dir, "snapshots", fmt.Sprintf("%s.v%d.snap", export, formatVersion))
 }
 
+// Prune removes all but the newest keep snapshots of this format. A running
+// server keeps reading a removed file it has already mapped.
+func Prune(dir string, keep int) error {
+	// Names are UTC dates, and Glob sorts them.
+	paths, err := filepath.Glob(Path(dir, "*"))
+	if err != nil {
+		return err
+	}
+	for _, path := range paths[:max(len(paths)-keep, 0)] {
+		if err := os.Remove(path); err != nil {
+			return fmt.Errorf("remove old snapshot: %w", err)
+		}
+	}
+	return nil
+}
+
 type header struct {
 	meta
 	Columns []columnInfo

@@ -34,13 +34,13 @@ Dependencies point one way: `web` -> `snapshot` <- `convert` -> `export`. `web` 
 
 ## Data
 
-`wcadata sync` does steps 1 to 4. On the server, each deploy runs it. The steps marked below are **planned**.
+`wcadata sync` does steps 1, 2, 3 and 5. On the server, each deploy runs it, and so does the `wcadata-sync` systemd timer every day at 02:00 UTC, a while after the WCA publishes. A lock keeps the two from running at once.
 
-1. It asks the WCA API whether there is a new export. A timer also runs it (planned).
+1. It asks the WCA API whether there is a new export, and stops if it already has a snapshot of it.
 2. `internal/export` downloads only the tables it needs, using HTTP ranges on the ZIP. `scrambles` is skipped. Each table is stored as `.tsv.gz` with the compressed bytes as published, and its checksum is verified when it is read.
 3. `internal/convert` builds a snapshot: columns of fixed-size integers, sorted for the queries we serve, with the rankings of all time and of each year already computed. It stops at any row it does not understand.
-4. The file is renamed into place only when complete. The server maps it into memory and switches without a restart; if it cannot be opened, the current one stays (planned).
-5. The last three snapshots are kept, and the downloaded tables are removed (planned).
+4. The file is renamed into place only when complete. The timer then sends `SIGHUP` to the running server, which builds every page from the newest snapshot while it keeps serving the old one, then switches without a restart. If the new one cannot be opened or rendered, the current one stays. The old data closes a minute later, once its requests are done. A reload peaks at about 1.3 GB, since both sets of pages live in one process for a while.
+5. The last three snapshots of the current format are kept, and the downloaded tables are removed once converted. A server keeps reading a removed file it has already mapped.
 
 Snapshots carry a format version, also in their name, so a release only sees the files it can read. A format change means rebuilding from the export, never migrating.
 
