@@ -54,6 +54,7 @@ type Snapshot struct {
 	PersonID      []PersonID
 	PersonName    Strings
 	PersonCountry []uint16
+	PersonDNFs    []uint32
 
 	// Sorted by start date.
 	CompetitionID      Strings

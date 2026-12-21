@@ -290,7 +290,10 @@ func readResults(s *snapshot.Snapshot, dir string, countries map[string]uint16, 
 			return nil, fmt.Errorf("repeated result ID %d", rows[i].id)
 		}
 	}
-	valid, err := readValidAttempts(dir, len(rows), func(i int) uint32 { return rows[i].id })
+	s.PersonDNFs = make([]uint32, len(s.PersonID))
+	valid, err := readAttempts(dir, len(rows), func(i int) uint32 { return rows[i].id }, func(i int) {
+		s.PersonDNFs[rows[i].person]++
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -332,7 +335,7 @@ func resultID(value []byte) (uint32, error) {
 	return uint32(id), nil
 }
 
-func readValidAttempts(dir string, results int, idAt func(int) uint32) ([]uint8, error) {
+func readAttempts(dir string, results int, idAt func(int) uint32, addDNF func(int)) ([]uint8, error) {
 	valid := make([]uint8, results)
 	var lastID uint32
 	i := 0
@@ -358,7 +361,10 @@ func readValidAttempts(dir string, results int, idAt func(int) uint32) ([]uint8,
 		if err != nil {
 			return err
 		}
-		if value > 0 {
+		switch {
+		case value == -1:
+			addDNF(i)
+		case value > 0:
 			if valid[i] == math.MaxUint8 {
 				return fmt.Errorf("too many valid attempts for result ID %d", id)
 			}

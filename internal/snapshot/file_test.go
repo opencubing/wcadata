@@ -11,6 +11,7 @@ func TestOpenRejectsBadFiles(t *testing.T) {
 	s := &Snapshot{
 		PersonID:            []PersonID{PersonID([]byte("2001ANNN01"))},
 		PersonCountry:       []uint16{0},
+		PersonDNFs:          []uint32{0},
 		CompetitionDate:     []uint32{20200101},
 		CompetitionCountry:  []uint16{0},
 		GenderByYear:        []GenderYear{{Women: 1, Known: 1}},

@@ -43,7 +43,7 @@ var fixture = map[string]string{
 	"result_attempts": "attempt_number result_id value\n" +
 		"1 101 900\n2 101 -1\n3 101 -2\n4 101 0\n" +
 		"1 106 800\n2 106 1200\n1 107 800\n" +
-		"5 101 1100\n1 108 -1\n1 109 -2\n1 110 25\n1 111 970360001",
+		"5 101 1100\n1 108 -1\n1 109 -2\n1 110 25\n2 110 -1\n1 111 970360001",
 	"ranks_single": "person_id event_id best world_rank continent_rank country_rank\n" +
 		"2003CATT01 333 800 1 1 1\n" +
 		"2002BOBB01 333 900 2 1 1\n" +
@@ -133,6 +133,9 @@ func TestConvert(t *testing.T) {
 	flags := map[string]snapshot.Flags{}
 	if want := []uint8{0, 0, 0, 1, 2, 0, 0, 2, 0, 1, 1, 0}; !slices.Equal(s.ResultValidAttempts, want) {
 		t.Errorf("valid attempts = %v, want %v", s.ResultValidAttempts, want)
+	}
+	if want := []uint32{2, 0, 0, 0, 1}; !slices.Equal(s.PersonDNFs, want) {
+		t.Errorf("DNFs per person = %v, want %v", s.PersonDNFs, want)
 	}
 	from, to := s.EventResults(0)
 	for i := from; i < to; i++ {
