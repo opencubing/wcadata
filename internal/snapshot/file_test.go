@@ -81,3 +81,30 @@ func TestWriteRejectsIncompleteColumns(t *testing.T) {
 		t.Errorf("left %v", left)
 	}
 }
+
+func TestPrune(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "snapshots"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	other := filepath.Join(dir, "snapshots", "20200101T000000Z.v0.snap")
+	for _, name := range []string{"20200104T000000Z", "20200101T000000Z", "20200103T000000Z", "20200102T000000Z"} {
+		if err := os.WriteFile(Path(dir, name), nil, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(other, nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := Prune(dir, 2); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := filepath.Glob(filepath.Join(dir, "snapshots", "*"))
+	want := []string{other, Path(dir, "20200103T000000Z"), Path(dir, "20200104T000000Z")}
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Errorf("kept\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+	if err := Prune(t.TempDir(), 2); err != nil {
+		t.Errorf("empty directory: %v", err)
+	}
+}

@@ -14,7 +14,7 @@ install -d -o wcadata -g wcadata "$data"
 install -m 755 "$upload" "$root/releases/$release"
 
 # The running release needs memory and CPU. This script is stdin: nothing else may read it.
-if ! runuser -u wcadata -- env GOMEMLIMIT=500MiB nice "$root/releases/$release" sync -data "$data" </dev/null; then
+if ! runuser -u wcadata -- flock "$data/sync.lock" env GOMEMLIMIT=500MiB nice "$root/releases/$release" sync -data "$data" </dev/null; then
   if ! compgen -G "$data/snapshots/*.snap" >/dev/null; then
     echo "there is no data to serve" >&2
     rm -f "$root/releases/$release"
@@ -38,6 +38,7 @@ User=wcadata
 Environment=GOMEMLIMIT=700MiB
 ExecStart=/opt/wcadata/releases/%i -addr :80 -data /var/lib/wcadata -url $site
 TimeoutStartSec=5min
+ExecReload=/bin/kill -HUP \$MAINPID
 Restart=always
 RestartSec=1
 AmbientCapabilities=CAP_NET_BIND_SERVICE
@@ -49,6 +50,39 @@ PrivateTmp=yes
 
 [Install]
 WantedBy=multi-user.target
+UNIT
+# Each day, the newest release gets the newest export, and the running one switches to it.
+cat > "$units/wcadata-sync.service" <<UNIT
+[Unit]
+Description=Get the newest WCA export for wcadata
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=wcadata
+Nice=10
+ExecStart=/usr/bin/flock /var/lib/wcadata/sync.lock /opt/wcadata/current sync -data /var/lib/wcadata
+Environment=GOMEMLIMIT=500MiB
+ExecStartPost=+/usr/bin/systemctl reload wcadata@*.service
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/wcadata
+ProtectHome=yes
+PrivateTmp=yes
+UNIT
+# The WCA publishes the export shortly after midnight UTC.
+cat > "$units/wcadata-sync.timer" <<UNIT
+[Unit]
+Description=Daily WCA export for wcadata
+
+[Timer]
+OnCalendar=*-*-* 02:00:00 UTC
+RandomizedDelaySec=30min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
 UNIT
 # Settings that the operator added to the single unit of earlier deploys.
 if [ -d "$units/wcadata.service.d" ] && [ ! -d "$units/wcadata@.service.d" ]; then
@@ -89,6 +123,7 @@ if ! { systemctl start "$new" && healthy; }; then
 fi
 
 systemctl enable --quiet "$new"
+systemctl enable --now --quiet wcadata-sync.timer
 for unit in $running; do
   [ "$unit" = "$new" ] || systemctl disable --now --quiet "$unit"
 done

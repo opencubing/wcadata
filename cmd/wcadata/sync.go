@@ -20,6 +20,9 @@ import (
 // The official rankings can lag behind the results of the same export.
 const maxRankDifferences = 0.01
 
+// The newest one is served; the others are there to compare or go back to.
+const keptSnapshots = 3
+
 func syncData(ctx context.Context, args []string) error {
 	flags := flag.NewFlagSet("sync", flag.ExitOnError)
 	dir := flags.String("data", "data", "directory for exports and snapshots")
@@ -76,5 +79,8 @@ func syncData(ctx context.Context, args []string) error {
 		return err
 	}
 	log.Printf("%s written", path)
-	return nil
+	if err := os.RemoveAll(filepath.Join(*dir, "exports")); err != nil {
+		return fmt.Errorf("remove converted exports: %w", err)
+	}
+	return snapshot.Prune(*dir, keptSnapshots)
 }
