@@ -81,7 +81,8 @@
 .directory-content { min-width: 0; padding-inline: 1.05rem .35rem }
 .directory-content h2 { margin: 0 0 .25rem; color: #515157; font: 600 .75rem/1.4 Inter, sans-serif }
 .directory-keys { border-bottom: 1px solid var(--nav-line); padding-bottom: .65rem; margin-bottom: .6rem }
-.directory-keys ul, .directory-shelf ul {
+.directory-people { border-top: 1px solid var(--nav-line); padding-top: .65rem; margin-top: .65rem }
+.directory-keys ul, .directory-shelf ul, .directory-people ul {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .12rem .7rem;
   margin: 0; padding: 0; list-style: none;
 }
@@ -93,6 +94,9 @@
 .directory-shelf + .directory-shelf:not([hidden]) { margin-top: .55rem }
 .site-header[data-enhanced] .directory-shelf { margin-top: 0 }
 .directory-shelf[data-changed] { --menu-x: 0px; --menu-y: .25rem; animation: menu-index-in .22s var(--turn) both }
+.site-header .flag { flex: none; width: 1.15rem; height: 1.15rem; margin-inline-end: .5rem }
+.directory-people ul { grid-template-columns: repeat(5, minmax(0, 1fr)) }
+.mobile-people { margin-top: 1rem }
 .menu-overview { width: fit-content; margin-top: .65rem; font-size: .82rem; font-weight: 600; text-decoration-color: currentcolor }
 .menu-links { display: grid; gap: 1rem; min-width: 0 }
 .header-item[data-open] .directory-content, .mobile-index[open] .mobile-links { animation: menu-index-in .28s var(--turn) both }
@@ -181,6 +185,12 @@
 {{template "header-links" $group.Links}}
 </section>
 {{- end}}
+{{- with .People}}
+<div class="directory-people">
+<h2>{{tr "Competitor profiles"}}</h2>
+{{template "header-people" .}}
+</div>
+{{- end}}
 </div>
 </div>
 </div>
@@ -200,6 +210,9 @@
 <a class="menu-overview" href="{{href .Path}}"{{if eq .Text $.Section}} aria-current="true"{{end}}>{{tr "%s overview" (tr .Text)}}</a>
 {{- range .Quick}}<a class="menu-overview" href="{{href .Path}}">{{tr .Text}}</a>{{end}}
 {{template "header-groups" .}}
+{{- with .People}}
+<div class="menu-column mobile-people"><h2>{{tr "Competitor profiles"}}</h2>{{template "header-people" .}}</div>
+{{- end}}
 </details>
 {{- end}}
 {{- with .Level}}
@@ -219,6 +232,10 @@
 {{- end}}
 {{- end}}
 </div>
+{{end}}
+
+{{define "header-people"}}
+<ul>{{range .}}<li><a href="{{href .Path}}"><svg class="flag" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons-7.svg#{{.Flag}}"/></svg>{{.Name}}</a></li>{{end}}</ul>
 {{end}}
 
 {{define "header-links"}}
