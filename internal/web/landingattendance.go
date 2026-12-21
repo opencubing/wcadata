@@ -118,7 +118,14 @@ func (a landingVisits) hero() []*chart {
 		if a.year != 0 {
 			unit, note = "Month", fmt.Sprintf("%s By month in %d.", item.note, a.year)
 		}
-		c := columnChart(item.title, note+periodNote(a.data, a.year), item.color, a.labels, item.values, item.title)
+		note += periodNote(a.data, a.year)
+		c := columnChart(item.title, note, item.color, a.labels, item.values, item.title)
+		if item.id == "competitions" {
+			for i := range c.Bands {
+				c.Bands[i].Focus = true
+				c.Bands[i].Text = a.labels[i] + ": " + c.Rows[i][1] + " competitions"
+			}
+		}
 		c.ID, c.Head[0] = item.id, unit
 		if a.year == 0 {
 			c.Note += unfinishedYear(a.data)
@@ -126,7 +133,7 @@ func (a landingVisits) hero() []*chart {
 		} else {
 			labelMonths(c, a.labels)
 		}
-		if a.year == a.data.ExportDate.UTC().Year() || a.year == 0 && unfinishedYear(a.data) != "" {
+		if len(c.Columns) > 0 && (a.year == a.data.ExportDate.UTC().Year() || a.year == 0 && unfinishedYear(a.data) != "") {
 			c.Columns[len(c.Columns)-1].Faint = true
 		}
 		cards = append(cards, c)

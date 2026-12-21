@@ -33,13 +33,15 @@
 <dt>Return, improvement and breadth</dt>
 <dd>The 90-day return rate includes only debutants who can be followed for the full 90 days from their first competition. Repeat-visit improvement compares each person's best valid 3x3x3 average on visits two through five with their first qualifying visit in the period. Event breadth counts valid events per competitor and groups people by how many competitions they entered.</dd>
 <dt>First rounds and finals</dt>
-<dd>Leader conversion uses competitions with a separate first round and final and a unique fastest valid average in each. Pace compares valid averages for the same person, competition and event. DNF share compares the same two rounds among finalists with a valid single or DNF in both. A no start or a missing result is not a DNF.</dd>
+<dd>Leader conversion uses competitions with a separate first round and final and a unique fastest valid average in each. Pace compares valid averages for the same person, competition and event. Its interval runs from the 25th to the 75th percentile of those paired percentage changes, with linear interpolation between observations; the dot is the 50th percentile. DNF share compares the same two rounds among finalists with a valid single or DNF in both. A no start or a missing result is not a DNF.</dd>
 <dt>Competition size and calendar</dt>
 <dd>Only competitions with a result entry count. Size counts each person once per competition. The 90th percentile is the smallest size that at least 90% of competitions do not exceed. Monthly averages use three complete calendar years. On a country page, a competition counts where it took place, regardless of the countries represented by its competitors. The worldwide chart of countries competing instead counts countries represented in results.</dd>
 <dt>Calendar concentration</dt>
 <dd>For each host country, pool competitions from the last three complete calendar years by month of their start date. Divide the total in that country's three busiest months by all its competitions. This measures seasonality, not how far competitors need to travel. Multi-country designations are excluded.</dd>
+<dt>Calendar season by continent</dt>
+<dd>Pool competitions with results in the latest three complete calendar years. Assign them to the continent of the single host country and the month of the competition's start date. Each cell divides the month's count by the continent's total for those three years.</dd>
 <dt>Events at debut and return after debut</dt>
-<dd>The first recorded competition start date defines a person's debut. For each event, compare the number of its competitors who entered it on that date with everyone who entered it. Return after debut compares newcomers with and without a valid single in any event at debut. A return is an entry on a later date within 90 days. Only debutants with a full observation window count.</dd>
+<dd>The first recorded competition start date defines a person's debut. For each event, compare the number of its competitors who entered it on that date with everyone who entered it. Return after debut compares newcomers with and without a valid single in any event at debut. A return is an entry on a later date within 90 days. Only debutants with a full observation window count. The timing curve counts each person's earliest later competition start date once and keeps everyone eligible in the denominator, including people who did not return.</dd>
 <dt>Visits per active competitor</dt>
 <dd>Divide the sum of each competition's turnout by the distinct competitors that calendar year. Two competitions by the same person count as two visits but one competitor. The current calendar year is excluded.</dd>
 <dt>Women in competition</dt>
@@ -50,6 +52,8 @@
 <dd>For each date, the event history shows the best valid single and average achieved up to then. Its CSV shows what stood at the end of each year, or on the export date if the year is unfinished. Multi-Blind is not included.</dd>
 <dt>Comparing times across events</dt>
 <dd>For change over a decade, compare the medians of the 100 fastest people in both complete years using the usual result type. Distance divides the median person's best by the fastest result. The single-to-average gap uses the median of each person's drop from their best average to their best single, divided by that average.</dd>
+<dt>Participation and speed by country</dt>
+<dd>The shaded area on the Countries overview marks at least 5,000 competitors with a valid 3x3x3 average and a median under 8 seconds among the 100 fastest. The cutoffs are reference values, not an overall ranking. A competitor counts for each country they represented when setting an eligible result.</dd>
 <dt>Events together</dt>
 <dd>Each cell counts people with a valid single in both events, as a share of the people with a valid single in the row event. The order matters: the same overlap can be a big share of one event and a small share of the other.</dd>
 <dt>Events by country</dt>

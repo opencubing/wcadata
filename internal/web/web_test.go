@@ -213,7 +213,7 @@ func TestCountriesPage(t *testing.T) {
 		t.Fatal(err)
 	}
 	for path, want := range map[string][]string{
-		"/":                             {`href="/countries">Countries`, `href="/events">Events`, `href="/people">People`, `href="/trends">Trends`, `class="level" href="/level"`, `<li><a href="/countries/fastest/333/average">`, `<li><a href="/level">`},
+		"/":                             {`href="/countries">Countries`, `href="/events">Events`, `href="/people">People`, `href="/trends">Trends`, `class="level" href="/level"`},
 		"/countries":                    {"Speedcubing by country | WCA Analysis", "median average result among each country&#39;s top 10", `<a class="more" href="/countries/fastest/333/average">`},
 		"/countries/fastest/333/single": {"median single result among each country&#39;s top 10", "in seconds", `class="column north-america"`, "Fastest countries in 3x3x3 Cube, by single"},
 	} {

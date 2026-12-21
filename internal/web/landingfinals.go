@@ -29,7 +29,8 @@ func landingFinals(data *snapshot.Snapshot, year int) []*chart {
 		single, average int32
 	}
 	first := make([]firstRound, len(data.PersonID))
-	var swings, failures, leaders []bar
+	var swings []finalSpread
+	var failures, leaders []bar
 	for e, event := range data.Events {
 		if event.Format != "time" {
 			continue
@@ -81,7 +82,7 @@ func landingFinals(data *snapshot.Snapshot, year int) []*chart {
 		}
 		name := factEvent(event)
 		if len(changes) >= minSample {
-			swings = append(swings, signedBar(name, medianChange(changes), "%", formatCount(len(changes))))
+			swings = append(swings, summarizeFinals(shortEvent(event), changes))
 		}
 		if pairs >= minSample {
 			delta := 100 * float64(finalDNF-firstDNF) / float64(pairs)
@@ -97,12 +98,7 @@ func landingFinals(data *snapshot.Snapshot, year int) []*chart {
 	if lead != nil {
 		lead.Observation = fmt.Sprintf("In %s, the first-round leader also won %s of %s eligible competitions (%s).", leaders[0].Name, leaders[0].Row[0], leaders[0].Row[1], leaders[0].Text)
 	}
-	change := factBars("finals-pace", "Which events slow down most in the final?",
-		"Median percentage change from first round to final among finalists with valid averages in both at the same competition. Positive values mean slower finals. At least 100 paired results per event.", "orange",
-		[]string{"Event", "Median time change", "Paired results"}, leadingFacts(swings))
-	if change != nil {
-		change.Observation = fmt.Sprintf("%s had a median change of %s across %s paired results. This describes the results, not why they changed.", swings[0].Name, swings[0].Text, swings[0].Row[0])
-	}
+	change := finalSpreadChart(swings)
 	dnf := factBars("finals-dnf", "Does a valid single get harder to record in finals?",
 		"Final-round share with no valid single minus the first-round share for the same finalists. Both rounds must have a valid single or a DNF; no results and DNS are excluded. Changes are in percentage points.", "green",
 		[]string{"Event", "Change in DNF share", "First-round DNFs", "Final-round DNFs", "Paired results"}, leadingFacts(failures))

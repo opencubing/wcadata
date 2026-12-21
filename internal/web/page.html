@@ -64,11 +64,26 @@ p { margin: 0 }
 header { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr auto 1fr; gap: .75rem 1rem; align-items: center }
 .home { position: fixed; z-index: 4; top: var(--logo-top); left: var(--gutter); display: flex; justify-self: start; white-space: nowrap; gap: .4rem; align-items: center; height: var(--badge-height); padding: 0 .75rem 0 .55rem; border-radius: 2rem; background: #000; color: #fff; font: 1.125rem/1 Logo, var(--serif); word-spacing: .06em; text-decoration: none }
 .home svg { fill: currentcolor; width: 1.25rem }
-header nav { grid-column: 2; display: flex; border-radius: 2rem; background: var(--fill) }
-.item > a { display: grid; place-items: center; height: 2.5rem; padding: 0 1rem; border-radius: 2rem; text-decoration: none }
-.item > a:hover { background: #dcdcdc }
-.panel { display: none }
-header nav [aria-current] { font-weight: 600 }
+header nav { grid-column: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: .15rem .35rem }
+.item { display: flex; align-items: stretch; border-bottom: 1px solid transparent }
+.item:has([aria-current]), .item:has([open]) { border-color: var(--text) }
+.item > a { display: grid; place-items: center; min-height: 2.5rem; padding: 0 .2rem 0 .5rem; text-decoration: none; color: var(--dim) }
+.item > a:is(:hover, :focus-visible, [aria-current]), .item:has([open]) > a { color: var(--text) }
+.item > [aria-current] { font-weight: 600 }
+.menu-disclosure summary { display: grid; place-items: center; height: 100%; min-width: 1.5rem; color: var(--dim); cursor: pointer; list-style: none }
+.menu-disclosure summary::-webkit-details-marker { display: none }
+.menu-disclosure summary:hover { color: var(--text); background: var(--fill); border-radius: .3rem }
+.menu-disclosure summary::after { content: ""; width: .38rem; height: .38rem; border: solid currentcolor; border-width: 0 1px 1px 0; rotate: 45deg; margin-top: -.2rem }
+.menu-disclosure[open] summary::after { rotate: 225deg; margin-top: .2rem }
+.menu-panel { position: absolute; z-index: 1; top: calc(100% - .7rem); left: 50%; translate: -50%; width: min(46rem, calc(100% - 2rem)); max-height: 70vh; overflow: auto; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.15rem; padding: 1.15rem; border: 1px solid var(--line); border-radius: .7rem; background: #fff; box-shadow: 0 12px 30px #0002 }
+.menu-intro { border-inline-end: 1px solid var(--line); padding-inline-end: 1rem }
+.menu-title { font: 1.6rem/1.05 var(--serif); color: var(--text) }
+.menu-intro p, .menu-planned { margin-top: .45rem; font-size: .8125rem; color: var(--dim) }
+.menu-planned { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: .6rem }
+.menu-column h2 { font: 600 .75rem/1.4 Inter, sans-serif; color: var(--dim); margin-bottom: .25rem }
+.menu-column ul { list-style: none; padding: 0; margin: 0 }
+.menu-column a { display: block; padding: .35rem .25rem; border-radius: .25rem; color: var(--text); font-size: .875rem; text-decoration: none }
+.menu-column a:is(:hover, :focus-visible) { background: var(--fill) }
 .level { grid-column: 3; display: grid; place-items: center; height: 2.5rem; justify-self: end; padding: 0 1rem; border-radius: 2rem; background: #000; color: #fff; text-decoration: none }
 .level:hover { background: #333 }
 
@@ -146,11 +161,16 @@ a:is(:hover, :focus-visible) .link-arrow { opacity: 1 }
 .chart-brand { display: inline-flex; gap: .25rem; align-items: center; margin-inline-start: auto; color: var(--dim); font: .875rem/1 var(--serif); white-space: nowrap }
 .chart-brand svg { width: .8rem; min-width: 0; fill: var(--lavender-ink) }
 .chart-tools { position: relative; display: flex; gap: .25rem; margin-inline-start: auto }
-.chart-button { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 1px solid var(--line); border-radius: .4rem; background: #fff; color: inherit; cursor: pointer; list-style: none }
+.chart-button { position: relative; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 1px solid var(--line); border-radius: .4rem; background: #fff; color: inherit; cursor: pointer; list-style: none }
 .chart-tools [hidden] { display: none }
 .chart-button svg { width: 1.15rem; min-width: 0; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round }
 .chart-button:hover, .chart-button[aria-expanded="true"], .chart-reset:hover { background: var(--fill) }
 .chart-button:disabled { opacity: .65; cursor: wait }
+.chart-button::after { content: attr(aria-label); content: attr(aria-label) / ""; visibility: hidden; position: absolute; z-index: 2; inset: calc(100% + .25rem) -1px auto auto; padding: .3rem .45rem; border: 1px solid var(--line); border-radius: .3rem; background: #fff; color: var(--text); box-shadow: 0 3px 10px #0002; font: 600 .6875rem/1.25 Inter, "Inter Fallback", system-ui, sans-serif; white-space: nowrap; pointer-events: none }
+.chart-tools:not(:has(.chart-button:hover, [aria-expanded="true"], .chart-status:not(:empty))) .chart-button:focus-visible::after { visibility: visible }
+@media (hover: hover) {
+  .chart-tools:not(:has([aria-expanded="true"], .chart-status:not(:empty))) .chart-button:hover:not(:disabled)::after { visibility: visible }
+}
 .display-panel { position: absolute; z-index: 2; inset: calc(100% + .4rem) 0 auto auto; display: grid; gap: .5rem; width: min(17rem, calc(100vw - 5rem)); padding: .7rem; background: #fff; border: 1px solid var(--line); border-radius: .55rem; box-shadow: 0 8px 26px #0002; font-size: .8125rem }
 .display-panel label { line-height: 1.3 }
 .display-panel input { accent-color: var(--lavender-ink); font: inherit }
@@ -179,6 +199,9 @@ a:is(:hover, :focus-visible) .link-arrow { opacity: 1 }
 .wide h2::before { display: none }
 .wide .plot { overflow-x: auto }
 .wide .plot > svg { min-width: 52rem; font-size: calc(12px * var(--label-scale, 1)) }
+.wide .intervals > svg { min-width: 35rem }
+.interval-line { stroke: var(--color); stroke-width: 2.5; stroke-linecap: round }
+.grid.grid-zero { stroke: #646464; stroke-dasharray: none }
 .plot > svg { font-size: calc(11px * var(--label-scale, 1)) }
 .value { font-size: calc(9px * var(--label-scale, 1)) }
 .value.inside:is(.africa, .north-america) { fill: #fff }
@@ -188,16 +211,29 @@ a:is(:hover, :focus-visible) .link-arrow { opacity: 1 }
 .heat th, .heat td { min-width: 5rem; padding: .18rem .4rem; text-align: center; font-size: inherit }
 .heat th:first-child { position: sticky; left: 0; background: #fff; text-align: left }
 .wide .heat svg { min-width: 0; width: 1.6rem; height: 1.6rem; margin: 0 auto .25rem }
-.heat-0 { background: #fff5ec }
-.heat-1 { background: #ffdfc6 }
-.heat-2 { background: #ffbf91 }
-.heat-3 { background: #f99e64 }
-.heat-4 { background: #e98042 }
+.heat td { background: var(--heat) }
+.heat-0 { --heat: #fff5ec }
+.heat-1 { --heat: #ffdfc6 }
+.heat-2 { --heat: #ffbf91 }
+.heat-3 { --heat: #f99e64 }
+.heat-4 { --heat: #e98042 }
+.blue .heat-0 { --heat: #eff5fc }
+.blue .heat-1 { --heat: #d9e8f9 }
+.blue .heat-2 { --heat: #b8d5f5 }
+.blue .heat-3 { --heat: #8eb9e9 }
+.blue .heat-4 { --heat: #659ddb }
+@media (hover: hover) {
+  .heat:has(td:hover) td:not(:hover) { background: color-mix(in srgb, var(--heat) 30%, #fff); color: var(--dim) }
+  .heat td:hover { box-shadow: inset 0 0 0 1px var(--dim) }
+}
 .legend { display: flex; flex-wrap: wrap; gap: .2rem .75rem; margin: 0; padding: 0; list-style: none; font-size: .8125rem }
 .legend li { display: flex; gap: .45rem; align-items: center }
 .legend li::before { content: ""; width: .75rem; height: .75rem; border-radius: 2px; background: var(--color) }
 svg { display: block; width: 100%; font-size: 12px; font-variant-numeric: tabular-nums }
 .grid { stroke: #d4d4d4; stroke-dasharray: 2 4 }
+.quadrant { fill: #def4e8 }
+.quadrant-key { fill: #245641; font-weight: 600; font-size: calc(11px * var(--label-scale, 1)) }
+.quadrant-cut { fill: none; stroke: #50856a; stroke-dasharray: 3 4 }
 .axis { fill: var(--dim); font-size: calc(11px * var(--label-scale, 1)) }
 .end { text-anchor: end }
 .middle { text-anchor: middle }
@@ -210,11 +246,20 @@ h1 .icon { display: inline-block; font-size: inherit; width: .72em; height: .72e
 circle { stroke: #fff; stroke-width: 2 }
 .dot { fill: var(--color) }
 .dot0 { fill: #0f4a96 } .dot1 { fill: #2370cd } .dot2 { fill: #84b9f3 }
+.scatter-label { fill: var(--text); font-size: calc(11px * var(--label-scale, 1)); font-weight: 600; pointer-events: none }
+.scatter-callout { pointer-events: none }
+.scatter-callout path { fill: none; stroke: #666 }
+.dot-emphasis { stroke: var(--text) }
+.focus-plot:has(.band:is(:hover, :focus-visible), a:focus-visible > .band) .plot-mark :is(path, circle) { fill-opacity: .24; stroke-opacity: .24 }
+.focus-plot:has(.band:is(:hover, :focus-visible), a:focus-visible > .band) .plot-mark text { fill-opacity: .6 }
+.focus-plot .active-dot { stroke: var(--text); stroke-width: 1.5 }
+.focus-plot .tip .interval-line { stroke-width: 4 }
 .hit { fill: transparent }
 .tip { visibility: hidden; pointer-events: none; font-size: 11px }
 .band:is(:hover, :focus-visible) .tip, :focus-visible > .band .tip { visibility: visible }
 .band:hover .tip-card { transform: var(--cursor-tip, none) }
 .band:is(:hover, :focus-visible) .hit:not(.icon-hit), :focus-visible > .band .hit:not(.icon-hit) { fill: #00000014 }
+.focus-plot .band .hit:not(.icon-hit) { fill: transparent }
 .plot a:focus-visible, .band:focus-visible { outline: none }
 .band:focus-visible .hit:not(.icon-hit), :focus-visible > .band .hit:not(.icon-hit) { stroke: #257de0; stroke-width: 2 }
 .cross { stroke: #999 }
@@ -245,10 +290,13 @@ circle { stroke: #fff; stroke-width: 2 }
 .side-group a { min-height: 1.85rem; padding-block: .2rem; line-height: 1.25 }
 .analysis-charts { display: grid; gap: clamp(1.75rem, 3vw, 2.75rem); min-width: 0 }
 .analysis-topic, .chart-category { display: grid; gap: .9rem; min-width: 0 }
+.topic-jumps { display: none }
 .chart-category { grid-template-columns: minmax(0, 1fr) }
 .front .analysis-topic[id] { scroll-margin-top: var(--analysis-offset) }
-.topic-title { display: flex; align-items: baseline; gap: .5rem; font: 1.65rem/1.08 var(--serif) }
-.topic-title::before { content: ""; flex: none; width: .55em; height: .55em; background: var(--text) }
+.topic-title { display: flex; align-items: center; gap: .5rem; font: 1.65rem/1.08 var(--serif) }
+.topic-preamble { max-width: 68ch; margin: .4rem 0 0; color: var(--dim); font-size: .875rem; line-height: 1.5 }
+.topic-icon { flex: none; width: 1.35rem; height: 1.35rem; fill: none; stroke: currentcolor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; align-self: start }
+.topic-icon circle { stroke: inherit; stroke-width: inherit }
 .analysis-charts .card p { max-width: 68ch }
 @media (width >= 72rem) {
   @supports (timeline-scope: --chart) and (animation-range: entry 100% exit 0%) {
@@ -308,59 +356,6 @@ footer li a { display: block; padding: .3rem 0 }
 .top-link:hover { box-shadow: 0 6px 20px #00000033, 0 1px 3px #00000014 }
 .top-link svg { width: 1.3rem; fill: none; stroke: #000; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round }
 
-@media (width >= 60rem) and (hover: hover) {
-  .panel { display: block; visibility: hidden; position: absolute; inset: 3.75rem 0 auto; padding: .6rem var(--gutter) 0; pointer-events: none }
-  /* Keeps the panel open on the way down from the menu. */
-  .panel::before { content: ""; position: absolute; inset: 0 0 auto; height: .7rem }
-  .item:hover .panel, nav:not(:hover) > .item:has(:focus-visible) .panel { visibility: visible; pointer-events: auto }
-  .item:hover > a, nav:not(:hover) > .item:has(:focus-visible) > a { background: #000; color: #fff }
-  .sheet { padding: 1.5rem; border-radius: 1.75rem; background: var(--fill); box-shadow: 0 12px 32px #0000001f; overflow: clip }
-  .slide { position: relative }
-  .slide:has(.group) { min-height: 20rem }
-  .sheet a { color: #4d4d4d; text-decoration: none }
-  .sheet ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(30%, 1fr)); grid-auto-rows: 1fr; gap: .5rem; min-height: 9.5rem; margin: 0; padding: 0; list-style: none }
-  .group ul:has(> :nth-child(4):last-child) { grid-template-columns: 1fr 1fr }
-  .group ul:has(> :nth-child(5):last-child) { grid-template-columns: repeat(6, 1fr) }
-  .group ul:has(> :nth-child(5):last-child) li { grid-column: span 2 }
-  .group ul:has(> :nth-child(5):last-child) li:nth-child(n+4) { grid-column: span 3 }
-  .slide > ul { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr }
-  .sheet ul:has(> :nth-child(7)) { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-flow: row }
-  .sheet li a { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .6rem; height: 100%; padding: .6rem; border-radius: 1rem; background: #f7f7f7; font-size: 1.05rem; line-height: 1.2; text-align: center }
-  .sheet li a:hover, .sheet li a:focus-visible { background: #fff; color: #000 }
-  .sheet .icon { width: 5.75rem; height: 5.75rem; transition: scale .2s }
-  .sheet a:hover .icon { scale: 1.1 }
-  .sheet ul:has(> :nth-child(7)) a { font-size: .9rem }
-  .sheet ul:has(> :nth-child(7)) .icon { width: 4.25rem; height: 4.25rem }
-  .sheet .all { color: #000; font-weight: 600 }
-  .group > a { display: block; width: 14rem; padding: .5rem .7rem; border-radius: 8px; font-size: 1.15rem }
-  /* Over the whole right side, so that the way to a link stays in its group. */
-  .group ul { visibility: hidden; position: absolute; inset: 0 0 0 14rem; padding-left: 1.5rem; border-left: 1px solid #cfcfcf; transition: visibility 0s .08s }
-  .group:hover ul, .group:has(:focus-visible) ul, .sheet:not(:has(.group:hover, .group :focus-visible)) .group:first-child ul { visibility: inherit }
-  .group:hover > a, .group:has(:focus-visible) > a, .sheet:not(:has(.group:hover, .group :focus-visible)) .group:first-child > a { color: #000; font-weight: 600 }
-  @supports (anchor-name: --menu) {
-    /* One capsule and one sheet for the whole menu, which move to the open section. */
-    header nav { --move: .35s cubic-bezier(.3, 1.2, .4, 1); isolation: isolate }
-    header nav::before, header nav::after { content: ""; position: absolute; z-index: -1; opacity: 0 }
-    /* Held where it was when the pointer leaves a menu with no current section. */
-    header nav::before { position-anchor: --menu; inset: anchor(top, 1.25rem) anchor(right, 50%) anchor(bottom, 1.25rem) anchor(left, 50%); border-radius: 2rem; background: #000; transition: opacity .2s, left 0s 9999s, right 0s 9999s }
-    header nav:has([aria-current], .item:hover, :focus-visible)::before { opacity: 1; transition: left var(--move), right var(--move), background-color .2s, opacity .2s }
-    header nav:not(:hover, :has(:focus-visible)):has([aria-current])::before { background: #dcdcdc }
-    header nav::after { position-anchor: --sheet; top: anchor(top, 4.35rem); left: anchor(left, var(--gutter)); width: anchor-size(width, calc(100% - 2 * var(--gutter))); height: anchor-size(height, 12rem); border-radius: 1.75rem; background: var(--fill); box-shadow: 0 12px 32px #0000001f; pointer-events: none; transition: opacity .2s, top 0s .2s, left 0s .2s, width 0s .2s, height 0s .2s }
-    header nav:is(:hover, :has(:focus-visible))::after { opacity: 1; transition: opacity .2s, height .3s ease-out }
-    .item > a { transition: color .2s }
-    .item:hover > a, nav:not(:hover) > .item:has(:focus-visible) > a { background: none }
-    .item:hover > a, nav:not(:hover) > .item:has(:focus-visible) > a, nav:not(:hover, :has(:focus-visible)) > .item > [aria-current] { anchor-name: --menu }
-    .item:hover .sheet, nav:not(:hover) > .item:has(:focus-visible) .sheet { anchor-name: --sheet }
-    .sheet { background: none; box-shadow: none }
-    .panel { transition: visibility 0s .25s }
-    .item:hover .panel, nav:not(:hover) > .item:has(:focus-visible) .panel { transition: none }
-    /* Sections before the open one wait on the left, and those after it on the right. */
-    .slide { opacity: 0; transform: translateX(var(--side, 0)); transition: transform .35s cubic-bezier(.2, .8, .3, 1), opacity .25s }
-    nav:is(:hover, :has(:focus-visible)) > .item { --side: -30% }
-    .item:hover ~ .item, nav:not(:hover) > .item:has(:focus-visible) ~ .item { --side: 30% }
-    .item:hover .slide, nav:not(:hover) > .item:has(:focus-visible) .slide { opacity: 1; transform: none }
-  }
-}
 @media (width >= 60rem) {
   .front { --gutter: max(1.25rem, (100% - 1440px) / 2) }
   .hero { grid-template-columns: 1fr 20rem; align-items: start; margin-block: .5rem 2.5rem }
@@ -371,6 +366,8 @@ footer li a { display: block; padding: .3rem 0 }
   .legal { grid-column: 1 / -1 }
 }
 @media (width < 72rem) {
+  .topic-jumps { display: flex }
+  .topic-jumps + .analysis { margin-top: 0 }
   .analysis { grid-template-columns: minmax(0, 1fr); gap: 0 }
   .side { position: static }
   .detail-analysis .side { display: none }
@@ -384,16 +381,16 @@ footer li a { display: block; padding: .3rem 0 }
   header nav { grid-area: 2 / 1 / auto / -1; justify-self: center }
   .level { grid-column: 2 }
   body:not(.front) .home { position: static }
-  .item > a { padding: 0 clamp(.3rem, 2vw, .6rem); font-size: .875rem }
+  header nav { width: calc(100% + .75rem); gap: 0 }
+  .item > a { padding: 0 0 0 .125rem; font-size: .8125rem }
   .card { max-width: 36rem }
   .front .cards > .card, .analysis-charts .card { max-width: none }
   .front .cards .value { font-size: clamp(4px, 14px - 1.05vw, 9px) }
 }
 @media (width < 40rem) {
   main { padding-block: 1.5rem }
-}
-@media (prefers-reduced-motion: reduce) {
-  header nav::before, header nav::after, .item > a, .panel, .slide, .sheet .icon { transition: none !important }
+  .menu-panel { grid-template-columns: 1fr 1fr; gap: .75rem }
+  .menu-intro { grid-column: 1 / -1; border: 0; padding: 0 0 .15rem }
 }
 </style>
 </head>
@@ -401,28 +398,29 @@ footer li a { display: block; padding: .3rem 0 }
 <header>
 <a class="home" href="/"><svg viewBox="0 0 256 256" aria-hidden="true"><use href="/brand-2.svg#mark"/></svg>WCA Analysis</a>
 <nav aria-label="Main">
-{{- range $item := .Menu}}
+{{- range .Menu}}
 <div class="item"><a href="{{.Path}}"{{if eq .Text $.Section}} aria-current="true"{{end}}>{{.Text}}</a>
-<div class="panel"><div class="sheet"><div class="slide">
+{{- if .Intro}}
+<details class="menu-disclosure" name="main-menu">
+<summary aria-label="Explore {{.Text}}"></summary>
+<div class="menu-panel">
+<div class="menu-intro"><div class="menu-title">{{.Text}}</div><p>{{.Intro}}</p></div>
 {{- range .Groups}}
-<div class="group"><a href="{{$item.Path}}{{with .ID}}#{{.}}{{end}}">{{.Name}}</a>
+{{- if .Links}}
+<div class="menu-column"><h2>{{.Name}}</h2>
 <ul>
 {{- range .Links}}
-<li><a href="{{.Path}}">{{with .Icon}}<svg class="icon" aria-hidden="true"><use href="/icons-7.svg#{{.}}"/></svg>{{end}}{{.Text}}</a></li>
-{{- end}}
-{{- with .More}}
-<li><a class="all" href="{{.Path}}">{{.Text}}</a></li>
+<li><a href="{{.Path}}">{{.Text}}</a></li>
 {{- end}}
 </ul></div>
 {{- end}}
-{{- with .Links}}
-<ul>
-{{- range .}}
-<li><a href="{{.Path}}">{{with .Icon}}<svg class="icon" aria-hidden="true"><use href="/icons-7.svg#{{.}}"/></svg>{{end}}{{.Text}}</a></li>
 {{- end}}
-</ul>
+{{- with .Planned}}
+<p class="menu-planned">Planned analysis: {{.}}</p>
 {{- end}}
-</div></div></div></div>
+</div></details>
+{{- end}}
+</div>
 {{- end}}
 </nav>
 {{- with .Level}}
@@ -480,6 +478,7 @@ footer li a { display: block; padding: .3rem 0 }
 </div>
 </footer>
 <a class="top-link" href="#top" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 11l7-7 7 7"/></svg></a>
+<script type="module" src="/menu-1.js"></script>
 {{if or .Home .Countries .Charts}}<script type="module" src="/tips-1.js"></script><script type="module" src="/chart-tools-5.js"></script>{{end}}
 </body>
 </html>

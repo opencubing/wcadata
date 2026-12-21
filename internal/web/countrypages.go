@@ -12,7 +12,6 @@ import (
 const (
 	minCountryPeople = 10
 	minEventPeople   = 20
-	menuCountries    = 11
 )
 
 type countryPage struct {
@@ -224,17 +223,13 @@ func regularsByCountry(data *snapshot.Snapshot, competitions []int) [][]bar {
 	return bars
 }
 
-func groupCountries(data *snapshot.Snapshot, pages []*countryPage, limit int) []group {
+func groupCountries(data *snapshot.Snapshot, pages []*countryPage) []group {
 	groups := make([]group, len(data.Continents))
 	for i, c := range data.Continents {
 		groups[i] = group{ID: slug(c.Name), Name: c.Name}
 	}
 	for _, p := range pages {
 		g := &groups[p.continent]
-		if limit > 0 && len(g.Links) == limit {
-			g.More = &link{Path: "/countries#" + g.ID, Text: "All of " + g.Name}
-			continue
-		}
 		g.Links = append(g.Links, link{Path: p.Path, Text: p.Heading, Icon: p.Icon})
 	}
 	for _, g := range groups {

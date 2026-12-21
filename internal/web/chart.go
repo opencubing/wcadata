@@ -36,6 +36,7 @@ type chart struct {
 	Subheading  bool
 	PlainTips   bool
 	Range       *rangeControl
+	Quadrant    *quadrant
 
 	Width, Height int
 	Left, Right   float64
@@ -48,6 +49,7 @@ type chart struct {
 	Legend        []legend
 	Lines         []line
 	Dots          []dot
+	Intervals     []interval
 	Bands         []band
 	Heat          [][]heatCell
 	HeatHeaders   []heatHeading
@@ -60,6 +62,11 @@ type chart struct {
 type gridLine struct {
 	Y, TextY float64
 	Text     string
+}
+
+type quadrant struct {
+	X, Y  float64
+	Label string
 }
 
 type column struct {
@@ -90,10 +97,10 @@ type line struct {
 }
 
 type dot struct {
-	X, Y, R    float64
-	Class      string
-	Path, Text string
-	Icon       string
+	X, Y, R float64
+	Class   string
+	Tag     string
+	TagLeft bool
 }
 
 type band struct {
@@ -104,6 +111,7 @@ type band struct {
 	Tip                 []label
 	TipGroups           []string
 	Points              []point
+	MarkerX             float64
 
 	Icon        string
 	IconX       float64
@@ -141,6 +149,15 @@ func newSizedChart(title, note, color string, width, height int, left, right, to
 
 func (c *chart) AxisX() float64 { return c.Left - 6 }
 
+func (d dot) TagX() float64 {
+	if d.TagLeft {
+		return d.X - 11
+	}
+	return d.X + 11
+}
+
+func (d dot) TagY() float64 { return d.Y + 18 }
+
 func (c *chart) AxisMiddle() float64 { return (c.Left + c.Right) / 2 }
 
 func (c *chart) XNameY() float64 { return float64(c.Height) - 4 }
@@ -148,7 +165,25 @@ func (c *chart) XNameY() float64 { return float64(c.Height) - 4 }
 func (c *chart) IconY() float64 { return c.Bottom + 8 }
 
 func (c *chart) Interactive() bool {
-	return slices.ContainsFunc(c.Bands, func(b band) bool { return b.Path != "" || b.Focus })
+	return len(c.Dots) != 0 || len(c.Lines) != 0 || slices.ContainsFunc(c.Bands, func(b band) bool { return b.Path != "" || b.Focus })
+}
+
+func (b band) AccessibleText() string {
+	if b.Text != "" {
+		return b.Text
+	}
+	text := make([]string, 0, len(b.Tip))
+	for _, item := range b.Tip {
+		text = append(text, item.Text)
+	}
+	return strings.Join(text, ", ")
+}
+
+func (b band) PointX() float64 {
+	if b.MarkerX != 0 {
+		return b.MarkerX
+	}
+	return b.Middle
 }
 
 func (c *chart) PlotHeight() float64 { return c.Bottom - c.Top }

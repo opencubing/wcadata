@@ -9,7 +9,7 @@ import (
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-func debutInsights(data *snapshot.Snapshot, uses []eventUse) (events, followup *chart) {
+func debutInsights(data *snapshot.Snapshot, uses []eventUse) (events, followup, timing *chart) {
 	debut, _ := careers(data)
 	first := make([]uint32, len(debut))
 	for p, c := range debut {
@@ -17,7 +17,8 @@ func debutInsights(data *snapshot.Snapshot, uses []eventUse) (events, followup *
 			first[p] = data.CompetitionDate[c]
 		}
 	}
-	return debutEvents(data, uses, first), debutFollowup(data, first)
+	followup, timing = debutFollowup(data, first)
+	return debutEvents(data, uses, first), followup, timing
 }
 
 func debutEvents(data *snapshot.Snapshot, uses []eventUse, first []uint32) *chart {
@@ -57,7 +58,7 @@ func debutEvents(data *snapshot.Snapshot, uses []eventUse, first []uint32) *char
 	return c
 }
 
-func debutFollowup(data *snapshot.Snapshot, first []uint32) *chart {
+func debutFollowup(data *snapshot.Snapshot, first []uint32) (*chart, *chart) {
 	const (
 		followupDays = 90
 		cohortYears  = 5
@@ -77,16 +78,17 @@ func debutFollowup(data *snapshot.Snapshot, first []uint32) *chart {
 			deadlines[date] = uint32(y*10000 + int(m)*100 + d)
 		}
 	}
-	valid, returned := make([]bool, len(first)), make([]bool, len(first))
+	valid, returned := make([]bool, len(first)), make([]uint32, len(first))
 	for r, p := range data.ResultPerson {
 		date := data.CompetitionDate[data.ResultCompetition[r]]
 		if date == first[p] {
 			valid[p] = valid[p] || data.ResultSingle[r] > 0
-		} else if date <= deadlines[first[p]] {
-			returned[p] = true
+		} else if date <= deadlines[first[p]] && (returned[p] == 0 || date < returned[p]) {
+			returned[p] = date
 		}
 	}
 	var eligible, back [2]int
+	var days [followupDays + 1]int
 	for p, date := range first {
 		if deadlines[date] == 0 {
 			continue
@@ -96,12 +98,15 @@ func debutFollowup(data *snapshot.Snapshot, first []uint32) *chart {
 			i = 1
 		}
 		eligible[i]++
-		if returned[p] {
+		if returned[p] != 0 {
 			back[i]++
+			day := int(factDate(returned[p]).Sub(factDate(date)).Hours() / 24)
+			days[day]++
 		}
 	}
+	timing := returnTiming(days[:], eligible[0]+eligible[1], firstYear, lastYear)
 	if min(eligible[0], eligible[1]) < minSample {
-		return nil
+		return nil, timing
 	}
 	bars := []bar{shareBar("No valid single", back[0], eligible[0]), shareBar("Valid single", back[1], eligible[1])}
 	c := factBars("debut-return", "Do newcomers return after a debut without a valid single?",
@@ -110,7 +115,7 @@ func debutFollowup(data *snapshot.Snapshot, first []uint32) *chart {
 	c.IndexLabel = "Return after debut"
 	horizontalColumns(c)
 	c.Observation = fmt.Sprintf("%s of newcomers without a valid single returned, versus %s of those with one. The comparison does not tell us why they returned.", bars[0].Text, bars[1].Text)
-	return c
+	return c, timing
 }
 
 func calendarBalance(data *snapshot.Snapshot, sizes []int) *chart {

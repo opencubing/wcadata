@@ -39,8 +39,8 @@ var brand []byte
 //go:embed tips-1.js
 var tips []byte
 
-//go:embed chart-tools-4.js chart-tools-5.js chart-image-3.js chart-range-1.js
-var chartScripts embed.FS
+//go:embed chart-tools-4.js chart-tools-5.js chart-image-3.js chart-range-1.js menu-1.js
+var scripts embed.FS
 
 type page struct {
 	Title      string
@@ -99,7 +99,7 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 	if err != nil {
 		return nil, err
 	}
-	menu, level := buildMenu(data, sections, eventPages, countryPages)
+	menu, level := buildMenu(sections, eventPages, countryPages)
 	extraLevels, err := moreLevelPages(data, sections, eventPages)
 	if err != nil {
 		return nil, err
@@ -115,11 +115,17 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 	}
 
 	var highlights []highlight
-	if level != nil {
-		highlights = append(highlights, highlight{level.Path, level.Text, "See how many people are as fast as you in the 3x3x3"})
-	}
-	if lead != nil {
-		highlights = append(highlights, highlight{lead.Path, "Fastest countries", "Compare the best people of each country, event by event"})
+	for _, feature := range []struct {
+		section, id, title, description string
+	}{
+		{"/people", "return-timing", "After the first competition", "See how the share of newcomers who return changes over the first 90 days."},
+		{"/trends", "seasonality", "The competition calendar", "Find the busiest months in each continent."},
+	} {
+		for _, s := range sections {
+			if s.Path == feature.section && slices.ContainsFunc(s.Charts, func(c *chart) bool { return c.ID == feature.id }) {
+				highlights = append(highlights, highlight{s.Path + "#" + feature.id, feature.title, feature.description})
+			}
+		}
 	}
 	all := []page{
 		{Title: "About", Canonical: aboutPath, Section: "About", About: true},
@@ -131,6 +137,7 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 	if err != nil {
 		return nil, err
 	}
+	homes["/"].addSectionCharts(sections)
 	for address, h := range homes {
 		title := "Speedcubing charts and analysis"
 		if address != "/" {
@@ -143,7 +150,7 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 		all = append(all, page{Title: title, Canonical: address, Home: h})
 	}
 	for _, p := range countries {
-		p.Scatter = countryScatter(data, p)
+		p.Scatter = countryScatter(data, p, nil)
 		title := fmt.Sprintf("Fastest countries in %s, by %s", p.Event, kindName(p.kind))
 		all = append(all, page{Title: title, Canonical: p.Path, Section: "Countries", Countries: p})
 	}
@@ -152,7 +159,7 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 		case "/events":
 			s.Index = groupEvents(eventPages)
 		case "/countries":
-			s.Index = groupCountries(data, countryPages, 0)
+			s.Index = groupCountries(data, countryPages)
 		}
 		for _, g := range s.Index {
 			s.Pills = append(s.Pills, link{Path: "#" + g.ID, Text: g.Name})
@@ -258,10 +265,10 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 	mux.HandleFunc("GET /tips-1.js", func(w http.ResponseWriter, r *http.Request) {
 		sendFile(w, "text/javascript; charset=utf-8", tips)
 	})
-	for _, name := range []string{"chart-tools-4.js", "chart-tools-5.js", "chart-image-3.js", "chart-range-1.js"} {
-		body, err := chartScripts.ReadFile(name)
+	for _, name := range []string{"chart-tools-4.js", "chart-tools-5.js", "chart-image-3.js", "chart-range-1.js", "menu-1.js"} {
+		body, err := scripts.ReadFile(name)
 		if err != nil {
-			return nil, fmt.Errorf("read chart script: %w", err)
+			return nil, fmt.Errorf("read script: %w", err)
 		}
 		mux.HandleFunc("GET /"+name, func(w http.ResponseWriter, r *http.Request) {
 			sendFile(w, "text/javascript; charset=utf-8", body)
@@ -293,11 +300,6 @@ func (p page) charts() []*chart {
 }
 
 func (c *chart) linkBars(paths map[string]string) {
-	for i := range c.Dots {
-		if d := &c.Dots[i]; d.Path == "" && d.Icon != "" {
-			d.Path = paths[d.Icon]
-		}
-	}
 	for i := range c.Bands {
 		if b := &c.Bands[i]; b.Path == "" {
 			if key := cmp.Or(b.Icon, b.LinkIcon); key != "" {

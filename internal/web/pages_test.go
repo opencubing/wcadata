@@ -189,9 +189,8 @@ func TestMenuAndTabs(t *testing.T) {
 		t.Fatal(err)
 	}
 	for path, want := range map[string][]string{
-		"/": {`<a href="/events/333mbf"><svg class="icon" aria-hidden="true"><use href="/icons-7.svg#333mbf"/></svg>3x3x3 Multi-Blind</a>`, `<a href="/events#blindfolded">Blindfolded</a>`, `<a href="/countries/aland"><svg class="icon" aria-hidden="true"><use href="/icons-7.svg#es"/></svg>Aland</a>`,
-			`<a href="/people#times"><svg class="icon" aria-hidden="true"><use href="/icons-7.svg#chart-people-times"/></svg>Competitions per person</a>`, `<a href="/people#events"><svg class="icon" aria-hidden="true"><use href="/icons-7.svg#chart-people-events"/></svg>Events per person</a>`,
-			`<a href="/people#competitions"><svg class="icon" aria-hidden="true"><use href="/icons-7.svg#chart-people-competitions"/></svg>Most competitions</a>`, `<a href="/about#methodology">`, `<a href="/" aria-current="page">All years</a>`, `<h2>Main events</h2>`, `<li><a href="/events/333">3x3x3</a></li>`, "Competitors</h2>", "Competitions</h2>"},
+		"/": {`<summary aria-label="Explore Events">`, `<a href="/events#popular">Participation by event</a>`, `<a href="/people#times">Competitions per person</a>`,
+			`<a href="/about#methodology">`, `<a href="/" aria-current="page">All years</a>`, `<h2>Main events</h2>`, `<li><a href="/events/333">3x3x3</a></li>`, "Competitors</h2>", "Competitions</h2>"},
 		"/events": {`id="blindfolded"`, `id="popular"`},
 		"/about":  {"June 15, 2022", "Methodology"},
 	} {

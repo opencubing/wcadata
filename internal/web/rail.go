@@ -31,14 +31,14 @@ func (s *section) ChartGroups() []chartGroup {
 		}
 	case s.Path == "/people":
 		categories = []chartCategory{
-			{"Getting started", []string{"debut-return", "times", "events"}},
+			{"Getting started", []string{"return-timing", "debut-return", "times", "events"}},
 			{"Performance", []string{"practice", "finals"}},
 			{"Career milestones", []string{"competitions", "records"}},
 		}
 	case s.Path == "/trends":
 		categories = []chartCategory{
 			{"Participation over time", []string{"competitors", "visits-per-person", "staying", "gender"}},
-			{"Competition calendar", []string{"held", "size", "months"}},
+			{"Competition calendar", []string{"held", "size", "months", "seasonality"}},
 			{"Global reach", []string{"reach"}},
 		}
 	case strings.HasPrefix(s.Path, "/events/"):
