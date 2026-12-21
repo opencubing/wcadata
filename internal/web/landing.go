@@ -89,9 +89,9 @@ func landingSpeed(data *snapshot.Snapshot, year int) ([]*chart, error) {
 				if year != 0 {
 					thresholds.More.Path = fmt.Sprintf("/events/333#barriers-%d", year)
 				}
-				n, _ := slices.BinarySearch(values, int32(1000))
 				if kind == snapshot.Average {
-					thresholds.Observation = fmt.Sprintf("%s of %s competitors (%s) averaged under 10 seconds.", formatCount(n), formatCount(len(values)), percent(100*float64(n)/float64(len(values)), n))
+					n, _ := slices.BinarySearch(values, int32(tenSeconds))
+					thresholds.Observation = subTenObservation(n, len(values))
 				} else {
 					thresholds.Title = "How rare are fast 3x3x3 results?"
 				}

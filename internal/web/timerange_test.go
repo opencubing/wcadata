@@ -36,9 +36,11 @@ func TestTimeDistributionRange(t *testing.T) {
 		want string
 	}{
 		{"/events/333", 200, "All time (2024 to 2026)."},
+		{"/events/333", 200, "80 of 201 competitors (39.8%) averaged under 10 seconds."},
 		{"/events/333", 200, `id="barriers-2025"`},
 		{"/chart-range/333/2024-2025", 200, `href="/chart-data/events/333/time-distribution-2024-2025.csv"`},
 		{"/chart-range/333/2024-2025", 200, "Period: 2024 to 2025."},
+		{"/chart-range/333/2024-2025", 200, "80 of 200 competitors (40.0%) averaged under 10 seconds."},
 		{"/chart-range/333/2026-2026", 200, "Fewer than 100 competitors"},
 		{"/chart-range/333/2025-2024", 404, "404"},
 		{"/chart-range/333/2023-2025", 404, "404"},

@@ -62,6 +62,7 @@ func chartData(csvFiles map[string][]byte, etag, exportDate string) http.Handler
 		name := "wca-analysis-" + strings.ReplaceAll(strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, chartDataPrefix), ".csv"), "/", "-") + "-" + exportDate + ".csv"
 		setCache(w.Header())
 		w.Header().Set("ETag", etag)
+		w.Header().Set("X-Robots-Tag", "noindex")
 		w.Header().Set("Content-Type", "text/csv; charset=utf-8")
 		w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", name))
 		w.Header().Set("Link", `</data-sources>; rel="describedby", <https://worldcubeassociation.org/results>; rel="via"`)

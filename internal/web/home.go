@@ -24,6 +24,7 @@ var landingTopics = []homeTopic{
 }
 
 type home struct {
+	Year       int
 	Summary    string
 	Highlights []highlight
 	Tabs       []link
@@ -62,7 +63,7 @@ func buildHomes(data *snapshot.Snapshot, byCompetition []uint32, highlights []hi
 	}
 	homes := make(map[string]*home, len(years))
 	for i, year := range years {
-		h := &home{Summary: summary, Highlights: highlights, Tabs: slices.Clone(tabs), Analysis: slices.Clone(landingTopics)}
+		h := &home{Year: year, Summary: summary, Highlights: highlights, Tabs: slices.Clone(tabs), Analysis: slices.Clone(landingTopics)}
 		h.Tabs[i].Current = true
 		if err := h.buildCharts(data, byCompetition, year); err != nil {
 			return nil, fmt.Errorf("landing %s: %w", tabs[i].Text, err)
@@ -74,6 +75,23 @@ func buildHomes(data *snapshot.Snapshot, byCompetition []uint32, highlights []hi
 
 func (h *home) buildCharts(data *snapshot.Snapshot, byCompetition []uint32, year int) error {
 	a := landingAttendance(data, byCompetition, year)
+	if year != 0 {
+		people, meets := 0, 0
+		for _, visits := range a.visits {
+			if visits > 0 {
+				people++
+			}
+		}
+		for _, n := range a.meets {
+			meets += n
+		}
+		competition := "competitions"
+		if meets == 1 {
+			competition = "competition"
+		}
+		h.Summary = fmt.Sprintf("Official WCA results for %d: %s competitors across %s %s. Explore participation, times and records for the year.",
+			year, formatCount(people), formatCount(meets), competition) + periodNote(data, year)
+	}
 	h.Cards = a.hero()
 	speed, err := landingSpeed(data, year)
 	if err != nil {

@@ -41,11 +41,18 @@ func barrierDistribution(event snapshot.Event, kind snapshot.Kind, stored []int3
 }
 
 type barrierSample struct {
-	total int
-	cuts  []barrierCut
+	total, subTen int
+	cuts          []barrierCut
 }
 
 type barrierCut struct{ limit, under int }
+
+const tenSeconds = 1000 // centiseconds
+
+func subTenObservation(n, total int) string {
+	return fmt.Sprintf("%s of %s competitors (%s) averaged under 10 seconds.",
+		formatCount(n), formatCount(total), percent(100*float64(n)/float64(total), n))
+}
 
 func sampleBarriers(total int, at, countUnder func(int) int) barrierSample {
 	s := barrierSample{total: total}

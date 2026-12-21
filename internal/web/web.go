@@ -44,18 +44,19 @@ var tips []byte
 var scripts embed.FS
 
 type page struct {
-	Title      string
-	Version    string
-	Canonical  string // empty when the page does not exist
-	Site       string
-	ExportDate string
-	Home       *home
-	Countries  *fastest
-	Charts     *section
-	Profile    *profileView
-	About      bool
-	Legal      string
-	Operator   Operator
+	Title       string
+	Description string
+	Version     string
+	Canonical   string // path, empty when the page does not exist
+	Site        string
+	ExportDate  string
+	Home        *home
+	Countries   *fastest
+	Charts      *section
+	Profile     *profileView
+	About       bool
+	Legal       string
+	Operator    Operator
 
 	Section string
 	Menu    []menuItem
@@ -76,6 +77,10 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 }
 
 func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Operator) (http.Handler, error) {
+	site, err := siteOrigin(site)
+	if err != nil {
+		return nil, err
+	}
 	if operator != (Operator{}) {
 		address, err := mail.ParseAddress(operator.PrivacyEmail)
 		if strings.TrimSpace(operator.Name) == "" || err != nil || address.Address != operator.PrivacyEmail || strings.ContainsAny(operator.PrivacyEmail, "?#%&") {
@@ -154,11 +159,11 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 		}
 	}
 	all := []page{
-		{Title: profileName, Canonical: levelPath, Section: profileName, Profile: &profileView{Examples: profiles.examples(), Compare: compare}},
-		{Title: "About", Canonical: aboutPath, Section: "About", About: true},
-		{Title: "Terms of use", Canonical: "/terms-of-use", Section: "About", Legal: "terms"},
-		{Title: "Data sources", Canonical: "/data-sources", Section: "About", Legal: "data"},
-		{Title: "Privacy policy", Canonical: "/privacy-policy", Section: "About", Legal: "privacy"},
+		{Title: profileName, Canonical: levelPath, Description: "Look up a WCA ID to see how a competitor's results compare with the world and how their times have changed.", Section: profileName, Profile: &profileView{Examples: profiles.examples(), Compare: compare}},
+		{Title: "About", Canonical: aboutPath, Description: "Learn how WCA Analysis turns official speedcubing results into independent comparisons, distributions and trends.", Section: "About", About: true},
+		{Title: "Terms of use", Canonical: "/terms-of-use", Description: "Read the terms for using and sharing charts and data from WCA Analysis.", Section: "About", Legal: "terms"},
+		{Title: "Data sources", Canonical: "/data-sources", Description: "See which WCA results export powers the charts, what it contains, and how to credit the source.", Section: "About", Legal: "data"},
+		{Title: "Privacy policy", Canonical: "/privacy-policy", Description: "See how WCA Analysis handles visitor and public competition data, and how to request a correction or removal.", Section: "About", Legal: "privacy"},
 	}
 	homes, err := buildHomes(data, byCompetition, highlights)
 	if err != nil {
@@ -166,20 +171,17 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 	}
 	homes["/"].addSectionCharts(sections)
 	for address, h := range homes {
-		title := "Speedcubing charts and analysis"
-		if address != "/" {
-			for _, tab := range h.Tabs {
-				if tab.Current {
-					title = tab.Text + " speedcubing charts and analysis"
-				}
-			}
+		title := "Speedcubing statistics and charts"
+		if h.Year != 0 {
+			title = fmt.Sprintf("%d speedcubing statistics", h.Year)
 		}
-		all = append(all, page{Title: title, Canonical: address, Home: h})
+		all = append(all, page{Title: title, Description: h.Summary, Canonical: address, Home: h})
 	}
 	for _, p := range countries {
 		p.Scatter = countryScatter(data, p, nil)
 		title := fmt.Sprintf("Fastest countries in %s, by %s", p.Event, kindName(p.kind))
-		all = append(all, page{Title: title, Canonical: p.Path, Section: "Countries", Countries: p})
+		description := fmt.Sprintf("Compare countries in %s using the median of their top %d competitors' best %s results, not just the fastest person.", p.Event, p.group, kindName(p.kind))
+		all = append(all, page{Title: title, Description: description, Canonical: p.Path, Section: "Countries", Countries: p})
 	}
 	for _, s := range sections {
 		switch s.Path {
@@ -191,13 +193,21 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 		for _, g := range s.Index {
 			s.Pills = append(s.Pills, link{Path: "#" + g.ID, Text: g.Name})
 		}
-		all = append(all, page{Title: s.Heading, Canonical: s.Path, Section: s.Name, Charts: s})
+		all = append(all, page{Title: s.Heading, Description: s.Intro, Canonical: s.Path, Section: s.Name, Charts: s})
 	}
 	for _, p := range eventPages {
-		all = append(all, page{Title: p.Heading + " statistics", Canonical: p.Path, Section: p.Name, Charts: &p.section})
+		title := p.Heading + " statistics"
+		description := fmt.Sprintf("Explore %s competition results, participation and valid attempt counts from the official WCA export.", p.event.Name)
+		if p.event.ID == "333" && p.distributions != nil && p.distributions.kind == snapshot.Average {
+			title = "3x3 speedcubing statistics: times and percentiles"
+			description = "See how 3x3 speedcubing times are distributed in official WCA competitions, how rare a sub-10 average is, and how participation has changed."
+		}
+		all = append(all, page{Title: title, Description: description, Canonical: p.Path, Section: p.Name, Charts: &p.section})
 	}
 	for _, p := range countryPages {
-		all = append(all, page{Title: p.Heading + " speedcubing statistics", Canonical: p.Path, Section: p.Name, Charts: &p.section})
+		title := p.Heading + " speedcubing statistics"
+		description := fmt.Sprintf("Explore speedcubing in %s: see who competes, which events they enter and how participation changes, using official WCA results.", p.Heading)
+		all = append(all, page{Title: title, Description: description, Canonical: p.Path, Section: p.Name, Charts: &p.section})
 	}
 	paths := map[string]string{}
 	for _, p := range eventPages {
@@ -248,6 +258,9 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 	}
 
 	mux := http.NewServeMux()
+	if err := addSearchRoutes(mux, pages, site, etag); err != nil {
+		return nil, err
+	}
 	exportDate := data.ExportDate.UTC().Format("2006-01-02")
 	addProfileRoutes(mux, profiles, render, etag, compare, exportDate)
 	mux.Handle("GET "+chartDataPrefix, chartData(csvFiles, etag, exportDate))
@@ -260,6 +273,12 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
 		body, ok := pages[r.URL.Path]
 		if !ok {
+			if address, slash := strings.CutSuffix(r.URL.Path, "/"); slash && pages[address] != nil {
+				target := *r.URL
+				target.Path, target.RawPath = address, ""
+				http.Redirect(w, r, target.RequestURI(), http.StatusMovedPermanently)
+				return
+			}
 			send(w, http.StatusNotFound, missing)
 			return
 		}
