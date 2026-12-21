@@ -39,10 +39,7 @@ var icons []byte
 //go:embed icons/brand-2.svg icons/brand-3.svg
 var brand embed.FS
 
-//go:embed tips-1.js
-var tips []byte
-
-//go:embed chart-tools-4.js chart-tools-5.js chart-tools-6.js chart-image-3.js chart-image-4.js chart-range-1.js menu-1.js menu-5.js profile-1.js profile-2.js profile-3.js
+//go:embed chart-tools-4.js chart-tools-5.js chart-tools-6.js chart-image-3.js chart-image-4.js chart-range-1.js menu-1.js menu-5.js profile-1.js profile-2.js profile-3.js tips-1.js tips-2.js
 var scripts embed.FS
 
 type page struct {
@@ -483,10 +480,7 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 	mux.HandleFunc("GET /icons-7.svg", func(w http.ResponseWriter, r *http.Request) {
 		sendFile(w, "image/svg+xml", icons)
 	})
-	mux.HandleFunc("GET /tips-1.js", func(w http.ResponseWriter, r *http.Request) {
-		sendFile(w, "text/javascript; charset=utf-8", tips)
-	})
-	for _, name := range []string{"chart-tools-4.js", "chart-tools-5.js", "chart-tools-6.js", "chart-image-3.js", "chart-image-4.js", "chart-range-1.js", "menu-1.js", "menu-5.js", "profile-1.js", "profile-2.js", "profile-3.js"} {
+	for _, name := range []string{"chart-tools-4.js", "chart-tools-5.js", "chart-tools-6.js", "chart-image-3.js", "chart-image-4.js", "chart-range-1.js", "menu-1.js", "menu-5.js", "profile-1.js", "profile-2.js", "profile-3.js", "tips-1.js", "tips-2.js"} {
 		body, err := scripts.ReadFile(name)
 		if err != nil {
 			return nil, fmt.Errorf("read script: %w", err)

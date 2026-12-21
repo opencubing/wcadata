@@ -91,7 +91,7 @@ func winningAverage(data *snapshot.Snapshot, event int) (*chart, error) {
 		c := linesChart("What average does it take to win?",
 			l.text("Median average of the winner and of third place in %s finals, in %s. Only finals with at least three valid averages count, and only years with at least %d of them.",
 				l.eventInSentence(e), l.text(unit.name), minFinals)+l.unfinishedYear(data),
-			"blue", years, l.series(all), s, analysisWidth, wideHeight, analysisWidth-130, false)
+			"blue", years, l.series(all), s, analysisWidth, wideHeight, false)
 		c.Wide = true
 		c.localizeWideYears(first, l)
 		c.setSeriesRows(all, unit.text)

@@ -53,7 +53,7 @@ func competitionTrends(data *snapshot.Snapshot, sizes []int) (held, size, months
 				axis: func(v float64) string { return l.compactCount(int(v)) }, step: func(v float64) float64 { return max(1, axisStep(v)) }}
 			c := linesChart("How big is a competition?",
 				l.text("Distinct competitors per competition. The median describes a typical competition; the 90th percentile is the size at or below which 90% of competitions fall.")+l.unfinishedYear(data),
-				"blue", years, []series{{l.text(middle.name), middle.values}, {l.text(high.name), high.values}}, people, analysisWidth, wideHeight, analysisWidth-155, false)
+				"blue", years, []series{{l.text(middle.name), middle.values}, {l.text(high.name), high.values}}, people, analysisWidth, wideHeight, false)
 			c.localizeWideYears(first, l)
 			for i, values := range [2][]float64{middle.values, high.values} {
 				for j, v := range values {
@@ -157,7 +157,7 @@ func genderTrend(data *snapshot.Snapshot) *chart {
 		pct := percentLines
 		pct.text = func(v float64) string { return l.percentText(percentLines.text(v)) }
 		pct.axis = func(v float64) string { return l.percentText(percentLines.axis(v)) }
-		c := linesChart("Who competes?", note+l.unfinishedYear(data), "blue", years, []series{{l.text(women.name), women.values}}, pct, analysisWidth, wideHeight, analysisWidth-130, false)
+		c := linesChart("Who competes?", note+l.unfinishedYear(data), "blue", years, []series{{l.text(women.name), women.values}}, pct, analysisWidth, wideHeight, false)
 		c.Head = l.labels("Year", "Share of women", "Women", "People with recorded gender")
 		for i, n := range counts {
 			tip := []string{years[i], l.text("Not enough data")}

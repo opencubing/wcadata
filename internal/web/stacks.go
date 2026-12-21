@@ -111,7 +111,7 @@ func stackYears(data *snapshot.Snapshot, title, note, color string, first int, y
 	}
 	top := axisTop(highest, step)
 	unfinished := l.unfinishedYear(data)
-	c := newSizedChart(title, note+unfinished, color, width, wideHeight, 58, float64(width-8), 24, wideHeight-30, top, step, len(years), axis)
+	c := newSizedChart(title, note+unfinished, color, width, wideHeight, 58, float64(width-8), 24, wideHeight-34, top, step, len(years), axis)
 	c.PlainTips = true
 	c.Legend, c.Head = parts, l.labels("Year")
 	for _, part := range parts {
@@ -151,8 +151,8 @@ func stackYears(data *snapshot.Snapshot, title, note, color string, first int, y
 		if !share {
 			c.Values = append(c.Values, barValue{label: label{b.Middle, c.y(sum, top) - 6, text}})
 		}
-		c.setTip(i, c.Top, 0, append(tip, l.text("Total people")+": "+text)...)
 		c.Bands[i].TipGroups = append(tipGroups, "")
+		c.setTip(i, c.Top, 0, append(tip, l.text("Total people")+": "+text)...)
 		c.Rows = append(c.Rows, append(row, raw))
 	}
 	c.localizeWideYears(first, l)

@@ -60,7 +60,7 @@ func barChart(title, note string, bars []bar, step float64) *chart {
 	}
 	width := int(left+slot*float64(len(bars))) + 6
 	c := &chart{
-		Title: title, Note: note, Wide: true,
+		Title: title, Note: note, Wide: true, TipMain: 2,
 		Width: width, Height: barPlotBottom + nameTop + 18 + int(barNameHeight*float64(longest)),
 		Left: left, Right: float64(width - 4), Top: barPlotTop, Bottom: barPlotBottom,
 	}
@@ -79,13 +79,10 @@ func barChart(title, note string, bars []bar, step float64) *chart {
 		text := b.Text
 		if ratio, ok := strings.CutSuffix(text, " times"); ok {
 			text = ratio + "\u00d7"
-		} else if n := int(b.Value); n >= 1000 && text == formatCount(n) && math.Abs(y-zero) >= barLabelHeight+6 {
-			short := c.barCountText(n, columnWidth-4)
-			if c.barLabelWidth(short)+4 <= columnWidth {
-				text = short
-			}
+		} else if n := int(b.Value); text == formatCount(n) {
+			text = c.barCountText(n, barLabelSlots*slot)
 		}
-		c.addBarValue(i, columnWidth, y, zero, text)
+		c.addBarValue(i, y, zero, text)
 		c.Names = append(c.Names, label{middle + 5, c.Bottom + float64(nameTop), shorten(b.Name)})
 		c.setTip(i, y-6, columnWidth/2, append([]string{b.Name, b.Text}, b.Tip...)...)
 		c.Rows = append(c.Rows, append([]string{b.Name, b.Text}, b.Row...))
@@ -107,7 +104,7 @@ func (c *chart) barGuides(zero float64) {
 		y := c.Top + (zero-c.Top)*float64(i)/float64(above)
 		c.Grid = append(c.Grid, gridLine{Y: round(y)})
 	}
-	c.Grid = append(c.Grid, gridLine{Y: zero})
+	c.Grid = append(c.Grid, gridLine{Y: zero, Zero: true})
 	for i := 1; i <= intervals-above; i++ {
 		y := zero + (c.Bottom-zero)*float64(i)/float64(intervals-above)
 		c.Grid = append(c.Grid, gridLine{Y: round(y)})
@@ -115,9 +112,9 @@ func (c *chart) barGuides(zero float64) {
 }
 
 func (c *chart) barLabelWidth(text string) float64 {
-	width := 5.5
+	width := 5.8
 	if c.Wide {
-		width = 6.5
+		width = 7
 	}
 	return width * float64(utf8.RuneCountInString(text))
 }
@@ -139,29 +136,28 @@ func (c *chart) barCountText(n int, width float64) string {
 	return text
 }
 
-const barLabelHeight = 12
+const (
+	barLabelHeight = 12
+	barLabelSlots  = 1.3 // a label can be this much wider than the slot of its bar, if it touches no other
+)
 
-func (c *chart) addBarValue(slot int, width, end, zero float64, text string) {
+func (c *chart) addBarValue(slot int, end, zero float64, text string) {
 	b := c.Bands[slot]
 	textWidth := c.barLabelWidth(text)
-	if c.Wide && textWidth > b.Width || b.Middle-textWidth/2 < 0 || b.Middle+textWidth/2 > float64(c.Width) {
+	if c.Wide && textWidth > barLabelSlots*b.Width {
 		return
 	}
-	y := end - 4
-	inside := math.Abs(end-zero) >= barLabelHeight+6 && textWidth+4 <= width
-	if inside {
-		y = (end+zero)/2 + 3
-	} else if end > zero {
+	x := round(max(textWidth/2, min(b.Middle, float64(c.Width)-textWidth/2)))
+	y := end - 6
+	if end > zero {
 		y = end + barLabelHeight + 2
 	}
-	if !c.Wide {
-		for _, v := range c.Values {
-			if math.Abs(v.Y-y) < barLabelHeight && math.Abs(v.X-b.Middle) < (c.barLabelWidth(v.Text)+textWidth)/2+2 {
-				return
-			}
+	for _, v := range c.Values {
+		if math.Abs(v.Y-y) < barLabelHeight && math.Abs(v.X-x) < (c.barLabelWidth(v.Text)+textWidth)/2+1 {
+			return
 		}
 	}
-	c.Values = append(c.Values, barValue{label: label{b.Middle, y, text}, Inside: inside, Color: b.Color, Slot: slot})
+	c.Values = append(c.Values, barValue{label: label{x, y, text}, Color: b.Color, Slot: slot})
 }
 
 func shorten(name string) string {

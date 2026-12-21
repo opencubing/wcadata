@@ -256,7 +256,7 @@ func visitsPerPerson(data *snapshot.Snapshot, sizes []int) *chart {
 		unit := scale{text: value, axis: func(v float64) string { return l.decimal(strconv.FormatFloat(v, 'f', -1, 64)) }, step: axisStep}
 		c := linesChart("Are active competitors entering more competitions?",
 			l.text("Each complete year's competition visits divided by its distinct competitors. Each person counts once per competition, even without a valid result. Years need 100 competitors; the line breaks when data are insufficient."), "blue",
-			names[firstSample:lastSample+1], []series{{l.text(mean.name), mean.values[firstSample : lastSample+1]}}, unit, analysisWidth, wideHeight, analysisWidth-170, false)
+			names[firstSample:lastSample+1], []series{{l.text(mean.name), mean.values[firstSample : lastSample+1]}}, unit, analysisWidth, wideHeight, false)
 		c.ID = "visits-per-person"
 		c.IndexLabel = "Visits per competitor"
 		c.Head = l.labels("Year", "Mean visits", "Competitor visits", "Active competitors")

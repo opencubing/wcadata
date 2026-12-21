@@ -99,7 +99,7 @@ func breakingBarriers(data *snapshot.Snapshot, event int) *chart {
 				text: func(v float64) string { return l.percentText(percent(v, int(math.Ceil(v)))) },
 				axis: func(v float64) string { return l.percentText(fmt.Sprintf("%g%%", v)) },
 				step: axisStep,
-			}, analysisWidth, wideHeight, analysisWidth-130, false)
+			}, analysisWidth, wideHeight, false)
 		c.Wide, c.XName = true, "Months since first average"
 		c.Head[0] = l.text(c.XName)
 		for i := range lines {

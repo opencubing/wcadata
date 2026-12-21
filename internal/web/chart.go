@@ -19,8 +19,10 @@ const (
 	columnInset = 6
 	wideHeight  = 244
 
-	tooltipLine    = 14
-	tooltipPadding = 7
+	tooltipLine    = 15
+	tooltipMain    = 22
+	tooltipKey     = 13
+	tooltipPadding = 9
 	tooltipGap     = 6
 )
 
@@ -35,6 +37,7 @@ type chart struct {
 	Wide        bool
 	Subheading  bool
 	PlainTips   bool
+	TipMain     int // the line of the tooltips with the main value, from 1; 0 if there is none
 	Range       *rangeControl
 	Quadrant    *quadrant
 	Position    *plotPosition
@@ -65,6 +68,7 @@ type chart struct {
 type gridLine struct {
 	Y, TextY float64
 	Text     string
+	Zero     bool
 }
 
 type quadrant struct {
@@ -87,13 +91,13 @@ type label struct {
 
 type barValue struct {
 	label
-	Inside bool
-	Color  string
-	Slot   int
+	Color string
+	Slot  int
 }
 
 type line struct {
 	Name, Value    string
+	Label          string // the name beside the value; empty when the title says it
 	Path           string
 	X, Y           float64
 	LabelX, LabelY float64
@@ -139,7 +143,7 @@ func newSizedChart(title, note, color string, width, height int, left, right, to
 		topValue := axisTop(highest, step)
 		for v := 0.0; v <= topValue; v += step {
 			y := c.y(v, topValue)
-			c.Grid = append(c.Grid, gridLine{Y: y, TextY: y + 4, Text: axis(v)})
+			c.Grid = append(c.Grid, gridLine{Y: y, TextY: y + 4, Text: axis(v), Zero: v == 0})
 		}
 	}
 	slot := (c.Right - c.Left) / float64(bands)
@@ -163,12 +167,42 @@ func (d dot) TagY() float64 { return d.Y + 18 }
 
 func (c *chart) AxisMiddle() float64 { return (c.Left + c.Right) / 2 }
 
+// The end of a line and its points are stickers of the cube, squares centered on the value.
+const stickerHalf = 4.5
+
+func (l line) StickerX() float64 { return round(l.X - stickerHalf) }
+
+func (l line) StickerY() float64 { return round(l.Y - stickerHalf) }
+
+func (b band) StickerX() float64 { return round(b.PointX() - stickerHalf) }
+
+func (p point) StickerY() float64 { return round(p.Y - stickerHalf) }
+
 func (c *chart) XNameY() float64 { return float64(c.Height) - 4 }
 
 func (c *chart) IconY() float64 { return c.Bottom + 8 }
 
 func (c *chart) Interactive() bool {
 	return len(c.Dots) != 0 || len(c.Lines) != 0 || slices.ContainsFunc(c.Bands, func(b band) bool { return b.Path != "" || b.Focus })
+}
+
+func (b band) TipGroup(i int) string {
+	if i < len(b.TipGroups) {
+		return b.TipGroups[i]
+	}
+	return ""
+}
+
+func (c *chart) MainTip(i int) bool { return i == c.TipMain-1 }
+
+// Yearly says if the last entry is the latest year, which a phone shows first.
+func (c *chart) Yearly() bool {
+	if len(c.Rows) == 0 {
+		return false
+	}
+	year, _, _ := strings.Cut(c.Rows[len(c.Rows)-1][0], "-")
+	n, err := strconv.Atoi(year)
+	return err == nil && n > 2000 && n < 2100
 }
 
 func (b band) AccessibleText() string {
@@ -218,25 +252,22 @@ func (c *chart) setTip(i int, y, offset float64, texts ...string) {
 	}
 	b.TipWidth = 0
 	for j, text := range texts {
-		var width float64
-		for _, r := range text {
-			switch {
-			case r >= 0x2e80:
-				width += 11
-			case strings.ContainsRune("MWmw@%&", r):
-				width += 10
-			case strings.ContainsRune("ilI.,:'|! ", r):
-				width += 4
-			default:
-				width += 7
-			}
+		width := textWidth(text)
+		if j == c.TipMain-1 {
+			width *= 1.65
+		}
+		if j < len(b.TipGroups) && b.TipGroups[j] != "" {
+			width += tooltipKey
 		}
 		if j == 0 {
 			width += iconSpace
 		}
 		b.TipWidth = max(b.TipWidth, width+2*tooltipPadding)
 	}
-	b.TipHeight = float64(len(texts)*tooltipLine + 2*tooltipPadding - 2)
+	b.TipHeight = float64(len(texts)*tooltipLine + 2*tooltipPadding - 3)
+	if c.TipMain > 0 {
+		b.TipHeight += tooltipMain - tooltipLine
+	}
 	b.TipX = b.Middle + offset + tooltipGap
 	left := b.Middle - offset - tooltipGap - b.TipWidth
 	if b.TipX+b.TipWidth > float64(c.Width)-2 && left >= 2 {
@@ -245,13 +276,47 @@ func (c *chart) setTip(i int, y, offset float64, texts ...string) {
 	b.TipX = round(max(2, min(b.TipX, float64(c.Width)-2-b.TipWidth)))
 	b.TipY = round(max(c.Top, min(y, c.Bottom-b.TipHeight)))
 	b.Tip = b.Tip[:0]
+	y = b.TipY + tooltipPadding - 4
 	for j, text := range texts {
+		if j == c.TipMain-1 {
+			y += tooltipMain
+		} else {
+			y += tooltipLine
+		}
 		x := b.TipX + tooltipPadding
 		if j == 0 {
 			x += iconSpace
 		}
-		b.Tip = append(b.Tip, label{x, b.TipY + float64(tooltipPadding+10+j*tooltipLine), text})
+		if j < len(b.TipGroups) && b.TipGroups[j] != "" {
+			x += tooltipKey
+		}
+		b.Tip = append(b.Tip, label{x, y, text})
 	}
+}
+
+// ZeroPercent also knows how other languages write it, such as "0 %" and "%0".
+func (t label) ZeroPercent() bool { return strings.Trim(t.Text, "%\u00a0\u202f ") == "0" }
+
+func (t label) KeyX() float64 { return t.X - tooltipKey }
+
+func (t label) KeyY() float64 { return t.Y - 8 }
+
+// textWidth estimates the width of a text at 11 px, erring on the wide side.
+func textWidth(text string) float64 {
+	width := 0.0
+	for _, r := range text {
+		switch {
+		case r >= 0x2e80:
+			width += 11
+		case strings.ContainsRune("MWmw@%&", r):
+			width += 10
+		case strings.ContainsRune("ilI.,:'|! ", r):
+			width += 4
+		default:
+			width += 7
+		}
+	}
+	return width
 }
 
 func columnChart(title, note, color string, names []string, values []int, unit string) *chart {
@@ -262,6 +327,7 @@ func (l locale) columnChart(title, note, color string, names []string, values []
 	highest := float64(slices.Max(values))
 	top := axisTop(highest, max(1, axisStep(highest)))
 	c := newSizedChart(title, note, color, chartWidth, chartHeight, columnInset, chartWidth-columnInset, plotTop, plotBottom, 0, 0, len(values), nil)
+	c.TipMain = 1
 	c.barGuides(c.Bottom)
 	var labeled []int
 	for i, v := range values {
@@ -278,8 +344,17 @@ func (l locale) columnChart(title, note, color string, names []string, values []
 	slices.SortStableFunc(labeled, func(a, b int) int { return cmp.Compare(values[b], values[a]) })
 	for _, i := range labeled {
 		b := c.Bands[i]
-		width, y := max(0, min(b.Width-2, 24)), c.y(float64(values[i]), top)
-		c.addBarValue(i, width, y, c.Bottom, l.compactLabel(c.barCountText(values[i], b.Width), values[i]))
+		y := c.y(float64(values[i]), top)
+		text := l.compactLabel(c.barCountText(values[i], 2.2*b.Width), values[i])
+		// A label wider than its bar must not run over a taller neighbor.
+		half := c.barLabelWidth(text) / 2
+		if slices.ContainsFunc(labeled, func(j int) bool {
+			other := c.Bands[j]
+			return values[j] > values[i] && math.Abs(other.Middle-b.Middle) < half+min(other.Width-2, 24)/2+1 && c.y(float64(values[j]), top) < y-5
+		}) {
+			continue
+		}
+		c.addBarValue(i, y, c.Bottom, text)
 	}
 	c.Head = []string{"", unit}
 	return c
@@ -317,14 +392,14 @@ func newSeries(name string, bands int) series {
 }
 
 func lineChart(title, note, color string, names []string, all []series, scale scale) *chart {
-	return linesChart(title, note, color, names, all, scale, chartWidth, chartHeight, chartWidth-86, false)
+	return linesChart(title, note, color, names, all, scale, chartWidth, chartHeight, false)
 }
 
 func stepChart(title, note, color string, names []string, all []series, scale scale, width int) *chart {
-	return linesChart(title, note, color, names, all, scale, width, wideHeight, float64(width)-130, true)
+	return linesChart(title, note, color, names, all, scale, width, wideHeight, true)
 }
 
-func linesChart(title, note, color string, names []string, all []series, scale scale, width, height int, right float64, stepped bool) *chart {
+func linesChart(title, note, color string, names []string, all []series, scale scale, width, height int, stepped bool) *chart {
 	highest := 0.0
 	for _, s := range all {
 		for _, v := range s.values {
@@ -335,11 +410,16 @@ func linesChart(title, note, color string, names []string, all []series, scale s
 	}
 	format, step := scale.text, scale.step(highest)
 	top := axisTop(highest, step)
+	labels, space := endLabels(all, format, float64(width)*.32)
+	right := float64(width) - space
 	c := newSizedChart(title, note, color, width, height, plotLeft, right, plotTop, float64(height-34), top, step, len(names), scale.axis)
 	c.Head = []string{""}
+	if len(all) == 1 {
+		c.TipMain = 2
+	}
 	for i, s := range all {
 		var path strings.Builder
-		l := line{Name: s.name}
+		l := line{Name: s.name, Label: labels[i]}
 		command := "M"
 		for j, v := range s.values {
 			if math.IsNaN(v) {
@@ -355,7 +435,7 @@ func linesChart(title, note, color string, names []string, all []series, scale s
 			command = "L"
 			c.Bands[j].Points = append(c.Bands[j].Points, point{i, l.Y})
 		}
-		l.Path, l.LabelX, l.LabelY = path.String(), l.X+9, l.Y
+		l.Path, l.LabelX, l.LabelY = path.String(), l.X+lineLabelGap, l.Y
 		c.Lines = append(c.Lines, l)
 		c.Head = append(c.Head, s.name)
 	}
@@ -367,22 +447,54 @@ func linesChart(title, note, color string, names []string, all []series, scale s
 			text := "none"
 			if !math.IsNaN(s.values[j]) {
 				text = format(s.values[j])
-				tip = append(tip, text+"  "+s.name)
+				if len(all) == 1 {
+					tip = append(tip, text, s.name)
+				} else {
+					tip = append(tip, text+"  "+s.name)
+				}
 				groups = append(groups, "series-"+strconv.Itoa(i))
 			}
 			row = append(row, text)
 		}
-		c.setTip(j, c.Top, 0, tip...)
 		if len(all) > 1 {
 			c.Bands[j].TipGroups = groups
 		}
+		c.setTip(j, c.Top, 0, tip...)
 		c.Rows = append(c.Rows, row)
 	}
 	return c
 }
 
+const lineLabelGap = 11
+
+// endLabels returns the name to put after the last value of each line, and the space they all take.
+// A single line needs no name, and a name that does not fit is cut: the tooltip has it complete.
+func endLabels(all []series, format func(float64) string, limit float64) ([]string, float64) {
+	labels, widest := make([]string, len(all)), 0.0
+	for i, s := range all {
+		value := 0.0
+		for _, v := range s.values {
+			if !math.IsNaN(v) {
+				value = textWidth(format(v)) * 1.2
+			}
+		}
+		if len(all) > 1 {
+			name := []rune(s.name)
+			for len(name) > 0 && value+.88*textWidth(string(name)) > limit {
+				name = name[:len(name)-1]
+			}
+			labels[i] = string(name)
+			if len(name) < len([]rune(s.name)) {
+				labels[i] = strings.TrimRight(labels[i], " ,") + "…"
+			}
+		}
+		widest = max(widest, value+.88*textWidth(labels[i]))
+	}
+	return labels, math.Ceil(widest) + lineLabelGap + 6
+}
+
 func (c *chart) spreadLabels() {
-	const apart = 15
+	const apart = 16
 	order := make([]*line, len(c.Lines))
 	for i := range c.Lines {
 		order[i] = &c.Lines[i]
