@@ -1163,6 +1163,17 @@
     "Personal bests": "自己ベスト",
     "Personal bests by experience": "経験別の自己ベスト更新",
     "Take each person's best valid result in an event at each competition, in date order, and compare it with their best from all earlier competitions. Only a strictly better result is a new best. Later groups contain only the people who kept competing, so they do not show what would happen to everyone.": "各人の種目ごとの最も良い有効な記録を大会ごとに日付順で取り、それ以前のすべての大会での最も良い記録と比べます。それを上回った場合だけを更新とします。後のグループには大会に出続けた人だけが含まれるため、すべての人に当てはまるわけではありません。",
-    "4th": "4回目"
+    "4th": "4回目",
+    "How far do people get in two years?": "2年でどこまで速くなる？",
+    "Median best 3x3 average two years after a person's first one, in seconds. People are grouped by their best average at that first competition, and only those with a valid average during the second year count. Many stop before then, so this does not predict what a newcomer will reach. Each group has at least %d people.": "最初の3x3平均から2年後までの自己ベスト平均の中央値（単位：秒）。その最初の大会でのベスト平均でグループ分けし、2年目に有効な平均がある人だけを数えます。その前にやめる人も多いため、初心者がどこまで伸びるかを予測するものではありません。各グループは%d人以上です。",
+    "First average %s: the median best after two years was %s, among the %s of %s people still competing in the second year.": "最初の平均が%sのグループ：2年後のベスト平均の中央値は%s。2年目も大会に出ていたのは%[4]s人中%[3]s人です。",
+    "median best average": "ベスト平均の中央値",
+    "%s of %s still competing": "%[2]s人中%[1]s人が継続",
+    "First average": "最初の平均",
+    "Median best average": "ベスト平均の中央値",
+    "Still competing": "継続した人数",
+    "After two years": "2年後",
+    "Progress in two years": "2年間の上達",
+    "A person's first average is their best valid 3x3x3 average at the first competition where they had one. Their best average two years later is the best up to the second anniversary of that competition. Only people whose two years ended by the export date and who had a valid average after the first anniversary count. The table shows how many of each group that leaves.": "最初の平均とは、有効な3x3x3の平均を初めて記録した大会でのベスト平均です。2年後のベスト平均は、その大会からちょうど2年後の日までのベストです。エクスポート日までに2年が経過し、1年を過ぎた後にも有効な平均がある人だけを数えます。表には各グループに残る人数を示します。"
   }
 }

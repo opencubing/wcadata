@@ -1155,6 +1155,17 @@
     "Personal bests": "Thành tích cá nhân",
     "Personal bests by experience": "Thành tích cá nhân theo kinh nghiệm",
     "Take each person's best valid result in an event at each competition, in date order, and compare it with their best from all earlier competitions. Only a strictly better result is a new best. Later groups contain only the people who kept competing, so they do not show what would happen to everyone.": "Chúng tôi lấy kết quả hợp lệ tốt nhất của mỗi người ở một nội dung tại từng cuộc thi, theo thứ tự ngày, rồi so với kết quả tốt nhất ở mọi cuộc thi trước đó. Chỉ kết quả thực sự tốt hơn mới là thành tích mới. Các nhóm sau chỉ gồm những người tiếp tục thi đấu, nên không cho thấy điều sẽ xảy ra với tất cả mọi người.",
-    "4th": "thứ 4"
+    "4th": "thứ 4",
+    "How far do people get in two years?": "Sau hai năm có thể tiến xa đến đâu?",
+    "Median best 3x3 average two years after a person's first one, in seconds. People are grouped by their best average at that first competition, and only those with a valid average during the second year count. Many stop before then, so this does not predict what a newcomer will reach. Each group has at least %d people.": "Trung vị của trung bình 3x3 tốt nhất hai năm sau trung bình đầu tiên của mỗi người, tính bằng giây. Mọi người được chia nhóm theo trung bình tốt nhất ở cuộc thi đầu tiên đó, và chỉ tính những người có trung bình hợp lệ trong năm thứ hai. Nhiều người dừng trước đó, nên biểu đồ này không dự đoán người mới sẽ đạt được gì. Mỗi nhóm có ít nhất %d người.",
+    "First average %s: the median best after two years was %s, among the %s of %s people still competing in the second year.": "Trung bình đầu tiên %s: trung vị của trung bình tốt nhất sau hai năm là %s, trong số %s trên %s người vẫn thi đấu ở năm thứ hai.",
+    "median best average": "trung vị của trung bình tốt nhất",
+    "%s of %s still competing": "%s trên %s vẫn thi đấu",
+    "First average": "Trung bình đầu tiên",
+    "Median best average": "Trung vị của trung bình tốt nhất",
+    "Still competing": "Vẫn thi đấu",
+    "After two years": "Sau hai năm",
+    "Progress in two years": "Tiến bộ sau hai năm",
+    "A person's first average is their best valid 3x3x3 average at the first competition where they had one. Their best average two years later is the best up to the second anniversary of that competition. Only people whose two years ended by the export date and who had a valid average after the first anniversary count. The table shows how many of each group that leaves.": "Trung bình đầu tiên của một người là trung bình 3x3x3 hợp lệ tốt nhất ở cuộc thi đầu tiên mà họ có trung bình. Trung bình tốt nhất sau hai năm là kết quả tốt nhất tính đến tròn hai năm kể từ cuộc thi đó. Chỉ tính những người đã đủ hai năm vào ngày xuất dữ liệu và có trung bình hợp lệ sau năm thứ nhất. Bảng cho biết mỗi nhóm còn lại bao nhiêu người."
   }
 }

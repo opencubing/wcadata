@@ -947,6 +947,17 @@
     "Personal bests": "Recordes pessoais",
     "Personal bests by experience": "Recordes pessoais por experiência",
     "Take each person's best valid result in an event at each competition, in date order, and compare it with their best from all earlier competitions. Only a strictly better result is a new best. Later groups contain only the people who kept competing, so they do not show what would happen to everyone.": "Pegamos o melhor resultado válido de cada pessoa em uma modalidade em cada competição, por ordem de data, e comparamos com o melhor de todas as competições anteriores. Só conta como novo recorde um resultado estritamente melhor. Nos últimos grupos só restam as pessoas que continuaram competindo, então eles não mostram o que aconteceria com todo mundo.",
-    "4th": "4ª"
+    "4th": "4ª",
+    "How far do people get in two years?": "Até onde se chega em dois anos?",
+    "Median best 3x3 average two years after a person's first one, in seconds. People are grouped by their best average at that first competition, and only those with a valid average during the second year count. Many stop before then, so this does not predict what a newcomer will reach. Each group has at least %d people.": "Mediana da melhor média no 3x3 dois anos depois da primeira, em segundos. Agrupamos as pessoas pela melhor média nessa primeira competição e só contamos quem teve média válida durante o segundo ano. Muita gente para antes disso, então isto não prevê até onde um iniciante vai chegar. Cada grupo tem ao menos %d pessoas.",
+    "First average %s: the median best after two years was %s, among the %s of %s people still competing in the second year.": "Primeira média de %s: a mediana da melhor média após dois anos foi %s, entre as %s pessoas de %s que ainda competiam no segundo ano.",
+    "median best average": "mediana da melhor média",
+    "%s of %s still competing": "%s de %s ainda competiam",
+    "First average": "Primeira média",
+    "Median best average": "Mediana da melhor média",
+    "Still competing": "Ainda competiam",
+    "After two years": "Após dois anos",
+    "Progress in two years": "Progresso em dois anos",
+    "A person's first average is their best valid 3x3x3 average at the first competition where they had one. Their best average two years later is the best up to the second anniversary of that competition. Only people whose two years ended by the export date and who had a valid average after the first anniversary count. The table shows how many of each group that leaves.": "A primeira média de uma pessoa é a sua melhor média válida de 3x3x3 na primeira competição em que teve uma. A melhor média após dois anos é a melhor até o segundo aniversário dessa competição. Só contamos quem completou os dois anos até a data da exportação e teve média válida depois do primeiro aniversário. A tabela mostra quantas pessoas de cada grupo restam."
   }
 }
