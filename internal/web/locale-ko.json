@@ -1140,6 +1140,19 @@
     "Magic": "매직",
     "Master Magic": "마스터 매직",
     "M. Magic": "마스터 매직",
-    "Feet": "발"
+    "Feet": "발",
+    "What average does it take to win?": "우승하려면 평균이 얼마나 되어야 할까요?",
+    "Median average of the winner and of third place in %s finals, in %s. Only finals with at least three valid averages count, and only years with at least %d of them.": "%s 결승 우승자와 3위의 평균 기록 중앙값(단위: %s). 유효 평균이 3개 이상인 결승만 세며, 그런 결승이 %d회 이상인 해만 표시합니다.",
+    "In %d, the median winner averaged %s and third place %s, across %s finals.": "%d년 평균 기록의 중앙값은 우승자 %s, 3위 %s였습니다(결승 %s회).",
+    "Winner": "우승자",
+    "Third place": "3위",
+    "median winning average": "우승 평균의 중앙값",
+    "%s for third place": "3위는 %s",
+    "Where is it hardest to win at 3x3?": "3x3에서 우승하기 가장 어려운 곳은?",
+    "Median winning average in the 3x3 finals held in each country over the last 12 months, in seconds. Only finals with at least three valid averages count, and only countries with at least %d of them. Shows up to %d countries, fastest first.": "최근 12개월 동안 각 국가에서 열린 3x3 결승의 우승 평균 중앙값(단위: 초). 유효 평균이 3개 이상인 결승만 세며, 그런 결승이 %d회 이상인 국가만 포함합니다. 빠른 순으로 최대 %d개국을 표시합니다.",
+    "%s has the fastest median winner, at %s. The slowest of the countries shown is %s, at %s.": "우승 평균의 중앙값이 가장 빠른 국가: %s, %s. 표시된 국가 중 가장 느린 국가: %s, %s.",
+    "Winning average": "우승 평균",
+    "Winning average by country": "국가별 우승 평균",
+    "For each final with at least three valid averages, take the fastest and the third-fastest average. The charts show the median of each across the finals of a year, or of a host country in the last 12 months. Each group needs at least 20 finals. Only timed events compared by average are included, and B finals are not.": "유효 평균이 3개 이상인 결승마다 가장 빠른 평균과 세 번째로 빠른 평균을 뽑습니다. 차트는 한 해의 결승, 또는 최근 12개월 동안 한 개최국에서 열린 결승에서 각각의 중앙값을 보여 줍니다. 그룹마다 결승이 20회 이상 필요합니다. 평균으로 비교하는 시간 종목만 포함하며 B 결승은 제외합니다."
   }
 }

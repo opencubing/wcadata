@@ -1132,6 +1132,19 @@
     "3x3x3 variants": "Varianti del 3×3",
     "Other puzzles": "Altri puzzle",
     "Top 100 over time": "Top 100 nel tempo",
-    "Feet": "Piedi"
+    "Feet": "Piedi",
+    "What average does it take to win?": "Che media serve per vincere?",
+    "Median average of the winner and of third place in %s finals, in %s. Only finals with at least three valid averages count, and only years with at least %d of them.": "Mediana della media del vincitore e del terzo posto nelle finali di %s, in %s. Contano solo le finali con almeno tre medie valide e gli anni con almeno %d di queste finali.",
+    "In %d, the median winner averaged %s and third place %s, across %s finals.": "Nel %d la mediana della media è stata %s per il vincitore e %s per il terzo posto, su %s finali.",
+    "Winner": "Vincitore",
+    "Third place": "Terzo posto",
+    "median winning average": "mediana della media vincente",
+    "%s for third place": "%s per il terzo posto",
+    "Where is it hardest to win at 3x3?": "Dove è più difficile vincere nel 3x3?",
+    "Median winning average in the 3x3 finals held in each country over the last 12 months, in seconds. Only finals with at least three valid averages count, and only countries with at least %d of them. Shows up to %d countries, fastest first.": "Mediana della media vincente nelle finali di 3x3 disputate in ogni paese negli ultimi 12 mesi, in secondi. Contano solo le finali con almeno tre medie valide e i paesi con almeno %d di queste finali. Fino a %d paesi, dal più veloce al più lento.",
+    "%s has the fastest median winner, at %s. The slowest of the countries shown is %s, at %s.": "Media vincente più veloce: %s, con una mediana di %s. La più lenta tra i paesi mostrati: %s, con %s.",
+    "Winning average": "Media vincente",
+    "Winning average by country": "Media vincente per paese",
+    "For each final with at least three valid averages, take the fastest and the third-fastest average. The charts show the median of each across the finals of a year, or of a host country in the last 12 months. Each group needs at least 20 finals. Only timed events compared by average are included, and B finals are not.": "Per ogni finale con almeno tre medie valide prendiamo la media migliore e la terza. I grafici mostrano la mediana di ciascuna nelle finali di un anno, o di un paese ospitante negli ultimi 12 mesi. Ogni gruppo richiede almeno 20 finali. Sono inclusi solo gli eventi a tempo confrontati per media, senza le finali B."
   }
 }

@@ -1140,6 +1140,19 @@
     "Magic": "マジック",
     "Master Magic": "マスターマジック",
     "M. Magic": "Mマジック",
-    "Feet": "足"
+    "Feet": "足",
+    "What average does it take to win?": "優勝するにはどのくらいの平均が必要？",
+    "Median average of the winner and of third place in %s finals, in %s. Only finals with at least three valid averages count, and only years with at least %d of them.": "%s決勝の優勝者と3位の平均の中央値（単位：%s）。有効な平均が3つ以上ある決勝だけを数え、その決勝が%d回以上あった年のみ表示します。",
+    "In %d, the median winner averaged %s and third place %s, across %s finals.": "%d年は、平均の中央値が優勝者は%s、3位は%sでした（決勝%s回）。",
+    "Winner": "優勝者",
+    "Third place": "3位",
+    "median winning average": "優勝者の平均の中央値",
+    "%s for third place": "3位は%s",
+    "Where is it hardest to win at 3x3?": "3x3で優勝するのが最も難しいのはどこ？",
+    "Median winning average in the 3x3 finals held in each country over the last 12 months, in seconds. Only finals with at least three valid averages count, and only countries with at least %d of them. Shows up to %d countries, fastest first.": "直近12か月に各国・地域で行われた3x3決勝での優勝者の平均の中央値（単位：秒）。有効な平均が3つ以上ある決勝だけを数え、その決勝が%d回以上あった国・地域のみが対象です。速い順に最大%dの国・地域を表示します。",
+    "%s has the fastest median winner, at %s. The slowest of the countries shown is %s, at %s.": "優勝者の中央値が最も速いのは%sで、%sです。表示した国・地域で最も遅いのは%sで、%sです。",
+    "Winning average": "優勝者の平均",
+    "Winning average by country": "国・地域別の優勝者の平均",
+    "For each final with at least three valid averages, take the fastest and the third-fastest average. The charts show the median of each across the finals of a year, or of a host country in the last 12 months. Each group needs at least 20 finals. Only timed events compared by average are included, and B finals are not.": "有効な平均が3つ以上ある決勝ごとに、最も速い平均と3番目に速い平均を取ります。グラフは、1年間の決勝、または直近12か月の開催国・地域ごとの決勝について、それぞれの中央値を示します。各グループには20回以上の決勝が必要です。平均で比べるタイム種目だけを対象とし、B決勝は含みません。"
   }
 }

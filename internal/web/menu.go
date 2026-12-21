@@ -38,7 +38,7 @@ func buildMenu(sections []*section, events []*eventPage, countries []*countryPag
 		case "/countries":
 			item.Quick = menuCharts(s, link{Path: "fastest", Text: "Fastest countries"})
 			item.Groups = []group{
-				{"", "Competitive depth", menuCharts(s, link{Path: "size", Text: "Participation and speed"}, link{Path: "top", Text: "World top 100 by country"}, link{Path: "top-history", Text: "World top 100 over time"}), nil},
+				{"", "Competitive depth", menuCharts(s, link{Path: "size", Text: "Participation and speed"}, link{Path: "top", Text: "World top 100 by country"}, link{Path: "top-history", Text: "World top 100 over time"}, link{Path: "winning", Text: "Winning average by country"}), nil},
 				{"", "Local participation", menuCharts(s, link{Path: "calendar-balance", Text: "Calendar balance"}, link{Path: "growing", Text: "Growing scenes"}, link{Path: "staying", Text: "Who keeps competing?"}), nil},
 				{"", "Country profiles", menuCountryProfiles(countries), nil},
 			}

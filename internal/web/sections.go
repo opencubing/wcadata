@@ -100,6 +100,7 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 			return nil, err
 		}
 		countries.add("top-history", "Top 100 over time", history)
+		countries.add("winning", "Winning average", hardestCountries(data, cube))
 		practiceChart := practice(data, cube)
 		people.add("practice", "Practice", practiceChart)
 		if times != nil && practiceChart != nil {

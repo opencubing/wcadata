@@ -1,0 +1,160 @@
+package web
+
+import (
+	"cmp"
+	"slices"
+
+	"github.com/bryanlundberg/wcadata/internal/snapshot"
+)
+
+const (
+	minFinals  = 20
+	podiumSize = 3
+)
+
+// In the units of the export.
+type podium struct {
+	competition   uint32
+	winner, third int32
+}
+
+func podiums(data *snapshot.Snapshot, event int) []podium {
+	var all []podium
+	from, to := data.EventResults(event)
+	var averages []int32
+	for start := from; start < to; {
+		competition, end := data.ResultCompetition[start], start
+		averages = averages[:0]
+		for ; end < to && data.ResultCompetition[end] == competition; end++ {
+			if data.ResultFlags[end]&snapshot.FinalRound != 0 && data.ResultAverage[end] > 0 {
+				averages = append(averages, data.ResultAverage[end])
+			}
+		}
+		if len(averages) >= podiumSize {
+			slices.Sort(averages)
+			all = append(all, podium{competition, averages[0], averages[podiumSize-1]})
+		}
+		start = end
+	}
+	return all
+}
+
+func medianPodium(finals []podium) (winner, third float64) {
+	middle := func(place func(podium) int32) float64 {
+		values := make([]int32, len(finals))
+		for i, f := range finals {
+			values[i] = place(f)
+		}
+		slices.Sort(values)
+		return middleResult(values)
+	}
+	return middle(func(p podium) int32 { return p.winner }), middle(func(p podium) int32 { return p.third })
+}
+
+// Only averages decide these events.
+func winningAverage(data *snapshot.Snapshot, event int) (*chart, error) {
+	e := data.Events[event]
+	kind, err := usualKind(data, event)
+	if err != nil || e.Format != "time" || kind != snapshot.Average {
+		return nil, err
+	}
+	first, years := chartYears(data)
+	byYear := make([][]podium, len(years))
+	for _, p := range podiums(data, event) {
+		if y := int(data.CompetitionDate[p.competition]/10000) - first; y >= 0 {
+			byYear[y] = append(byYear[y], p)
+		}
+	}
+	enough := func(finals []podium) bool { return len(finals) >= minFinals }
+	start := slices.IndexFunc(byYear, enough)
+	if start < 0 {
+		return nil, nil
+	}
+	first, years, byYear = first+start, years[start:], byYear[start:]
+	winner, third := newSeries("Winner", len(years)), newSeries("Third place", len(years))
+	slowest, shown, last := 0.0, 0, 0
+	for i, finals := range byYear {
+		if !enough(finals) {
+			continue
+		}
+		w, t := medianPodium(finals)
+		winner.values[i], third.values[i] = w/100, t/100
+		slowest, shown, last = max(slowest, t), shown+1, i
+	}
+	if shown < 2 {
+		return nil, nil
+	}
+	all, unit := []series{winner, third}, scaleOf(e, kind, slowest)
+	return localizedChart(func(l locale) *chart {
+		s := unit
+		s.text = func(v float64) string { return l.decimal(unit.text(v)) }
+		c := linesChart("What average does it take to win?",
+			l.text("Median average of the winner and of third place in %s finals, in %s. Only finals with at least three valid averages count, and only years with at least %d of them.",
+				l.eventInSentence(e), l.text(unit.name), minFinals)+l.unfinishedYear(data),
+			"blue", years, l.series(all), s, analysisWidth, wideHeight, analysisWidth-130, false)
+		c.Wide = true
+		c.localizeWideYears(first, l)
+		c.setSeriesRows(all, unit.text)
+		c.Head = append(c.Head, l.text("Finals"))
+		for i, finals := range byYear {
+			c.Rows[i] = append(c.Rows[i], formatCount(len(finals)))
+		}
+		c.Observation = l.text("In %d, the median winner averaged %s and third place %s, across %s finals.",
+			first+last, s.text(winner.values[last]), s.text(third.values[last]), l.count(len(byYear[last])))
+		return c
+	}), nil
+}
+
+func hardestCountries(data *snapshot.Snapshot, event int) *chart {
+	yearAgo := yearsAgo(data, 1)
+	byCountry := make([][]podium, len(data.Countries))
+	for _, p := range podiums(data, event) {
+		if host := data.CompetitionCountry[p.competition]; data.CompetitionDate[p.competition] > yearAgo {
+			byCountry[host] = append(byCountry[host], p)
+		}
+	}
+	type host struct {
+		country, finals int
+		winner, third   float64
+	}
+	var hosts []host
+	for country, finals := range byCountry {
+		if len(finals) >= minFinals && isSingleCountry(data.Countries[country]) {
+			w, t := medianPodium(finals)
+			hosts = append(hosts, host{country, len(finals), w / 100, t / 100})
+		}
+	}
+	if len(hosts) < 2 {
+		return nil
+	}
+	slices.SortStableFunc(hosts, func(a, b host) int { return cmp.Compare(a.winner, b.winner) })
+	hosts = hosts[:min(len(hosts), maxBars)]
+	slowest := 0.0
+	indexes := make([]int, len(hosts))
+	for i, h := range hosts {
+		indexes[i], slowest = h.country, max(slowest, h.winner)
+	}
+	legend := continentLegend(data, indexes)
+	return localizedChart(func(l locale) *chart {
+		var bars []bar
+		for _, h := range hosts {
+			country := data.Countries[h.country]
+			bars = append(bars, inCountry(data, h.country, bar{
+				Name: l.region(country.ISO2, country.Name), Value: h.winner, Text: l.decimal(timeText(h.winner)),
+				Tip: []string{l.text("median winning average"), l.text("%s for third place", l.decimal(timeText(h.third))), l.text("%s finals", l.count(h.finals))},
+				Row: []string{timeText(h.third), formatCount(h.finals)},
+			}))
+		}
+		c := barChart("Where is it hardest to win at 3x3?",
+			l.text("Median winning average in the 3x3 finals held in each country over the last 12 months, in seconds. Only finals with at least three valid averages count, and only countries with at least %d of them. Shows up to %d countries, fastest first.", minFinals, maxBars),
+			bars, axisStep(slowest))
+		c.Head = l.labels("Country", "Winner", "Third place", "Finals")
+		c.Legend = legend
+		for i, h := range hosts {
+			c.Rows[i][1] = timeText(h.winner)
+		}
+		fastest, last := bars[0], bars[len(bars)-1]
+		c.Observation = l.text("%s has the fastest median winner, at %s. The slowest of the countries shown is %s, at %s.", fastest.Name, fastest.Text, last.Name, last.Text)
+		return c
+	})
+}

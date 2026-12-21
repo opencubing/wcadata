@@ -1133,6 +1133,19 @@
     "3x3x3 variants": "3×3-Varianten",
     "Other puzzles": "Andere Puzzles",
     "Top 100 over time": "Top 100 im Zeitverlauf",
-    "Feet": "Füße"
+    "Feet": "Füße",
+    "What average does it take to win?": "Welcher Durchschnitt reicht zum Sieg?",
+    "Median average of the winner and of third place in %s finals, in %s. Only finals with at least three valid averages count, and only years with at least %d of them.": "Median des Durchschnitts von Platz 1 und Platz 3 in Finals (%s), in %s. Es zählen nur Finals mit mindestens drei gültigen Durchschnitten und nur Jahre mit mindestens %d solchen Finals.",
+    "In %d, the median winner averaged %s and third place %s, across %s finals.": "%d lag der Median für Platz 1 bei %s und für Platz 3 bei %s, bei %s Finals.",
+    "Winner": "Platz 1",
+    "Third place": "Platz 3",
+    "median winning average": "Median des Siegdurchschnitts",
+    "%s for third place": "%s für Platz 3",
+    "Where is it hardest to win at 3x3?": "Wo ist ein Sieg im 3x3 am schwersten?",
+    "Median winning average in the 3x3 finals held in each country over the last 12 months, in seconds. Only finals with at least three valid averages count, and only countries with at least %d of them. Shows up to %d countries, fastest first.": "Median des Siegdurchschnitts in den 3x3-Finals, die in den letzten 12 Monaten in jedem Land stattfanden, in Sekunden. Es zählen nur Finals mit mindestens drei gültigen Durchschnitten und nur Länder mit mindestens %d solchen Finals. Bis zu %d Länder, das schnellste zuerst.",
+    "%s has the fastest median winner, at %s. The slowest of the countries shown is %s, at %s.": "Schnellster Siegdurchschnitt im Median: %s mit %s. Am langsamsten unter den gezeigten Ländern: %s mit %s.",
+    "Winning average": "Siegdurchschnitt",
+    "Winning average by country": "Siegdurchschnitt nach Land",
+    "For each final with at least three valid averages, take the fastest and the third-fastest average. The charts show the median of each across the finals of a year, or of a host country in the last 12 months. Each group needs at least 20 finals. Only timed events compared by average are included, and B finals are not.": "Aus jedem Finale mit mindestens drei gültigen Durchschnitten nehmen wir den schnellsten und den drittschnellsten Durchschnitt. Die Diagramme zeigen jeweils den Median über die Finals eines Jahres oder eines Gastgeberlandes in den letzten 12 Monaten. Jede Gruppe braucht mindestens 20 Finals. Enthalten sind nur Disziplinen auf Zeit, die nach Durchschnitt verglichen werden, und keine B-Finals."
   }
 }

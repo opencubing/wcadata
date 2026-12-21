@@ -1132,6 +1132,19 @@
     "3x3x3 variants": "Varian 3×3",
     "Other puzzles": "Puzzle lain",
     "Top 100 over time": "100 teratas dari waktu ke waktu",
-    "Feet": "Kaki"
+    "Feet": "Kaki",
+    "What average does it take to win?": "Rata-rata berapa yang dibutuhkan untuk menang?",
+    "Median average of the winner and of third place in %s finals, in %s. Only finals with at least three valid averages count, and only years with at least %d of them.": "Median rata-rata juara pertama dan juara ketiga di final %s, dalam %s. Hanya final dengan setidaknya tiga rata-rata sah yang dihitung, dan hanya tahun dengan setidaknya %d final seperti itu.",
+    "In %d, the median winner averaged %s and third place %s, across %s finals.": "Pada %d, median rata-rata juara pertama adalah %s dan juara ketiga %s, dari %s final.",
+    "Winner": "Juara pertama",
+    "Third place": "Juara ketiga",
+    "median winning average": "median rata-rata pemenang",
+    "%s for third place": "%s untuk juara ketiga",
+    "Where is it hardest to win at 3x3?": "Di mana paling sulit menang di 3x3?",
+    "Median winning average in the 3x3 finals held in each country over the last 12 months, in seconds. Only finals with at least three valid averages count, and only countries with at least %d of them. Shows up to %d countries, fastest first.": "Median rata-rata pemenang di final 3x3 yang digelar di setiap negara dalam 12 bulan terakhir, dalam detik. Hanya final dengan setidaknya tiga rata-rata sah yang dihitung, dan hanya negara dengan setidaknya %d final seperti itu. Menampilkan hingga %d negara, dari yang tercepat.",
+    "%s has the fastest median winner, at %s. The slowest of the countries shown is %s, at %s.": "%s memiliki median pemenang tercepat, yaitu %s. Yang paling lambat di antara negara yang ditampilkan adalah %s, yaitu %s.",
+    "Winning average": "Rata-rata pemenang",
+    "Winning average by country": "Rata-rata pemenang per negara",
+    "For each final with at least three valid averages, take the fastest and the third-fastest average. The charts show the median of each across the finals of a year, or of a host country in the last 12 months. Each group needs at least 20 finals. Only timed events compared by average are included, and B finals are not.": "Dari setiap final dengan setidaknya tiga rata-rata sah, kami mengambil rata-rata tercepat dan tercepat ketiga. Grafik menampilkan median masing-masing dari final dalam satu tahun, atau di satu negara tuan rumah dalam 12 bulan terakhir. Setiap kelompok membutuhkan setidaknya 20 final. Hanya nomor berbasis waktu yang dibandingkan menurut rata-rata yang disertakan, dan final B tidak dihitung."
   }
 }

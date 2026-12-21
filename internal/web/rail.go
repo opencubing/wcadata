@@ -27,7 +27,7 @@ func (s *section) ChartGroups() []chartGroup {
 		}
 	case s.Path == "/countries":
 		categories = []chartCategory{
-			{"Competitive depth", []string{"fastest", "size", "top", "top-history"}},
+			{"Competitive depth", []string{"fastest", "size", "top", "top-history", "winning"}},
 			{"Participation and access", []string{"calendar-balance", "growing", "staying"}},
 		}
 	case s.Path == "/people":
@@ -48,7 +48,7 @@ func (s *section) ChartGroups() []chartGroup {
 			{"Speed and records", []string{"barriers", timeDistributionID, "record"}},
 			{"Competition volume", []string{"solves-by-country", "solves-by-person"}},
 			{"Geography", []string{"top", "countries"}},
-			{"Competition performance", []string{"practice", "finals"}},
+			{"Competition performance", []string{"winning", "practice", "finals"}},
 		}
 	case strings.HasPrefix(s.Path, "/countries/"):
 		categories = []chartCategory{

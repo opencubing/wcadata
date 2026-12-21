@@ -1133,6 +1133,19 @@
     "3x3x3 variants": "Varianter av 3×3",
     "Other puzzles": "Andra pussel",
     "Top 100 over time": "Topp 100 över tid",
-    "Feet": "Fötter"
+    "Feet": "Fötter",
+    "What average does it take to win?": "Vilket snitt krävs för att vinna?",
+    "Median average of the winner and of third place in %s finals, in %s. Only finals with at least three valid averages count, and only years with at least %d of them.": "Mediansnittet för vinnaren och tredjeplatsen i finaler i %s, i %s. Bara finaler med minst tre giltiga snitt räknas, och bara år med minst %d sådana finaler.",
+    "In %d, the median winner averaged %s and third place %s, across %s finals.": "År %d var mediansnittet %s för vinnaren och %s för tredjeplatsen, i %s finaler.",
+    "Winner": "Vinnare",
+    "Third place": "Tredjeplats",
+    "median winning average": "mediansnitt för vinnaren",
+    "%s for third place": "%s för tredjeplatsen",
+    "Where is it hardest to win at 3x3?": "Var är det svårast att vinna i 3x3?",
+    "Median winning average in the 3x3 finals held in each country over the last 12 months, in seconds. Only finals with at least three valid averages count, and only countries with at least %d of them. Shows up to %d countries, fastest first.": "Mediansnittet för vinnaren i 3x3-finaler som hållits i varje land de senaste 12 månaderna, i sekunder. Bara finaler med minst tre giltiga snitt räknas, och bara länder med minst %d sådana finaler. Visar upp till %d länder, snabbast först.",
+    "%s has the fastest median winner, at %s. The slowest of the countries shown is %s, at %s.": "%s har det snabbaste mediansnittet för vinnaren, %s. Långsammast av länderna som visas är %s, med %s.",
+    "Winning average": "Vinnande snitt",
+    "Winning average by country": "Vinnande snitt per land",
+    "For each final with at least three valid averages, take the fastest and the third-fastest average. The charts show the median of each across the finals of a year, or of a host country in the last 12 months. Each group needs at least 20 finals. Only timed events compared by average are included, and B finals are not.": "Från varje final med minst tre giltiga snitt tar vi det snabbaste och det tredje snabbaste snittet. Diagrammen visar medianen av vart och ett i finalerna under ett år, eller i ett värdland de senaste 12 månaderna. Varje grupp behöver minst 20 finaler. Bara grenar på tid som jämförs med snitt ingår, och inte B-finaler."
   }
 }
