@@ -130,6 +130,7 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 	people.add("return-timing", "When newcomers return", returnTiming)
 	countries.add("growing", "Growing", growingCountries(data))
 	countries.add("staying", "Who keeps competing", stayingCountries(data))
+	countries.add("standout-events", "Standout events", countryFavorites(data))
 	countries.add("abroad", "Competing abroad", competingAbroad(data, sizes))
 	countries.Charts = append(countries.Charts, present(calendarBalance(data, sizes))...)
 

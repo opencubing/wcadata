@@ -1249,6 +1249,13 @@
     "In %d, first-timers were %s of a typical competition, and %s of competitions had none. The highest share was %s, in %d.": "%d년에는 일반적인 대회의 %s가 신규 참가자였고, 신규 참가자가 없는 대회는 %s였습니다. 가장 높았던 비율은 %s로 %d년이었습니다.",
     "First-timers": "신규 참가자",
     "First-timers per competition": "대회별 신규 참가자",
-    "For each competition, divide the people whose first recorded competition it was by everyone with a result entry there, valid or not. Then take the median across the competitions of the year. The yearly count of new competitors is a different measure: it counts each person once, however many competitions they attend. Shares were high in the first years because few people had competed before.": "대회마다 그 대회가 기록상 첫 대회였던 사람 수를, 유효 여부와 관계없이 기록이 등록된 전체 인원으로 나눕니다. 그런 다음 그해 대회들의 중앙값을 구합니다. 연간 신규 참가자 수는 다른 지표로, 몇 개 대회에 나가든 한 사람을 한 번만 셉니다. 초기에는 대회 경험자가 적어 비율이 높았습니다."
+    "For each competition, divide the people whose first recorded competition it was by everyone with a result entry there, valid or not. Then take the median across the competitions of the year. The yearly count of new competitors is a different measure: it counts each person once, however many competitions they attend. Shares were high in the first years because few people had competed before.": "대회마다 그 대회가 기록상 첫 대회였던 사람 수를, 유효 여부와 관계없이 기록이 등록된 전체 인원으로 나눕니다. 그런 다음 그해 대회들의 중앙값을 구합니다. 연간 신규 참가자 수는 다른 지표로, 몇 개 대회에 나가든 한 사람을 한 번만 셉니다. 초기에는 대회 경험자가 적어 비율이 높았습니다.",
+    "Which event stands out in each country?": "나라마다 두드러지는 종목은?",
+    "The event whose share of competitors is furthest above the worldwide share, in percentage points, among people who competed in the last 24 months. Entering an event counts, even without a valid result. Countries need at least %d competitors; the %d with the largest differences are shown.": "최근 24개월 동안 대회에 나온 사람 중 해당 종목 참가 비율이 세계 비율보다 가장 크게 높은 종목을 퍼센트포인트 차이로 보여줍니다. 유효한 기록이 없어도 참가하면 포함합니다. 참가자가 %d명 이상인 국가 중 차이가 큰 %d곳을 표시합니다.",
+    "%s of its competitors": "이 국가 참가자의 %s",
+    "Difference in percentage points": "퍼센트포인트 차이",
+    "%s: %s of its competitors entered %s, compared with %s worldwide.": "%s: 참가자의 %s가 %s 종목에 참가했으며, 세계 비율은 %s입니다.",
+    "Standout events": "두드러지는 종목",
+    "For each country and event, divide the people who entered the event in the last 24 months by everyone who competed for that country in the period, and subtract the same share worldwide. The event with the largest difference stands out. Events with few competitors rarely do, because their shares are small everywhere. Local organizers decide which events are held, so the result reflects what is on offer as well as what people like.": "국가와 종목마다 최근 24개월 동안 그 종목에 참가한 사람 수를 같은 기간 그 국가 소속으로 대회에 나온 전체 인원으로 나누고, 세계 전체의 같은 비율을 뺍니다. 차이가 가장 큰 종목이 두드러지는 종목입니다. 참가자가 적은 종목은 어디서나 비율이 낮아 거의 나타나지 않습니다. 어떤 종목을 열지는 현지 주최자가 정하므로, 결과에는 선호뿐 아니라 개최 여건도 반영됩니다."
   }
 }

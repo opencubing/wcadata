@@ -1249,6 +1249,13 @@
     "In %d, first-timers were %s of a typical competition, and %s of competitions had none. The highest share was %s, in %d.": "%d年は、一般的な大会の%sが初参加で、初参加がいない大会は%sでした。最も高かったのは%sで、%d年です。",
     "First-timers": "初参加の人",
     "First-timers per competition": "大会ごとの初参加",
-    "For each competition, divide the people whose first recorded competition it was by everyone with a result entry there, valid or not. Then take the median across the competitions of the year. The yearly count of new competitors is a different measure: it counts each person once, however many competitions they attend. Shares were high in the first years because few people had competed before.": "各大会で、それが記録上最初の大会だった人の数を、有効かどうかにかかわらず記録のある全員の数で割ります。次に、その年の大会の中央値を取ります。年間の新規選手数は別の指標で、何大会に出ても1人を1回だけ数えます。初期の割合が高いのは、大会経験者がまだ少なかったためです。"
+    "For each competition, divide the people whose first recorded competition it was by everyone with a result entry there, valid or not. Then take the median across the competitions of the year. The yearly count of new competitors is a different measure: it counts each person once, however many competitions they attend. Shares were high in the first years because few people had competed before.": "各大会で、それが記録上最初の大会だった人の数を、有効かどうかにかかわらず記録のある全員の数で割ります。次に、その年の大会の中央値を取ります。年間の新規選手数は別の指標で、何大会に出ても1人を1回だけ数えます。初期の割合が高いのは、大会経験者がまだ少なかったためです。",
+    "Which event stands out in each country?": "各国・地域で際立つ種目は？",
+    "The event whose share of competitors is furthest above the worldwide share, in percentage points, among people who competed in the last 24 months. Entering an event counts, even without a valid result. Countries need at least %d competitors; the %d with the largest differences are shown.": "過去24か月に大会に出た選手のうち、その種目に出た人の割合が世界の割合を最も大きく上回る種目を、ポイント差で示します。有効な記録がなくても出場すれば数えます。選手が%d人以上の国・地域のうち、差が大きい%dか所を表示します。",
+    "%s of its competitors": "その国・地域の選手の%s",
+    "Difference in percentage points": "ポイント差",
+    "%s: %s of its competitors entered %s, compared with %s worldwide.": "%s：選手の%sが%sに出場しました。世界では%sです。",
+    "Standout events": "際立つ種目",
+    "For each country and event, divide the people who entered the event in the last 24 months by everyone who competed for that country in the period, and subtract the same share worldwide. The event with the largest difference stands out. Events with few competitors rarely do, because their shares are small everywhere. Local organizers decide which events are held, so the result reflects what is on offer as well as what people like.": "国・地域と種目ごとに、過去24か月にその種目に出た人数を、同じ期間にその国・地域の代表として大会に出た全員の数で割り、世界での同じ割合を引きます。差が最も大きい種目が際立つ種目です。選手の少ない種目は、どこでも割合が小さいため、ほとんど選ばれません。どの種目を行うかは地元の主催者が決めるので、結果には好みだけでなく開催状況も表れます。"
   }
 }
