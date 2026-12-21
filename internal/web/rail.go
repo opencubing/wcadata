@@ -20,7 +20,7 @@ func (s *section) ChartGroups() []chartGroup {
 	switch {
 	case s.Path == "/events":
 		categories = []chartCategory{
-			{"Participation", []string{"popular", "debut-events", "growing", "together"}},
+			{"Participation", []string{"popular", "debut-events", "first-entry", "growing", "together"}},
 			{"Competition volume", []string{"solves-by-country", "solves-by-continent", "solves-by-person"}},
 			{"Speed and progression", []string{"faster", "distance", "gap"}},
 			{"World records", []string{"record-activity", "record-drought", "record-improvement"}},

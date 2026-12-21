@@ -1256,6 +1256,14 @@
     "Difference in percentage points": "百分點差距",
     "%s: %s of its competitors entered %s, compared with %s worldwide.": "%s：%s的選手參加了%s，全球為%s。",
     "Standout events": "突出項目",
-    "For each country and event, divide the people who entered the event in the last 24 months by everyone who competed for that country in the period, and subtract the same share worldwide. The event with the largest difference stands out. Events with few competitors rarely do, because their shares are small everywhere. Local organizers decide which events are held, so the result reflects what is on offer as well as what people like.": "對每個國家和地區的每個項目，用過去24個月參加該項目的人數除以同期代表該國家或地區參賽的總人數，再減去全球的同一比例。差距最大的就是突出項目。選手較少的項目很少突出，因為它們在各地的比例都很低。舉辦哪些項目由當地主辦方決定，因此結果既反映喜好，也反映項目的開設情況。"
+    "For each country and event, divide the people who entered the event in the last 24 months by everyone who competed for that country in the period, and subtract the same share worldwide. The event with the largest difference stands out. Events with few competitors rarely do, because their shares are small everywhere. Local organizers decide which events are held, so the result reflects what is on offer as well as what people like.": "對每個國家和地區的每個項目，用過去24個月參加該項目的人數除以同期代表該國家或地區參賽的總人數，再減去全球的同一比例。差距最大的就是突出項目。選手較少的項目很少突出，因為它們在各地的比例都很低。舉辦哪些項目由當地主辦方決定，因此結果既反映喜好，也反映項目的開設情況。",
+    "How long do people wait to try each event?": "人們要等多久才嘗試各個項目？",
+    "Which competition of their career was the first where people entered each event; 1 is their debut. The bars show the median among people who debuted between ten and five years ago and entered the event within five years of it. Each event needs at least %d of them.": "顯示選手首次參加各項目時，是其參賽生涯中的第幾場比賽；1表示首次參賽。柱形為五到十年前首次參賽、並在其後五年內參加過該項目的選手的中位數。每個項目至少需要%d人。",
+    "median competition": "場比賽（中位數）",
+    "%s of %s people at their first one": "%[2]s人中有%[1]s人在首場比賽就參加",
+    "Median competition": "比賽場次中位數",
+    "Half of the people who entered %s had done so by competition number %s. For %s, it took until number %s.": "參加過%s的人中，有一半在第%s場比賽或之前首次參加。%s則要到第%s場。",
+    "First time in an event": "首次參加項目",
+    "Number each person's competitions in date order, whatever the events, and note the number of the first one where they entered an event, even without a valid result. Everyone gets the same five years after their debut, so recent newcomers do not look quicker than they are. People who never entered the event do not count, and not every competition offers every event, so part of the wait may be a lack of chances. Events that were added or removed in those years are left out.": "將每個人的比賽按日期編號，不論參加哪些項目，再記錄其首次參加某項目時的比賽編號，沒有有效成績也計入。所有人都只看首次參賽後的同樣五年，避免近期新人顯得比實際更快。從未參加該項目的人不計入。並非每場比賽都設所有項目，因此部分等待可能是因為沒有機會。這些年間新增或取消的項目不包括在內。"
   }
 }

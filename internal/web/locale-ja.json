@@ -1256,6 +1256,14 @@
     "Difference in percentage points": "ポイント差",
     "%s: %s of its competitors entered %s, compared with %s worldwide.": "%s：選手の%sが%sに出場しました。世界では%sです。",
     "Standout events": "際立つ種目",
-    "For each country and event, divide the people who entered the event in the last 24 months by everyone who competed for that country in the period, and subtract the same share worldwide. The event with the largest difference stands out. Events with few competitors rarely do, because their shares are small everywhere. Local organizers decide which events are held, so the result reflects what is on offer as well as what people like.": "国・地域と種目ごとに、過去24か月にその種目に出た人数を、同じ期間にその国・地域の代表として大会に出た全員の数で割り、世界での同じ割合を引きます。差が最も大きい種目が際立つ種目です。選手の少ない種目は、どこでも割合が小さいため、ほとんど選ばれません。どの種目を行うかは地元の主催者が決めるので、結果には好みだけでなく開催状況も表れます。"
+    "For each country and event, divide the people who entered the event in the last 24 months by everyone who competed for that country in the period, and subtract the same share worldwide. The event with the largest difference stands out. Events with few competitors rarely do, because their shares are small everywhere. Local organizers decide which events are held, so the result reflects what is on offer as well as what people like.": "国・地域と種目ごとに、過去24か月にその種目に出た人数を、同じ期間にその国・地域の代表として大会に出た全員の数で割り、世界での同じ割合を引きます。差が最も大きい種目が際立つ種目です。選手の少ない種目は、どこでも割合が小さいため、ほとんど選ばれません。どの種目を行うかは地元の主催者が決めるので、結果には好みだけでなく開催状況も表れます。",
+    "How long do people wait to try each event?": "各種目に挑戦するまでどれくらいかかる？",
+    "Which competition of their career was the first where people entered each event; 1 is their debut. The bars show the median among people who debuted between ten and five years ago and entered the event within five years of it. Each event needs at least %d of them.": "各種目に初めて出場したのが、その人の何大会目だったかを示します。1は初大会です。棒は、5〜10年前に初出場し、その後5年以内にその種目に出場した人の中央値です。各種目%d人以上。",
+    "median competition": "大会目（中央値）",
+    "%s of %s people at their first one": "%[2]s人中%[1]sが初大会で出場",
+    "Median competition": "大会目の中央値",
+    "Half of the people who entered %s had done so by competition number %s. For %s, it took until number %s.": "%sに出場した人の半数は、%s大会目までに初めて出場しました。%sでは%s大会目までかかりました。",
+    "First time in an event": "種目への初出場",
+    "Number each person's competitions in date order, whatever the events, and note the number of the first one where they entered an event, even without a valid result. Everyone gets the same five years after their debut, so recent newcomers do not look quicker than they are. People who never entered the event do not count, and not every competition offers every event, so part of the wait may be a lack of chances. Events that were added or removed in those years are left out.": "種目に関係なく各人の大会に日付順で番号を付け、ある種目に初めて出場した大会の番号を調べます。有効な記録がなくても数えます。最近始めた人が実際より早く見えないように、全員について初大会からの同じ5年間を対象とします。その種目に一度も出場していない人は含みません。すべての大会で全種目が行われるわけではないため、機会がなかったことが理由の場合もあります。この期間に追加または廃止された種目は除きます。"
   }
 }
