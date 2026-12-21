@@ -47,6 +47,19 @@ func TestChartDataDownload(t *testing.T) {
 	if got := get("/chart-data/events/unknown.csv", "").Code; got != http.StatusNotFound {
 		t.Errorf("unknown chart got %d, want 404", got)
 	}
+
+	r := httptest.NewRequest("GET", path, nil)
+	r.Header.Set("Accept-Encoding", "gzip")
+	gzipped := httptest.NewRecorder()
+	h.ServeHTTP(gzipped, r)
+	if gzipped.Header().Get("Content-Encoding") != "gzip" || gzipped.Header().Get("Vary") != "Accept-Encoding" ||
+		gzipped.Header().Get("ETag") == w.Header().Get("ETag") {
+		t.Fatalf("gzip download: headers %v", gzipped.Header())
+	}
+	body, err := decompress(gzipped.Body.Bytes())
+	if err != nil || string(body) != get(path, "").Body.String() {
+		t.Fatalf("gzip and identity downloads must hold the same CSV: %v", err)
+	}
 }
 
 func TestChartCSVQuoting(t *testing.T) {

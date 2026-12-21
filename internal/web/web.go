@@ -373,6 +373,20 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 	if body, ok := csvFiles[chartDataPrefix+"level/333/compare.csv"]; ok {
 		csvFiles[chartDataPrefix+"level/compare.csv"] = body
 	}
+	// Several paths can share one chart's file: compress each file once.
+	compressedCSV := make(map[string][]byte, len(csvFiles))
+	compressedBody := make(map[*byte][]byte)
+	for address, body := range csvFiles {
+		compressed, ok := compressedBody[&body[0]]
+		if !ok {
+			if compressed, err = compress(pageCompressor, body); err != nil {
+				return nil, fmt.Errorf("compress %s: %w", address, err)
+			}
+			compressedBody[&body[0]] = compressed
+		}
+		compressedCSV[address] = compressed
+	}
+	csvFiles = nil
 
 	mux := http.NewServeMux()
 	if err := addSearchRoutes(mux, pages, site, etag); err != nil {
@@ -386,7 +400,7 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 			}, l, l.etag(etag), compare, exportDate)
 		}
 		if l.Tag == "en" || len(l.pages) > 0 {
-			mux.Handle("GET "+l.csvPath(chartDataPrefix), chartData(csvFiles, l.etag(etag), exportDate, l))
+			mux.Handle("GET "+l.csvPath(chartDataPrefix), chartData(compressedCSV, l.etag(etag), exportDate, l))
 			prefix := "/chart-range/"
 			if l.Tag != "en" {
 				prefix += strings.ToLower(l.Tag) + "/"
