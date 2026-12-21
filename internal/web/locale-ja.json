@@ -1195,6 +1195,14 @@
     "International competitions": "国際的な大会",
     "3x3 elite by continent": "大陸別の3×3上位層",
     "Records and finals": "記録と決勝",
-    "Competitor profiles": "選手プロフィール"
+    "Competitor profiles": "選手プロフィール",
+    "Career so far": "これまでの歩み",
+    "Countries visited": "訪れた国・地域",
+    "First year competing": "初出場の年",
+    "Standing in every event": "各種目での位置",
+    "Share of competitors who match or beat this person's best average in each event, or best single without an average. Lower is better. Events with fewer than 100 competitors are left out.": "各種目で、この選手の自己ベスト平均(平均がない場合は単発)と同等以上の選手の割合です。小さいほど上位です。選手が100人未満の種目は除きます。",
+    "How many competitions each year?": "毎年いくつの大会に出た?",
+    "Each competition with a result entry counts once, whatever the events.": "結果の記録がある大会を、種目に関係なく1回ずつ数えます。",
+    "Busiest year: %d (competitions: %s).": "最も多く出場した年:%d年(大会数:%s)。"
   }
 }

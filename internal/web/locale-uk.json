@@ -1200,6 +1200,14 @@
     "International competitions": "Міжнародні змагання",
     "3x3 elite by continent": "Еліта 3×3 за континентами",
     "Records and finals": "Рекорди та фінали",
-    "Competitor profiles": "Профілі учасників"
+    "Competitor profiles": "Профілі учасників",
+    "Career so far": "Кар’єра дотепер",
+    "Countries visited": "Відвідані країни",
+    "First year competing": "Перший рік на змаганнях",
+    "Standing in every event": "Місце в кожній дисципліні",
+    "Share of competitors who match or beat this person's best average in each event, or best single without an average. Lower is better. Events with fewer than 100 competitors are left out.": "Частка учасників, які повторили або перевершили найкраще середнє цієї людини в кожній дисципліні, а без середнього — найкращий сингл. Що менше, то краще. Дисципліни, де менш як 100 учасників, не показано.",
+    "How many competitions each year?": "Скільки змагань щороку?",
+    "Each competition with a result entry counts once, whatever the events.": "Кожне змагання із записаним результатом рахується один раз, незалежно від дисциплін.",
+    "Busiest year: %d (competitions: %s).": "Найактивніший рік: %d (змагань: %s)."
   }
 }

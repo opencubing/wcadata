@@ -1188,6 +1188,14 @@
     "International competitions": "Internationella tävlingar",
     "3x3 elite by continent": "3×3-eliten per kontinent",
     "Records and finals": "Rekord och finaler",
-    "Competitor profiles": "Tävlandes profiler"
+    "Competitor profiles": "Tävlandes profiler",
+    "Career so far": "Karriären hittills",
+    "Countries visited": "Besökta länder",
+    "First year competing": "Första tävlingsåret",
+    "Standing in every event": "Placering i varje gren",
+    "Share of competitors who match or beat this person's best average in each event, or best single without an average. Lower is better. Events with fewer than 100 competitors are left out.": "Andel tävlande som når eller slår personens bästa snitt i varje gren, eller bästa singel om snitt saknas. Lägre är bättre. Grenar med färre än 100 tävlande visas inte.",
+    "How many competitions each year?": "Hur många tävlingar per år?",
+    "Each competition with a result entry counts once, whatever the events.": "Varje tävling med ett registrerat resultat räknas en gång, oavsett gren.",
+    "Busiest year: %d (competitions: %s).": "Mest aktiva år: %d (tävlingar: %s)."
   }
 }

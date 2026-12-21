@@ -31,7 +31,9 @@ type profileView struct {
 	ID, Error, WCAURL                   string
 	Event, Kind, Best, Standing, Detail string
 	Events                              []link
-	Position, Progress, Recent          *chart
+	Position, Progress, Recent, Years   *chart
+	Facts                               []profileFact
+	Standings                           []profileStanding
 	Encounters                          profileEncounters
 	Directory                           *sharedDirectory
 	Compare                             bool
@@ -173,7 +175,9 @@ func (p *profileIndex) build(person int, eventID string, l locale) (*profileView
 			}
 		}
 	}
-	for _, c := range present(view.Position, view.Progress, view.Recent) {
+	view.Facts, view.Years = p.career(rows, best, l)
+	view.Standings = p.standings(card.ID, best, selected, l)
+	for _, c := range present(view.Position, view.Progress, view.Recent, view.Years) {
 		c.CSVPath = l.csvPath("/chart-data" + profilePath + card.ID + "/" + c.Name + ".csv")
 	}
 	return view, true

@@ -1195,6 +1195,14 @@
     "International competitions": "國際化比賽",
     "3x3 elite by continent": "各大洲三階頂尖選手",
     "Records and finals": "紀錄與決賽",
-    "Competitor profiles": "選手檔案"
+    "Competitor profiles": "選手檔案",
+    "Career so far": "參賽歷程",
+    "Countries visited": "到訪國家和地區",
+    "First year competing": "首次參賽年份",
+    "Standing in every event": "各項目所處位置",
+    "Share of competitors who match or beat this person's best average in each event, or best single without an average. Lower is better. Events with fewer than 100 competitors are left out.": "在每個項目中，達到或超過該選手最佳平均的選手比例；沒有平均時使用最佳單次。比例越低越好。選手少於100人的項目不顯示。",
+    "How many competitions each year?": "每年參加多少場比賽？",
+    "Each competition with a result entry counts once, whatever the events.": "每場有成績紀錄的比賽計一次，不論項目。",
+    "Busiest year: %d (competitions: %s).": "最活躍的一年：%d年（比賽：%s場）。"
   }
 }
