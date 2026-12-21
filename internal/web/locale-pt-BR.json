@@ -915,6 +915,15 @@
     "Change in DNF share": "Mudança na proporção de DNFs",
     "First-round DNFs": "DNFs na primeira rodada",
     "Final-round DNFs": "DNFs na final",
-    "In %s, %s finalists had no valid single in the final versus %s of the same group in the first round. There were %s matched pairs.": "Em %s, %s finalistas ficaram sem single válido na final, contra %s do mesmo grupo na primeira rodada. Comparamos %s pares de resultados."
+    "In %s, %s finalists had no valid single in the final versus %s of the same group in the first round. There were %s matched pairs.": "Em %s, %s finalistas ficaram sem single válido na final, contra %s do mesmo grupo na primeira rodada. Comparamos %s pares de resultados.",
+    "Single": "Single",
+    "Average": "Média",
+    "Compare a result": "Compare um resultado",
+    "Cubes": "Cubos",
+    "Blindfolded": "Vendado",
+    "3x3x3 variants": "Variantes do 3×3",
+    "Other puzzles": "Outros quebra-cabeças",
+    "Top 100 over time": "Top 100 ao longo do tempo",
+    "Feet": "Pés"
   }
 }
