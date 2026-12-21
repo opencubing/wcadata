@@ -36,7 +36,7 @@ func (s *section) ChartGroups() []chartGroup {
 		categories = []chartCategory{
 			{"Getting started", []string{"return-timing", "debut-return", "times", "events"}},
 			{"Performance", []string{"practice", "personal-bests", "debut-level", "breaking", "finals"}},
-			{"Career milestones", []string{"competitions", "records"}},
+			{"Career milestones", []string{"podiums", "competitions", "records"}},
 			{"Attempt outcomes", []string{"dnfs"}},
 		}
 	case s.Path == "/trends":

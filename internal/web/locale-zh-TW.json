@@ -1210,6 +1210,16 @@
     "Median gap": "差距中位數",
     "%s has the closest finals: second place is typically %s slower than the winner. The widest gap is in %s, at %s.": "決賽最膠著的是%s：第二名通常比冠軍慢%s。差距最大的是%s，為%s。",
     "Closest finals": "最膠著的決賽",
-    "Take each final of the last 12 months with at least three valid averages. Its gap is the second-fastest average minus the fastest, divided by the fastest, so a tie for first is a gap of zero. The chart shows the median gap of each event. Events decided by the best single, such as 3x3x3 Blindfolded, are left out, and so are B finals.": "取最近12個月內每場至少有三個有效平均的決賽。差距為第二快的平均減去最快的平均，再除以最快的平均，因此並列第一時差距為零。圖表顯示每個項目差距的中位數。由最佳單次決定名次的項目（如三階盲解）和B組決賽不包括在內。"
+    "Take each final of the last 12 months with at least three valid averages. Its gap is the second-fastest average minus the fastest, divided by the fastest, so a tie for first is a gap of zero. The chart shows the median gap of each event. Events decided by the best single, such as 3x3x3 Blindfolded, are left out, and so are B finals.": "取最近12個月內每場至少有三個有效平均的決賽。差距為第二快的平均減去最快的平均，再除以最快的平均，因此並列第一時差距為零。圖表顯示每個項目差距的中位數。由最佳單次決定名次的項目（如三階盲解）和B組決賽不包括在內。",
+    "How many people ever reach a podium?": "有多少人曾登上頒獎台？",
+    "Share of competitors who finished in the top three of a final at least once, in any event, by how many competitions they have attended. A place needs a valid result, and ties share it. Finals with three people or fewer count too, so a podium can be easier to reach in small events. Each group has at least %d people.": "在任一項目的決賽中至少一次進入前三名的選手佔比，按參加過的比賽數量分組。名次需要有效成績，成績相同則名次並列。三人或更少的決賽也計算在內，因此在小項目中登上頒獎台可能更容易。每組至少有%d人。",
+    "%s in 3x3": "三階為%s",
+    "Share with a podium": "登上過頒獎台的佔比",
+    "People with a podium": "登上過頒獎台的人數",
+    "Share with a 3x3 podium": "登上過三階頒獎台的佔比",
+    "Overall, %s of %s competitors have reached a podium (%s). In 3x3 alone, it is %s.": "整體而言，%[2]s名選手中有%[1]s人登上過頒獎台（%[3]s）。僅看三階，為%[4]s。",
+    "Podiums": "頒獎台",
+    "Reaching a podium": "登上頒獎台",
+    "The export's final results are ranked as in competition: by average and then by single, or by best single in blindfolded events. People tied for third all count, and a DNF never does. Finals with three people or fewer count, because they award places too. B finals do not. Competitions attended include every event, and people who compete often are also those who improved or enjoyed it enough to stay, so attending more does not by itself lead to a podium.": "決賽成績按比賽規則排序：先比平均，再比單次；盲解項目比最佳單次。並列第三名的人全部計算，DNF從不計算。三人或更少的決賽同樣決出名次，因此計算在內。B組決賽不計算。參加過的比賽包括所有項目。經常參賽的人往往也是取得進步或喜歡到願意堅持下來的人，因此多參賽本身並不會帶來頒獎台。"
   }
 }

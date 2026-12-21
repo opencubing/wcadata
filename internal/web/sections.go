@@ -122,6 +122,7 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 		level.add("compare", "How you compare", shares)
 	}
 	attendanceLeaders := mostCompetitions(data, competitions)
+	people.add("podiums", "Podiums", podiumFinishers(data, competitions))
 	people.add("competitions", "Most competitions", attendanceLeaders)
 	people.add("records", "World records", worldRecords(data))
 	people.add("dnfs", "DNF volume", careerDNFs(data))
