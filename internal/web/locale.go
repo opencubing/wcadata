@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"html/template"
+	"regexp"
 	"strings"
 	"time"
 
@@ -21,6 +22,8 @@ type locale struct {
 	Pages     []string
 	Number    struct {
 		Group, Decimal, PercentSpace string
+		// PercentFirst puts the sign before the number, as in Turkish "%12".
+		PercentFirst bool
 	}
 	pages map[string]bool
 }
@@ -163,7 +166,12 @@ func (l locale) decimal(s string) string {
 	return s
 }
 
+var percentAfterNumber = regexp.MustCompile(`(\d[\d.,]*)%`)
+
 func (l locale) percentText(s string) string {
+	if l.Number.PercentFirst {
+		s = percentAfterNumber.ReplaceAllString(s, "%$1")
+	}
 	if l.Number.PercentSpace != "" {
 		s = strings.ReplaceAll(s, "%", l.Number.PercentSpace+"%")
 	}
