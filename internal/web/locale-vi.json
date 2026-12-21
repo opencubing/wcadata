@@ -1195,6 +1195,13 @@
     "Share of competitors who match or beat this person's best average in each event, or best single without an average. Lower is better. Events with fewer than 100 competitors are left out.": "Tỷ lệ thí sinh bằng hoặc vượt trung bình tốt nhất của người này ở từng nội dung, hoặc single tốt nhất nếu không có trung bình. Càng thấp càng tốt. Không hiển thị nội dung có dưới 100 thí sinh.",
     "How many competitions each year?": "Mỗi năm bao nhiêu cuộc thi?",
     "Each competition with a result entry counts once, whatever the events.": "Mỗi cuộc thi có kết quả được ghi nhận tính một lần, bất kể nội dung.",
-    "Busiest year: %d (competitions: %s).": "Năm bận rộn nhất: %d (số cuộc thi: %s)."
+    "Busiest year: %d (competitions: %s).": "Năm bận rộn nhất: %d (số cuộc thi: %s).",
+    "Which events have the closest finals?": "Nội dung nào có chung kết sít sao nhất?",
+    "Median gap between first and second place in the finals of the last 12 months, as a percentage of the winner's average. Only timed events compared by average are included. Only finals with at least three valid averages count, and each event needs at least %d of them. Closest first.": "Trung vị khoảng cách giữa hạng nhất và hạng nhì trong các trận chung kết 12 tháng qua, tính theo phần trăm của trung bình chiến thắng. Chỉ gồm các nội dung tính thời gian được so sánh theo trung bình. Chỉ tính các trận chung kết có ít nhất ba trung bình hợp lệ, và mỗi nội dung cần ít nhất %d trận như vậy. Sít sao nhất trước.",
+    "median gap": "trung vị khoảng cách",
+    "Median gap": "Trung vị khoảng cách",
+    "%s has the closest finals: second place is typically %s slower than the winner. The widest gap is in %s, at %s.": "%s có các trận chung kết sít sao nhất: hạng nhì thường chậm hơn người thắng %s. Khoảng cách lớn nhất là ở %s, với %s.",
+    "Closest finals": "Chung kết sít sao nhất",
+    "Take each final of the last 12 months with at least three valid averages. Its gap is the second-fastest average minus the fastest, divided by the fastest, so a tie for first is a gap of zero. The chart shows the median gap of each event. Events decided by the best single, such as 3x3x3 Blindfolded, are left out, and so are B finals.": "Chúng tôi lấy mỗi trận chung kết trong 12 tháng qua có ít nhất ba trung bình hợp lệ. Khoảng cách là trung bình nhanh thứ hai trừ trung bình nhanh nhất, chia cho trung bình nhanh nhất, nên đồng hạng nhất nghĩa là khoảng cách bằng không. Biểu đồ hiển thị trung vị khoảng cách của từng nội dung. Không gồm các nội dung quyết định bằng single tốt nhất, như 3×3 bịt mắt, và chung kết B."
   }
 }

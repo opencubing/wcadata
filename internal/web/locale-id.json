@@ -1195,6 +1195,13 @@
     "Share of competitors who match or beat this person's best average in each event, or best single without an average. Lower is better. Events with fewer than 100 competitors are left out.": "Persentase peserta yang menyamai atau melampaui rata-rata terbaik orang ini di setiap nomor, atau single terbaik jika tidak ada rata-rata. Makin rendah makin baik. Nomor dengan kurang dari 100 peserta tidak ditampilkan.",
     "How many competitions each year?": "Berapa kompetisi setiap tahun?",
     "Each competition with a result entry counts once, whatever the events.": "Setiap kompetisi dengan catatan hasil dihitung sekali, apa pun nomornya.",
-    "Busiest year: %d (competitions: %s).": "Tahun tersibuk: %d (kompetisi: %s)."
+    "Busiest year: %d (competitions: %s).": "Tahun tersibuk: %d (kompetisi: %s).",
+    "Which events have the closest finals?": "Nomor mana yang finalnya paling ketat?",
+    "Median gap between first and second place in the finals of the last 12 months, as a percentage of the winner's average. Only timed events compared by average are included. Only finals with at least three valid averages count, and each event needs at least %d of them. Closest first.": "Median selisih antara juara pertama dan kedua di final 12 bulan terakhir, sebagai persentase dari rata-rata pemenang. Hanya nomor berbasis waktu yang dibandingkan menurut rata-rata yang disertakan. Hanya final dengan setidaknya tiga rata-rata sah yang dihitung, dan setiap nomor membutuhkan setidaknya %d. Dari yang paling ketat.",
+    "median gap": "median selisih",
+    "Median gap": "Median selisih",
+    "%s has the closest finals: second place is typically %s slower than the winner. The widest gap is in %s, at %s.": "%s memiliki final paling ketat: juara kedua biasanya %s lebih lambat daripada juara pertama. Selisih terbesar ada di %s, yaitu %s.",
+    "Closest finals": "Final paling ketat",
+    "Take each final of the last 12 months with at least three valid averages. Its gap is the second-fastest average minus the fastest, divided by the fastest, so a tie for first is a gap of zero. The chart shows the median gap of each event. Events decided by the best single, such as 3x3x3 Blindfolded, are left out, and so are B finals.": "Kami mengambil setiap final 12 bulan terakhir dengan setidaknya tiga rata-rata sah. Selisihnya adalah rata-rata tercepat kedua dikurangi yang tercepat, dibagi yang tercepat, jadi seri di posisi pertama berarti selisih nol. Grafik menampilkan median selisih setiap nomor. Nomor yang ditentukan oleh single terbaik, seperti 3×3 tutup mata, dan final B tidak disertakan."
   }
 }

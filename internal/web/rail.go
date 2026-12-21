@@ -24,7 +24,7 @@ func (s *section) ChartGroups() []chartGroup {
 			{"Competition volume", []string{"solves-by-country", "solves-by-continent", "solves-by-person"}},
 			{"Speed and progression", []string{"faster", "distance", "gap"}},
 			{"World records", []string{"record-activity", "record-drought", "record-improvement"}},
-			{"Finals", []string{"finals-leaders", "finals-dnf"}},
+			{"Finals", []string{"closest-finals", "finals-leaders", "finals-dnf"}},
 			{"Reliability", []string{"failed"}},
 		}
 	case s.Path == "/countries":

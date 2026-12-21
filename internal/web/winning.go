@@ -14,8 +14,8 @@ const (
 
 // In the units of the export.
 type podium struct {
-	competition   uint32
-	winner, third int32
+	competition           uint32
+	winner, second, third int32
 }
 
 func podiums(data *snapshot.Snapshot, event int) []podium {
@@ -32,7 +32,7 @@ func podiums(data *snapshot.Snapshot, event int) []podium {
 		}
 		if len(averages) >= podiumSize {
 			slices.Sort(averages)
-			all = append(all, podium{competition, averages[0], averages[podiumSize-1]})
+			all = append(all, podium{competition, averages[0], averages[1], averages[podiumSize-1]})
 		}
 		start = end
 	}

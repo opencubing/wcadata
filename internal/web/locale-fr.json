@@ -1196,6 +1196,13 @@
     "Share of competitors who match or beat this person's best average in each event, or best single without an average. Lower is better. Events with fewer than 100 competitors are left out.": "Part des compétiteurs qui égalent ou battent la meilleure moyenne de cette personne dans chaque épreuve, ou son meilleur single sans moyenne. Plus c’est bas, mieux c’est. Les épreuves de moins de 100 compétiteurs sont exclues.",
     "How many competitions each year?": "Combien de compétitions chaque année ?",
     "Each competition with a result entry counts once, whatever the events.": "Chaque compétition avec un résultat enregistré compte une fois, quelles que soient les épreuves.",
-    "Busiest year: %d (competitions: %s).": "Année la plus active : %d (compétitions : %s)."
+    "Busiest year: %d (competitions: %s).": "Année la plus active : %d (compétitions : %s).",
+    "Which events have the closest finals?": "Quelles épreuves ont les finales les plus serrées ?",
+    "Median gap between first and second place in the finals of the last 12 months, as a percentage of the winner's average. Only timed events compared by average are included. Only finals with at least three valid averages count, and each event needs at least %d of them. Closest first.": "Écart médian entre la première et la deuxième place dans les finales des 12 derniers mois, en pourcentage de la moyenne gagnante. Seules les épreuves chronométrées comparées à la moyenne sont incluses. Seules comptent les finales avec au moins trois moyennes valides, et chaque épreuve doit en avoir au moins %d. De la plus serrée à la moins serrée.",
+    "median gap": "écart médian",
+    "Median gap": "Écart médian",
+    "%s has the closest finals: second place is typically %s slower than the winner. The widest gap is in %s, at %s.": "Finales les plus serrées : %s. La deuxième place y est généralement %s plus lente que la première. Écart le plus grand : %s, avec %s.",
+    "Closest finals": "Finales les plus serrées",
+    "Take each final of the last 12 months with at least three valid averages. Its gap is the second-fastest average minus the fastest, divided by the fastest, so a tie for first is a gap of zero. The chart shows the median gap of each event. Events decided by the best single, such as 3x3x3 Blindfolded, are left out, and so are B finals.": "Nous prenons chaque finale des 12 derniers mois avec au moins trois moyennes valides. L’écart est la deuxième meilleure moyenne moins la meilleure, divisé par la meilleure : une égalité en tête donne donc un écart nul. Le graphique montre l’écart médian de chaque épreuve. Les épreuves décidées au meilleur single, comme 3×3 à l’aveugle, et les finales B sont exclues."
   }
 }
