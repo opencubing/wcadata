@@ -29,7 +29,7 @@ func moreLevelPages(data *snapshot.Snapshot, sections []*section, events []*even
 			}
 			pages = append(pages, &section{Path: path, Name: compareName, Icon: event.event.ID,
 				Heading: "How good is your " + shortEvent(event.event) + " result?",
-				Intro:   "Use official competition results to see where your result sits in the distribution.", Charts: []*chart{c}})
+				Intro:   "Compare your " + shortEvent(event.event) + " result with the distribution of competitors' best official WCA results.", Charts: []*chart{c}})
 		}
 		tabs = append(tabs, link{Path: path, Text: cmp.Or(shortNames[event.event.ID], shortEvent(event.event)), Title: event.event.Name})
 		for _, c := range event.Cards {

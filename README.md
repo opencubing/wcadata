@@ -38,6 +38,12 @@ go run ./cmd/wcadata
 | [Code](.claude/skills/code/SKILL.md) | Style, good practices and tests |
 | [Working rules](AGENTS.md) | Commands, permissions and rules of the WCA data |
 | [Contributing](CONTRIBUTING.md) | How to send a change |
+
+## Search visibility
+
+1. At the HTTPS edge, permanently redirect HTTP on the public hostname to HTTPS and keep the existing `www` redirect. Preserve the path and query string and verify that both variants reach the HTTPS apex in one hop. For Cloudflare, a Single Redirect scoped to HTTP on the apex leaves the tunnel's local HTTP service unchanged.
+2. Serve the app with `-url` set to the canonical HTTPS origin. Verify that `/sitemap.xml` returns XML and lists only that origin, and that the public `/robots.txt` includes its sitemap URL. Cloudflare may prepend managed crawler rules; make sure those rules still allow search crawlers to read the pages. Downloads and individual profiles use `noindex`, so leave those URLs crawlable.
+3. Verify the domain property in [Google Search Console](https://search.google.com/search-console), submit `/sitemap.xml`, and inspect the home page, `/events/333`, `/trends` and `/countries/mexico`. Record indexed pages, impressions, clicks and available Core Web Vitals before making further changes. Share original findings with a stable chart link and the source data rather than creating extra pages for keyword variants.
 | [Operating checklist](COMPLIANCE.md) | Privacy requests, releases, accessibility and advertising |
 
 ## Data

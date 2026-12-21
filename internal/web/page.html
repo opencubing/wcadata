@@ -7,17 +7,25 @@
 <meta name="wca-export-credit" content="Results: World Cube Association | {{.ExportDate}} | worldcubeassociation.org">
 <title>{{.Title}} | WCA Analysis</title>
 {{- with .Canonical}}
-<link rel="canonical" href="{{.}}">
+<link rel="canonical" href="{{$.Site}}{{.}}">
+{{- with $.Description}}
+<meta name="description" content="{{.}}">
+<meta property="og:description" content="{{.}}">
+{{- end}}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="WCA Analysis">
 <meta property="og:title" content="{{$.Title}}">
-<meta property="og:description" content="Charts and analysis of speedcubing, from every official result.">
 <meta property="og:url" content="{{$.Site}}{{.}}">
 <meta property="og:image" content="{{$.Site}}/share-2.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A chart made of cube stickers: how many people have each 3x3x3 average.">
 <meta name="twitter:card" content="summary_large_image">
+{{- if eq . "/"}}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"WCA Analysis","url":{{printf "%s/" $.Site}}}
+</script>
+{{- end}}
 {{- end}}
 <link rel="icon" href="/brand-3.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/newsreader-v26.woff2" as="font" type="font/woff2" crossorigin>

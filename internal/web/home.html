@@ -1,7 +1,7 @@
 {{define "home"}}
 <div class="hero">
 <div>
-<h1>How fast is the world solving?</h1>
+<h1>{{with .Home.Year}}{{.}} speedcubing statistics{{else}}How fast is the world solving?{{end}}</h1>
 <p>{{.Home.Summary}}</p>
 </div>
 {{- with .Home.Highlights}}

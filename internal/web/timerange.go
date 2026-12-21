@@ -108,12 +108,18 @@ func buildTimeDistributions(data *snapshot.Snapshot, event int, kind snapshot.Ki
 			for j := 1; j < len(cumulative); j++ {
 				cumulative[j] = cumulative[j-1] + frequency[j]
 			}
-			d.samples[yearSpan{bounds.First + from, bounds.First + to}] = sampleBarriers(total, func(i int) int {
+			span := yearSpan{bounds.First + from, bounds.First + to}
+			countUnder := func(limit int) int {
+				return cumulative[sort.Search(len(times), func(b int) bool { return int(times[b]) >= limit })]
+			}
+			sample := sampleBarriers(total, func(i int) int {
 				bucket := sort.Search(len(times), func(b int) bool { return cumulative[b+1] > i })
 				return int(times[bucket])
-			}, func(limit int) int {
-				return cumulative[sort.Search(len(times), func(b int) bool { return int(times[b]) >= limit })]
-			})
+			}, countUnder)
+			if d.event.ID == "333" && d.kind == snapshot.Average {
+				sample.subTen = countUnder(tenSeconds)
+			}
+			d.samples[span] = sample
 		}
 	}
 	if len(d.samples) == 0 {
@@ -129,6 +135,9 @@ func (d *timeDistributions) chart(span yearSpan) *chart {
 	}
 	c := distributionChart(d.event, d.kind, sample)
 	c.ID, c.Name, c.Title = timeDistributionID, "Time distribution", "How fast are competitors?"
+	if d.event.ID == "333" && d.kind == snapshot.Average {
+		c.Observation = subTenObservation(sample.subTen, sample.total)
+	}
 	c.CSVPath = chartDataPrefix + "events/" + d.event.ID + "/" + c.ID
 	switch {
 	case span == d.bounds:
@@ -192,6 +201,7 @@ func serveTimeDistributions(t *template.Template, distributions map[string]*time
 			return
 		}
 		w.Header().Set("ETag", etag)
+		w.Header().Set("X-Robots-Tag", "noindex")
 		if r.Header.Get("If-None-Match") == etag {
 			setCache(w.Header())
 			w.WriteHeader(http.StatusNotModified)

@@ -17,7 +17,7 @@ func addProfileRoutes(mux *http.ServeMux, index *profileIndex, render func(page)
 		if !lookup {
 			w.Header().Set("ETag", etag)
 		}
-		if view.Person != nil {
+		if lookup || view.Person != nil {
 			w.Header().Set("X-Robots-Tag", "noindex")
 		}
 		if !lookup && status == http.StatusOK && strings.Contains(r.Header.Get("If-None-Match"), etag) {
@@ -146,7 +146,6 @@ func addProfileRoutes(mux *http.ServeMux, index *profileIndex, render func(page)
 						http.Error(w, "Could not export chart", http.StatusInternalServerError)
 						return
 					}
-					w.Header().Set("X-Robots-Tag", "noindex")
 					chartData(map[string][]byte{r.URL.Path: body}, etag, exportDate)(w, r)
 					return
 				}

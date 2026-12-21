@@ -36,7 +36,7 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 		return nil, err
 	}
 	events := &section{Path: "/events", Name: "Events", Heading: "Speedcubing by event",
-		Intro: "Almost everyone solves the 3x3x3. This is what happens in the others."}
+		Intro: "Compare speedcubing events by participation, how results have improved, and which puzzles competitors tend to enter together."}
 	debutEvents, debutReturn, returnTiming := debutInsights(data, uses)
 	events.add("popular", "Most popular", popular)
 	events.add("growing", "Growing", growingEvents(data, uses))
@@ -78,13 +78,13 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 			countries.add("size", "People and speed", size)
 		}
 	}
-	people := &section{Path: "/people", Name: "People", Heading: "The people who compete",
-		Intro: "Look at how often people compete, how many events they enter and how results vary with competition experience."}
+	people := &section{Path: "/people", Name: "People", Heading: "Speedcubing competitor statistics",
+		Intro: "See how often speedcubers compete, how many events they enter, and how their results change with competition experience."}
 	times := careerCompetitions(competitions)
 	people.add("times", "Competitions per person", times)
 	people.add("events", "Events per person", careerEvents(data))
 	level := &section{Path: comparePath, Name: compareName, Heading: "How good is your time?",
-		Intro: "Compare your time with competitors' best official results."}
+		Intro: "Compare your 3x3 time with the distribution of competitors' best official WCA results. See what share of competitors has solved faster."}
 	if cube := slices.IndexFunc(data.Events, func(e snapshot.Event) bool { return e.ID == "333" }); cube >= 0 {
 		top, err := topCountries(data, cube)
 		if err != nil {
@@ -118,8 +118,8 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 	countries.add("staying", "Who keeps competing", stayingCountries(data))
 	countries.Charts = append(countries.Charts, present(calendarBalance(data, sizes))...)
 
-	trends := &section{Path: "/trends", Name: "Trends", Heading: "How speedcubing changes",
-		Intro: "Track changes in the competition calendar, turnout and the countries represented in official results."}
+	trends := &section{Path: "/trends", Name: "Trends", Heading: "Speedcubing competition trends",
+		Intro: "See how many WCA competitions are held each year, how many speedcubers are new or returning, and how far the sport has spread."}
 	competitors, staying := competitorStack(data), retention(data)
 	if competitors != nil && staying != nil {
 		competitors.More = &link{Path: "#staying", Text: "See who keeps competing"}
