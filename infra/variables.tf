@@ -20,9 +20,17 @@ variable "names" {
   type = object({
     security_group = string
     key_pair       = string
-    distribution   = string
-    cache_policy   = string
   })
+}
+
+variable "url" {
+  description = "Public address of the site, served by the Cloudflare Tunnel, for example https://example.com."
+  type        = string
+
+  validation {
+    condition     = can(regex("^https://[^/]+$", var.url))
+    error_message = "Use an HTTPS origin without a path, for example https://example.com."
+  }
 }
 
 variable "ssh_cidr" {

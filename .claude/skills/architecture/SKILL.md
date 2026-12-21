@@ -10,7 +10,7 @@ Sections marked **planned** are agreed but not built yet. Remove the mark when t
 ## Overview
 
 ```
-browser -> CloudFront (HTTPS, cache) -> EC2 (Go binary) -> snapshot file on disk
+browser -> Cloudflare (HTTPS, cache) -> tunnel -> EC2 (Go binary) -> snapshot file on disk
                                                                  ^
                                         WCA export -> conversion |
 ```
@@ -23,7 +23,7 @@ The data is read-only and changes only when the WCA publishes an export. Everyth
 |---|---|
 | `cmd/wcadata` | The site's binary: the server, and `sync` to update the data |
 | `cmd/deploy` | Build, upload over SSH, health check and rollback |
-| `infra` | Terraform for the server, network and CDN |
+| `infra` | Terraform for the server and network |
 | `infra/state` | Terraform for the bucket that holds the state of `infra` |
 | `internal/export` | Download and parse the WCA export |
 | `internal/convert` | Turn the export into a snapshot, and check it against the official rankings |
@@ -50,26 +50,26 @@ Conversion joins the WCA's `result_attempts` table by result ID. It stores the v
 
 ## Requests and cache
 
-- CloudFront caches each page. `s-maxage` controls it, browsers always revalidate, and nothing needs explicit invalidation.
+- Cloudflare caches each page once a cache rule that follows the origin's `Cache-Control` is configured in its dashboard (planned): `s-maxage` controls it, browsers always revalidate, and nothing needs explicit invalidation.
 - The general pages are rendered once at startup. Cubing Profile pages are rendered on demand from the same snapshot through an in-memory index of results by person, and cached by public WCA ID and event in the path. The lookup form uses the existing `page` query parameter to redirect to that path; the lookup responses themselves are not cached.
-- Pre-rendered localized HTML and every chart CSV are stored once in gzip form to limit the memory cost per locale. Browsers that accept gzip get the stored bytes; other clients get the same bytes decompressed. CloudFront already varies by encoding, and the two representations have distinct ETags.
+- Pre-rendered localized HTML and every chart CSV are stored once in gzip form to limit the memory cost per locale. Browsers that accept gzip get the stored bytes; other clients get the same bytes decompressed. The CDN already varies by encoding, and the two representations have distinct ETags.
 - Rendering every page at startup leaves several times more garbage than the handler keeps, so the server returns it to the system once the handler is built (`debug.FreeOSMemory`). Without that, the startup peak stays resident.
 - Shared-competition counts read compact, deduplicated competition rosters built at startup. Only rosters for the selected person's competitions are visited; no pairwise graph is stored. The full list is rendered in pages of 30 with the existing `page` cache key.
-- The landing period is part of the path: `/` shows All years and each supported `/years/{year}` page is pre-rendered. The links do not require a new CloudFront query parameter.
+- The landing period is part of the path: `/` shows All years and each supported `/years/{year}` page is pre-rendered. The links do not require a new query parameter.
 - Chart display settings and image export run in the browser. Chart links use fragments, so neither changes the page cache key.
-- Event time distributions precompute counts for each valid year range at startup. The page includes the all-time chart, and the slider fetches a cacheable HTML fragment by event and year range. The fragment renders only the precomputed counts, never scans results, and does not add a CDN query parameter.
+- Event time distributions precompute counts for each valid year range at startup. The page includes the all-time chart, and the slider fetches a cacheable HTML fragment by event and year range. The fragment renders only the precomputed counts, never scans results, and does not add a query parameter.
 - Chart CSV downloads use the same snapshot as the pages and are cached by path. Only profile downloads are generated on demand. A download includes all chart rows, regardless of display settings.
 - Profile pages and their CSV downloads ask search engines not to index them. The lookup and profile pages do not send a referrer; this does not make their public URLs private.
-- The cache key accepts the query parameters `region`, `year` and `page`. CloudFront drops the others. A new filter must be added in `infra/main.tf` and applied before deploying the code that uses it.
+- The server reads only the query parameters `region`, `year` and `page`. Cloudflare's cache key includes the whole query string, so a new filter needs no edge change, and other parameters only split the cache.
 - Profile photos are optional. The browser requests approved thumbnails only for the open profile and example profiles in view, one at a time. It keeps thumbnail URLs for up to an hour in the tab and shares only the API cooldown time across tabs. Shared-competition lists use placeholders. No WCA API call is made by the Go server or needed to render profile data.
 - Pages have an `ETag` made of the release and the export, so revalidating an unchanged page does not send it again.
 - The site serves its own fonts from `/fonts/`. Their names carry a version, so browsers keep them for a year.
-- The server gets its public address with `-url`, because a link shared on other sites needs the whole address of its image. `cmd/deploy` defaults to the Terraform output; pass the public URL explicitly when using the tunnel.
+- The server gets its public address with `-url`, because a link shared on other sites needs the whole address of its image. `cmd/deploy` defaults to the Terraform output `url`, set in `terraform.tfvars`.
 - Canonicals and the sitemap use the configured public origin, not the request host. The sitemap is generated at startup from the public page routes. Lookups, chart fragments, downloads and individual profiles stay out of the search index. The HTTPS redirect belongs at the edge, where the visitor's scheme is known.
 - English keeps its existing URLs. Other languages use a locale prefix and server-rendered templates with embedded catalogs, so locale selection never varies a cached path by cookie or request header. Only paths with their own translation appear in the sitemap and reciprocal language alternates; never publish a localized URL that serves an English copy.
-- A Cloudflare Tunnel can serve the custom hostname without a CloudFront alias. `cloudflared` connects out from EC2 and forwards traffic to the local Go server. Cloudflare handles DNS and HTTPS; the connector credential stays out of Terraform state. See [the infrastructure guide](../../../infra/README.md).
+- A Cloudflare Tunnel serves the domain. `cloudflared` connects out from EC2 and forwards traffic to the local Go server. Cloudflare handles DNS and HTTPS; the connector credential stays out of Terraform state. See [the infrastructure guide](../../../infra/README.md).
 - `/healthz` returns the running release and is never cached.
-- The firewall only accepts web traffic from CloudFront. The hop from CloudFront to the server is plain HTTP, which is acceptable only while all content is public.
+- The firewall accepts only SSH, from the maintainer's addresses; no web port is open. The hop from `cloudflared` to the server is plain HTTP on the same machine. The server sends HSTS and its other protections itself, since no edge policy adds them.
 
 ## Performance budgets
 
@@ -102,7 +102,7 @@ Each release runs as its own instance of the `wcadata@` systemd unit, so a deplo
 | Go, standard library first | One binary, fast, cross-compiles from Windows | Never, without a measured need |
 | Server-rendered HTML | Fast first paint, works without JavaScript, indexable | A view needs real client-side interaction |
 | One EC2 `t4g.small` | Data stays in memory, within the $20 budget | Restarts or load become a problem |
-| CloudFront, pay as you go | HTTPS and cache; 1 TB and 10M requests free each month | Traffic nears the free amount |
+| Cloudflare Tunnel, free plan | HTTPS, DNS and cache with no open web port, at no cost | The free plan's limits get in the way |
 | Terraform state in a private S3 bucket | Survives the loss of a computer; versioned and locked | Never, without a concrete problem |
 | No spending alert | Maintainer's choice | The maintainer asks |
 

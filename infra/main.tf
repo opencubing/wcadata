@@ -38,7 +38,7 @@ data "aws_ec2_instance_type_offerings" "web" {
 
 resource "aws_vpc" "main" {
   cidr_block           = "10.0.0.0/24"
-  enable_dns_hostnames = true # CloudFront needs a name, not an IP
+  enable_dns_hostnames = true
 }
 
 resource "aws_internet_gateway" "main" {
@@ -70,10 +70,6 @@ resource "aws_route_table_association" "public" {
   route_table_id = aws_route_table.public.id
 }
 
-data "aws_ec2_managed_prefix_list" "cloudfront" {
-  name = "com.amazonaws.global.cloudfront.origin-facing"
-}
-
 resource "aws_security_group" "web" {
   name_prefix = "${var.names.security_group}-"
   vpc_id      = aws_vpc.main.id
@@ -82,14 +78,6 @@ resource "aws_security_group" "web" {
   lifecycle {
     create_before_destroy = true
   }
-}
-
-resource "aws_vpc_security_group_ingress_rule" "http" {
-  security_group_id = aws_security_group.web.id
-  prefix_list_id    = data.aws_ec2_managed_prefix_list.cloudfront.id
-  ip_protocol       = "tcp"
-  from_port         = 80
-  to_port           = 80
 }
 
 resource "aws_vpc_security_group_ingress_rule" "ssh" {
@@ -158,73 +146,4 @@ resource "aws_eip" "web" {
   instance = aws_instance.web.id
 
   depends_on = [aws_internet_gateway.main]
-}
-
-resource "aws_cloudfront_cache_policy" "web" {
-  name        = var.names.cache_policy
-  min_ttl     = 0
-  default_ttl = 0
-  max_ttl     = 86400
-
-  parameters_in_cache_key_and_forwarded_to_origin {
-    enable_accept_encoding_brotli = true
-    enable_accept_encoding_gzip   = true
-
-    cookies_config {
-      cookie_behavior = "none"
-    }
-    headers_config {
-      header_behavior = "none"
-    }
-    # Exactly the parameters that internal/web reads. The rest never reach it.
-    query_strings_config {
-      query_string_behavior = "whitelist"
-      query_strings {
-        items = ["page", "region", "year"]
-      }
-    }
-  }
-}
-
-data "aws_cloudfront_response_headers_policy" "security" {
-  name = "Managed-SecurityHeadersPolicy"
-}
-
-resource "aws_cloudfront_distribution" "web" {
-  enabled         = true
-  comment         = var.names.distribution
-  http_version    = "http2and3"
-  is_ipv6_enabled = true
-
-  origin {
-    origin_id   = "web"
-    domain_name = aws_eip.web.public_dns
-
-    custom_origin_config {
-      http_port              = 80
-      https_port             = 443
-      origin_protocol_policy = "http-only"
-      origin_ssl_protocols   = ["TLSv1.2"]
-    }
-  }
-
-  default_cache_behavior {
-    target_origin_id           = "web"
-    viewer_protocol_policy     = "redirect-to-https"
-    allowed_methods            = ["GET", "HEAD"]
-    cached_methods             = ["GET", "HEAD"]
-    compress                   = true
-    cache_policy_id            = aws_cloudfront_cache_policy.web.id
-    response_headers_policy_id = data.aws_cloudfront_response_headers_policy.security.id
-  }
-
-  restrictions {
-    geo_restriction {
-      restriction_type = "none"
-    }
-  }
-
-  viewer_certificate {
-    cloudfront_default_certificate = true
-  }
 }

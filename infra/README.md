@@ -1,12 +1,12 @@
 # Infrastructure
 
-One EC2 server behind CloudFront, described with Terraform. The reasons are in the [architecture](../.claude/skills/architecture/SKILL.md). Run every command from the root of the repo.
+One EC2 server behind a Cloudflare Tunnel, described with Terraform. The reasons are in the [architecture](../.claude/skills/architecture/SKILL.md). Run every command from the root of the repo.
 
 ## Create it
 
 You need Terraform, AWS credentials and an SSH key at `~/.ssh/id_ed25519.pub`. If the key has a passphrase, load it into `ssh-agent`.
 
-1. Copy `infra/terraform.tfvars.example` to `infra/terraform.tfvars` and set your public IP, AWS account ID and resource names.
+1. Copy `infra/terraform.tfvars.example` to `infra/terraform.tfvars` and set your public IP, AWS account ID, the site's public address and resource names.
 
 2. Create the bucket that stores the Terraform state, once per AWS account. It asks for the account ID and a name prefix, and prints the bucket name. Keep that name somewhere safe: it is not in the repo.
 
@@ -36,16 +36,19 @@ You need Terraform, AWS credentials and an SSH key at `~/.ssh/id_ed25519.pub`. I
 go run ./cmd/deploy
 ```
 
-It builds for Linux ARM, uploads the binary over SSH, gets the newest WCA export on the server, restarts the service and checks that it answers. If that fails, it goes back to the previous release. Changes take up to a minute to show through CloudFront.
+It builds for Linux ARM, uploads the binary over SSH and gets the newest WCA export on the server. The new release starts beside the running one, which keeps serving until the new one answers and then stops. If the new release does not answer, it is stopped and the running one stays. Pages can take up to a minute to change in the Cloudflare cache.
 
 If your IP changes, update `ssh_cidr` in `infra/terraform.tfvars` and apply again. To allow another single IPv4 address without replacing the primary rule, set `additional_ssh_cidr` to that address with a `/32` mask.
 
-## Use a Cloudflare Tunnel
+## Connect the Cloudflare Tunnel
+
+The site has no open web port: `cloudflared` connects out from the server, and Cloudflare handles DNS, HTTPS and the cache.
 
 1. Delegate DNS to Cloudflare and create a remotely managed tunnel. Install `cloudflared` on the EC2 instance using [Cloudflare's Amazon Linux package repository](https://pkg.cloudflare.com/).
 2. From Bash on the maintainer's computer, run `bash infra/connect-tunnel.sh` and paste the tunnel token at the hidden prompt. If the local Cloudflare CLI is authenticated, `cloudflared tunnel token TUNNEL_ID | bash infra/connect-tunnel.sh` transfers the token directly. Keep it out of Terraform, Git, and terminal arguments.
-3. When the connector is Healthy, publish the domain as a public hostname in the tunnel with `http://127.0.0.1:80` as its service. Cloudflare handles DNS and HTTPS; no CloudFront alias or ACM certificate is needed.
-4. Verify HTTPS and `/healthz`, then deploy with `go run ./cmd/deploy -url https://example.com` so the application uses the new public URL for shared pages. Configure Cloudflare cache rules separately and keep health checks and lookup redirects uncached.
+3. When the connector is Healthy, publish the domain as a public hostname in the tunnel with `http://127.0.0.1:80` as its service.
+4. Verify HTTPS and `/healthz`, then deploy. `cmd/deploy` reads the public address from `url` in `infra/terraform.tfvars` through the Terraform output, so shared pages link to the domain.
+5. Cloudflare does not cache HTML by default. Add a cache rule that follows the origin's `Cache-Control`, and keep `/healthz` and lookup redirects uncached.
 
 ## What each resource is for
 
