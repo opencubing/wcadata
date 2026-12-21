@@ -106,6 +106,11 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 		if times != nil && practiceChart != nil {
 			times.More = &link{Path: "#practice", Text: "Compare results across competition visits"}
 		}
+		bests, err := personalBests(data, cube)
+		if err != nil {
+			return nil, err
+		}
+		people.add("personal-bests", "Personal bests", bests)
 		people.add("finals", "Finals", slowerFinals(data, cube))
 		level.add("compare", "How you compare", shares)
 	}

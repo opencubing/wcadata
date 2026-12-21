@@ -1169,6 +1169,16 @@
     "%s has the fastest median winner, at %s. The slowest of the countries shown is %s, at %s.": "Самая быстрая медиана победителя: %s, %s. Самая медленная среди показанных стран: %s, %s.",
     "Winning average": "Победное среднее",
     "Winning average by country": "Победное среднее по странам",
-    "For each final with at least three valid averages, take the fastest and the third-fastest average. The charts show the median of each across the finals of a year, or of a host country in the last 12 months. Each group needs at least 20 finals. Only timed events compared by average are included, and B finals are not.": "В каждом финале, где есть хотя бы три зачётных средних, берём лучшее и третье среднее. Графики показывают медиану каждого из них по финалам года или страны проведения за последние 12 месяцев. В каждой группе должно быть не меньше 20 финалов. Учитываются только дисциплины на время, которые сравнивают по среднему, без финалов B."
+    "For each final with at least three valid averages, take the fastest and the third-fastest average. The charts show the median of each across the finals of a year, or of a host country in the last 12 months. Each group needs at least 20 finals. Only timed events compared by average are included, and B finals are not.": "В каждом финале, где есть хотя бы три зачётных средних, берём лучшее и третье среднее. Графики показывают медиану каждого из них по финалам года или страны проведения за последние 12 месяцев. В каждой группе должно быть не меньше 20 финалов. Учитываются только дисциплины на время, которые сравнивают по среднему, без финалов B.",
+    "How often do people beat their personal best?": "Как часто улучшают личный рекорд?",
+    "Share of competitions where a person beat their earlier best %s %s, by how many competitions with a valid result they had reached in the event. A first competition has nothing to beat, so it does not count. Each group has at least %d people, and one person can count several times in the wider groups.": "Доля соревнований, на которых человек побил свой прежний личный рекорд (%s, %s), в зависимости от того, какое это по счёту его соревнование с зачётным результатом в дисциплине. Первое не учитывается: рекорда ещё нет. В каждой группе не меньше %d человек, и в более широких группах один человек может учитываться несколько раз.",
+    "set a new best": "с новым личным рекордом",
+    "Share with a new best": "Доля с новым рекордом",
+    "New bests": "Новые личные рекорды",
+    "People set a new best at %s of their second competitions, and at %s of those in the last group (%s).": "Новый личный рекорд: %s вторых соревнований и %s соревнований в последней группе (%s).",
+    "Personal bests": "Личные рекорды",
+    "Personal bests by experience": "Личные рекорды по опыту",
+    "Take each person's best valid result in an event at each competition, in date order, and compare it with their best from all earlier competitions. Only a strictly better result is a new best. Later groups contain only the people who kept competing, so they do not show what would happen to everyone.": "Берём лучший зачётный результат каждого человека в дисциплине на каждом соревновании в порядке дат и сравниваем его с лучшим на всех предыдущих соревнованиях. Новым рекордом считается только строго лучший результат. В последних группах остаются лишь те, кто продолжал выступать, поэтому они не показывают, что было бы со всеми.",
+    "4th": "№ 4"
   }
 }

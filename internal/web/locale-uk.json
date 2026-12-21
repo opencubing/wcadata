@@ -1158,6 +1158,16 @@
     "%s has the fastest median winner, at %s. The slowest of the countries shown is %s, at %s.": "Найшвидша медіана переможця: %s, %s. Найповільніша серед показаних країн: %s, %s.",
     "Winning average": "Переможне середнє",
     "Winning average by country": "Переможне середнє за країнами",
-    "For each final with at least three valid averages, take the fastest and the third-fastest average. The charts show the median of each across the finals of a year, or of a host country in the last 12 months. Each group needs at least 20 finals. Only timed events compared by average are included, and B finals are not.": "У кожному фіналі, де є щонайменше три зараховані середні, беремо найкраще й третє середнє. Графіки показують медіану кожного з них у фіналах року або країни проведення за останні 12 місяців. У кожній групі має бути щонайменше 20 фіналів. Враховано лише дисципліни на час, які порівнюють за середнім, без фіналів B."
+    "For each final with at least three valid averages, take the fastest and the third-fastest average. The charts show the median of each across the finals of a year, or of a host country in the last 12 months. Each group needs at least 20 finals. Only timed events compared by average are included, and B finals are not.": "У кожному фіналі, де є щонайменше три зараховані середні, беремо найкраще й третє середнє. Графіки показують медіану кожного з них у фіналах року або країни проведення за останні 12 місяців. У кожній групі має бути щонайменше 20 фіналів. Враховано лише дисципліни на час, які порівнюють за середнім, без фіналів B.",
+    "How often do people beat their personal best?": "Як часто покращують особистий рекорд?",
+    "Share of competitions where a person beat their earlier best %s %s, by how many competitions with a valid result they had reached in the event. A first competition has nothing to beat, so it does not count. Each group has at least %d people, and one person can count several times in the wider groups.": "Частка змагань, на яких людина побила свій попередній особистий рекорд (%s, %s), залежно від того, які це за рахунком її змагання із зарахованим результатом у дисципліні. Перші не враховано: рекорду ще немає. У кожній групі щонайменше %d людей, і в ширших групах одна людина може враховуватися кілька разів.",
+    "set a new best": "з новим особистим рекордом",
+    "Share with a new best": "Частка з новим рекордом",
+    "New bests": "Нові особисті рекорди",
+    "People set a new best at %s of their second competitions, and at %s of those in the last group (%s).": "Новий особистий рекорд: %s других змагань і %s змагань в останній групі (%s).",
+    "Personal bests": "Особисті рекорди",
+    "Personal bests by experience": "Особисті рекорди за досвідом",
+    "Take each person's best valid result in an event at each competition, in date order, and compare it with their best from all earlier competitions. Only a strictly better result is a new best. Later groups contain only the people who kept competing, so they do not show what would happen to everyone.": "Беремо найкращий зарахований результат кожної людини в дисципліні на кожних змаганнях у порядку дат і порівнюємо його з найкращим на всіх попередніх змаганнях. Новим рекордом вважаємо лише строго кращий результат. В останніх групах залишаються тільки ті, хто продовжував змагатися, тож вони не показують, що було б з усіма.",
+    "4th": "4-му"
   }
 }
