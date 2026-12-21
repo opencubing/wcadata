@@ -1264,6 +1264,13 @@
     "Median competition": "比赛场次中位数",
     "Half of the people who entered %s had done so by competition number %s. For %s, it took until number %s.": "参加过%s的人中，有一半在第%s场比赛或之前首次参加。%s则要到第%s场。",
     "First time in an event": "首次参加项目",
-    "Number each person's competitions in date order, whatever the events, and note the number of the first one where they entered an event, even without a valid result. Everyone gets the same five years after their debut, so recent newcomers do not look quicker than they are. People who never entered the event do not count, and not every competition offers every event, so part of the wait may be a lack of chances. Events that were added or removed in those years are left out.": "将每个人的比赛按日期编号，不论参加哪些项目，再记录其首次参加某项目时的比赛编号，没有有效成绩也计入。所有人都只看首次参赛后的同样五年，避免近期新人显得比实际更快。从未参加该项目的人不计入。并非每场比赛都设所有项目，因此部分等待可能是因为没有机会。这些年间新增或取消的项目不包括在内。"
+    "Number each person's competitions in date order, whatever the events, and note the number of the first one where they entered an event, even without a valid result. Everyone gets the same five years after their debut, so recent newcomers do not look quicker than they are. People who never entered the event do not count, and not every competition offers every event, so part of the wait may be a lack of chances. Events that were added or removed in those years are left out.": "将每个人的比赛按日期编号，不论参加哪些项目，再记录其首次参加某项目时的比赛编号，没有有效成绩也计入。所有人都只看首次参赛后的同样五年，避免近期新人显得比实际更快。从未参加该项目的人不计入。并非每场比赛都设所有项目，因此部分等待可能是因为没有机会。这些年间新增或取消的项目不包括在内。",
+    "When in a career do people set their best average?": "选手在参赛生涯的什么时候创造最佳平均？",
+    "For people who have not competed in the last three years and had a valid 3x3 average at %d or more competitions: %s people. The time from their first to their last average is split into ten equal parts, and the bars show the part when their best one came.": "统计过去三年没有参赛、且在至少%d场比赛中有三阶有效平均的选手，共%s人。将其首次平均到最后一次平均之间的时间平分为十段，柱形显示最佳平均出现在哪一段。",
+    "Percent of the career elapsed": "已过去的参赛生涯百分比",
+    "Share of people": "人数占比",
+    "%s set their best average in the last tenth of their career, and %s in the first half. For %s it came at the very last competition where they had an average.": "%s的人在生涯最后十分之一的时间里创造最佳平均，%s的人在前半段。还有%s的人是在最后一场有平均成绩的比赛中做到的。",
+    "When the best comes": "最佳成绩何时出现",
+    "A career here runs from the first to the last competition with a valid 3x3x3 average, for people who had one at 10 or more competitions and have not entered any competition in the last three years; some of them may still return. Days are counted, not competitions, so a long break counts as time. If a person repeated their best average, the first time counts. The last tenth always includes the last competition.": "这里的参赛生涯指从第一场到最后一场有三阶有效平均的比赛，统计在至少10场比赛中有平均、且过去三年没有参加任何比赛的选手；其中有些人仍可能复出。按天数而非比赛场数计算，因此长期停赛也计入时间。如果多次达到相同的最佳平均，以第一次为准。最后十分之一总是包含最后一场比赛。"
   }
 }
