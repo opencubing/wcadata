@@ -1239,6 +1239,16 @@
     "Competitions at home": "国・地域内の大会数",
     "%s: %s of its competitors' visits were outside the country, compared with %s across all countries.": "%s：選手の大会参加の%sが国・地域の外でした。全体では%sです。",
     "Competing abroad": "海外の大会への参加",
-    "Each person counts once per competition, for the country they represented there. A visit is abroad when the competition took place in another country. The period is 24 months so that a single large championship does not decide the result. Small countries and those with close neighbors tend to have higher shares. Countries that hosted few or no competitions are left out, because their competitors have little choice.": "1人は1大会につき1回、その大会で代表した国・地域に数えます。大会が別の国・地域で行われた場合を海外での参加とします。1つの大きな選手権で結果が決まらないよう、期間は24か月です。小さな国・地域や近くに隣国がある国・地域では割合が高くなりがちです。開催がほとんどない、またはまったくない国・地域は、選手に選択の余地がほとんどないため除きます。"
+    "Each person counts once per competition, for the country they represented there. A visit is abroad when the competition took place in another country. The period is 24 months so that a single large championship does not decide the result. Small countries and those with close neighbors tend to have higher shares. Countries that hosted few or no competitions are left out, because their competitors have little choice.": "1人は1大会につき1回、その大会で代表した国・地域に数えます。大会が別の国・地域で行われた場合を海外での参加とします。1つの大きな選手権で結果が決まらないよう、期間は24か月です。小さな国・地域や近くに隣国がある国・地域では割合が高くなりがちです。開催がほとんどない、またはまったくない国・地域は、選手に選択の余地がほとんどないため除きます。",
+    "How many people at a competition are there for the first time?": "大会には初参加の人がどれくらいいる？",
+    "Share of competitors at each competition who had never competed before. The bar is the median across the competitions of the year, so a large one counts as much as a small one. Each year needs at least %d competitions.": "各大会の選手のうち、それまで大会に出たことがない人の割合です。棒はその年の大会の中央値なので、大きな大会も小さな大会も同じ重みです。%d大会以上あった年のみ表示します。",
+    "at their first competition": "が初めての大会",
+    "%s of competitions had nobody new": "%sの大会は初参加なし",
+    "Median share of first-timers": "初参加の割合の中央値",
+    "Competitions without first-timers": "初参加のいない大会",
+    "In %d, first-timers were %s of a typical competition, and %s of competitions had none. The highest share was %s, in %d.": "%d年は、一般的な大会の%sが初参加で、初参加がいない大会は%sでした。最も高かったのは%sで、%d年です。",
+    "First-timers": "初参加の人",
+    "First-timers per competition": "大会ごとの初参加",
+    "For each competition, divide the people whose first recorded competition it was by everyone with a result entry there, valid or not. Then take the median across the competitions of the year. The yearly count of new competitors is a different measure: it counts each person once, however many competitions they attend. Shares were high in the first years because few people had competed before.": "各大会で、それが記録上最初の大会だった人の数を、有効かどうかにかかわらず記録のある全員の数で割ります。次に、その年の大会の中央値を取ります。年間の新規選手数は別の指標で、何大会に出ても1人を1回だけ数えます。初期の割合が高いのは、大会経験者がまだ少なかったためです。"
   }
 }

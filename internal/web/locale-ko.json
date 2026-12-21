@@ -1239,6 +1239,16 @@
     "Competitions at home": "국내 대회 수",
     "%s: %s of its competitors' visits were outside the country, compared with %s across all countries.": "%s: 참가자의 대회 참가 중 %s가 국외였으며, 전체 국가에서는 %s였습니다.",
     "Competing abroad": "해외 대회 참가",
-    "Each person counts once per competition, for the country they represented there. A visit is abroad when the competition took place in another country. The period is 24 months so that a single large championship does not decide the result. Small countries and those with close neighbors tend to have higher shares. Countries that hosted few or no competitions are left out, because their competitors have little choice.": "한 사람은 대회당 한 번, 그 대회에서 대표한 국가로 셉니다. 대회가 다른 국가에서 열렸으면 해외 참가입니다. 큰 선수권 대회 하나가 결과를 좌우하지 않도록 기간은 24개월로 합니다. 작은 국가와 가까운 이웃이 있는 국가는 비율이 높은 편입니다. 대회를 거의 또는 전혀 열지 않은 국가는 참가자에게 선택지가 거의 없으므로 제외합니다."
+    "Each person counts once per competition, for the country they represented there. A visit is abroad when the competition took place in another country. The period is 24 months so that a single large championship does not decide the result. Small countries and those with close neighbors tend to have higher shares. Countries that hosted few or no competitions are left out, because their competitors have little choice.": "한 사람은 대회당 한 번, 그 대회에서 대표한 국가로 셉니다. 대회가 다른 국가에서 열렸으면 해외 참가입니다. 큰 선수권 대회 하나가 결과를 좌우하지 않도록 기간은 24개월로 합니다. 작은 국가와 가까운 이웃이 있는 국가는 비율이 높은 편입니다. 대회를 거의 또는 전혀 열지 않은 국가는 참가자에게 선택지가 거의 없으므로 제외합니다.",
+    "How many people at a competition are there for the first time?": "대회 참가자 중 처음 나온 사람은 얼마나 될까요?",
+    "Share of competitors at each competition who had never competed before. The bar is the median across the competitions of the year, so a large one counts as much as a small one. Each year needs at least %d competitions.": "각 대회 참가자 가운데 이전에 대회에 나온 적이 없는 사람의 비율입니다. 막대는 그해 대회들의 중앙값이므로 큰 대회와 작은 대회의 비중이 같습니다. 대회가 %d개 이상인 해만 표시합니다.",
+    "at their first competition": "첫 대회 참가",
+    "%s of competitions had nobody new": "대회의 %s는 신규 참가자 없음",
+    "Median share of first-timers": "신규 참가자 비율 중앙값",
+    "Competitions without first-timers": "신규 참가자가 없는 대회",
+    "In %d, first-timers were %s of a typical competition, and %s of competitions had none. The highest share was %s, in %d.": "%d년에는 일반적인 대회의 %s가 신규 참가자였고, 신규 참가자가 없는 대회는 %s였습니다. 가장 높았던 비율은 %s로 %d년이었습니다.",
+    "First-timers": "신규 참가자",
+    "First-timers per competition": "대회별 신규 참가자",
+    "For each competition, divide the people whose first recorded competition it was by everyone with a result entry there, valid or not. Then take the median across the competitions of the year. The yearly count of new competitors is a different measure: it counts each person once, however many competitions they attend. Shares were high in the first years because few people had competed before.": "대회마다 그 대회가 기록상 첫 대회였던 사람 수를, 유효 여부와 관계없이 기록이 등록된 전체 인원으로 나눕니다. 그런 다음 그해 대회들의 중앙값을 구합니다. 연간 신규 참가자 수는 다른 지표로, 몇 개 대회에 나가든 한 사람을 한 번만 셉니다. 초기에는 대회 경험자가 적어 비율이 높았습니다."
   }
 }

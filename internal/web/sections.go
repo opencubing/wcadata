@@ -147,6 +147,7 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 	}
 	trends.add("held", "Competitions held", held)
 	trends.add("size", "Competition size", size)
+	trends.add("first-timers", "First-timers", firstTimers(data, sizes))
 	trends.add("events-held", "Events per competition", eventsPerCompetition(data))
 	trends.add("months", "By month", months)
 	trends.add("seasonality", "Calendar by continent", calendarSeasonality(data, sizes))

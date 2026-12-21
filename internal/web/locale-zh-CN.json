@@ -1239,6 +1239,16 @@
     "Competitions at home": "境内比赛数",
     "%s: %s of its competitors' visits were outside the country, compared with %s across all countries.": "%s：其选手有%s的参赛人次在境外，而所有国家和地区合计为%s。",
     "Competing abroad": "出境参赛",
-    "Each person counts once per competition, for the country they represented there. A visit is abroad when the competition took place in another country. The period is 24 months so that a single large championship does not decide the result. Small countries and those with close neighbors tend to have higher shares. Countries that hosted few or no competitions are left out, because their competitors have little choice.": "每人每场比赛计一次，计入其在该场比赛中代表的国家或地区。比赛在其他国家或地区举行时，即为境外参赛。时间范围为24个月，以免单场大型锦标赛左右结果。面积小或邻近其他国家的地方占比往往较高。很少或没有举办比赛的国家和地区不计入，因为其选手几乎没有选择。"
+    "Each person counts once per competition, for the country they represented there. A visit is abroad when the competition took place in another country. The period is 24 months so that a single large championship does not decide the result. Small countries and those with close neighbors tend to have higher shares. Countries that hosted few or no competitions are left out, because their competitors have little choice.": "每人每场比赛计一次，计入其在该场比赛中代表的国家或地区。比赛在其他国家或地区举行时，即为境外参赛。时间范围为24个月，以免单场大型锦标赛左右结果。面积小或邻近其他国家的地方占比往往较高。很少或没有举办比赛的国家和地区不计入，因为其选手几乎没有选择。",
+    "How many people at a competition are there for the first time?": "一场比赛中有多少人是首次参赛？",
+    "Share of competitors at each competition who had never competed before. The bar is the median across the competitions of the year, so a large one counts as much as a small one. Each year needs at least %d competitions.": "每场比赛中此前从未参赛的选手比例。柱形为当年各场比赛的中位数，因此大型比赛与小型比赛的权重相同。每年至少需要%d场比赛。",
+    "at their first competition": "是首次参赛",
+    "%s of competitions had nobody new": "%s的比赛没有新人",
+    "Median share of first-timers": "新人比例中位数",
+    "Competitions without first-timers": "没有新人的比赛",
+    "In %d, first-timers were %s of a typical competition, and %s of competitions had none. The highest share was %s, in %d.": "%d年，新人占一场典型比赛的%s，没有新人的比赛占%s。最高比例为%s，出现在%d年。",
+    "First-timers": "新人",
+    "First-timers per competition": "每场比赛的新人",
+    "For each competition, divide the people whose first recorded competition it was by everyone with a result entry there, valid or not. Then take the median across the competitions of the year. The yearly count of new competitors is a different measure: it counts each person once, however many competitions they attend. Shares were high in the first years because few people had competed before.": "对每场比赛，用以该场为首次有记录比赛的人数，除以该场所有有成绩记录的人数（不论是否有效），再取当年各场比赛的中位数。每年的新选手人数是另一种指标：无论参加多少场比赛，每人只计一次。早年比例较高，因为当时参过赛的人很少。"
   }
 }
