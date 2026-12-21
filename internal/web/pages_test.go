@@ -224,7 +224,7 @@ func TestMenuAndTabs(t *testing.T) {
 		t.Fatal(err)
 	}
 	for path, want := range map[string][]string{
-		"/": {`<summary aria-label="Explore Events">`, `<a href="/events#popular">Participation by event</a>`, `<a href="/people#times">Competitions per person</a>`,
+		"/": {"<div class=\"header-item\">\n<a href=\"/events\">Events</a>", `<a href="/events#popular">Participation by event</a>`, `<a href="/people#times">Competitions per person</a>`,
 			`<a href="/about#methodology">`, `<a href="/" aria-current="page">All years</a>`, `<h2>Main events</h2>`, `<li><a href="/events/333">3x3x3</a></li>`, "Competitors</h2>", "Competitions</h2>"},
 		"/events": {`id="blindfolded"`, `id="popular"`},
 		"/about":  {"June 15, 2022", "Methodology"},

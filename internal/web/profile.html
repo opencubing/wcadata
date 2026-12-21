@@ -227,7 +227,7 @@
 .profile-trajectory > h2 { font-size: 1.65rem }
 .profile-charts { display: grid; gap: .9rem; min-width: 0; align-items: start }
 .profile-empty { padding: .75rem; border: 1px solid var(--line) }
-.profile-encounters { border-top: 1px solid var(--line); padding-top: .85rem; scroll-margin-top: 4.5rem }
+.profile-encounters { border-top: 1px solid var(--line); padding-top: .85rem; scroll-margin-top: var(--header-offset) }
 .profile-encounters h2 { font-size: 1.65rem }
 .profile-encounters p { max-width: 64ch; margin: .25rem 0 .65rem; color: var(--dim); font-size: .875rem }
 .profile-peers { display: grid; list-style: none; padding: 0; margin: 0 }
@@ -254,7 +254,7 @@
 .profile-pagination input { width: 4rem; padding: 0 .4rem }
 .profile-pagination button { padding: 0 .65rem; background: var(--brand); color: #fff; cursor: pointer }
 .profile-report .card h2::before { display: none }
-.profile-report :is(#event-view, .card[id]) { scroll-margin-top: 4.5rem }
+.profile-report :is(#event-view, .card[id]) { scroll-margin-top: var(--header-offset) }
 .profile-report .plot svg { max-width: 46rem; margin-inline: auto }
 .profile-report .interval-line { stroke: #087858 }
 .position-fill { fill: #e7eef9 }
