@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -67,8 +68,12 @@ func serve(ctx context.Context, args []string) error {
 	// Rendering every page at startup leaves far more garbage than the
 	// handler keeps; give it back to the system instead of holding the peak.
 	debug.FreeOSMemory()
+	// The handler is ready before the port opens, so no request waits for it.
+	listener, err := listen(*addr)
+	if err != nil {
+		return err
+	}
 	srv := &http.Server{
-		Addr:              *addr,
 		Handler:           handler,
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
@@ -77,8 +82,11 @@ func serve(ctx context.Context, args []string) error {
 		MaxHeaderBytes:    32 << 10,
 	}
 	failed := make(chan error, 1)
-	go func() { failed <- srv.ListenAndServe() }()
+	go func() { failed <- srv.Serve(listener) }()
 	log.Printf("version %s with data of %s listening on http://%s", version, data.ExportDate.Format(time.DateOnly), *addr)
+	if err := notifyReady(); err != nil {
+		log.Printf("tell systemd the server is ready: %v", err)
+	}
 
 	select {
 	case err := <-failed:
@@ -89,6 +97,21 @@ func serve(ctx context.Context, args []string) error {
 	shutdown, cancel := context.WithTimeout(context.Background(), srv.WriteTimeout+time.Second)
 	defer cancel()
 	return srv.Shutdown(shutdown)
+}
+
+// notifyReady implements the readiness message of systemd's sd_notify protocol.
+func notifyReady() error {
+	socket := os.Getenv("NOTIFY_SOCKET")
+	if socket == "" {
+		return nil
+	}
+	conn, err := net.DialUnix("unixgram", nil, &net.UnixAddr{Name: socket, Net: "unixgram"})
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+	_, err = conn.Write([]byte("READY=1"))
+	return err
 }
 
 func openNewest(dir string) (*snapshot.Snapshot, error) {
