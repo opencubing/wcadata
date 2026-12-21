@@ -4,7 +4,6 @@ import (
 	"cmp"
 	"fmt"
 	"slices"
-	"strconv"
 
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -18,6 +17,7 @@ type section struct {
 	Charts         []*chart
 	Index          []group
 	More           *link
+	introduction   func(locale) (string, string)
 }
 
 const levelPath = "/level"
@@ -189,14 +189,20 @@ func popularEvents(data *snapshot.Snapshot) (*chart, error) {
 		return nil, nil
 	}
 	slices.SortStableFunc(events, func(a, b eventPeople) int { return cmp.Compare(b.people, a.people) })
-	var bars []bar
-	for _, e := range events {
-		b := countBar(e.event.Name, e.people, "people")
-		b.Icon = e.event.ID
-		bars = append(bars, b)
-	}
-	c := countChart("Which events are the most popular?", "Number of distinct competitors with a valid single in each event. A person can count in more than one event.", "orange", bars)
-	c.Head = []string{"Event", "People"}
+	c := localizedChart(func(l locale) *chart {
+		var bars []bar
+		for _, e := range events {
+			b := countBar(l.text(e.event.Name), e.people, l.text("people"))
+			b.Icon, b.Text = e.event.ID, l.count(e.people)
+			bars = append(bars, b)
+		}
+		c := countChart("Which events are the most popular?", l.text("Number of distinct competitors with a valid single in each event. A person can count in more than one event."), "orange", bars)
+		c.Head = l.labels("Event", "People")
+		for i, e := range events {
+			c.Rows[i][1] = formatCount(e.people)
+		}
+		return c
+	})
 	return c, nil
 }
 
@@ -236,15 +242,49 @@ func countAttendance(data *snapshot.Snapshot, byCompetition []uint32) (visits, s
 }
 
 func mostCompetitions(data *snapshot.Snapshot, competitions []int) *chart {
-	bars := personBars(data, competitions, "competitions")
-	if len(bars) == 0 {
+	return careerLeaders(data, competitions, "Who has competed the most?",
+		"All-time totals from official results. Each competition counts once per person with a result entry, regardless of how many events or rounds they entered.",
+		"Competitions", "competitions", "%s has competed in %s different competitions.")
+}
+
+func careerLeaders(data *snapshot.Snapshot, counts []int, title, note, heading, unit, finding string) *chart {
+	people := largest(counts)
+	if len(people) == 0 {
 		return nil
 	}
-	c := countChart("Who has competed the most?", "All-time totals from official results. Each competition counts once per person with a result entry, regardless of how many events or rounds they entered.", "green", bars)
-	c.Head = []string{"Person", "Competitions", "Country"}
-	c.Legend = personLegend(data, competitions)
-	c.Observation = fmt.Sprintf("%s has competed in %s different competitions.", bars[0].Name, bars[0].Text)
-	return c
+	type leader struct {
+		bar
+		country snapshot.Country
+	}
+	var leaders []leader
+	var countries []int
+	for _, p := range people {
+		index := int(data.PersonCountry[p])
+		b := inCountry(data, index, countBar(data.PersonName.At(p), counts[p], unit))
+		b.Path = profile(data, p)
+		leaders = append(leaders, leader{b, data.Countries[index]})
+		countries = append(countries, index)
+	}
+	legend := continentLegend(data, countries)
+	return localizedChart(func(l locale) *chart {
+		bars := make([]bar, len(leaders))
+		for i, person := range leaders {
+			b := person.bar
+			name := l.region(person.country.ISO2, person.country.Name)
+			b.Text, b.Tip, b.Row = l.count(int(b.Value)), []string{l.text(unit), name}, []string{name}
+			bars[i] = b
+		}
+		c := countChart(title, l.text(note), "green", bars)
+		c.Head = l.labels("Person", heading, "Country")
+		c.Legend = legend
+		for i, b := range bars {
+			c.Rows[i][1] = formatCount(int(b.Value))
+		}
+		if finding != "" {
+			c.Observation = l.text(finding, bars[0].Name, bars[0].Text)
+		}
+		return c
+	})
 }
 
 func startsByCountry(data *snapshot.Snapshot, first, years int) [][]int {
@@ -265,9 +305,7 @@ func startsByCountry(data *snapshot.Snapshot, first, years int) [][]int {
 }
 
 func newcomerBars(data *snapshot.Snapshot, note, color string, first int, counts []int) *chart {
-	c := yearBars(data, "How many people start each year?", note, color, yearNames(first, len(counts)), counts, "new people")
-	c.Head = []string{"Year", "New people"}
-	return c
+	return annualCountChart(data, "How many people start each year?", note, color, yearNames(first, len(counts)), counts, "New people", "new people", false)
 }
 
 // Someone who started later has not had time to reach the last column.
@@ -322,28 +360,33 @@ func retention(data *snapshot.Snapshot) *chart {
 
 // With a world, each bar is compared with it.
 func retentionBars(data *snapshot.Snapshot, r retained, color string, world *retained) *chart {
-	var bars []bar
-	for i, n := range r.stayed {
-		name := strconv.Itoa(retentionYears[i]) + " years later"
-		if retentionYears[i] == 1 {
-			name = "1 year later"
+	last := lastRetentionStart(data)
+	return localizedChart(func(l locale) *chart {
+		var bars []bar
+		for i, n := range r.stayed {
+			name := l.text("%d years later", retentionYears[i])
+			if retentionYears[i] == 1 {
+				name = l.text("1 year later")
+			}
+			b := bar{Name: name, Value: r.share(i), Text: l.percentage(r.share(i), n),
+				Tip: []string{l.text("of people"), l.text("%s people", l.count(n))}, Row: []string{formatCount(n)}}
+			if world != nil {
+				all := percent(world.share(i), world.stayed[i])
+				b.Tip, b.Row = append(b.Tip, l.text("%s in the world", l.percentText(all))), append(b.Row, all)
+			}
+			bars = append(bars, b)
 		}
-		text := percent(r.share(i), n)
-		b := bar{Name: name, Value: r.share(i), Text: text,
-			Tip: []string{"of people", formatCount(n) + " people"}, Row: []string{formatCount(n)}}
+		c := percentChart("Who keeps competing?", l.text("Of the %s competitors who made their debut from %d to %d, the share who returned after at least the number of years shown.",
+			l.count(r.people), firstRetentionStart, last), color, bars)
+		c.Head = l.labels("Since the first competition", "Share", "People")
 		if world != nil {
-			all := percent(world.share(i), world.stayed[i])
-			b.Tip, b.Row = append(b.Tip, all+" in the world"), append(b.Row, all)
+			c.Head = append(c.Head, l.text("World"))
 		}
-		bars = append(bars, b)
-	}
-	c := percentChart("Who keeps competing?", fmt.Sprintf("Of the %s competitors who made their debut from %d to %d, the share who returned after at least the number of years shown.",
-		formatCount(r.people), firstRetentionStart, lastRetentionStart(data)), color, bars)
-	c.Head = []string{"Since the first competition", "Share", "People"}
-	if world != nil {
-		c.Head = append(c.Head, "World")
-	}
-	return c
+		for i, n := range r.stayed {
+			c.Rows[i][1] = percent(r.share(i), n)
+		}
+		return c
+	})
 }
 
 func levelShares(data *snapshot.Snapshot, cube int) (*chart, error) {
@@ -371,19 +414,27 @@ func levelShares(data *snapshot.Snapshot, cube int) (*chart, error) {
 	if total == 0 {
 		return nil, nil
 	}
-	var bars []bar
-	for i, n := range under {
-		share := 100 * float64(n) / float64(total)
-		text := percent(share, n)
-		bars = append(bars, bar{
-			Name: "Under " + strconv.Itoa(levelLimits[i]), Value: share, Text: text,
-			Tip: []string{"of people", formatCount(n) + " people"},
-			Row: []string{formatCount(n)},
-		})
+	event := data.Events[cube].Name
+	build := func(l locale) *chart {
+		var bars []bar
+		for i, n := range under {
+			share := 100 * float64(n) / float64(total)
+			bars = append(bars, bar{
+				Name: l.text("Under %d", levelLimits[i]), Value: share, Text: l.percentage(share, n),
+				Tip: []string{l.text("of people"), l.text("%s people", l.count(n))},
+				Row: []string{formatCount(n)},
+			})
+		}
+		c := percentChart("How you compare", l.text("Of the %s competitors with a valid %s %s, the share whose all-time best is faster than each threshold, in seconds.",
+			l.count(total), l.text(event), l.text(kindName(kind))), "orange", bars)
+		c.Head = []string{l.text("Time in seconds"), l.text("Share"), l.text("People")}
+		for i, n := range under {
+			c.Rows[i][1] = percent(bars[i].Value, n)
+		}
+		return c
 	}
-	c := percentChart("How you compare", fmt.Sprintf("Of the %s competitors with a valid %s %s, the share whose all-time best is faster than each threshold, in seconds.",
-		formatCount(total), data.Events[cube].Name, kindName(kind)), "orange", bars)
-	c.Head = []string{"Time in seconds", "Share", "People"}
+	c := build(locale{})
+	c.localized = build
 	return c, nil
 }
 
@@ -398,25 +449,6 @@ func largest(counts []int) []int {
 }
 
 func descending[T cmp.Ordered](a, b T) int { return cmp.Compare(b, a) }
-
-func personBars(data *snapshot.Snapshot, counts []int, things string) []bar {
-	var bars []bar
-	for _, p := range largest(counts) {
-		country := data.Countries[data.PersonCountry[p]].Name
-		b := inCountry(data, int(data.PersonCountry[p]), countBar(data.PersonName.At(p), counts[p], things))
-		b.Tip, b.Row, b.Path = append(b.Tip, country), []string{country}, profile(data, p)
-		bars = append(bars, b)
-	}
-	return bars
-}
-
-func personLegend(data *snapshot.Snapshot, counts []int) []legend {
-	var countries []int
-	for _, p := range largest(counts) {
-		countries = append(countries, int(data.PersonCountry[p]))
-	}
-	return continentLegend(data, countries)
-}
 
 func profile(data *snapshot.Snapshot, person int) string {
 	return "https://www.worldcubeassociation.org/persons/" + string(data.PersonID[person][:])
@@ -461,8 +493,12 @@ func countChart(title, note, color string, bars []bar) *chart {
 }
 
 func unfinishedYear(data *snapshot.Snapshot) string {
+	return (locale{Tag: "en"}).unfinishedYear(data)
+}
+
+func (l locale) unfinishedYear(data *snapshot.Snapshot) string {
 	if data.LastYear != data.ExportDate.UTC().Year() {
 		return ""
 	}
-	return fmt.Sprintf(" %d data are year to date.", data.LastYear)
+	return " " + l.text("%d data are year to date.", data.LastYear)
 }

@@ -147,32 +147,41 @@ func kindName(kind snapshot.Kind) string {
 }
 
 func (p *fastest) draw(data *snapshot.Snapshot) *chart {
+	return localizedChart(func(l locale) *chart { return p.localizedBars(data, l) })
+}
+
+func (p *fastest) localizedBars(data *snapshot.Snapshot, l locale) *chart {
 	countries := p.countries[:min(len(p.countries), maxBars)]
 	unit := valueUnit(p.event, p.kind, countries[len(countries)-1].median)
 	var bars []bar
 	var indexes []int
 	for _, c := range countries {
+		country := data.Countries[c.country]
 		indexes = append(indexes, c.country)
 		bars = append(bars, inCountry(data, c.country, bar{
-			Name:  data.Countries[c.country].Name,
+			Name:  l.region(country.ISO2, country.Name),
 			Value: c.median * unit.scale,
-			Text:  unit.format(c.median),
+			Text:  l.decimal(unit.format(c.median)),
 			Tip: []string{
-				"median of its best " + strconv.Itoa(p.group),
-				unit.format(float64(c.fastest)) + " best",
-				unit.format(float64(c.last)) + " number " + strconv.Itoa(p.group),
-				formatCount(c.people) + " people",
+				l.text("median of its best %d", p.group),
+				l.text("%s best", l.decimal(unit.format(float64(c.fastest)))),
+				l.text("%s number %d", l.decimal(unit.format(float64(c.last))), p.group),
+				l.text("%s people", l.count(c.people)),
 			},
 			Row: []string{unit.format(float64(c.fastest)), unit.format(float64(c.last)), formatCount(c.people)},
 		}))
 	}
 	highest := bars[len(bars)-1].Value
 	c := barChart("Fastest countries",
-		fmt.Sprintf("Compare the median %s result among each country's top %d competitors in %s. Results are in %s; lower is better.", kindName(p.kind), p.group, p.event.Name, unit.name),
+		l.text("Compare the median %s result among each country's top %d competitors in %s. Results are in %s; lower is better.",
+			l.text(kindName(p.kind)), p.group, l.eventInSentence(p.event), l.text(unit.name)),
 		bars, unit.step(highest))
 	c.ID = "fastest"
 	c.Name = "Fastest countries"
-	c.Head = []string{"Country", "Median", "Best", "Number " + strconv.Itoa(p.group), "People"}
+	c.Head = []string{l.text("Country"), l.text("Median"), l.text("Best"), l.text("Number %d", p.group), l.text("People")}
+	for i, country := range countries {
+		c.Rows[i][1] = unit.format(country.median)
+	}
 	c.Legend = continentLegend(data, indexes)
 	return c
 }

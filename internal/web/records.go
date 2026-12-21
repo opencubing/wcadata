@@ -77,16 +77,27 @@ func recordHistory(data *snapshot.Snapshot, event int) *chart {
 		slowest = max(slowest, changes[0].value)
 		paths, all = append(paths, changes), append(all, s)
 	}
+	unfinished, exportDate := unfinishedYear(data) != "", data.ExportDate.UTC()
+	return localizedChart(func(l locale) *chart {
+		return recordChart(e, first, years, all, paths, slowest, unfinished, exportDate, l)
+	})
+}
+
+func recordChart(e snapshot.Event, first int, years []string, all []series, paths [][]recordMark, slowest float64, unfinished bool, exportDate time.Time, loc locale) *chart {
 	unit, direction := "seconds", "Lower is faster."
 	if e.Format == "number" {
 		unit, direction = "moves", "Fewer is better."
 	}
 	text := func(v float64) string { return fmt.Sprintf("%.2f", v) }
-	axis := func(v float64) string { return compact(int(v)) }
+	axis := func(v float64) string { return loc.compactCount(int(v)) }
 	step := max(1, axisStep(slowest))
-	s := scale{text: text, axis: axis, step: func(float64) float64 { return step }}
-	note := fmt.Sprintf("Each step marks a new %s world record on its competition date, in %s. %s The CSV reports the record at each year-end.", e.Name, unit, direction)
-	c := stepChart("How far has the world record fallen?", note+unfinishedYear(data), "blue", years, all, s, analysisWidth)
+	s := scale{text: func(v float64) string { return loc.decimal(text(v)) }, axis: axis, step: func(float64) float64 { return step }}
+	note := loc.text("Each step marks a new %s world record on its competition date, in %s. %s The CSV reports the record at each year-end.",
+		loc.eventInSentence(e), loc.text(unit), loc.text(direction))
+	if unfinished {
+		note += " " + loc.text("%d data are year to date.", exportDate.Year())
+	}
+	c := stepChart("How far has the world record fallen?", note, "blue", years, loc.series(all), s, analysisWidth)
 	top := axisTop(slowest, step)
 	// The first record can be slower than any of the annual values.
 	c.Grid = nil
@@ -106,8 +117,8 @@ func recordHistory(data *snapshot.Snapshot, event int) *chart {
 			}
 		}
 		end := c.Right
-		if unfinishedYear(data) != "" {
-			y, m, d := data.ExportDate.UTC().Date()
+		if unfinished {
+			y, m, d := exportDate.Date()
 			end = recordX(c, first, len(years), uint32(y*10000+int(m)*100+d))
 		}
 		l := &c.Lines[j]
@@ -128,7 +139,8 @@ func recordHistory(data *snapshot.Snapshot, event int) *chart {
 		}
 	}
 	c.spreadLabels()
-	setWideYears(c, first)
+	c.localizeWideYears(first, loc)
+	c.setSeriesRows(all, text)
 	c.ID, c.Name = "record", "World record"
 	c.More = &link{Path: "https://www.worldcubeassociation.org/results/records?event_id=" + e.ID, Text: "See official records"}
 	return c

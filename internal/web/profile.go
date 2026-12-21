@@ -7,7 +7,6 @@ import (
 	"regexp"
 	"slices"
 	"strings"
-	"time"
 
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -24,7 +23,7 @@ type profileIndex struct {
 	roster      competitionRoster
 }
 
-type profileCard struct{ ID, Name, Country string }
+type profileCard struct{ ID, Name, Country, CountryCode string }
 
 type profileView struct {
 	Examples                            []profileCard
@@ -48,7 +47,22 @@ func (v profileVisit) dateText(layout string) string {
 }
 
 func profileDate(d uint32, layout string) string {
-	return time.Date(int(d/10000), time.Month(d/100%100), int(d%100), 0, 0, 0, 0, time.UTC).Format(layout)
+	return factDate(d).Format(layout)
+}
+
+func (l locale) profileDate(d uint32, layout string) string {
+	if l.Tag == "en" {
+		return profileDate(d, layout)
+	}
+	t := factDate(d)
+	switch layout {
+	case "Jan 2006":
+		return l.text("%s %d", l.text(t.Month().String()), t.Year())
+	case "Jan 2 '06":
+		return l.text("%s %d '%02d", l.shortMonth(t.Month().String()), t.Day(), t.Year()%100)
+	default:
+		return l.date(t)
+	}
 }
 
 func newProfileIndex(data *snapshot.Snapshot) (*profileIndex, error) {
@@ -87,7 +101,8 @@ func (p *profileIndex) find(id string) (int, bool) {
 }
 
 func (p *profileIndex) person(i int) profileCard {
-	return profileCard{string(p.data.PersonID[i][:]), p.data.PersonName.At(i), p.data.Countries[p.data.PersonCountry[i]].Name}
+	country := p.data.Countries[p.data.PersonCountry[i]]
+	return profileCard{string(p.data.PersonID[i][:]), p.data.PersonName.At(i), country.Name, country.ISO2}
 }
 
 func (p *profileIndex) examples() []profileCard {
@@ -100,7 +115,7 @@ func (p *profileIndex) examples() []profileCard {
 	return cards
 }
 
-func (p *profileIndex) build(person int, eventID string) (*profileView, bool) {
+func (p *profileIndex) build(person int, eventID string, l locale) (*profileView, bool) {
 	data := p.data
 	card := p.person(person)
 	view := &profileView{Person: &card, ID: card.ID, WCAURL: profile(data, person)}
@@ -143,12 +158,14 @@ func (p *profileIndex) build(person int, eventID string) (*profileView, bool) {
 			kind = snapshot.Single
 		}
 		value := best[selected][kind]
-		view.Event, view.Kind, view.Best = shortEvent(e), kindName(kind), profileResult(e, kind, value)
-		view.Best = strings.ReplaceAll(view.Best, " seconds", " s")
+		view.Event, view.Kind, view.Best = shortEvent(e), kindName(kind), l.profileResult(e, kind, value)
+		if e.Format == "time" {
+			view.Best = strings.ReplaceAll(view.Best, " "+l.text("seconds"), " s")
+		}
 		visits := p.visits(rows, selected, kind)
-		view.Position, view.Standing, view.Detail = profilePosition(e, kind, value, p.world[selected][kind], card.Name)
-		view.Progress = profileProgress(e, kind, value, visits)
-		view.Recent = profileRecent(data, e, kind, value, visits)
+		view.Position, view.Standing, view.Detail = profilePosition(e, kind, value, p.world[selected][kind], card.Name, l)
+		view.Progress = profileProgress(e, kind, value, visits, l)
+		view.Recent = profileRecent(data, e, kind, value, visits, l)
 		if view.Position == nil {
 			view.Detail = "There is not enough comparable data for a worldwide distribution in this event and result type."
 			if e.Format == "multi" {
@@ -157,7 +174,7 @@ func (p *profileIndex) build(person int, eventID string) (*profileView, bool) {
 		}
 	}
 	for _, c := range present(view.Position, view.Progress, view.Recent) {
-		c.CSVPath = "/chart-data" + profilePath + card.ID + "/" + c.Name + ".csv"
+		c.CSVPath = l.csvPath("/chart-data" + profilePath + card.ID + "/" + c.Name + ".csv")
 	}
 	return view, true
 }
@@ -191,7 +208,15 @@ func bestResult(current, v int32) int32 {
 	return current
 }
 
-func profileResult(e snapshot.Event, kind snapshot.Kind, v int32) string {
+func (l locale) profileCSVResult(e snapshot.Event, kind snapshot.Kind, v int32) string {
+	return l.formatProfileResult(e, kind, v, func(s string) string { return s })
+}
+
+func (l locale) profileResult(e snapshot.Event, kind snapshot.Kind, v int32) string {
+	return l.formatProfileResult(e, kind, v, l.decimal)
+}
+
+func (l locale) formatProfileResult(e snapshot.Event, kind snapshot.Kind, v int32, decimal func(string) string) string {
 	if v == 0 {
 		return "-"
 	}
@@ -199,15 +224,15 @@ func profileResult(e snapshot.Event, kind snapshot.Kind, v int32) string {
 		solved, missed, seconds := multiResult(v)
 		detail := fmt.Sprintf("%d/%d", solved, solved+missed)
 		if seconds < 99_999 {
-			detail += " in " + clock(float64(seconds))
+			detail = l.text("%s in %s", detail, decimal(clock(float64(seconds))))
 		}
 		return detail
 	}
 	if e.Format == "time" && v >= 6000 {
-		return fmt.Sprintf("%d:%02d.%02d", v/6000, v/100%60, v%100)
+		return decimal(fmt.Sprintf("%d:%02d.%02d", v/6000, v/100%60, v%100))
 	}
 	s := scaleOf(e, kind, float64(v))
-	return s.text(s.value(float64(v))) + " " + s.name
+	return decimal(s.text(s.value(float64(v)))) + " " + l.text(s.name)
 }
 
 func multiResult(v int32) (solved, missed, seconds int32) {

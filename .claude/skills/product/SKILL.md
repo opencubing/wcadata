@@ -37,7 +37,7 @@ Each active event and each country with enough people has its own page. The land
 - Under each home topic heading, introduce the question or contrast that connects its charts. Keep chart methods and specific findings in their own cards.
 - Use the note to identify who or what counts, the result type, unit and period, and the denominator for a share. Call out exclusions, sample limits and incomplete periods when they change how to read the chart.
 - Offer an observation when it helps the reader interpret a result. Tie it to a value, cohort or period the chart can verify. Distinguish association from causation: competition experience is not a measure of practice hours, and a finalist's result is not evidence of pressure.
-- Use one language per page, including tooltips, controls and image credits. Until localization is available, write these in English. When localizing, translate complete sentences and format dates, numbers and percentages for the active locale. Keep official event names and competition terms consistent within each locale.
+- Use one language per page, including tooltips, controls and image credits. Write source messages in English. Translate whole sentences and edit them for the way cubers speak in the target language. Format dates, numbers and percentages for the active locale. Keep official event names and competition terms consistent, and do not translate competitor names, WCA IDs or competition names.
 - A new way of measuring gets an entry under Methodology in `internal/web/about.html`.
 
 ## Decisions

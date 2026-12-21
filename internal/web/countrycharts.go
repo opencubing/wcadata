@@ -1,7 +1,6 @@
 package web
 
 import (
-	"fmt"
 	"slices"
 
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
@@ -18,7 +17,6 @@ func stayingCountries(data *snapshot.Snapshot) *chart {
 		n := r.stayed[0]
 		share := r.share(0)
 		b := bar{Name: data.Countries[i].Name, Value: share, Text: percent(share, n),
-			Tip: []string{formatCount(n) + " of " + formatCount(r.people) + " people"},
 			Row: []string{formatCount(n), formatCount(r.people)}}
 		bars = append(bars, inCountry(data, i, b))
 	}
@@ -32,12 +30,24 @@ func stayingCountries(data *snapshot.Snapshot) *chart {
 			indexes = append(indexes, i)
 		}
 	}
-	c := percentChart("Where do people keep competing?",
-		fmt.Sprintf("Among competitors who made their debut from %d to %d, the share who returned at least one year later. Countries with fewer than %d newcomers are excluded.", firstRetentionStart, lastRetentionStart(data), minSample),
-		"mixed", bars)
-	c.Head = []string{"Country", "Share", "Competed again", "Started"}
-	c.Legend = continentLegend(data, indexes)
-	return c
+	legend, last := continentLegend(data, indexes), lastRetentionStart(data)
+	return localizedChart(func(l locale) *chart {
+		local := slices.Clone(bars)
+		for i := range local {
+			b := &local[i]
+			b.Name, b.Text = l.region(b.Icon, b.Name), l.percentText(b.Text)
+			b.Tip = []string{l.text("%s of %s people", l.groupedCount(b.Row[0]), l.groupedCount(b.Row[1]))}
+		}
+		c := percentChart("Where do people keep competing?",
+			l.text("Among competitors who made their debut from %d to %d, the share who returned at least one year later. Countries with fewer than %d newcomers are excluded.", firstRetentionStart, last, minSample),
+			"mixed", local)
+		c.Head = l.labels("Country", "Share", "Competed again", "Started")
+		c.Legend = legend
+		for i, row := range bars {
+			c.Rows[i][1] = row.Text
+		}
+		return c
+	})
 }
 
 func countryEventShares(data *snapshot.Snapshot, uses []eventUse, people []int, total int) ([]*chart, error) {
@@ -66,9 +76,7 @@ func countryEventShares(data *snapshot.Snapshot, uses []eventUse, people []int, 
 				continue
 			}
 			share := 100 * float64(n) / float64(people[c])
-			bars[c] = append(bars[c], bar{Name: e.Name, Icon: e.ID, Value: share, Text: percent(share, n),
-				Tip: []string{formatCount(n) + " people here", world + " in the world"},
-				Row: []string{formatCount(n), world}})
+			bars[c] = append(bars[c], bar{Name: e.Name, Icon: e.ID, Value: share, Text: percent(share, n), Row: []string{formatCount(n), world}})
 		}
 	}
 	charts := make([]*chart, len(data.Countries))
@@ -80,9 +88,21 @@ func countryEventShares(data *snapshot.Snapshot, uses []eventUse, people []int, 
 		if b[0].Value == 0 {
 			continue
 		}
-		c := percentChart("What do people compete in?", "For each active event, the share of this country's competitors with a valid single. The worldwide share provides a reference for the same event.", "", b[:min(len(b), maxBars)])
-		c.ID, c.Name, c.Head = "events", "Events people compete in", []string{"Event", "Country share", "People", "World share"}
-		charts[i] = c
+		b = b[:min(len(b), maxBars)]
+		charts[i] = localizedChart(func(l locale) *chart {
+			bars := slices.Clone(b)
+			for i := range bars {
+				row := &bars[i]
+				row.Name, row.Text = l.text(row.Name), l.percentText(row.Text)
+				row.Tip = []string{l.text("%s people here", l.groupedCount(row.Row[0])), l.text("%s in the world", l.percentText(row.Row[1]))}
+			}
+			c := percentChart("What do people compete in?", l.text("For each active event, the share of this country's competitors with a valid single. The worldwide share provides a reference for the same event."), "", bars)
+			c.ID, c.Name, c.Head = "events", "Events people compete in", l.labels("Event", "Country share", "People", "World share")
+			for i, row := range b {
+				c.Rows[i][1] = row.Text
+			}
+			return c
+		})
 	}
 	return charts, nil
 }
@@ -107,10 +127,8 @@ func hostedCompetitions(data *snapshot.Snapshot, first int, counts []int, color 
 	if start < 0 {
 		return nil
 	}
-	c := yearBars(data, "How many competitions does it hold?", "Annual count of competitions with published results, assigned to the host country rather than the countries competitors represented.", color,
-		yearNames(first+start, len(counts)-start), counts[start:], "competitions")
+	c := annualCountChart(data, "How many competitions does it hold?", "Annual count of competitions with published results, assigned to the host country rather than the countries competitors represented.", color,
+		yearNames(first+start, len(counts)-start), counts[start:], "Competitions", "competitions", true)
 	c.ID, c.Name = "held", "Competitions held"
-	c.Head[1] = "Competitions"
-	horizontalColumns(c)
 	return c
 }

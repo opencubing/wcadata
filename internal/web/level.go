@@ -2,7 +2,6 @@ package web
 
 import (
 	"cmp"
-	"fmt"
 	"slices"
 	"sort"
 
@@ -27,9 +26,14 @@ func moreLevelPages(data *snapshot.Snapshot, sections []*section, events []*even
 			if c == nil {
 				continue
 			}
+			intro := func(l locale) (string, string) {
+				name := l.text(shortEvent(event.event))
+				return l.text("How good is your %s result?", name),
+					l.text("Compare your %s result with the distribution of competitors' best official WCA results.", name)
+			}
+			heading, description := intro(locale{Tag: "en"})
 			pages = append(pages, &section{Path: path, Name: compareName, Icon: event.event.ID,
-				Heading: "How good is your " + shortEvent(event.event) + " result?",
-				Intro:   "Compare your " + shortEvent(event.event) + " result with the distribution of competitors' best official WCA results.", Charts: []*chart{c}})
+				Heading: heading, Intro: description, Charts: []*chart{c}, introduction: intro})
 		}
 		tabs = append(tabs, link{Path: path, Text: cmp.Or(shortNames[event.event.ID], shortEvent(event.event)), Title: event.event.Name})
 		for _, c := range event.Cards {
@@ -70,11 +74,16 @@ func eventLevel(data *snapshot.Snapshot, event int) (*chart, error) {
 		values[i] = s.value(float64(v))
 	}
 	higher := e.Format == "multi"
-	direction, label := "at or below", "At most "
+	direction, label := "at or below", "At most %s"
 	if higher {
-		direction, label = "at or above", "At least "
+		direction, label = "at or above", "At least %s"
 	}
-	var bars []bar
+	type threshold struct {
+		cutoff float64
+		count  int
+	}
+	var thresholds []threshold
+	total := len(values)
 	previous := -1.0
 	for _, p := range []int{10, 25, 50, 75, 90} {
 		cutoff := values[(len(values)-1)*p/100]
@@ -91,13 +100,27 @@ func eventLevel(data *snapshot.Snapshot, event int) (*chart, error) {
 			}
 			return values[i] > cutoff
 		})
-		share := 100 * float64(n) / float64(len(values))
-		bars = append(bars, bar{Name: label + s.text(cutoff), Value: share, Text: percent(share, n),
-			Tip: []string{formatCount(n) + " people"}, Row: []string{formatCount(n)}})
+		thresholds = append(thresholds, threshold{cutoff, n})
 	}
-	note := fmt.Sprintf("Of the %s competitors with a valid %s, the share whose all-time best is %s each threshold. Results are measured in %s.", formatCount(len(values)), kindName(kind), direction, s.name)
-	c := percentChart("How you compare", note, "orange", bars)
-	c.ID, c.Name, c.Head = "compare", "How you compare", []string{"Result", "Share", "People"}
-	horizontalColumns(c)
+	build := func(l locale) *chart {
+		var bars []bar
+		for _, t := range thresholds {
+			share := 100 * float64(t.count) / float64(total)
+			bars = append(bars, bar{Name: l.text(label, l.decimal(s.text(t.cutoff))), Value: share, Text: l.percentage(share, t.count),
+				Tip: []string{l.text("%s people", l.count(t.count))}, Row: []string{formatCount(t.count)}})
+		}
+		note := l.text("Of the %s competitors with a valid %s, the share whose all-time best is %s each threshold. Results are measured in %s.",
+			l.count(total), l.text(kindName(kind)), l.text(direction), l.text(s.name))
+		c := percentChart("How you compare", note, "orange", bars)
+		c.ID, c.Name = "compare", "How you compare"
+		c.Head = []string{l.text("Result"), l.text("Share"), l.text("People")}
+		horizontalColumns(c)
+		for i, t := range thresholds {
+			c.Rows[i][0], c.Rows[i][1] = l.text(label, s.text(t.cutoff)), percent(bars[i].Value, t.count)
+		}
+		return c
+	}
+	c := build(locale{Tag: "en"})
+	c.localized = build
 	return c, nil
 }

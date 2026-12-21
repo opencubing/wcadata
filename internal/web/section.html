@@ -1,10 +1,10 @@
 {{define "section"}}
 <div class="intro">
-<h1>{{with .Icon}}<svg class="icon" aria-hidden="true"><use href="/icons-7.svg#{{.}}"/></svg>{{end}}{{.Heading}}</h1>
-<p>{{.Intro}}</p>
+<h1>{{with .Icon}}<svg class="icon" aria-hidden="true"><use href="/icons-7.svg#{{.}}"/></svg>{{end}}{{tr .Heading}}</h1>
+<p>{{tr .Intro}}</p>
 </div>
 {{- with .Pills}}
-<nav class="capsules" aria-label="More pages">
+<nav class="capsules" aria-label="{{tr "More pages"}}">
 {{- template "capsule-links" .}}
 </nav>
 {{- end}}
@@ -21,10 +21,10 @@
 {{- end}}
 {{- range .Index}}
 <section class="index" id="{{.ID}}">
-<h2>{{.Name}}</h2>
+<h2>{{tr .Name}}</h2>
 <ul>
 {{- range .Links}}
-<li><a href="{{.Path}}">{{.Text}}</a></li>
+<li><a href="{{href .Path}}">{{tr .Text}}</a></li>
 {{- end}}
 </ul>
 </section>
@@ -33,7 +33,7 @@
 
 {{define "capsule-links"}}
 {{- range .}}
-<a href="{{.Path}}"{{with .Title}} title="{{.}}"{{end}}{{if .Current}} aria-current="page"{{end}}>{{.Text}}</a>
+<a href="{{href .Path}}"{{with .Title}} title="{{tr .}}"{{end}}{{if .Current}} aria-current="page"{{end}}>{{tr .Text}}</a>
 {{- end}}
 {{end}}
 
@@ -41,12 +41,12 @@
 {{- with .}}
 <div class="analysis detail-analysis" style="timeline-scope: {{range $i, $group := .}}{{range $j, $chart := .Charts}}{{if or $i $j}}, {{end}}--chart-{{.ID}}{{end}}{{end}}">
 <aside class="side">
-<nav class="side-list" aria-label="On this page">
+<nav class="side-list" aria-label="{{tr "On this page"}}">
 {{- range .}}
 <div class="side-group">
-<p>{{.Title}}</p>
+<p>{{tr .Title}}</p>
 {{- range .Charts}}
-<a href="#{{.ID}}" data-chart="{{.ID}}" style="--chart-view: --chart-{{.ID}}"><span class="mark" aria-hidden="true"></span>{{if .IndexLabel}}{{.IndexLabel}}{{else if .Name}}{{.Name}}{{else}}{{.Title}}{{end}}</a>
+<a href="#{{.ID}}" data-chart="{{.ID}}" style="--chart-view: --chart-{{.ID}}"><span class="mark" aria-hidden="true"></span>{{if .IndexLabel}}{{tr .IndexLabel}}{{else if .Name}}{{tr .Name}}{{else}}{{tr .Title}}{{end}}</a>
 {{- end}}
 </div>
 {{- end}}
@@ -55,7 +55,7 @@
 <div class="analysis-charts">
 {{- range $i, $group := .}}
 <section class="chart-category" aria-labelledby="chart-category-{{$i}}">
-<p class="topic-title" id="chart-category-{{$i}}">{{.Title}}</p>
+<p class="topic-title" id="chart-category-{{$i}}">{{tr .Title}}</p>
 {{- range .Charts}}
 <div class="rail-chart" style="--chart-view: --chart-{{.ID}}">
 {{template "chart" .}}

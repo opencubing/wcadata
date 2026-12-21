@@ -142,8 +142,8 @@ func TestSharedCompetitorsDirectory(t *testing.T) {
 		code, peers    int
 		want, absent   []string
 	}{
-		{dir, "", 200, 30, []string{`rel="next" href="` + dir + `?page=2"`, "1&ndash;30", "2020TEST02", "2020TEST31", `name="page" min="1" max="2"`}, []string{`rel="prev"`, "2020TEST32"}},
-		{dir + "?page=2", "", 200, 2, []string{`rel="prev" href="` + dir + `"`, "31&ndash;32", "2020TEST32", "2020TEST33"}, []string{`rel="next"`, "2020TEST31"}},
+		{dir, "", 200, 30, []string{`rel="next" href="` + dir + `?page=2"`, "Showing 1 to 30 of 32 competitors", "2020TEST02", "2020TEST31", `name="page" min="1" max="2"`}, []string{`rel="prev"`, "2020TEST32"}},
+		{dir + "?page=2", "", 200, 2, []string{`rel="prev" href="` + dir + `"`, "Showing 31 to 32 of 32 competitors", "2020TEST32", "2020TEST33"}, []string{`rel="next"`, "2020TEST31"}},
 		{dir + "?page=1", dir, 301, 0, nil, nil},
 		{"/level/person/2020test01/shared?page=2", dir + "?page=2", 301, 0, nil, nil},
 		{"/level/person/2020TEST34/shared", "", 200, 0, []string{"No shared competitions"}, []string{`class="profile-pagination"`}},
@@ -165,7 +165,9 @@ func TestSharedCompetitorsDirectory(t *testing.T) {
 				w.Header().Get("ETag") == "" || !strings.Contains(w.Header().Get("Cache-Control"), "s-maxage=")) {
 				t.Fatal("directory pages must be cacheable without being indexed")
 			}
-			if count := strings.Count(html, `<a href="/level/person/2020TEST`); w.Code == http.StatusOK && count != tc.peers {
+			_, list, _ := strings.Cut(html, `<ul class="profile-peers">`)
+			list, _, _ = strings.Cut(list, "</ul>")
+			if count := strings.Count(list, `<a href="/level/person/2020TEST`); w.Code == http.StatusOK && count != tc.peers {
 				t.Errorf("got %d peer links, want %d", count, tc.peers)
 			}
 			for _, want := range tc.want {

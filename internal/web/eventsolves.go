@@ -1,8 +1,8 @@
 package web
 
 import (
-	"fmt"
 	"strconv"
+	"strings"
 
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -19,16 +19,14 @@ func eventSolves(data *snapshot.Snapshot, event int) []*chart {
 	global := event == allSolveEvents
 	from, to := 0, len(data.ResultValidAttempts)
 	unit := "valid attempts"
-	note := "All-time official competition totals. DNFs, DNSs and missing attempts do not count."
-	if global {
-		note += " Includes all events in the export, including retired events. Each valid Multi-Blind attempt counts once, not once per cube."
-	} else {
+	multi := false
+	if !global {
 		from, to = data.EventResults(event)
 		switch data.Events[event].Format {
 		case "time":
 			unit = "valid solves"
 		case "multi":
-			note += " A Multi-Blind attempt counts once, not once per cube."
+			multi = true
 		}
 	}
 	byCountry, byPerson := make([]int, len(data.Countries)), make([]int, len(data.PersonID))
@@ -42,38 +40,64 @@ func eventSolves(data *snapshot.Snapshot, event int) []*chart {
 	if total == 0 {
 		return nil
 	}
-	var countryBars, personBars []bar
-	countryOrder, personOrder := largest(byCountry), largest(byPerson)
-	for _, i := range countryOrder[:min(solveLeaders, len(countryOrder))] {
-		b := solveShareBar(data.Countries[i].Name, byCountry[i], total, unit)
-		countryBars = append(countryBars, inCountry(data, i, b))
-	}
-	for _, i := range personOrder[:min(solveLeaders, len(personOrder))] {
-		b := inCountry(data, int(data.PersonCountry[i]), countBar(data.PersonName.At(i), byPerson[i], unit))
-		b.Row = []string{string(data.PersonID[i][:])}
-		b.Path = profile(data, i)
-		personBars = append(personBars, b)
-	}
-	makeChart := func(title, note string, bars []bar, label, extra string) *chart {
-		c := countChart(title, note, "", bars)
-		countLabel := "Valid solves"
-		if unit == "valid attempts" {
-			countLabel = "Valid attempts"
+	note := func(l locale) string {
+		text := l.text("All-time official competition totals. DNFs, DNSs and missing attempts do not count.")
+		if global {
+			text += " " + l.text("Includes all events in the export, including retired events. Each valid Multi-Blind attempt counts once, not once per cube.")
+		} else if multi {
+			text += " " + l.text("A Multi-Blind attempt counts once, not once per cube.")
 		}
-		c.Head = []string{label, countLabel, extra}
+		return text
+	}
+	countryOrder, personOrder := largest(byCountry), largest(byPerson)
+	countryOrder, personOrder = countryOrder[:min(solveLeaders, len(countryOrder))], personOrder[:min(solveLeaders, len(personOrder))]
+	var countryLeaders, personLeaders []bar
+	for _, i := range countryOrder {
+		b := (locale{Tag: "en"}).solveShareBar(data.Countries[i].Name, byCountry[i], total, unit)
+		countryLeaders = append(countryLeaders, inCountry(data, i, b))
+	}
+	for _, i := range personOrder {
+		b := inCountry(data, int(data.PersonCountry[i]), countBar(data.PersonName.At(i), byPerson[i], unit))
+		b.Row, b.Path = []string{string(data.PersonID[i][:])}, profile(data, i)
+		personLeaders = append(personLeaders, b)
+	}
+	countLabel := "Valid solves"
+	if unit == "valid attempts" {
+		countLabel = "Valid attempts"
+	}
+	makeChart := func(l locale, title, note string, bars []bar, label, extra string) *chart {
+		c := countChart(title, note, "", bars)
+		c.Head = l.labels(label, countLabel, extra)
 		for i := range c.Rows {
 			c.Rows[i][1] = strconv.Itoa(int(bars[i].Value))
 		}
 		return c
 	}
-	countries := makeChart("Which countries recorded the most "+unit+"?",
-		note+" Each attempt counts for the country represented in that result, not the host country.", countryBars, "Country", "World share")
-	countries.ID, countries.Name = "solves-by-country", "Countries by volume"
-	countries.Observation = fmt.Sprintf("%s recorded %s of the %s worldwide.", countryBars[0].Name, countryBars[0].Text, formatCount(total))
-	people := makeChart("Who recorded the most "+unit+"?",
-		note+" Each WCA ID keeps its total across rounds and changes of country.", personBars, "Competitor", "WCA ID")
-	people.ID, people.Name = "solves-by-person", "Competitors by volume"
-	people.Observation = fmt.Sprintf("%s recorded %s %s.", personBars[0].Name, personBars[0].Text, unit)
+	countries := localizedChart(func(l locale) *chart {
+		var bars []bar
+		for _, b := range countryLeaders {
+			local := l.solveShareBar(l.region(strings.ToUpper(b.Icon), b.Name), int(b.Value), total, unit)
+			local.Icon, local.Color = b.Icon, b.Color
+			bars = append(bars, local)
+		}
+		c := makeChart(l, "Which countries recorded the most "+unit+"?",
+			note(l)+" "+l.text("Each attempt counts for the country represented in that result, not the host country."), bars, "Country", "World share")
+		c.ID, c.Name = "solves-by-country", "Countries by volume"
+		c.Observation = l.text("%s recorded %s of the %s worldwide.", bars[0].Name, bars[0].Text, l.count(total))
+		return c
+	})
+	people := localizedChart(func(l locale) *chart {
+		var bars []bar
+		for _, b := range personLeaders {
+			b.Text, b.Tip = l.count(int(b.Value)), []string{l.text(unit)}
+			bars = append(bars, b)
+		}
+		c := makeChart(l, "Who recorded the most "+unit+"?",
+			note(l)+" "+l.text("Each WCA ID keeps its total across rounds and changes of country."), bars, "Competitor", "WCA ID")
+		c.ID, c.Name = "solves-by-person", "Competitors by volume"
+		c.Observation = l.text("%s recorded %s %s.", bars[0].Name, bars[0].Text, l.text(unit))
+		return c
+	})
 	if !global {
 		return []*chart{countries, people}
 	}
@@ -82,24 +106,29 @@ func eventSolves(data *snapshot.Snapshot, event int) []*chart {
 	for i, n := range byCountry {
 		byContinent[data.Countries[i].Continent] += n
 	}
-	var continentBars []bar
-	for _, i := range largest(byContinent) {
-		continentBars = append(continentBars, solveShareBar(data.Continents[i].Name, byContinent[i], total, unit))
-	}
-	continents := makeChart("How are valid attempts distributed across continents?",
-		note+" Continents follow the WCA grouping of the represented country.", continentBars, "Continent", "World share")
-	continents.ID, continents.Name, continents.Color = "solves-by-continent", "Continents by volume", "blue"
-	continents.Observation = fmt.Sprintf("%s accounts for %s of valid attempts worldwide.", continentBars[0].Name, continentBars[0].Row[0])
-	for i := range continents.Bands {
-		continents.Bands[i].Focus = true
-	}
+	continentOrder := largest(byContinent)
+	continents := localizedChart(func(l locale) *chart {
+		var bars []bar
+		for _, i := range continentOrder {
+			bars = append(bars, l.solveShareBar(l.text(data.Continents[i].Name), byContinent[i], total, unit))
+		}
+		c := makeChart(l, "How are valid attempts distributed across continents?",
+			note(l)+" "+l.text("Continents follow the WCA grouping of the represented country."), bars, "Continent", "World share")
+		c.ID, c.Name, c.Color = "solves-by-continent", "Continents by volume", "blue"
+		c.Observation = l.text("%s accounts for %s of valid attempts worldwide.", bars[0].Name, l.percentText(bars[0].Row[0]))
+		for i := range c.Bands {
+			c.Bands[i].Focus = true
+		}
+		return c
+	})
 	return []*chart{countries, continents, people}
 }
 
-func solveShareBar(name string, count, total int, unit string) bar {
-	b := countBar(name, count, unit)
+func (l locale) solveShareBar(name string, count, total int, unit string) bar {
+	b := countBar(name, count, l.text(unit))
+	b.Text = l.count(count)
 	share := percent(100*float64(count)/float64(total), count)
-	b.Tip = append(b.Tip, share+" of the worldwide total")
+	b.Tip = append(b.Tip, l.text("%s of the worldwide total", l.percentText(share)))
 	b.Row = []string{share}
 	return b
 }

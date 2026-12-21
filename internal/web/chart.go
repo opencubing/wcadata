@@ -58,6 +58,8 @@ type chart struct {
 	Head []string
 	Rows [][]string
 	More *link
+
+	localized func(locale) *chart
 }
 
 type gridLine struct {
@@ -253,6 +255,10 @@ func (c *chart) setTip(i int, y, offset float64, texts ...string) {
 }
 
 func columnChart(title, note, color string, names []string, values []int, unit string) *chart {
+	return (locale{Tag: "en"}).columnChart(title, note, color, names, values, unit)
+}
+
+func (l locale) columnChart(title, note, color string, names []string, values []int, unit string) *chart {
 	highest := float64(slices.Max(values))
 	top := axisTop(highest, max(1, axisStep(highest)))
 	c := newSizedChart(title, note, color, chartWidth, chartHeight, columnInset, chartWidth-columnInset, plotTop, plotBottom, 0, 0, len(values), nil)
@@ -266,14 +272,14 @@ func columnChart(title, note, color string, names []string, values []int, unit s
 		if v > 0 {
 			labeled = append(labeled, i)
 		}
-		c.setTip(i, c.Top, 0, text, names[i])
+		c.setTip(i, c.Top, 0, l.count(v), names[i])
 		c.Rows = append(c.Rows, []string{names[i], text})
 	}
 	slices.SortStableFunc(labeled, func(a, b int) int { return cmp.Compare(values[b], values[a]) })
 	for _, i := range labeled {
 		b := c.Bands[i]
 		width, y := max(0, min(b.Width-2, 24)), c.y(float64(values[i]), top)
-		c.addBarValue(i, width, y, c.Bottom, c.barCountText(values[i], b.Width))
+		c.addBarValue(i, width, y, c.Bottom, l.compactLabel(c.barCountText(values[i], b.Width), values[i]))
 	}
 	c.Head = []string{"", unit}
 	return c
@@ -290,6 +296,16 @@ func columnPath(middle, width, top, bottom float64) string {
 type series struct {
 	name   string
 	values []float64
+}
+
+func (c *chart) setSeriesRows(all []series, format func(float64) string) {
+	for i, metric := range all {
+		for j, value := range metric.values {
+			if !math.IsNaN(value) {
+				c.Rows[j][i+1] = format(value)
+			}
+		}
+	}
 }
 
 func newSeries(name string, bands int) series {

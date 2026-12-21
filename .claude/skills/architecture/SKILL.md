@@ -52,6 +52,7 @@ Conversion joins the WCA's `result_attempts` table by result ID. It stores the v
 
 - CloudFront caches each page. `s-maxage` controls it, browsers always revalidate, and nothing needs explicit invalidation.
 - The general pages are rendered once at startup. Cubing Profile pages are rendered on demand from the same snapshot through an in-memory index of results by person, and cached by public WCA ID and event in the path. The lookup form uses the existing `page` query parameter to redirect to that path; the lookup responses themselves are not cached.
+- Pre-rendered localized HTML is stored once in gzip form to limit the memory cost per locale. Browsers that accept gzip get the stored bytes; other clients get the same page decompressed. CloudFront already varies by encoding, and the two representations have distinct ETags.
 - Shared-competition counts read compact, deduplicated competition rosters built at startup. Only rosters for the selected person's competitions are visited; no pairwise graph is stored. The full list is rendered in pages of 30 with the existing `page` cache key.
 - The landing period is part of the path: `/` shows All years and each supported `/years/{year}` page is pre-rendered. The links do not require a new CloudFront query parameter.
 - Chart display settings and image export run in the browser. Chart links use fragments, so neither changes the page cache key.
@@ -64,6 +65,7 @@ Conversion joins the WCA's `result_attempts` table by result ID. It stores the v
 - The site serves its own fonts from `/fonts/`. Their names carry a version, so browsers keep them for a year.
 - The server gets its public address with `-url`, because a link shared on other sites needs the whole address of its image. `cmd/deploy` defaults to the Terraform output; pass the public URL explicitly when using the tunnel.
 - Canonicals and the sitemap use the configured public origin, not the request host. The sitemap is generated at startup from the public page routes. Lookups, chart fragments, downloads and individual profiles stay out of the search index. The HTTPS redirect belongs at the edge, where the visitor's scheme is known.
+- English keeps its existing URLs. Other languages use a locale prefix and server-rendered templates with embedded catalogs, so locale selection never varies a cached path by cookie or request header. Only paths with their own translation appear in the sitemap and reciprocal language alternates; never publish a localized URL that serves an English copy.
 - A Cloudflare Tunnel can serve the custom hostname without a CloudFront alias. `cloudflared` connects out from EC2 and forwards traffic to the local Go server. Cloudflare handles DNS and HTTPS; the connector credential stays out of Terraform state. See [the infrastructure guide](../../../infra/README.md).
 - `/healthz` returns the running release and is never cached.
 - The firewall only accepts web traffic from CloudFront. The hop from CloudFront to the server is plain HTTP, which is acceptable only while all content is public.

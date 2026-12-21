@@ -4,25 +4,32 @@
 </div>
 <div class="prose">
 {{- if eq .Legal "terms"}}
-<p>WCA Analysis is an independent site, not affiliated with or endorsed by the World Cube Association. Its charts are free to browse and are not official rankings. See <a href="/data-sources">Data sources</a> for the terms on reusing competition results.</p>
+<p>{{tr "WCA Analysis is an independent site, not affiliated with or endorsed by the World Cube Association. Its charts are free to browse and are not official rankings."}}</p>
+<p>{{tr "For the terms on reusing competition results, see"}} <a href="{{href "/data-sources"}}">{{tr "Data sources"}}</a>.</p>
 {{- else if eq .Legal "data"}}
-<p>Charts use the public export of <a href="https://worldcubeassociation.org/results">official competition results{{template "link-arrow"}}</a>. The <a href="https://www.worldcubeassociation.org/export/results">export README{{template "link-arrow"}}</a> explains the terms on reusing the data.</p>
-<p>Each update replaces the previous export, reflecting corrections and removals made by the WCA.</p>
-<p>Cubing Profile displays public, approved profile thumbnails from the WCA when available. The photos are not part of the results export.</p>
-<p>SVG downloads show the source and export date. CSV downloads carry the date in the filename so the file can contain just the data. Keep the source and date with anything you republish.</p>
-<p>For details on how we calculate the charts, read the <a href="/about#methodology">methodology</a>.</p>
+<p>{{tr "Charts use the public export of"}} <a href="https://worldcubeassociation.org/results">{{tr "official competition results"}}{{template "link-arrow"}}</a>. {{tr "For the terms on reusing the data, see the"}} <a href="https://www.worldcubeassociation.org/export/results">{{tr "export README"}}{{template "link-arrow"}}</a>.</p>
+<p>{{tr "Each update replaces the previous export, reflecting corrections and removals made by the WCA."}}</p>
+<p>{{tr "Cubing Profile displays public, approved profile thumbnails from the WCA when available. The photos are not part of the results export."}}</p>
+<p>{{tr "SVG downloads show the source and export date. CSV downloads carry the date in the filename so the file can contain just the data. Keep the source and date with anything you republish."}}</p>
+<p>{{tr "For details on how we calculate the charts, read the"}} <a href="{{href "/about#methodology"}}">{{tr "methodology"}}</a>.</p>
 {{- else if eq .Legal "privacy"}}
-{{- with .Operator.Name}}<p>{{.}} operates WCA Analysis{{with $.Operator.Country}} from {{.}}{{end}}.</p>{{end}}
-<h2>Visiting the site</h2>
-<p>There are no accounts, advertising trackers or analytics scripts. Cloudflare delivers and protects the site, and AWS hosts it. These services process connection information such as IP addresses and requested URLs to deliver pages and handle abuse. Cloudflare may set security cookies depending on how it handles a request. See the <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy notice</a> and <a href="https://aws.amazon.com/privacy/">AWS privacy notice</a>.</p>
-<h2>Competition data and photos</h2>
-<p>Names, WCA IDs, represented countries and competition results come from the <a href="/data-sources">public WCA export</a>. We use them to publish speedcubing statistics and competitor profiles. A profile lookup uses the WCA ID you enter to find the public profile, not to identify who is browsing.</p>
-<p>On profiles and examples, your browser asks the WCA for approved thumbnails, sending the public WCA ID and ordinary connection information. It may reuse a thumbnail URL for up to one hour in the same tab and store a retry time across tabs. This storage is not used for tracking. See the <a href="https://www.worldcubeassociation.org/privacy">WCA privacy statement</a>.</p>
-<h2>Corrections and privacy requests</h2>
-{{- with .Operator.PrivacyEmail}}
-<p>To report an error on this site or make a privacy request, email <a href="mailto:{{.}}">{{.}}</a>. Include the affected page or public WCA ID. Do not send identity documents or other sensitive information unless requested through a secure channel.</p>
+{{- with .Operator.Name}}
+<p>{{if $.Operator.Country}}{{tr "%s operates WCA Analysis from %s." . (tr $.Operator.Country)}}{{else}}{{tr "%s operates WCA Analysis." .}}{{end}}</p>
 {{- end}}
-<p>For changes to the official record or removal from the WCA database, use the <a href="https://www.worldcubeassociation.org/faq">WCA privacy and removal instructions</a>. Changes from the WCA appear here after the site updates to an export that includes them.</p>
+<h2>{{tr "Visiting the site"}}</h2>
+<p>{{tr "There are no accounts, advertising trackers or analytics scripts. Cloudflare delivers and protects the site, and AWS hosts it. These services process connection information such as IP addresses and requested URLs to deliver pages and handle abuse. Cloudflare may set security cookies depending on how it handles a request."}}</p>
+<ul>
+<li><a href="https://www.cloudflare.com/privacypolicy/">{{tr "Cloudflare privacy notice"}}</a></li>
+<li><a href="https://aws.amazon.com/privacy/">{{tr "AWS privacy notice"}}</a></li>
+</ul>
+<h2>{{tr "Competition data and photos"}}</h2>
+<p>{{tr "Names, WCA IDs, represented countries and competition results come from the"}} <a href="{{href "/data-sources"}}">{{tr "public WCA export"}}</a>. {{tr "We use them to publish speedcubing statistics and competitor profiles. A profile lookup uses the WCA ID you enter to find the public profile, not to identify who is browsing."}}</p>
+<p>{{tr "On profiles and examples, your browser asks the WCA for approved thumbnails, sending the public WCA ID and ordinary connection information. It may reuse a thumbnail URL for up to one hour in the same tab and store a retry time across tabs. This storage is not used for tracking."}} <a href="https://www.worldcubeassociation.org/privacy">{{tr "WCA privacy statement"}}</a>.</p>
+<h2>{{tr "Corrections and privacy requests"}}</h2>
+{{- with .Operator.PrivacyEmail}}
+<p>{{tr "To report an error on this site or make a privacy request, email"}} <a href="mailto:{{.}}">{{.}}</a>. {{tr "Include the affected page or public WCA ID. Do not send identity documents or other sensitive information unless requested through a secure channel."}}</p>
+{{- end}}
+<p>{{tr "For changes to the official record or removal from the WCA database, use the"}} <a href="https://www.worldcubeassociation.org/faq">{{tr "WCA privacy and removal instructions"}}</a>. {{tr "Changes from the WCA appear here after the site updates to an export that includes them."}}</p>
 {{- end}}
 </div>
 {{end}}

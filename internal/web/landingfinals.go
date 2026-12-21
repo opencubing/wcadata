@@ -1,8 +1,6 @@
 package web
 
 import (
-	"fmt"
-
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -92,18 +90,21 @@ func landingFinals(data *snapshot.Snapshot, year int) []*chart {
 			leaders = append(leaders, shareBar(name, repeat, contests))
 		}
 	}
-	lead := factBars("finals-leaders", "How often does the first-round leader win?",
+	lead := localizedFacts("finals-leaders", "How often does the first-round leader win?",
 		"Share of competitions where the fastest valid first-round average and fastest valid final average came from the same competitor. One-round contests and ties for the lead in either round are excluded. At least 20 competitions per event.", "blue",
-		[]string{"Event", "Leader also won", "Leader wins", "Eligible competitions"}, leadingFacts(leaders))
-	if lead != nil {
-		lead.Observation = fmt.Sprintf("In %s, the first-round leader also won %s of %s eligible competitions (%s).", leaders[0].Name, leaders[0].Row[0], leaders[0].Row[1], leaders[0].Text)
-	}
+		[]string{"Event", "Leader also won", "Leader wins", "Eligible competitions"}, leadingFacts(leaders), displayShare,
+		func(l locale, bars []bar) string {
+			b := bars[0]
+			return l.text("In %s, the first-round leader also won %s of %s eligible competitions (%s).", b.Name, l.groupedCount(b.Row[0]), l.groupedCount(b.Row[1]), b.Text)
+		})
 	change := finalSpreadChart(swings)
-	dnf := factBars("finals-dnf", "Does a valid single get harder to record in finals?",
+	dnf := localizedFacts("finals-dnf", "Does a valid single get harder to record in finals?",
 		"Final-round share with no valid single minus the first-round share for the same finalists. Both rounds must have a valid single or a DNF; no results and DNS are excluded. Changes are in percentage points.", "green",
-		[]string{"Event", "Change in DNF share", "First-round DNFs", "Final-round DNFs", "Paired results"}, leadingFacts(failures))
-	if dnf != nil {
-		dnf.Observation = fmt.Sprintf("In %s, %s finalists had no valid single in the final versus %s of the same group in the first round. There were %s matched pairs.", failures[0].Name, failures[0].Row[1], failures[0].Row[0], failures[0].Row[2])
-	}
+		[]string{"Event", "Change in DNF share", "First-round DNFs", "Final-round DNFs", "Paired results"}, leadingFacts(failures), nil,
+		func(l locale, bars []bar) string {
+			b := bars[0]
+			return l.text("In %s, %s finalists had no valid single in the final versus %s of the same group in the first round. There were %s matched pairs.",
+				b.Name, l.groupedCount(b.Row[1]), l.groupedCount(b.Row[0]), l.groupedCount(b.Row[2]))
+		})
 	return present(lead, change, dnf)
 }

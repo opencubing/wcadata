@@ -33,7 +33,7 @@ type timeDistributions struct {
 	kind       snapshot.Kind
 	bounds     yearSpan
 	lastYear   int
-	unfinished string
+	unfinished bool
 	samples    map[yearSpan]barrierSample
 }
 
@@ -81,7 +81,7 @@ func buildTimeDistributions(data *snapshot.Snapshot, event int, kind snapshot.Ki
 	}
 	d := &timeDistributions{
 		event: data.Events[event], kind: kind, bounds: bounds, lastYear: data.LastYear,
-		unfinished: unfinishedYear(data), samples: make(map[yearSpan]barrierSample),
+		unfinished: unfinishedYear(data) != "", samples: make(map[yearSpan]barrierSample),
 	}
 	best := make([]int32, len(data.PersonID))
 	frequency, cumulative := make([]int, len(times)+1), make([]int, len(times)+1)
@@ -128,38 +128,38 @@ func buildTimeDistributions(data *snapshot.Snapshot, event int, kind snapshot.Ki
 	return d, nil
 }
 
-func (d *timeDistributions) chart(span yearSpan) *chart {
+func (d *timeDistributions) chart(span yearSpan, l locale) *chart {
 	sample, ok := d.samples[span]
 	if !ok {
 		return nil
 	}
-	c := distributionChart(d.event, d.kind, sample)
+	c := l.distributionChart(d.event, d.kind, sample)
 	c.ID, c.Name, c.Title = timeDistributionID, "Time distribution", "How fast are competitors?"
 	if d.event.ID == "333" && d.kind == snapshot.Average {
-		c.Observation = subTenObservation(sample.subTen, sample.total)
+		c.Observation = l.subTenObservation(sample.subTen, sample.total)
 	}
 	c.CSVPath = chartDataPrefix + "events/" + d.event.ID + "/" + c.ID
 	switch {
 	case span == d.bounds:
-		c.Note += fmt.Sprintf(" All time (%d to %d).", span.First, span.Last)
+		c.Note += " " + l.text("All time (%d to %d).", span.First, span.Last)
 	case span.First == span.Last:
-		c.Note += fmt.Sprintf(" Period: %d.", span.First)
+		c.Note += " " + l.text("Period: %d.", span.First)
 		c.CSVPath += "-" + span.key()
 	default:
-		c.Note += fmt.Sprintf(" Period: %d to %d.", span.First, span.Last)
+		c.Note += " " + l.text("Period: %d to %d.", span.First, span.Last)
 		c.CSVPath += "-" + span.key()
 	}
-	c.Note += " Each competitor counts once, with their best result in this period."
-	if span.Last == d.lastYear {
-		c.Note += d.unfinished
+	c.Note += " " + l.text("Each competitor counts once, with their best result in this period.")
+	if span.Last == d.lastYear && d.unfinished {
+		c.Note += " " + l.text("%d data are year to date.", d.lastYear)
 	}
-	c.CSVPath += ".csv"
+	c.CSVPath = l.csvPath(c.CSVPath + ".csv")
 	return c
 }
 
-func (d *timeDistributions) addCSV(files map[string][]byte) error {
+func (d *timeDistributions) addCSV(files map[string][]byte, l locale) error {
 	for span := range d.samples {
-		c := d.chart(span)
+		c := d.chart(span, l)
 		body, err := chartCSV(c)
 		if err != nil {
 			return err
@@ -167,7 +167,7 @@ func (d *timeDistributions) addCSV(files map[string][]byte) error {
 		files[c.CSVPath] = body
 		if span.First == span.Last && slices.Contains(landingYears, span.First) {
 			legacy := fmt.Sprintf("%sevents/%s/barriers-%d.csv", chartDataPrefix, d.event.ID, span.First)
-			files[legacy] = body
+			files[l.csvPath(legacy)] = body
 		}
 	}
 	return nil
@@ -188,16 +188,25 @@ func (d *timeDistributions) parsePeriod(key string) (yearSpan, bool) {
 		start >= d.bounds.First && start <= end && end <= d.bounds.Last
 }
 
-func serveTimeDistributions(t *template.Template, distributions map[string]*timeDistributions, etag string) http.HandlerFunc {
+func serveTimeDistributions(t *template.Template, distributions map[string]*timeDistributions, etag string, l locale) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		d := distributions[r.PathValue("event")]
-		if d == nil {
-			http.NotFound(w, r)
+		event := r.PathValue("event")
+		d := distributions[event]
+		w.Header().Set("Content-Language", l.Tag)
+		notFound := func() {
+			if l.Tag == "en" {
+				http.NotFound(w, r)
+			} else {
+				http.Error(w, l.text("Page not found"), http.StatusNotFound)
+			}
+		}
+		if d == nil || l.Tag != "en" && !l.pages["/events/"+event] {
+			notFound()
 			return
 		}
 		span, valid := d.parsePeriod(r.PathValue("period"))
 		if !valid {
-			http.NotFound(w, r)
+			notFound()
 			return
 		}
 		w.Header().Set("ETag", etag)
@@ -208,8 +217,8 @@ func serveTimeDistributions(t *template.Template, distributions map[string]*time
 			return
 		}
 		var buf bytes.Buffer
-		if err := t.ExecuteTemplate(&buf, "distribution-content", d.chart(span)); err != nil {
-			http.Error(w, "Could not render the time distribution", http.StatusInternalServerError)
+		if err := t.ExecuteTemplate(&buf, "distribution-content", d.chart(span, l)); err != nil {
+			http.Error(w, l.text("Could not render the time distribution"), http.StatusInternalServerError)
 			return
 		}
 		send(w, http.StatusOK, buf.Bytes())

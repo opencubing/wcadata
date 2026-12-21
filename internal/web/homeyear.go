@@ -1,7 +1,6 @@
 package web
 
 import (
-	"fmt"
 	"slices"
 	"sort"
 
@@ -21,23 +20,22 @@ func yearResultRange(data *snapshot.Snapshot, event, year int) (int, int) {
 	return startOf(year), startOf(year + 1)
 }
 
-func periodNote(data *snapshot.Snapshot, year int) string {
+func (l locale) periodNote(data *snapshot.Snapshot, year int) string {
 	if year == data.LastYear {
-		return unfinishedYear(data)
+		return l.unfinishedYear(data)
 	}
 	return ""
 }
 
-func barrierDistribution(event snapshot.Event, kind snapshot.Kind, stored []int32) *chart {
-	if len(stored) < minBarrierPeople {
-		return nil
-	}
-	return distributionChart(event, kind, sampleBarriers(len(stored), func(i int) int {
+func samplesFromResults(stored []int32) barrierSample {
+	sample := sampleBarriers(len(stored), func(i int) int {
 		return int(stored[i])
 	}, func(limit int) int {
 		n, _ := slices.BinarySearch(stored, int32(limit))
 		return n
-	}))
+	})
+	sample.subTen, _ = slices.BinarySearch(stored, int32(tenSeconds))
+	return sample
 }
 
 type barrierSample struct {
@@ -49,9 +47,9 @@ type barrierCut struct{ limit, under int }
 
 const tenSeconds = 1000 // centiseconds
 
-func subTenObservation(n, total int) string {
-	return fmt.Sprintf("%s of %s competitors (%s) averaged under 10 seconds.",
-		formatCount(n), formatCount(total), percent(100*float64(n)/float64(total), n))
+func (l locale) subTenObservation(n, total int) string {
+	return l.text("%s of %s competitors (%s) averaged under 10 seconds.",
+		l.count(n), l.count(total), l.percentage(100*float64(n)/float64(total), n))
 }
 
 func sampleBarriers(total int, at, countUnder func(int) int) barrierSample {
@@ -67,7 +65,7 @@ func sampleBarriers(total int, at, countUnder func(int) int) barrierSample {
 	return s
 }
 
-func distributionChart(event snapshot.Event, kind snapshot.Kind, sample barrierSample) *chart {
+func (l locale) distributionChart(event snapshot.Event, kind snapshot.Kind, sample barrierSample) *chart {
 	var bars []bar
 	var labels []string
 	total := formatCount(sample.total)
@@ -75,18 +73,20 @@ func distributionChart(event snapshot.Event, kind snapshot.Kind, sample barrierS
 		share := 100 * float64(cut.under) / float64(sample.total)
 		count := formatCount(cut.under)
 		bars = append(bars, bar{
-			Name: limitName(cut.limit), Value: share, Text: percent(share, cut.under),
-			Tip: []string{count + " of " + total + " competitors"}, Row: []string{count, total},
+			Name: l.text("Under %s", l.decimal(limitTime(cut.limit))), Value: share, Text: l.percentage(share, cut.under),
+			Tip: []string{l.text("%s of %s competitors", l.count(cut.under), l.count(sample.total))}, Row: []string{count, total},
 		})
-		labels = append(labels, "<"+limitTime(cut.limit))
+		labels = append(labels, "<"+l.decimal(limitTime(cut.limit)))
 	}
-	note := fmt.Sprintf("Share of competitors whose best %s %s was strictly faster than each cutoff. The bars are cumulative, with closer cutoffs for faster times.",
-		shortEvent(event), kindName(kind))
+	note := l.text("Share of competitors whose best %s %s was strictly faster than each cutoff. The bars are cumulative, with closer cutoffs for faster times.",
+		l.text(shortEvent(event)), l.text(kindName(kind)))
 	c := percentChart("How many people are this fast?", note, "blue", bars)
-	c.ID, c.Head = "barriers", []string{"Threshold", "Share", "Under threshold", "Competitors"}
+	c.ID, c.Head = "barriers", l.labels("Threshold", "Share", "Under threshold", "Competitors")
 	horizontalColumns(c)
 	for i, label := range labels {
 		c.Labels[i].Text = label
+		c.Rows[i][0] = l.text("Under %s", limitTime(sample.cuts[i].limit))
+		c.Rows[i][1] = percent(bars[i].Value, sample.cuts[i].under)
 	}
 	return c
 }
@@ -114,10 +114,4 @@ func distributionLimits(at func(int) int) []int {
 		}
 	}
 	return limits
-}
-
-func labelMonths(c *chart, names []string) {
-	for i := 0; i < len(names); i += 2 {
-		c.Labels = append(c.Labels, label{c.Bands[i].Middle, c.Bottom + 16, names[i][:3]})
-	}
 }
