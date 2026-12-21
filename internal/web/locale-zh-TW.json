@@ -1220,6 +1220,16 @@
     "Overall, %s of %s competitors have reached a podium (%s). In 3x3 alone, it is %s.": "整體而言，%[2]s名選手中有%[1]s人登上過頒獎台（%[3]s）。僅看三階，為%[4]s。",
     "Podiums": "頒獎台",
     "Reaching a podium": "登上頒獎台",
-    "The export's final results are ranked as in competition: by average and then by single, or by best single in blindfolded events. People tied for third all count, and a DNF never does. Finals with three people or fewer count, because they award places too. B finals do not. Competitions attended include every event, and people who compete often are also those who improved or enjoyed it enough to stay, so attending more does not by itself lead to a podium.": "決賽成績按比賽規則排序：先比平均，再比單次；盲解項目比最佳單次。並列第三名的人全部計算，DNF從不計算。三人或更少的決賽同樣決出名次，因此計算在內。B組決賽不計算。參加過的比賽包括所有項目。經常參賽的人往往也是取得進步或喜歡到願意堅持下來的人，因此多參賽本身並不會帶來頒獎台。"
+    "The export's final results are ranked as in competition: by average and then by single, or by best single in blindfolded events. People tied for third all count, and a DNF never does. Finals with three people or fewer count, because they award places too. B finals do not. Competitions attended include every event, and people who compete often are also those who improved or enjoyed it enough to stay, so attending more does not by itself lead to a podium.": "決賽成績按比賽規則排序：先比平均，再比單次；盲解項目比最佳單次。並列第三名的人全部計算，DNF從不計算。三人或更少的決賽同樣決出名次，因此計算在內。B組決賽不計算。參加過的比賽包括所有項目。經常參賽的人往往也是取得進步或喜歡到願意堅持下來的人，因此多參賽本身並不會帶來頒獎台。",
+    "How many events does a competition hold?": "一場比賽有多少個項目？",
+    "Average number of different events with results at each competition, by year. Events that no longer exist count in the years when they were held. Each year needs at least %d competitions.": "按年份顯示每場比賽中有成績的不同項目的平均數量。已取消的項目計入其舉辦的年份。每年至少需要%d場比賽。",
+    "events on average": "平均項目數",
+    "%s with four events or fewer": "%s不超過四個項目",
+    "Average events": "平均項目數",
+    "Median events": "項目數中位數",
+    "Share with four events or fewer": "不超過四個項目的佔比",
+    "In %d, competitions averaged %s events, and %s of them held four or fewer. The highest average was %s, in %d.": "%d年，每場比賽平均有%s個項目，其中%s的比賽不超過四個。最高平均數為%s個，出現在%d年。",
+    "Events per competition": "每場比賽的項目數",
+    "Count the different events with a result entry at each competition, whatever their number of rounds or competitors, and average them over the competitions of the year. The list of official events has changed over time, so part of the difference between distant years comes from events that were added or removed.": "統計每場比賽中有成績記錄的不同項目，不論輪次或選手數量，再對當年的比賽取平均。官方項目列表隨時間變化，因此相隔較遠的年份之間，部分差異來自新增或取消的項目。"
   }
 }

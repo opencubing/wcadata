@@ -1220,6 +1220,16 @@
     "Overall, %s of %s competitors have reached a podium (%s). In 3x3 alone, it is %s.": "全体では、%[2]s人中%[1]s人が表彰台に上がっています（%[3]s）。3x3だけでは%[4]sです。",
     "Podiums": "表彰台",
     "Reaching a podium": "表彰台の経験",
-    "The export's final results are ranked as in competition: by average and then by single, or by best single in blindfolded events. People tied for third all count, and a DNF never does. Finals with three people or fewer count, because they award places too. B finals do not. Competitions attended include every event, and people who compete often are also those who improved or enjoyed it enough to stay, so attending more does not by itself lead to a podium.": "決勝の記録は大会と同じように、平均、次に単発の順で並べ、目隠し種目では単発ベストで並べます。3位タイの人は全員数え、DNFは数えません。3人以下の決勝でも順位がつくため数えます。B決勝は数えません。出場大会数は全種目が対象です。よく出場する人は、上達した人や続けたいほど楽しんだ人でもあるため、多く出場すること自体が表彰台につながるとは言えません。"
+    "The export's final results are ranked as in competition: by average and then by single, or by best single in blindfolded events. People tied for third all count, and a DNF never does. Finals with three people or fewer count, because they award places too. B finals do not. Competitions attended include every event, and people who compete often are also those who improved or enjoyed it enough to stay, so attending more does not by itself lead to a podium.": "決勝の記録は大会と同じように、平均、次に単発の順で並べ、目隠し種目では単発ベストで並べます。3位タイの人は全員数え、DNFは数えません。3人以下の決勝でも順位がつくため数えます。B決勝は数えません。出場大会数は全種目が対象です。よく出場する人は、上達した人や続けたいほど楽しんだ人でもあるため、多く出場すること自体が表彰台につながるとは言えません。",
+    "How many events does a competition hold?": "1つの大会で何種目が行われる？",
+    "Average number of different events with results at each competition, by year. Events that no longer exist count in the years when they were held. Each year needs at least %d competitions.": "各大会で記録のある種目の数の平均を年別に示します。廃止された種目も、行われていた年には数えます。%d大会以上あった年のみ表示します。",
+    "events on average": "平均種目数",
+    "%s with four events or fewer": "4種目以下は%s",
+    "Average events": "平均種目数",
+    "Median events": "種目数の中央値",
+    "Share with four events or fewer": "4種目以下の割合",
+    "In %d, competitions averaged %s events, and %s of them held four or fewer. The highest average was %s, in %d.": "%d年は1大会あたり平均%s種目で、4種目以下の大会は%sでした。平均が最も高かったのは%s種目で、%d年です。",
+    "Events per competition": "1大会あたりの種目数",
+    "Count the different events with a result entry at each competition, whatever their number of rounds or competitors, and average them over the competitions of the year. The list of official events has changed over time, so part of the difference between distant years comes from events that were added or removed.": "ラウンド数や選手数に関係なく、各大会で記録がある種目の数を数え、その年の大会で平均します。公式種目は時とともに変わってきたため、離れた年どうしの差の一部は種目の追加や廃止によるものです。"
   }
 }

@@ -63,7 +63,7 @@ func buildMenu(sections []*section, events []*eventPage, countries []*countryPag
 			item.Quick = menuCharts(s, link{Path: "held", Text: "Competitions held"})
 			item.Groups = []group{
 				{"", "Participation", menuCharts(s, link{Path: "competitors", Text: "New and returning competitors"}, link{Path: "visits-per-person", Text: "Visits per competitor"}, link{Path: "staying", Text: "Long-term retention"}), nil},
-				{"", "Competition calendar", menuCharts(s, link{Path: "months", Text: "Competitions by month"}, link{Path: "seasonality", Text: "Seasons by continent"}, link{Path: "size", Text: "Competition size"}), nil},
+				{"", "Competition calendar", menuCharts(s, link{Path: "months", Text: "Competitions by month"}, link{Path: "seasonality", Text: "Seasons by continent"}, link{Path: "size", Text: "Competition size"}, link{Path: "events-held", Text: "Events per competition"}), nil},
 				{"", "Global reach", menuCharts(s, link{Path: "reach", Text: "Countries represented"}, link{Path: "gender", Text: "Women in competition"}), nil},
 				{"", "Attendance", menuCharts(s, link{Path: "competitions", Text: "Most competitions attended"}), nil},
 			}
