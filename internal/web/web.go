@@ -16,7 +16,7 @@ import (
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-//go:embed page.html home.html countries.html section.html about.html legal.html chart-tools.html profile.html
+//go:embed page.html header.html home.html countries.html section.html about.html legal.html chart-tools.html profile.html
 var templates embed.FS
 
 // Browsers keep fonts for good: a changed file needs a new name.
@@ -40,7 +40,7 @@ var brand embed.FS
 //go:embed tips-1.js
 var tips []byte
 
-//go:embed chart-tools-4.js chart-tools-5.js chart-tools-6.js chart-image-3.js chart-image-4.js chart-range-1.js menu-1.js profile-1.js profile-2.js profile-3.js
+//go:embed chart-tools-4.js chart-tools-5.js chart-tools-6.js chart-image-3.js chart-image-4.js chart-range-1.js menu-1.js menu-5.js profile-1.js profile-2.js profile-3.js
 var scripts embed.FS
 
 type page struct {
@@ -303,7 +303,7 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 	mux.HandleFunc("GET /tips-1.js", func(w http.ResponseWriter, r *http.Request) {
 		sendFile(w, "text/javascript; charset=utf-8", tips)
 	})
-	for _, name := range []string{"chart-tools-4.js", "chart-tools-5.js", "chart-tools-6.js", "chart-image-3.js", "chart-image-4.js", "chart-range-1.js", "menu-1.js", "profile-1.js", "profile-2.js", "profile-3.js"} {
+	for _, name := range []string{"chart-tools-4.js", "chart-tools-5.js", "chart-tools-6.js", "chart-image-3.js", "chart-image-4.js", "chart-range-1.js", "menu-1.js", "menu-5.js", "profile-1.js", "profile-2.js", "profile-3.js"} {
 		body, err := scripts.ReadFile(name)
 		if err != nil {
 			return nil, fmt.Errorf("read script: %w", err)
