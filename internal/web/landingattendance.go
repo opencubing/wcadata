@@ -3,6 +3,7 @@ package web
 import (
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
@@ -153,7 +154,9 @@ func landingCountries(data *snapshot.Snapshot, year int, a landingVisits) ([]*ch
 	var international, typical, representation []bar
 	for i, total := range a.hostVisits {
 		if total >= minSample {
-			international = append(international, shareBar(data.Countries[i].Name, a.visitors[i], total))
+			b := shareBar(data.Countries[i].Name, a.visitors[i], total)
+			b.Icon = strings.ToLower(data.Countries[i].ISO2)
+			international = append(international, b)
 		}
 	}
 	for i, sizes := range a.sizes {

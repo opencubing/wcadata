@@ -23,8 +23,8 @@ func debutInsights(data *snapshot.Snapshot, uses []eventUse) (events, followup, 
 
 func debutEvents(data *snapshot.Snapshot, uses []eventUse, first []uint32) *chart {
 	type debut struct {
-		name    string
-		n, size int
+		name, id string
+		n, size  int
 	}
 	var entrants []debut
 	seen := make([]int, len(first))
@@ -46,7 +46,7 @@ func debutEvents(data *snapshot.Snapshot, uses []eventUse, first []uint32) *char
 			}
 		}
 		if people >= minSample {
-			entrants = append(entrants, debut{factEvent(event), atDebut, people})
+			entrants = append(entrants, debut{factEvent(event), event.ID, atDebut, people})
 		}
 	}
 	if len(entrants) < 2 {
@@ -56,7 +56,7 @@ func debutEvents(data *snapshot.Snapshot, uses []eventUse, first []uint32) *char
 		var bars []bar
 		for _, e := range entrants {
 			b := shareBar(l.text(e.name), e.n, e.size)
-			b.Tip = []string{l.text("%s of %s", l.count(e.n), l.count(e.size))}
+			b.Icon, b.Tip = e.id, []string{l.text("%s of %s", l.count(e.n), l.count(e.size))}
 			bars = append(bars, b)
 		}
 		sortBars(bars)
@@ -200,7 +200,7 @@ func calendarBalance(data *snapshot.Snapshot, sizes []int) *chart {
 		for _, host := range hosts {
 			b := shareBar(l.region(host.country.ISO2, host.country.Name), host.busiest, host.total)
 			b.Text = l.percentText(b.Text)
-			b.Tip = []string{l.text("%s of %s", l.count(host.busiest), l.count(host.total))}
+			b.Icon, b.Tip = strings.ToLower(host.country.ISO2), []string{l.text("%s of %s", l.count(host.busiest), l.count(host.total))}
 			bars = append(bars, b)
 		}
 		c := factBars("calendar-balance", "Where is the competition calendar most evenly spread?",

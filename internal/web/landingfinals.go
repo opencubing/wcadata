@@ -80,14 +80,18 @@ func landingFinals(data *snapshot.Snapshot, year int) []*chart {
 		}
 		name := factEvent(event)
 		if len(changes) >= minSample {
-			swings = append(swings, summarizeFinals(shortEvent(event), changes))
+			swings = append(swings, summarizeFinals(shortEvent(event), event.ID, changes))
 		}
 		if pairs >= minSample {
 			delta := 100 * float64(finalDNF-firstDNF) / float64(pairs)
-			failures = append(failures, signedBar(name, delta, " pp", formatCount(firstDNF), formatCount(finalDNF), formatCount(pairs)))
+			b := signedBar(name, delta, " pp", formatCount(firstDNF), formatCount(finalDNF), formatCount(pairs))
+			b.Icon = event.ID
+			failures = append(failures, b)
 		}
 		if contests >= 20 {
-			leaders = append(leaders, shareBar(name, repeat, contests))
+			b := shareBar(name, repeat, contests)
+			b.Icon = event.ID
+			leaders = append(leaders, b)
 		}
 	}
 	lead := localizedFacts("finals-leaders", "How often does the first-round leader win?",

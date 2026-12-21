@@ -38,7 +38,7 @@ func TestReturnTimingUsesFirstLaterDate(t *testing.T) {
 }
 
 func TestFinalSpreadInterpolatesPairedChanges(t *testing.T) {
-	e := summarizeFinals("Example", []float64{20, -20, 10, -10})
+	e := summarizeFinals("Example", "333", []float64{20, -20, 10, -10})
 	if e.low != -12.5 || e.mid != 0 || e.high != 12.5 {
 		t.Errorf("unexpected quartiles: %+v", e)
 	}

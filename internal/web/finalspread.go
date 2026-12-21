@@ -8,26 +8,38 @@ import (
 	"strings"
 )
 
+const intervalIcon = 16
+
 type finalSpread struct {
-	name           string
+	name, event    string
 	low, mid, high float64
 	count          int
 }
 
 type interval struct {
-	Name           string
+	Name, Icon     string
 	Low, Mid, High float64
 	Y, LabelX      float64
 }
 
-func summarizeFinals(name string, changes []float64) finalSpread {
+func (i interval) IconX() float64 { return i.LabelX - intervalIcon }
+func (i interval) IconY() float64 { return i.Y - intervalIcon/2 }
+
+func (i interval) NameX() float64 {
+	if i.Icon == "" {
+		return i.LabelX
+	}
+	return i.IconX() - 6
+}
+
+func summarizeFinals(name, event string, changes []float64) finalSpread {
 	slices.Sort(changes)
 	at := func(q float64) float64 {
 		pos := q * float64(len(changes)-1)
 		i := int(pos)
 		return changes[i] + (pos-float64(i))*(changes[min(i+1, len(changes)-1)]-changes[i])
 	}
-	return finalSpread{name, at(.25), at(.5), at(.75), len(changes)}
+	return finalSpread{name, event, at(.25), at(.5), at(.75), len(changes)}
 }
 
 func finalSpreadChart(events []finalSpread) *chart {
@@ -75,11 +87,11 @@ func (l locale) finalSpread(events []finalSpread, widest finalSpread, low, high,
 		y := float64(34 + 25*i)
 		start, end, mid := xAt(e.low), xAt(e.high), xAt(e.mid)
 		name := l.text(e.name)
-		c.Intervals = append(c.Intervals, interval{name, start, mid, end, y, c.AxisX()})
+		c.Intervals = append(c.Intervals, interval{name, e.event, start, mid, end, y, c.AxisX()})
 		row := []string{name, asPercent(e.low), asPercent(e.mid), asPercent(e.high), formatCount(e.count)}
 		c.Rows = append(c.Rows, row)
 		tip := []string{name, l.text("Median: %s", l.percentText(row[2])), l.text("Middle half: %s to %s", l.percentText(row[1]), l.percentText(row[3])), l.text("%s pairs", l.count(e.count))}
-		c.Bands[i] = band{X: start - 7, Width: end - start + 14, Middle: mid, HitY: y - 8, HitHeight: 16, Focus: true, Text: strings.Join(tip, ", ")}
+		c.Bands[i] = band{X: start - 7, Width: end - start + 14, Middle: mid, HitY: y - 8, HitHeight: 16, LinkIcon: e.event, Text: strings.Join(tip, ", ")}
 		c.setTip(i, y-10, 4, tip...)
 	}
 	c.Observation = l.text("%s had the widest middle half among the events shown: %s to %s, around a median of %s (%s pairs). This describes results, not the effect of pressure.",
