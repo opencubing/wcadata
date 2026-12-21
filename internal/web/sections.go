@@ -21,6 +21,8 @@ type section struct {
 }
 
 const levelPath = "/level"
+const comparePath = levelPath + "/333"
+const compareName = "Compare results"
 
 // Seconds.
 var levelLimits = []int{6, 8, 10, 12, 15, 20, 25, 30, 40, 60}
@@ -80,7 +82,7 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 	times := careerCompetitions(competitions)
 	people.add("times", "Competitions per person", times)
 	people.add("events", "Events per person", careerEvents(data))
-	level := &section{Path: levelPath, Name: "Find your level", Heading: "How good is your time?",
+	level := &section{Path: comparePath, Name: compareName, Heading: "How good is your time?",
 		Intro: "Compare your time with competitors' best official results."}
 	if cube := slices.IndexFunc(data.Events, func(e snapshot.Event) bool { return e.ID == "333" }); cube >= 0 {
 		top, err := topCountries(data, cube)

@@ -15,7 +15,7 @@ import (
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-//go:embed page.html home.html countries.html section.html about.html legal.html chart-tools.html
+//go:embed page.html home.html countries.html section.html about.html legal.html chart-tools.html profile.html
 var templates embed.FS
 
 // Browsers keep fonts for good: a changed file needs a new name.
@@ -39,7 +39,7 @@ var brand []byte
 //go:embed tips-1.js
 var tips []byte
 
-//go:embed chart-tools-4.js chart-tools-5.js chart-image-3.js chart-range-1.js menu-1.js
+//go:embed chart-tools-4.js chart-tools-5.js chart-image-3.js chart-range-1.js menu-1.js profile-1.js profile-2.js profile-3.js
 var scripts embed.FS
 
 type page struct {
@@ -51,6 +51,7 @@ type page struct {
 	Home       *home
 	Countries  *fastest
 	Charts     *section
+	Profile    *profileView
 	About      bool
 	Legal      string
 
@@ -106,6 +107,12 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 	}
 	sections = append(sections, extraLevels...)
 	footer := buildFooter(menu, eventPages)
+	profiles, err := newProfileIndex(data)
+	if err != nil {
+		return nil, fmt.Errorf("build profile index: %w", err)
+	}
+	profiles.roster = newCompetitionRoster(data, byCompetition, sizes)
+	compare := slices.ContainsFunc(sections, func(s *section) bool { return s.Path == comparePath })
 	render := func(p page) ([]byte, error) {
 		p.Version, p.Site, p.Menu, p.Level, p.Footer = version, site, menu, level, footer
 		p.ExportDate = data.ExportDate.UTC().Format("January 2, 2006")
@@ -128,6 +135,7 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 		}
 	}
 	all := []page{
+		{Title: profileName, Canonical: levelPath, Section: profileName, Profile: &profileView{Examples: profiles.examples(), Compare: compare}},
 		{Title: "About", Canonical: aboutPath, Section: "About", About: true},
 		{Title: "Terms of use", Canonical: "/terms-of-use", Section: "About", Legal: "terms"},
 		{Title: "Data sources", Canonical: "/data-sources", Section: "About", Legal: "data"},
@@ -216,8 +224,12 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 	}
 	// A page depends only on its address, the release and the data.
 	etag := fmt.Sprintf(`"%s-%d"`, version, data.ExportDate.Unix())
+	if body, ok := csvFiles[chartDataPrefix+"level/333/compare.csv"]; ok {
+		csvFiles[chartDataPrefix+"level/compare.csv"] = body
+	}
 
 	mux := http.NewServeMux()
+	addProfileRoutes(mux, profiles, render, etag, compare)
 	mux.Handle("GET "+chartDataPrefix, chartData(csvFiles, etag))
 	mux.Handle("GET /chart-range/{event}/{period}", serveTimeDistributions(t, distributions, etag))
 	for _, event := range eventPages {
@@ -265,7 +277,7 @@ func New(data *snapshot.Snapshot, version, site string) (http.Handler, error) {
 	mux.HandleFunc("GET /tips-1.js", func(w http.ResponseWriter, r *http.Request) {
 		sendFile(w, "text/javascript; charset=utf-8", tips)
 	})
-	for _, name := range []string{"chart-tools-4.js", "chart-tools-5.js", "chart-image-3.js", "chart-range-1.js", "menu-1.js"} {
+	for _, name := range []string{"chart-tools-4.js", "chart-tools-5.js", "chart-image-3.js", "chart-range-1.js", "menu-1.js", "profile-1.js", "profile-2.js", "profile-3.js"} {
 		body, err := scripts.ReadFile(name)
 		if err != nil {
 			return nil, fmt.Errorf("read script: %w", err)

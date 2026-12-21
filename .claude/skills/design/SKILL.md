@@ -39,7 +39,7 @@ The logo is the cubing sequence R U / R' U' in a two-by-two grid. The stepped co
 
 ## Footer
 
-The same on every page: the symbol and the name, large and in one color, a way to "Find your level", and the main links. Keep the WCA attribution and data date separate from the bottom row with the site's copyright and links to the separate terms of use, data sources and privacy policy pages. Leave room for the back-to-top button when the row wraps. The footer's top edge is higher on the left and goes down in a diagonal. It has no form, because the site stores nothing from visitors.
+The same on every page: the symbol and the name, large and in one color, a link to Cubing Profile, and the main links. Keep the WCA attribution and data date separate from the bottom row with the site's copyright and links to the separate terms of use, data sources and privacy policy pages. Leave room for the back-to-top button when the row wraps. The footer's top edge is higher on the left and goes down in a diagonal. It has no form, because the site stores nothing from visitors.
 
 ## Shared links
 
@@ -61,7 +61,7 @@ Every page shows `internal/web/share-2.png`, of 1200 by 630 px, when someone sha
 - The left chart index appears from `72rem` up. On the landing page it tracks topics; on other analysis views it groups links by subject and highlights the individual chart that crosses the same reading line. Below that width, the analysis uses one column without the index. Keep direct chart links and the scroll highlight usable without JavaScript.
 - A scroll-driven animation fixes the period dropdown under the logo as the strip leaves the viewport, on phones as well as on desktop. When the footer enters, the dropdown and topic list fade out. Without timeline support or with reduced motion, the dropdown stays in the normal flow.
 - Back to top is a white circle with an up arrow, fixed to the bottom-right corner of the viewport, independent of the content gutter. A scroll-driven animation fades it in over the first scrolls and out again at the top; without support it simply stays visible.
-- On a phone of 360 px the logo and "Find your level" fit on one line.
+- On a phone of 360 px the logo and "Cubing Profile" fit on one line.
 
 ## Charts
 

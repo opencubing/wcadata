@@ -136,6 +136,9 @@
 {{- else}}
 <div class="plot{{if .Intervals}} intervals{{end}}"{{if .Wide}} role="region" aria-label="{{.Title}} chart" tabindex="0"{{end}}>
 <svg{{if or .Dots .Intervals .Lines}} class="focus-plot"{{end}} viewBox="0 0 {{.Width}} {{.Height}}" role="{{if .Interactive}}group{{else}}img{{end}}" aria-label="{{.Title}}.{{with .Quadrant}} Shaded quadrant: {{.Label}}.{{end}} Full data available as CSV.">
+{{- if .Position}}
+<path class="position-fill" d="{{(index .Lines 0).Path}}V{{.Bottom}}H{{.Left}}Z"/>
+{{- end}}
 {{- with .Quadrant}}
 <path class="quadrant" d="M{{.X}} {{$c.Top}}H{{$c.Right}}V{{.Y}}H{{.X}}Z"/>
 <path class="quadrant" d="M{{$c.Left}} 4h11v10h-11Z"/>
@@ -171,11 +174,31 @@
 {{- range $i, $line := .Lines}}
 <g class="plot-mark" data-group="series-{{$i}}"{{if not $c.Legend}} data-series="{{.Name}}"{{end}}>
 <path class="line line{{$i}}" d="{{.Path}}"/>
+{{- if not $c.Position}}
 <circle class="dot{{$i}}" cx="{{.X}}" cy="{{.Y}}" r="4"/>
 {{- if or .Name .Value}}
 <text x="{{.LabelX}}" y="{{.LabelY}}" dy="4">{{.Value}} <tspan class="axis">{{.Name}}</tspan></text>
 {{- end}}
+{{- end}}
 </g>
+{{- end}}
+{{- with .Position}}
+<path class="position-median" d="M{{.MedianX}} {{$c.Top}}V{{$c.Bottom}}"/>
+<path class="position-guide" d="M{{.X}} {{.Y}}V{{$c.Bottom}}"/>
+<path class="position-lead" d="M{{.X}} {{.Y}}L{{.Callout.LeadX}} {{.Callout.LeadY}}"/>
+<circle class="position-marker" cx="{{.X}}" cy="{{.Y}}" r="6"/>
+{{- with .Callout}}
+<g class="position-callout" transform="translate({{.X}} {{.Y}})" aria-hidden="true">
+<rect class="position-nameplate" width="{{.Width}}" height="28" rx="14"/>
+<circle class="position-initial-badge" cx="14" cy="14" r="10"/>
+<text class="position-initial middle" x="14" y="17">{{.Initials}}</text>
+<foreignObject x="4" y="4" width="20" height="20">
+<div xmlns="http://www.w3.org/1999/xhtml" class="position-photo"></div>
+</foreignObject>
+<clipPath id="{{$c.ID}}-name-label"><rect x="29" width="{{.TextWidth}}" height="28"/></clipPath>
+<text class="position-label" x="30" y="18" clip-path="url(#{{$c.ID}}-name-label)">{{.Label}}</text>
+</g>
+{{- end}}
 {{- end}}
 {{- range .Dots}}
 <g class="plot-mark"{{if $c.Legend}} data-group="{{.Class}}"{{end}}>

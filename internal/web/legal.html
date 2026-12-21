@@ -9,10 +9,12 @@
 {{- else if eq .Legal "data"}}
 <p>Our charts use the public export of the <a href="https://worldcubeassociation.org/results">World Cube Association results{{template "link-arrow"}}</a>. The export used on this site is dated {{.ExportDate}}.</p>
 <p>Each new export replaces the previous one. Corrections and removals made by the WCA appear here once we update to an export that includes them.</p>
+<p>Cubing Profile displays public, approved profile thumbnails from the WCA when available. The photos are not part of the results export.</p>
 <p>For details on how we calculate the charts, read the <a href="/about#methodology">methodology</a>.</p>
 {{- else if eq .Legal "privacy"}}
 <p>You do not need an account to use WCA Analysis. The site does not set cookies or run tracking scripts. Your browser sends connection information, such as your IP address, so the site can deliver the page you request.</p>
 <p>The competition data on the site comes from the <a href="/data-sources">WCA public export</a>, not from your visits.</p>
+<p>Cubing Profile uses the WCA ID you enter to open a public results profile, without creating an account. Your browser contacts the WCA's servers for thumbnails on individual profiles and the example profiles, sharing ordinary connection information and the public WCA ID. The tab can reuse thumbnail URLs for up to one hour. Your browser also remembers when it can next request a thumbnail if the WCA is unavailable or limits requests. This storage is not sent to WCA Analysis and is not used for tracking.</p>
 {{- end}}
 </div>
 {{end}}

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width">
 <meta name="version" content="{{.Version}}">
 <meta name="wca-export-credit" content="WCA results export: {{.ExportDate}}">
+{{if and .Profile .Profile.Position}}<meta name="referrer" content="no-referrer">{{end}}
 <title>{{.Title}} | WCA Analysis</title>
 {{- with .Canonical}}
 <link rel="canonical" href="{{.}}">
@@ -393,6 +394,7 @@ footer li a { display: block; padding: .3rem 0 }
   .menu-intro { grid-column: 1 / -1; border: 0; padding: 0 0 .15rem }
 }
 </style>
+{{if .Profile}}{{template "profile-style"}}{{end}}
 </head>
 <body id="top"{{if .Home}} class="front"{{end}}>
 <header>
@@ -432,6 +434,8 @@ footer li a { display: block; padding: .3rem 0 }
 {{template "home" .}}
 {{- else if .Countries}}
 {{template "countries" .Countries}}
+{{- else if .Profile}}
+{{template "profile" .}}
 {{- else if .Charts}}
 {{template "section" .Charts}}
 {{- else if .About}}
@@ -480,5 +484,6 @@ footer li a { display: block; padding: .3rem 0 }
 <a class="top-link" href="#top" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 11l7-7 7 7"/></svg></a>
 <script type="module" src="/menu-1.js"></script>
 {{if or .Home .Countries .Charts}}<script type="module" src="/tips-1.js"></script><script type="module" src="/chart-tools-5.js"></script>{{end}}
+{{with .Profile}}{{if or .Examples (and .Person (not .Directory))}}<script type="module" src="/profile-3.js"></script>{{end}}{{if or .Position .Progress .Recent}}<script type="module" src="/tips-1.js"></script><script type="module" src="/chart-tools-5.js"></script>{{end}}{{end}}
 </body>
 </html>
