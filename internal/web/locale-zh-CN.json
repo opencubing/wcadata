@@ -1174,6 +1174,14 @@
     "Still competing": "仍在参赛",
     "After two years": "两年后",
     "Progress in two years": "两年的进步",
-    "A person's first average is their best valid 3x3x3 average at the first competition where they had one. Their best average two years later is the best up to the second anniversary of that competition. Only people whose two years ended by the export date and who had a valid average after the first anniversary count. The table shows how many of each group that leaves.": "首个平均是指一个人首次取得有效三阶平均的那场比赛中的最佳平均。两年后的最佳平均是截至那场比赛满两年之日的最佳成绩。只统计在数据导出日期前已满两年，且在满一年之后仍有有效平均的人。表格显示每组剩下多少人。"
+    "A person's first average is their best valid 3x3x3 average at the first competition where they had one. Their best average two years later is the best up to the second anniversary of that competition. Only people whose two years ended by the export date and who had a valid average after the first anniversary count. The table shows how many of each group that leaves.": "首个平均是指一个人首次取得有效三阶平均的那场比赛中的最佳平均。两年后的最佳平均是截至那场比赛满两年之日的最佳成绩。只统计在数据导出日期前已满两年，且在满一年之后仍有有效平均的人。表格显示每组剩下多少人。",
+    "How long does it take to break 20, 15 and 10 seconds?": "突破20秒、15秒和10秒需要多久？",
+    "Share of people with a 3x3 average under each barrier, by months since their first valid average. Each line counts only people who started above that barrier at least five years ago: %s, %s and %s people. Those who stopped competing stay in the total.": "三阶平均低于各成绩门槛的人数占比，按距首个有效平均的月数显示。每条线只统计至少五年前以高于该门槛的平均起步的人，依次为%s人、%s人和%s人。已不再参赛的人仍计入总数。",
+    "Within five years, %s broke 20 seconds, %s broke 15 and %s broke 10. Half of those who made it had done so by month %d, %d and %d.": "五年内，%s的人突破20秒，%s突破15秒，%s突破10秒。成功者中有一半分别在第%d、%d和%d个月或更早做到。",
+    "%d months": "%d个月",
+    "Months since first average": "距首个平均的月数",
+    "Breaking barriers": "突破成绩门槛",
+    "Breaking 20, 15 and 10 seconds": "突破20秒、15秒和10秒",
+    "For each barrier, take the people whose best valid 3x3x3 average on their first day was not under it and whose fifth anniversary came by the export date. Count the months from that day to the first competition with an average under the barrier; a started month counts as a whole one. The date is that of the competition, so someone may have been that fast at home earlier. People who stopped competing count as not having broken it.": "对每个门槛，取首日最佳有效三阶平均未低于该门槛、且到导出日期已满五年的人。计算从那天到首次在比赛中取得低于门槛的平均所经过的月数，不足一个月按一个月计。日期为比赛日期，因此有人可能更早就在家中达到这个速度。已不再参赛的人按未突破计算。"
   }
 }
