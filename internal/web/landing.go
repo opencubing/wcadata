@@ -24,7 +24,7 @@ func factBars(id, title, note, color string, head []string, bars []bar) *chart {
 		horizontalColumns(c)
 	} else {
 		for i := range c.Bands {
-			c.Bands[i].Focus = true
+			c.Bands[i].Focus = bars[i].Icon == ""
 		}
 	}
 	return c
@@ -145,7 +145,7 @@ func landingSpeed(data *snapshot.Snapshot, year int) ([]*chart, error) {
 			elite := values[(len(values)-1)/100]
 			median := middleResult(values)
 			ratio := median / float64(elite)
-			gaps = append(gaps, bar{Name: factEvent(event), Value: ratio, Text: fmt.Sprintf("%.1f times", ratio),
+			gaps = append(gaps, bar{Name: factEvent(event), Icon: event.ID, Value: ratio, Text: fmt.Sprintf("%.1f times", ratio),
 				Row: []string{kindName(kind), fmt.Sprintf("%.2f", median/100), fmt.Sprintf("%.2f", float64(elite)/100), formatCount(len(values))}})
 		}
 		clear(bestSingle)
@@ -168,7 +168,9 @@ func landingSpeed(data *snapshot.Snapshot, year int) ([]*chart, error) {
 			}
 		}
 		if len(shares) >= minSample {
-			consistency = append(consistency, signedBar(factEvent(event), medianChange(shares), "%", formatCount(len(shares))))
+			b := signedBar(factEvent(event), medianChange(shares), "%", formatCount(len(shares)))
+			b.Icon = event.ID
+			consistency = append(consistency, b)
 		}
 	}
 	elite := localizedFacts("speed-elite-gap", "Where is the gap to the fastest 1% widest?",

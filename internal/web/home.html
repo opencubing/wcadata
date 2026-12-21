@@ -246,7 +246,9 @@
 {{end}}
 
 {{define "interval-mark"}}
-<text class="axis end interval-name" x="{{.LabelX}}" y="{{.Y}}" dy="4">{{.Name}}</text>
+<text class="axis end interval-name" x="{{.NameX}}" y="{{.Y}}" dy="4">{{.Name}}</text>
+{{- if .Icon}}
+<use class="icon" href="/icons-7.svg#{{.Icon}}" x="{{.IconX}}" y="{{.IconY}}" width="16" height="16" aria-hidden="true"/>{{end}}
 <path class="interval-line" d="M{{.Low}} {{.Y}}H{{.High}}"/>
 <circle class="dot" cx="{{.Mid}}" cy="{{.Y}}" r="5"/>
 {{end}}

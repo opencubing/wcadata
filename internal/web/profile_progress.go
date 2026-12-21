@@ -138,7 +138,7 @@ func profileRecent(data *snapshot.Snapshot, e snapshot.Event, kind snapshot.Kind
 		y, at := float64(30+25*i), x(diff)
 		competition := data.CompetitionName.At(int(visit.competition))
 		result, deviation := l.profileCSVResult(e, kind, visit.result), fmt.Sprintf("%.1f%%", diff)
-		c.Intervals = append(c.Intervals, interval{l.profileDate(visit.date, "Jan 2 '06"), c.Left, at, at, y, c.AxisX()})
+		c.Intervals = append(c.Intervals, interval{Name: l.profileDate(visit.date, "Jan 2 '06"), Low: c.Left, Mid: at, High: at, Y: y, LabelX: c.AxisX()})
 		c.Rows = append(c.Rows, []string{competition, visit.dateText("2006-01-02"), result, l.profileCSVResult(e, kind, best), deviation})
 		tip := []string{competition, l.profileDate(visit.date, "Jan 2, 2006"), l.profileResult(e, kind, visit.result), l.percentText(deviation) + " " + l.text(quantity)}
 		c.Bands[i] = band{X: c.Left - 7, Width: at - c.Left + 14, Middle: at, HitY: y - 8, HitHeight: 16, Focus: true, Text: strings.Join(tip, ", ")}

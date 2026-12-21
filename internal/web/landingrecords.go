@@ -24,7 +24,7 @@ func landingRecords(data *snapshot.Snapshot, year int) []*chart {
 		name := factEvent(event)
 		if n := singles + averages; n > 0 {
 			b := countBar(name, n, "world-record results")
-			b.Row = []string{formatCount(singles), formatCount(averages)}
+			b.Icon, b.Row = event.ID, []string{formatCount(singles), formatCount(averages)}
 			activity = append(activity, b)
 		}
 		if event.Format != "time" {
@@ -34,13 +34,13 @@ func landingRecords(data *snapshot.Snapshot, year int) []*chart {
 		best, before, days, set, beaten := singleRecordSpan(data, start, from, to, year == 0)
 		if days > 0 {
 			b := countBar(name, days, "days between marks")
-			b.Row = []string{set.Format(time.DateOnly), beaten.Format(time.DateOnly)}
+			b.Icon, b.Row = event.ID, []string{set.Format(time.DateOnly), beaten.Format(time.DateOnly)}
 			droughts = append(droughts, b)
 		}
 		if before > best && best > 0 {
 			gain := 100 * float64(before-best) / float64(before)
 			start, end := float64(before)/100, float64(best)/100
-			gains = append(gains, bar{Name: name, Value: gain, Text: fmt.Sprintf("%.1f%%", gain),
+			gains = append(gains, bar{Name: name, Icon: event.ID, Value: gain, Text: fmt.Sprintf("%.1f%%", gain),
 				Tip: []string{recordTime(start), recordTime(end)}, Row: []string{fmt.Sprintf("%.2f", start), fmt.Sprintf("%.2f", end)}})
 		}
 	}

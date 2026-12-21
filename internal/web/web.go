@@ -524,6 +524,8 @@ func (c *chart) linkBars(paths map[string]string) {
 		if b := &c.Bands[i]; b.Path == "" {
 			if key := cmp.Or(b.Icon, b.LinkIcon); key != "" {
 				b.Path = paths[key]
+				// An event or a country without a page has no link to take the focus.
+				b.Focus = b.Path == ""
 			}
 		}
 	}

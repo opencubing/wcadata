@@ -176,12 +176,18 @@ func genderTrend(data *snapshot.Snapshot) *chart {
 }
 
 func horizontalColumns(c *chart) {
+	icons := 0.0
+	for _, b := range c.Bands {
+		if b.Icon != "" {
+			icons = barIcon + 8
+		}
+	}
 	for i := range c.Bands {
 		b := &c.Bands[i]
 		b.Focus = b.Path == "" && b.Icon == ""
-		c.Labels = append(c.Labels, label{b.Middle, c.Bottom + 18, c.Rows[i][0]})
+		c.Labels = append(c.Labels, label{b.Middle, c.Bottom + 18 + icons, c.Rows[i][0]})
 	}
-	c.Names, c.Height = nil, int(c.Bottom)+30
+	c.Names, c.Height = nil, int(c.Bottom+30+icons)
 }
 
 func setWideYears(c *chart, first int) {
