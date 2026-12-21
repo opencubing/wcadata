@@ -16,9 +16,9 @@ type group struct {
 }
 
 func buildMenu(sections []*section, events []*eventPage, countries []*countryPage) (menu []menuItem, level *link) {
+	level = &link{Path: levelPath, Text: profileName}
 	for _, s := range sections {
-		if s.Path == levelPath {
-			level = &link{Path: s.Path, Text: s.Name}
+		if s.Name == compareName {
 			continue
 		}
 		item := menuItem{Path: s.Path, Text: s.Name}

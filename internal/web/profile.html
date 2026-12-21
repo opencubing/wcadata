@@ -1,0 +1,286 @@
+{{define "profile"}}
+{{$p := .Profile}}
+<div class="profile-layout">
+{{- if $p.Directory}}
+{{template "shared-directory" $p}}
+{{- else if not $p.Person}}
+<section class="profile-search" aria-labelledby="profile-title">
+<div class="profile-search-copy">
+<p class="profile-kicker">WCA competitor analytics</p>
+<h1 id="profile-title">Cubing Profile</h1>
+<p>See where your best result lands, how it changed over time and how close your latest competitions came to it.</p>
+</div>
+<form class="profile-form" method="get" action="/level/search">
+<label for="wca-id">WCA ID</label>
+<div class="profile-input-row">
+<input id="wca-id" name="page" value="{{$p.ID}}" placeholder="2012PARK03" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" required aria-describedby="{{if $p.Error}}profile-error{{else}}profile-help{{end}}"{{if $p.Error}} aria-invalid="true"{{end}}>
+<button type="submit">View profile <span aria-hidden="true">&rarr;</span></button>
+</div>
+{{- if $p.Error}}
+<p class="profile-error" id="profile-error" role="alert">{{$p.Error}}</p>
+{{- else}}
+<p id="profile-help">Find your ID on your official WCA results profile.</p>
+{{- end}}
+</form>
+{{- with $p.Examples}}
+<div class="profile-examples">
+<p>No WCA ID? Try a profile.</p>
+<ul>
+{{- range .}}
+<li><a href="/level/person/{{.ID}}"{{if eq .ID $p.ID}} aria-current="page"{{end}}>{{template "profile-avatar" .}}<span>{{.Name}}</span></a></li>
+{{- end}}
+</ul>
+</div>
+{{- end}}
+{{- if $p.Compare}}<a id="compare" class="more" href="/level/333">Compare a time without a WCA ID{{template "link-arrow"}}</a>{{end}}
+</section>
+{{- else}}
+{{- with $p.Person}}
+<div class="profile-report">
+<section class="profile-identity" aria-labelledby="competitor-name">
+<div class="profile-person heading">
+{{template "profile-avatar" .}}
+<div>
+<p class="profile-kicker">{{.ID}} <span aria-hidden="true">&middot;</span> {{.Country}}</p>
+<h1 id="competitor-name">{{.Name}}</h1>
+<a href="{{$p.WCAURL}}">Official WCA profile{{template "link-arrow"}}</a>
+<a href="/level">Look up another ID{{template "link-arrow"}}</a>
+{{- if $p.Encounters.Peers}}
+<a href="#shared-competitions">Who was there?</a>
+{{- end}}
+</div>
+</div>
+</section>
+{{- with $p.Events}}
+<nav class="capsules profile-event-tabs profile-event-desktop" aria-label="Profile event">
+{{template "capsule-links" .}}
+</nav>
+<details class="profile-event-picker">
+<summary><span>Event <strong>{{$p.Event}}</strong></span><span class="profile-event-change">Change event</span></summary>
+<nav class="capsules profile-event-tabs" aria-label="Profile event">
+{{template "capsule-links" .}}
+</nav>
+</details>
+<section class="profile-benchmark" id="event-view" aria-label="{{$p.Event}} analysis">
+<div class="profile-finding">
+<p class="profile-kicker">{{$p.Event}} <span aria-hidden="true">&middot;</span> Best {{$p.Kind}}</p>
+<h2>{{$p.Best}}</h2>
+{{- with $p.Standing}}
+<p class="profile-standing"><strong>{{.}}</strong> match or beat it</p>
+{{- end}}
+<p class="profile-evidence">{{$p.Detail}}</p>
+</div>
+{{- with $p.Position}}{{template "chart" .}}{{end}}
+</section>
+{{- if or $p.Progress $p.Recent}}
+<section class="profile-trajectory" aria-labelledby="profile-trajectory-title">
+<h2 id="profile-trajectory-title">Against their own best</h2>
+<div class="profile-charts">
+{{- with $p.Recent}}{{template "chart" .}}{{end}}
+{{- with $p.Progress}}{{template "chart" .}}{{end}}
+</div>
+</section>
+{{- end}}
+{{- else}}
+<p class="profile-empty">This profile has no valid results in the current export, so there is no benchmark yet.</p>
+{{- end}}
+<section class="profile-encounters" id="shared-competitions" aria-labelledby="shared-title">
+<h2 id="shared-title">Who was at the same competitions?</h2>
+{{- if $p.Encounters.Peers}}
+<p>WCA results show that <strong>{{$p.Encounters.Total}} other {{if eq $p.Encounters.Total "1"}}competitor{{else}}competitors{{end}}</strong> entered at least one of the same competitions as {{$p.Person.Name}}. The list shows who shared the most competitions, even when they entered different events.</p>
+{{template "profile-peer-list" $p.Encounters.Peers}}
+{{- with $p.Encounters.More}}
+<a class="more profile-peers-more" href="{{.}}">View all {{$p.Encounters.Total}} competitors{{template "link-arrow"}}</a>
+{{- end}}
+{{- else}}
+<p>No shared competitions are recorded in this export.</p>
+{{- end}}
+</section>
+</div>
+{{- end}}
+{{- end}}
+</div>
+{{end}}
+
+{{define "shared-directory"}}
+{{$person := .Person}}
+{{$list := .Directory}}
+<section class="profile-directory" aria-labelledby="shared-directory-title">
+<a class="profile-directory-back" href="/level/person/{{$person.ID}}#shared-competitions"><span aria-hidden="true">&larr;</span> Back to {{$person.Name}}'s profile</a>
+<div class="profile-directory-heading">
+{{template "profile-avatar-placeholder"}}
+<div>
+<p class="profile-kicker">{{$person.Name}} <span aria-hidden="true">&middot;</span> {{$person.ID}}</p>
+<h1 id="shared-directory-title">Who was at the same competitions?</h1>
+</div>
+</div>
+{{- if $list.Peers}}
+<p>These competitors entered at least one of the same WCA competitions as {{$person.Name}}, even when they entered different events. People with the most competitions in common appear first.</p>
+<p class="profile-directory-range">Showing <strong>{{$list.First}}&ndash;{{$list.Last}}</strong> of <strong>{{$list.Total}}</strong> competitors</p>
+{{- if gt $list.Pages 1}}
+<nav class="profile-pagination profile-pagination-top" aria-label="Competitor pages">
+{{template "shared-page-links" $list}}
+<form action="/level/person/{{$person.ID}}/shared" method="get">
+<label for="shared-page">Page</label>
+<input id="shared-page" type="number" name="page" min="1" max="{{$list.Pages}}" value="{{$list.Page}}" required aria-describedby="shared-page-total">
+<span id="shared-page-total">of {{$list.Pages}}</span>
+<button type="submit">Go</button>
+</form>
+</nav>
+{{- end}}
+{{template "profile-peer-list" $list.Peers}}
+{{- if gt $list.Pages 1}}
+<nav class="profile-pagination" aria-label="Competitor pages after the list">
+{{template "shared-page-links" $list}}
+</nav>
+{{- end}}
+{{- else}}
+<p>No shared competitions are recorded in this export.</p>
+{{- end}}
+</section>
+{{end}}
+
+{{define "shared-page-links"}}
+<div class="profile-page-links">
+{{- with .Previous}}<a rel="prev" href="{{.}}"><span aria-hidden="true">&larr;</span> Previous</a>{{end}}
+{{- with .Next}}<a rel="next" href="{{.}}">Next <span aria-hidden="true">&rarr;</span></a>{{end}}
+</div>
+{{end}}
+
+{{define "profile-peer-list"}}
+<ul class="profile-peers">
+{{- range .}}
+<li>
+<a href="/level/person/{{.ID}}">
+{{template "profile-avatar-placeholder"}}
+<span class="profile-peer-text">
+<strong>{{.Name}}{{template "link-arrow"}}</strong>
+<span>{{if eq .Count 1}}At the same competition once{{else}}At {{.Count}} of the same competitions{{end}}</span>
+<small>Last competition in common: {{.Competition}} ({{.LastDate}})</small>
+</span>
+</a>
+</li>
+{{- end}}
+</ul>
+{{end}}
+
+{{define "profile-avatar"}}
+<span class="profile-avatar" aria-hidden="true" data-avatar="{{.ID}}">
+{{template "profile-avatar-icon"}}
+</span>
+{{end}}
+
+{{define "profile-avatar-placeholder"}}
+<span class="profile-avatar" aria-hidden="true">{{template "profile-avatar-icon"}}</span>
+{{end}}
+
+{{define "profile-avatar-icon"}}
+<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.25"/><path d="M5.5 19v-1a6.5 6.5 0 0 1 13 0v1"/></svg>
+{{end}}
+
+{{define "profile-style"}}
+<style>
+.profile-layout { max-width: 71rem; margin: 0 auto; display: grid; gap: 1.5rem }
+.profile-search { display: grid; gap: 1.05rem; justify-items: start; width: min(100%, 37rem); justify-self: center; min-width: 0 }
+.profile-search h1, .profile-identity h1, .profile-finding h2, .profile-trajectory > h2, .profile-encounters h2, .profile-directory h1 { margin: 0; font-family: var(--serif) }
+.profile-search h1 { font-size: clamp(2.5rem, 5.5vw, 4.6rem); line-height: .98 }
+.profile-search-copy > p:last-child { max-width: 45ch; margin: .65rem 0 0 }
+.profile-kicker { margin: 0 0 .35rem; font-size: .8rem; font-weight: 600; color: #54386a }
+.profile-form { width: min(100%, 37rem); display: grid; gap: .35rem }
+.profile-form label, .profile-examples p { font-size: .825rem; font-weight: 600 }
+.profile-input-row { display: grid; grid-template-columns: minmax(6.5rem, 1fr) auto; gap: .45rem }
+.profile-form input, .profile-form button { font: inherit; border: 1px solid #8e8496; border-radius: 8px; min-height: 2.75rem; padding: 0 .75rem }
+.profile-form input { min-width: 0; background: #fff; text-transform: uppercase; font-variant-numeric: tabular-nums }
+.profile-form button { background: #151019; border-color: #151019; color: #fff; font-size: .875rem; font-weight: 600; cursor: pointer }
+.profile-form button:hover { background: #39234a }
+.profile-form p { margin: 0; color: var(--dim); font-size: .8125rem }
+.profile-form .profile-error { color: #96262e }
+.profile-form [aria-invalid] { border-color: #96262e }
+.profile-examples p { margin: 0 0 .4rem }
+.profile-examples ul { display: flex; flex-wrap: wrap; gap: .35rem; list-style: none; margin: 0; padding: 0 }
+.profile-examples a { display: flex; align-items: center; gap: .4rem; border: 1px solid #e3d8ee; border-radius: 2rem; padding: .25rem .65rem .25rem .25rem; background: #fff; font-size: .8125rem; text-decoration: none }
+.profile-examples a:is(:hover, [aria-current]) { border-color: #6a537e; color: #251132 }
+.profile-avatar { position: relative; display: grid; place-items: center; align-self: center; flex: none; border-radius: 50%; overflow: hidden; width: 1.65rem; aspect-ratio: 1; background: #ede4f4; color: #54386a }
+.profile-avatar svg { width: 68%; fill: none; stroke: currentColor; stroke-width: 1.5 }
+.profile-avatar circle { stroke: inherit; stroke-width: inherit }
+.profile-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.profile-search .more { font-size: .8125rem; margin: 0 }
+.profile-report { display: grid; gap: 1.2rem; min-width: 0 }
+.profile-identity { display: grid; padding-bottom: .9rem; border-bottom: 1px solid var(--line) }
+.profile-person { flex-wrap: nowrap; justify-content: start; gap: .8rem; margin: 0 }
+.profile-person .profile-avatar { width: 3.75rem }
+.profile-identity h1 { font-size: clamp(1.9rem, 4.5vw, 3.2rem); line-height: 1; overflow-wrap: anywhere }
+.profile-identity a { display: inline-block; margin-right: .5rem; font-size: .8125rem; text-underline-offset: .15em }
+.profile-event-picker { border-block: 1px solid var(--line); padding-block: .3rem }
+.profile-event-picker summary { display: flex; gap: .5rem; justify-content: space-between; align-items: center; min-height: 2.5rem; font-size: .875rem; cursor: pointer; list-style: none }
+.profile-event-picker summary::-webkit-details-marker { display: none }
+.profile-event-picker strong { margin-left: .4rem }
+.profile-event-change { text-decoration: underline; text-underline-offset: .15em; color: var(--dim) }
+.profile-event-desktop { display: none }
+.profile-benchmark { display: grid; gap: .9rem; align-items: stretch; min-width: 0 }
+.profile-finding { min-width: 0; border-top: 2px solid #271338; padding: 1.05rem .85rem; background: linear-gradient(170deg, #f2edf7, #fff 88%); font-variant-numeric: tabular-nums }
+.profile-finding h2 { font-size: clamp(2.25rem, 4vw, 4.2rem); line-height: 1 }
+.profile-standing { margin: .8rem 0 .45rem; line-height: 1.2; font-size: 1rem }
+.profile-standing strong { color: #512873; font-weight: 600 }
+.profile-evidence { margin: 0; max-width: 32ch; font-size: .85rem; color: var(--dim) }
+.profile-trajectory { display: grid; gap: .65rem; min-width: 0 }
+.profile-trajectory > h2 { font-size: 1.65rem }
+.profile-charts { display: grid; gap: .9rem; min-width: 0; align-items: start }
+.profile-empty { padding: .75rem; border: 1px solid var(--line) }
+.profile-encounters { border-top: 1px solid var(--line); padding-top: .85rem; scroll-margin-top: 4.5rem }
+.profile-encounters h2 { font-size: 1.65rem }
+.profile-encounters p { max-width: 64ch; margin: .25rem 0 .65rem; color: var(--dim); font-size: .875rem }
+.profile-peers { display: grid; list-style: none; padding: 0; margin: 0 }
+.profile-peers li { min-width: 0; border-top: 1px solid var(--line) }
+.profile-peers a { display: flex; align-items: start; gap: .65rem; height: 100%; padding: .7rem .6rem; text-decoration: none }
+.profile-peers a:is(:hover, :focus-visible) { background: #f7f3fa }
+.profile-peers a:is(:hover, :focus-visible) strong { text-decoration: underline }
+.profile-peers .profile-avatar { align-self: start; width: 2rem }
+.profile-peer-text { display: grid; gap: .12rem; overflow-wrap: anywhere; font-size: .8125rem }
+.profile-peer-text small { color: var(--dim); font-size: .75rem }
+.profile-peers-more { display: inline-block; font-size: .875rem }
+.profile-directory { width: min(100%, 66rem); justify-self: center }
+.profile-directory-back { font-size: .8125rem; text-underline-offset: .15em }
+.profile-directory-heading { display: flex; align-items: center; gap: .75rem; margin-block: 1rem .5rem }
+.profile-directory-heading .profile-avatar { width: 3rem }
+.profile-directory h1 { font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1.06 }
+.profile-directory > p { max-width: 65ch; margin: .5rem 0 1rem; color: var(--dim); font-size: .875rem }
+.profile-directory .profile-directory-range { margin-block: 1.35rem .6rem; color: var(--text); font-variant-numeric: tabular-nums }
+.profile-pagination { display: flex; gap: .65rem 1.2rem; justify-content: space-between; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: .75rem; font-size: .875rem; align-items: center }
+.profile-pagination-top { border-top: 0; padding: 0 0 .75rem }
+.profile-page-links, .profile-pagination form { display: flex; gap: .6rem; align-items: center }
+.profile-page-links a { text-underline-offset: .15em }
+.profile-pagination input, .profile-pagination button { min-height: 2.5rem; font: inherit; border: 1px solid #8e8496; border-radius: 6px }
+.profile-pagination input { width: 4rem; padding: 0 .4rem }
+.profile-pagination button { padding: 0 .65rem; background: #151019; color: #fff; cursor: pointer }
+.profile-report .card h2::before { display: none }
+.profile-report :is(#event-view, .card[id]) { scroll-margin-top: 4.5rem }
+.profile-report .plot svg { max-width: 46rem; margin-inline: auto }
+.profile-report .interval-line { stroke: #087858 }
+.position-fill { fill: #e7eef9 }
+.position-median { stroke: #69788d; stroke-dasharray: 4 4 }
+.position-guide { stroke: #6b3c90 }
+.position-lead { fill: none; stroke: #6b3c90 }
+.position-marker { fill: #6b3c90 }
+.position-callout { pointer-events: none }
+.position-nameplate { fill: #fff; stroke: #c9b7d7 }
+.position-initial-badge { fill: #ede4f4; stroke: none }
+.position-initial { fill: #512873; font-size: 9px; font-weight: 600 }
+.position-photo { width: 100%; height: 100%; border-radius: 50%; background: var(--profile-photo, none) center / cover no-repeat }
+.position-label { fill: #512873; font-weight: 600; font-size: calc(12px * var(--label-scale, 1)) }
+@media (max-width: 35rem) {
+  .profile-report .axis, .profile-report .position-label { font-size: calc(14px * var(--label-scale, 1)) }
+}
+@media (min-width: 35rem) {
+  .profile-peers { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+@media (min-width: 52rem) {
+  .profile-peers { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .profile-event-picker { display: none }
+  .profile-event-desktop { display: flex }
+  .profile-benchmark:has(.card) { grid-template-columns: minmax(13rem, .65fr) minmax(0, 1.65fr) }
+  .profile-finding { padding: 1.6rem 1.35rem }
+  .profile-charts:has(.card + .card) { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+</style>
+{{end}}

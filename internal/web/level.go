@@ -16,10 +16,9 @@ func moreLevelPages(data *snapshot.Snapshot, sections []*section, events []*even
 		i := slices.IndexFunc(data.Events, func(e snapshot.Event) bool { return e.ID == event.event.ID })
 		path := levelPath + "/" + event.event.ID
 		if event.event.ID == "333" {
-			if !slices.ContainsFunc(sections, func(s *section) bool { return s.Path == levelPath }) {
+			if !slices.ContainsFunc(sections, func(s *section) bool { return s.Path == comparePath }) {
 				continue
 			}
-			path = levelPath
 		} else {
 			c, err := eventLevel(data, i)
 			if err != nil {
@@ -28,19 +27,19 @@ func moreLevelPages(data *snapshot.Snapshot, sections []*section, events []*even
 			if c == nil {
 				continue
 			}
-			pages = append(pages, &section{Path: path, Name: "Find your level", Icon: event.event.ID,
+			pages = append(pages, &section{Path: path, Name: compareName, Icon: event.event.ID,
 				Heading: "How good is your " + shortEvent(event.event) + " result?",
 				Intro:   "Use official competition results to see where your result sits in the distribution.", Charts: []*chart{c}})
 		}
 		tabs = append(tabs, link{Path: path, Text: cmp.Or(shortNames[event.event.ID], shortEvent(event.event)), Title: event.event.Name})
 		for _, c := range event.Cards {
 			if c.Title == "Level" {
-				c.More = &link{Path: path, Text: "Find your level"}
+				c.More = &link{Path: path, Text: "Compare a result"}
 			}
 		}
 	}
 	for _, p := range slices.Concat(sections, pages) {
-		if p.Path != levelPath && p.Name != "Find your level" {
+		if p.Name != compareName {
 			continue
 		}
 		p.Pills = slices.Clone(tabs)

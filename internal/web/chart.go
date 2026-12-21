@@ -37,6 +37,7 @@ type chart struct {
 	PlainTips   bool
 	Range       *rangeControl
 	Quadrant    *quadrant
+	Position    *plotPosition
 
 	Width, Height int
 	Left, Right   float64
