@@ -86,7 +86,11 @@ func (l locale) date(t time.Time) string {
 	if l.Tag == "en" {
 		return t.Format("January 2, 2006")
 	}
-	return l.text("%[2]s %[1]d, %[3]d", t.Day(), l.text(t.Month().String()), t.Year())
+	month := l.text(t.Month().String())
+	if inDate := l.Messages["Date "+t.Month().String()]; inDate != "" {
+		month = inDate
+	}
+	return l.text("%[2]s %[1]d, %[3]d", t.Day(), month, t.Year())
 }
 
 func (l locale) shortMonth(name string) string {
