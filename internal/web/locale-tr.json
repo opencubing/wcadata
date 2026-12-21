@@ -1196,6 +1196,13 @@
     "Share of competitors who match or beat this person's best average in each event, or best single without an average. Lower is better. Events with fewer than 100 competitors are left out.": "Her kategoride bu kişinin en iyi ortalamasını, ortalaması yoksa en iyi teklisini yakalayan veya geçen yarışmacıların oranı. Düşük olması daha iyidir. 100'den az yarışmacısı olan kategoriler gösterilmez.",
     "How many competitions each year?": "Her yıl kaç yarışma?",
     "Each competition with a result entry counts once, whatever the events.": "Sonuç kaydı olan her yarışma, kategoriden bağımsız olarak bir kez sayılır.",
-    "Busiest year: %d (competitions: %s).": "En yoğun yıl: %d (yarışma: %s)."
+    "Busiest year: %d (competitions: %s).": "En yoğun yıl: %d (yarışma: %s).",
+    "Which events have the closest finals?": "Hangi kategorilerin finalleri en çekişmeli?",
+    "Median gap between first and second place in the finals of the last 12 months, as a percentage of the winner's average. Only timed events compared by average are included. Only finals with at least three valid averages count, and each event needs at least %d of them. Closest first.": "Son 12 ayın finallerinde birinci ile ikinci arasındaki farkın medyanı, kazanan ortalamanın yüzdesi olarak. Yalnızca ortalamayla karşılaştırılan süreli kategoriler dahildir. Yalnızca en az üç geçerli ortalama bulunan finaller sayılır ve her kategoride bunlardan en az %d tane olmalıdır. En çekişmeliden başlar.",
+    "median gap": "medyan fark",
+    "Median gap": "Medyan fark",
+    "%s has the closest finals: second place is typically %s slower than the winner. The widest gap is in %s, at %s.": "En çekişmeli finaller: %s. İkinci, birinciden genellikle %s daha yavaştır. En büyük fark: %s, %s.",
+    "Closest finals": "En çekişmeli finaller",
+    "Take each final of the last 12 months with at least three valid averages. Its gap is the second-fastest average minus the fastest, divided by the fastest, so a tie for first is a gap of zero. The chart shows the median gap of each event. Events decided by the best single, such as 3x3x3 Blindfolded, are left out, and so are B finals.": "Son 12 ayın en az üç geçerli ortalama bulunan her finalini alırız. Fark, en hızlı ikinci ortalamadan en hızlının çıkarılıp en hızlıya bölünmesidir; yani birincilikte eşitlik sıfır farktır. Grafik her kategorinin medyan farkını gösterir. 3×3 gözü kapalı gibi en iyi tekliyle belirlenen kategoriler ve B finalleri dahil değildir."
   }
 }

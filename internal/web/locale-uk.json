@@ -1208,6 +1208,13 @@
     "Share of competitors who match or beat this person's best average in each event, or best single without an average. Lower is better. Events with fewer than 100 competitors are left out.": "Частка учасників, які повторили або перевершили найкраще середнє цієї людини в кожній дисципліні, а без середнього — найкращий сингл. Що менше, то краще. Дисципліни, де менш як 100 учасників, не показано.",
     "How many competitions each year?": "Скільки змагань щороку?",
     "Each competition with a result entry counts once, whatever the events.": "Кожне змагання із записаним результатом рахується один раз, незалежно від дисциплін.",
-    "Busiest year: %d (competitions: %s).": "Найактивніший рік: %d (змагань: %s)."
+    "Busiest year: %d (competitions: %s).": "Найактивніший рік: %d (змагань: %s).",
+    "Which events have the closest finals?": "У яких дисциплінах найщільніші фінали?",
+    "Median gap between first and second place in the finals of the last 12 months, as a percentage of the winner's average. Only timed events compared by average are included. Only finals with at least three valid averages count, and each event needs at least %d of them. Closest first.": "Медіана розриву між першим і другим місцем у фіналах за останні 12 місяців, у відсотках від переможного середнього. Враховано лише дисципліни на час, які порівнюють за середнім, і лише фінали, де є щонайменше три зараховані середні. У кожній дисципліні таких фіналів має бути щонайменше %d. Спочатку найщільніші.",
+    "median gap": "медіана розриву",
+    "Median gap": "Медіана розриву",
+    "%s has the closest finals: second place is typically %s slower than the winner. The widest gap is in %s, at %s.": "Найщільніші фінали: %s. Друге місце там зазвичай повільніше за перше на %s. Найбільший розрив: %s, %s.",
+    "Closest finals": "Найщільніші фінали",
+    "Take each final of the last 12 months with at least three valid averages. Its gap is the second-fastest average minus the fastest, divided by the fastest, so a tie for first is a gap of zero. The chart shows the median gap of each event. Events decided by the best single, such as 3x3x3 Blindfolded, are left out, and so are B finals.": "Беремо кожен фінал за останні 12 місяців, де є щонайменше три зараховані середні. Розрив — це друге найкраще середнє мінус найкраще, поділене на найкраще, тож нічия за перше місце дає нульовий розрив. Графік показує медіану розриву в кожній дисципліні. Дисципліни, де вирішує найкращий сингл, наприклад 3×3 наосліп, і фінали B не враховано."
   }
 }

@@ -984,6 +984,13 @@
     "Share of competitors who match or beat this person's best average in each event, or best single without an average. Lower is better. Events with fewer than 100 competitors are left out.": "Porcentaje de competidores que igualan o mejoran el mejor promedio de esta persona en cada evento, o su mejor single si no tiene promedio. Cuanto menor, mejor. No aparecen los eventos con menos de 100 competidores.",
     "How many competitions each year?": "¿Cuántas competiciones hizo cada año?",
     "Each competition with a result entry counts once, whatever the events.": "Cada competición con algún resultado registrado cuenta una vez, sin importar los eventos.",
-    "Busiest year: %d (competitions: %s).": "Año con más actividad: %d (competiciones: %s)."
+    "Busiest year: %d (competitions: %s).": "Año con más actividad: %d (competiciones: %s).",
+    "Which events have the closest finals?": "¿Qué eventos tienen las finales más reñidas?",
+    "Median gap between first and second place in the finals of the last 12 months, as a percentage of the winner's average. Only timed events compared by average are included. Only finals with at least three valid averages count, and each event needs at least %d of them. Closest first.": "Mediana de la diferencia entre el primer y el segundo lugar en las finales de los últimos 12 meses, como porcentaje del promedio ganador. Solo incluimos eventos por tiempo que se comparan por promedio. Solo contamos finales con al menos tres promedios válidos, y cada evento necesita al menos %d. De la más reñida a la menos reñida.",
+    "median gap": "mediana de la diferencia",
+    "Median gap": "Mediana de la diferencia",
+    "%s has the closest finals: second place is typically %s slower than the winner. The widest gap is in %s, at %s.": "Las finales más reñidas son las de %s: el segundo lugar suele ser un %s más lento que el primero. La mayor diferencia está en %s, con un %s.",
+    "Closest finals": "Finales más reñidas",
+    "Take each final of the last 12 months with at least three valid averages. Its gap is the second-fastest average minus the fastest, divided by the fastest, so a tie for first is a gap of zero. The chart shows the median gap of each event. Events decided by the best single, such as 3x3x3 Blindfolded, are left out, and so are B finals.": "Tomamos cada final de los últimos 12 meses con al menos tres promedios válidos. La diferencia es el segundo mejor promedio menos el mejor, dividido entre el mejor, así que un empate en el primer lugar es una diferencia de cero. El gráfico muestra la mediana de cada evento. No incluimos los eventos que se deciden por el mejor single, como 3×3 a ciegas, ni las finales B."
   }
 }

@@ -1203,6 +1203,13 @@
     "Share of competitors who match or beat this person's best average in each event, or best single without an average. Lower is better. Events with fewer than 100 competitors are left out.": "在每個項目中，達到或超過該選手最佳平均的選手比例；沒有平均時使用最佳單次。比例越低越好。選手少於100人的項目不顯示。",
     "How many competitions each year?": "每年參加多少場比賽？",
     "Each competition with a result entry counts once, whatever the events.": "每場有成績紀錄的比賽計一次，不論項目。",
-    "Busiest year: %d (competitions: %s).": "最活躍的一年：%d年（比賽：%s場）。"
+    "Busiest year: %d (competitions: %s).": "最活躍的一年：%d年（比賽：%s場）。",
+    "Which events have the closest finals?": "哪些項目的決賽最膠著？",
+    "Median gap between first and second place in the finals of the last 12 months, as a percentage of the winner's average. Only timed events compared by average are included. Only finals with at least three valid averages count, and each event needs at least %d of them. Closest first.": "最近12個月的決賽中第一名與第二名差距的中位數，以佔冠軍平均的百分比表示。只包括按平均比較的計時項目。只統計至少有三個有效平均的決賽，每個項目至少需要%d場。按差距從小到大排列。",
+    "median gap": "差距中位數",
+    "Median gap": "差距中位數",
+    "%s has the closest finals: second place is typically %s slower than the winner. The widest gap is in %s, at %s.": "決賽最膠著的是%s：第二名通常比冠軍慢%s。差距最大的是%s，為%s。",
+    "Closest finals": "最膠著的決賽",
+    "Take each final of the last 12 months with at least three valid averages. Its gap is the second-fastest average minus the fastest, divided by the fastest, so a tie for first is a gap of zero. The chart shows the median gap of each event. Events decided by the best single, such as 3x3x3 Blindfolded, are left out, and so are B finals.": "取最近12個月內每場至少有三個有效平均的決賽。差距為第二快的平均減去最快的平均，再除以最快的平均，因此並列第一時差距為零。圖表顯示每個項目差距的中位數。由最佳單次決定名次的項目（如三階盲解）和B組決賽不包括在內。"
   }
 }

@@ -1203,6 +1203,13 @@
     "Share of competitors who match or beat this person's best average in each event, or best single without an average. Lower is better. Events with fewer than 100 competitors are left out.": "各種目で、この選手の自己ベスト平均(平均がない場合は単発)と同等以上の選手の割合です。小さいほど上位です。選手が100人未満の種目は除きます。",
     "How many competitions each year?": "毎年いくつの大会に出た?",
     "Each competition with a result entry counts once, whatever the events.": "結果の記録がある大会を、種目に関係なく1回ずつ数えます。",
-    "Busiest year: %d (competitions: %s).": "最も多く出場した年:%d年(大会数:%s)。"
+    "Busiest year: %d (competitions: %s).": "最も多く出場した年:%d年(大会数:%s)。",
+    "Which events have the closest finals?": "決勝が最も接戦になる種目は？",
+    "Median gap between first and second place in the finals of the last 12 months, as a percentage of the winner's average. Only timed events compared by average are included. Only finals with at least three valid averages count, and each event needs at least %d of them. Closest first.": "直近12か月の決勝での1位と2位の差の中央値（優勝者の平均に対する割合）。平均で比べるタイム種目だけが対象です。有効な平均が3つ以上ある決勝だけを数え、各種目でその決勝が%d回以上必要です。接戦の順に表示します。",
+    "median gap": "差の中央値",
+    "Median gap": "差の中央値",
+    "%s has the closest finals: second place is typically %s slower than the winner. The widest gap is in %s, at %s.": "決勝が最も接戦なのは%sで、2位は優勝者より通常%s遅いです。差が最も大きいのは%sで、%sです。",
+    "Closest finals": "接戦の決勝",
+    "Take each final of the last 12 months with at least three valid averages. Its gap is the second-fastest average minus the fastest, divided by the fastest, so a tie for first is a gap of zero. The chart shows the median gap of each event. Events decided by the best single, such as 3x3x3 Blindfolded, are left out, and so are B finals.": "直近12か月の決勝のうち、有効な平均が3つ以上あるものを使います。差は、2番目に速い平均から最も速い平均を引き、最も速い平均で割ったものです。1位が同タイムなら差は0です。グラフは種目ごとの差の中央値を示します。3×3目隠しのように単発ベストで決まる種目とB決勝は含みません。"
   }
 }

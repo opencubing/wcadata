@@ -1219,6 +1219,13 @@
     "Share of competitors who match or beat this person's best average in each event, or best single without an average. Lower is better. Events with fewer than 100 competitors are left out.": "Доля участников, которые повторили или превзошли лучшее среднее этого человека в каждой дисциплине, а без среднего — лучший сингл. Чем меньше, тем лучше. Дисциплины, где меньше 100 участников, не показаны.",
     "How many competitions each year?": "Сколько соревнований в год?",
     "Each competition with a result entry counts once, whatever the events.": "Каждое соревнование с записанным результатом считается один раз, независимо от дисциплин.",
-    "Busiest year: %d (competitions: %s).": "Самый активный год: %d (соревнований: %s)."
+    "Busiest year: %d (competitions: %s).": "Самый активный год: %d (соревнований: %s).",
+    "Which events have the closest finals?": "В каких дисциплинах самые плотные финалы?",
+    "Median gap between first and second place in the finals of the last 12 months, as a percentage of the winner's average. Only timed events compared by average are included. Only finals with at least three valid averages count, and each event needs at least %d of them. Closest first.": "Медиана разрыва между первым и вторым местом в финалах за последние 12 месяцев, в процентах от победного среднего. Учитываются только дисциплины на время, которые сравнивают по среднему, и только финалы, где есть хотя бы три зачётных средних. В каждой дисциплине таких финалов должно быть не меньше %d. Сначала самые плотные.",
+    "median gap": "медиана разрыва",
+    "Median gap": "Медиана разрыва",
+    "%s has the closest finals: second place is typically %s slower than the winner. The widest gap is in %s, at %s.": "Самые плотные финалы: %s. Второе место там обычно медленнее первого на %s. Самый большой разрыв: %s, %s.",
+    "Closest finals": "Самые плотные финалы",
+    "Take each final of the last 12 months with at least three valid averages. Its gap is the second-fastest average minus the fastest, divided by the fastest, so a tie for first is a gap of zero. The chart shows the median gap of each event. Events decided by the best single, such as 3x3x3 Blindfolded, are left out, and so are B finals.": "Берём каждый финал за последние 12 месяцев, где есть хотя бы три зачётных средних. Разрыв — это второе лучшее среднее минус лучшее, делённое на лучшее, поэтому ничья за первое место даёт нулевой разрыв. График показывает медиану разрыва в каждой дисциплине. Дисциплины, где решает лучший сингл, например 3×3 вслепую, и финалы B не учитываются."
   }
 }

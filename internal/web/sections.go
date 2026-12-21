@@ -47,6 +47,11 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 	events.add("faster", "Got faster", faster)
 	events.add("distance", "Distance from fastest", distance)
 	events.add("gap", "Single vs average", gap)
+	closest, err := closestFinals(data)
+	if err != nil {
+		return nil, err
+	}
+	events.add("closest-finals", "Closest finals", closest)
 	together, err := eventTogether(data, uses)
 	if err != nil {
 		return nil, err

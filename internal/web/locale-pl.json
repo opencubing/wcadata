@@ -1207,6 +1207,13 @@
     "Share of competitors who match or beat this person's best average in each event, or best single without an average. Lower is better. Events with fewer than 100 competitors are left out.": "Odsetek zawodników, którzy wyrównali lub pobili najlepszą średnią tej osoby w danej konkurencji, a bez średniej – najlepszy single. Im mniej, tym lepiej. Konkurencje z mniej niż 100 zawodnikami pominięto.",
     "How many competitions each year?": "Ile zawodów każdego roku?",
     "Each competition with a result entry counts once, whatever the events.": "Każde zawody z zapisanym wynikiem liczą się raz, bez względu na konkurencje.",
-    "Busiest year: %d (competitions: %s).": "Najaktywniejszy rok: %d (zawody: %s)."
+    "Busiest year: %d (competitions: %s).": "Najaktywniejszy rok: %d (zawody: %s).",
+    "Which events have the closest finals?": "Które konkurencje mają najbardziej wyrównane finały?",
+    "Median gap between first and second place in the finals of the last 12 months, as a percentage of the winner's average. Only timed events compared by average are included. Only finals with at least three valid averages count, and each event needs at least %d of them. Closest first.": "Mediana różnicy między pierwszym a drugim miejscem w finałach z ostatnich 12 miesięcy, jako procent zwycięskiej średniej. Uwzględniamy tylko konkurencje na czas porównywane według średniej. Liczą się tylko finały z co najmniej trzema ważnymi średnimi, a każda konkurencja musi mieć ich co najmniej %d. Od najbardziej wyrównanych.",
+    "median gap": "mediana różnicy",
+    "Median gap": "Mediana różnicy",
+    "%s has the closest finals: second place is typically %s slower than the winner. The widest gap is in %s, at %s.": "Najbardziej wyrównane finały: %s. Drugie miejsce jest tam zwykle o %s wolniejsze od pierwszego. Największa różnica: %s, %s.",
+    "Closest finals": "Najbardziej wyrównane finały",
+    "Take each final of the last 12 months with at least three valid averages. Its gap is the second-fastest average minus the fastest, divided by the fastest, so a tie for first is a gap of zero. The chart shows the median gap of each event. Events decided by the best single, such as 3x3x3 Blindfolded, are left out, and so are B finals.": "Bierzemy każdy finał z ostatnich 12 miesięcy z co najmniej trzema ważnymi średnimi. Różnica to druga najlepsza średnia minus najlepsza, podzielona przez najlepszą, więc remis na pierwszym miejscu oznacza różnicę zero. Wykres pokazuje medianę różnicy w każdej konkurencji. Pomijamy konkurencje rozstrzygane najlepszym singlem, takie jak 3×3 bez patrzenia, oraz finały B."
   }
 }

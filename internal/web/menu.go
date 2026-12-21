@@ -40,7 +40,7 @@ func buildMenu(sections []*section, events []*eventPage, countries []*countryPag
 					link{Path: "gap", Text: "Singles vs averages"}), nil},
 				{"", "Records and finals", menuCharts(s,
 					link{Path: "record-activity", Text: "Records by event"}, link{Path: "record-drought", Text: "Longest-standing records"},
-					link{Path: "record-improvement", Text: "Biggest record gains"}, link{Path: "finals-leaders", Text: "First-round leaders"},
+					link{Path: "record-improvement", Text: "Biggest record gains"}, link{Path: "closest-finals", Text: "Closest finals"}, link{Path: "finals-leaders", Text: "First-round leaders"},
 					link{Path: "finals-dnf", Text: "DNFs in finals"}), nil},
 				{"", "Event profiles", menuEvents(events), nil},
 				{"", "Attempt volume", menuCharts(s, link{Path: "solves-by-country", Text: "Attempts by country"}, link{Path: "solves-by-continent", Text: "Attempts by continent"}, link{Path: "solves-by-person", Text: "Attempts by competitor"}), nil},
