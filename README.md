@@ -8,7 +8,7 @@ It shows what rankings do not: comparisons, distributions and changes over time,
 
 ```mermaid
 flowchart LR
-    A[WCA export] -->|sync| B[Snapshot file] --> C[Go server] --> D[CloudFront] --> E[Browser]
+    A[WCA export] -->|sync| B[Snapshot file] --> C[Go server] --> D[Cloudflare] --> E[Browser]
 ```
 
 A single Go binary converts the public WCA export into a compact file, maps it into memory and renders every page when it starts. There is no database or frontend framework. Charts and CSV downloads work without JavaScript; a small browser script adds chart customization, link copying and image downloads.

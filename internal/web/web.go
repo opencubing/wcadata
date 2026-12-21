@@ -497,6 +497,7 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 		h := w.Header()
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "no-referrer")
+		h.Set("Strict-Transport-Security", "max-age=31536000")
 		h.Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://avatars.worldcubeassociation.org; connect-src 'self' https://www.worldcubeassociation.org; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 		mux.ServeHTTP(w, r)
 	}), nil
@@ -547,7 +548,7 @@ func sendFile(w http.ResponseWriter, kind string, body []byte) {
 	w.Write(body)
 }
 
-// CloudFront may serve a page once more after its minute, while it gets the new one.
+// The CDN may serve a page once more after its minute, while it gets the new one.
 func setCache(h http.Header) {
 	h.Set("Cache-Control", "public, max-age=0, s-maxage=60, stale-while-revalidate=600")
 }

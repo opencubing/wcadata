@@ -89,6 +89,7 @@ func TestPages(t *testing.T) {
 				t.Errorf("headers %v", w.Header())
 			}
 			if w.Header().Get("Referrer-Policy") != "no-referrer" || w.Header().Get("X-Content-Type-Options") != "nosniff" ||
+				w.Header().Get("Strict-Transport-Security") != "max-age=31536000" ||
 				!strings.Contains(w.Header().Get("Content-Security-Policy"), "frame-ancestors 'none'") {
 				t.Errorf("missing page protections: %v", w.Header())
 			}
@@ -270,7 +271,7 @@ func TestNotModified(t *testing.T) {
 	h.ServeHTTP(first, httptest.NewRequest("GET", "/", nil))
 	for header, want := range map[string]int{
 		first.Header().Get("ETag"):        304,
-		"W/" + first.Header().Get("ETag"): 304, // CloudFront weakens it when it compresses
+		"W/" + first.Header().Get("ETag"): 304, // The CDN weakens it when it compresses
 		`"v0-1"`:                          200,
 	} {
 		r := httptest.NewRequest("GET", "/", nil)

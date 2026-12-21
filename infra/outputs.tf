@@ -1,6 +1,6 @@
 output "url" {
   description = "Public address of the site."
-  value       = "https://${aws_cloudfront_distribution.web.domain_name}"
+  value       = var.url
 }
 
 output "ssh_host" {
@@ -16,8 +16,6 @@ output "dictionary" {
     "Server public IP"        = "${aws_eip.web.id} (${aws_eip.web.public_ip})"
     "Server firewall"         = "${aws_security_group.web.id} (${aws_security_group.web.name})"
     "SSH key"                 = "${aws_key_pair.admin.key_pair_id} (${aws_key_pair.admin.key_name})"
-    "CDN"                     = "${aws_cloudfront_distribution.web.id} (${aws_cloudfront_distribution.web.comment})"
-    "CDN cache rules"         = "${aws_cloudfront_cache_policy.web.id} (${aws_cloudfront_cache_policy.web.name})"
     "Network"                 = aws_vpc.main.id
     "Network subnet"          = aws_subnet.public.id
     "Network internet access" = aws_internet_gateway.main.id
