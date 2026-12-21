@@ -1249,6 +1249,13 @@
     "In %d, first-timers were %s of a typical competition, and %s of competitions had none. The highest share was %s, in %d.": "%d年，新人占一场典型比赛的%s，没有新人的比赛占%s。最高比例为%s，出现在%d年。",
     "First-timers": "新人",
     "First-timers per competition": "每场比赛的新人",
-    "For each competition, divide the people whose first recorded competition it was by everyone with a result entry there, valid or not. Then take the median across the competitions of the year. The yearly count of new competitors is a different measure: it counts each person once, however many competitions they attend. Shares were high in the first years because few people had competed before.": "对每场比赛，用以该场为首次有记录比赛的人数，除以该场所有有成绩记录的人数（不论是否有效），再取当年各场比赛的中位数。每年的新选手人数是另一种指标：无论参加多少场比赛，每人只计一次。早年比例较高，因为当时参过赛的人很少。"
+    "For each competition, divide the people whose first recorded competition it was by everyone with a result entry there, valid or not. Then take the median across the competitions of the year. The yearly count of new competitors is a different measure: it counts each person once, however many competitions they attend. Shares were high in the first years because few people had competed before.": "对每场比赛，用以该场为首次有记录比赛的人数，除以该场所有有成绩记录的人数（不论是否有效），再取当年各场比赛的中位数。每年的新选手人数是另一种指标：无论参加多少场比赛，每人只计一次。早年比例较高，因为当时参过赛的人很少。",
+    "Which event stands out in each country?": "各个国家和地区哪个项目最突出？",
+    "The event whose share of competitors is furthest above the worldwide share, in percentage points, among people who competed in the last 24 months. Entering an event counts, even without a valid result. Countries need at least %d competitors; the %d with the largest differences are shown.": "在过去24个月参赛的选手中，参加比例高出全球比例最多的项目，以百分点表示差距。即使没有有效成绩，参加项目也计入。国家和地区至少需要%d名选手；显示差距最大的%d个。",
+    "%s of its competitors": "占当地选手的%s",
+    "Difference in percentage points": "百分点差距",
+    "%s: %s of its competitors entered %s, compared with %s worldwide.": "%s：%s的选手参加了%s，全球为%s。",
+    "Standout events": "突出项目",
+    "For each country and event, divide the people who entered the event in the last 24 months by everyone who competed for that country in the period, and subtract the same share worldwide. The event with the largest difference stands out. Events with few competitors rarely do, because their shares are small everywhere. Local organizers decide which events are held, so the result reflects what is on offer as well as what people like.": "对每个国家和地区的每个项目，用过去24个月参加该项目的人数除以同期代表该国家或地区参赛的总人数，再减去全球的同一比例。差距最大的就是突出项目。选手较少的项目很少突出，因为它们在各地的比例都很低。举办哪些项目由当地主办方决定，因此结果既反映喜好，也反映项目的开设情况。"
   }
 }
