@@ -235,8 +235,10 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 		case "/countries":
 			s.Index = groupCountries(data, countryPages)
 		}
-		for _, g := range s.Index {
-			s.Pills = append(s.Pills, link{Path: "#" + g.ID, Text: g.Name})
+		if len(s.Pills) == 0 {
+			for _, g := range s.Index {
+				s.Pills = append(s.Pills, link{Path: "#" + g.ID, Text: g.Name})
+			}
 		}
 		all = append(all, page{Title: s.Heading, Description: s.Intro, Canonical: s.Path, Section: s.Name, Charts: s})
 	}

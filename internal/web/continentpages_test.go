@@ -97,7 +97,7 @@ func TestContinentSelector(t *testing.T) {
 			names = []string{"Todos los continentes", "Asia", "América del Norte"}
 		}
 		paths := []string{"/countries/continents", "/countries/asia", "/countries/north-america"}
-		for _, current := range paths {
+		for _, current := range append([]string{"/countries"}, paths...) {
 			var want strings.Builder
 			for i, path := range paths {
 				mark := ""
