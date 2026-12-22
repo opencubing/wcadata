@@ -1362,6 +1362,12 @@
     "5 to 9 years": "5–9 lat",
     "10 years or more": "10 lat lub więcej",
     "Share of the people who competed each year, by calendar years since their first competition. Each person counts once per year. Years with fewer than %d people are left out.": "Odsetek osób startujących w każdym roku według lat kalendarzowych od ich pierwszych zawodów. Każda osoba liczy się raz w roku. Pominięto lata z mniej niż %d osobami.",
-    "In %d, %s were in their first year, and %s had started at least five years earlier.": "W %d %s było w swoim pierwszym roku, a %s zaczęło co najmniej pięć lat wcześniej."
+    "In %d, %s were in their first year, and %s had started at least five years earlier.": "W %d %s było w swoim pierwszym roku, a %s zaczęło co najmniej pięć lat wcześniej.",
+    "Are they gaining on the field?": "Czy zyskuje przewagę nad resztą?",
+    "Share of the competitors of each year whose best %s that year matched or beat this person's best of the same year. Lower is better. Years with fewer than %d competitors, or without a valid result, are left out.": "Odsetek startujących w danym roku, których najlepszy wynik (%s) z tego roku wyrównał lub pobił najlepszy wynik tej osoby z tego samego roku. Im niżej, tym lepiej. Pominięto lata z mniej niż %d startującymi lub bez ważnego wyniku.",
+    "Matched or beat it": "Wyrównali lub pobili",
+    "In %d, %s of that year's competitors matched or beat their best; in %d, %s.": "W %d %s startujących w tym roku miało wynik nie gorszy; w %d — %s.",
+    "When did they take up each event?": "Kiedy zaczęła się każda konkurencja?",
+    "Number of competitions with an entry in each event, by year, even without a valid result. The events are in the order in which this person first entered them.": "Liczba zawodów ze startem w każdej konkurencji, według lat, także bez ważnego wyniku. Konkurencje są w kolejności pierwszego startu."
   }
 }

@@ -1350,6 +1350,12 @@
     "5 to 9 years": "5 sampai 9 tahun",
     "10 years or more": "10 tahun atau lebih",
     "Share of the people who competed each year, by calendar years since their first competition. Each person counts once per year. Years with fewer than %d people are left out.": "Porsi orang yang berkompetisi tiap tahun, menurut tahun kalender sejak kompetisi pertama mereka. Tiap orang dihitung sekali per tahun. Tahun dengan kurang dari %d orang dihilangkan.",
-    "In %d, %s were in their first year, and %s had started at least five years earlier.": "Pada %d, %s berada di tahun pertamanya, dan %s sudah mulai setidaknya lima tahun sebelumnya."
+    "In %d, %s were in their first year, and %s had started at least five years earlier.": "Pada %d, %s berada di tahun pertamanya, dan %s sudah mulai setidaknya lima tahun sebelumnya.",
+    "Are they gaining on the field?": "Apakah ia makin unggul dari yang lain?",
+    "Share of the competitors of each year whose best %s that year matched or beat this person's best of the same year. Lower is better. Years with fewer than %d competitors, or without a valid result, are left out.": "Porsi peserta tiap tahun yang %s terbaiknya pada tahun itu menyamai atau mengalahkan milik orang ini pada tahun yang sama. Makin rendah makin baik. Tahun dengan kurang dari %d peserta, atau tanpa hasil sah, dihilangkan.",
+    "Matched or beat it": "Menyamai atau mengalahkan",
+    "In %d, %s of that year's competitors matched or beat their best; in %d, %s.": "Pada %d, %s peserta tahun itu menyamai atau mengalahkan hasil terbaiknya; pada %d, %s.",
+    "When did they take up each event?": "Kapan mulai mengikuti setiap nomor?",
+    "Number of competitions with an entry in each event, by year, even without a valid result. The events are in the order in which this person first entered them.": "Jumlah kompetisi yang diikuti di setiap nomor, per tahun, meski tanpa hasil sah. Nomor diurutkan menurut kapan pertama kali diikuti."
   }
 }

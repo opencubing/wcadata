@@ -12,6 +12,8 @@ type heatCell struct {
 	Tone         int
 }
 
+const noTone = -1 // for a cell without a value
+
 type heatHeading struct{ Name, Icon string }
 
 func eventTogether(data *snapshot.Snapshot, uses []eventUse) (*chart, error) {

@@ -1374,6 +1374,12 @@
     "5 to 9 years": "5–9 лет",
     "10 years or more": "10 лет и больше",
     "Share of the people who competed each year, by calendar years since their first competition. Each person counts once per year. Years with fewer than %d people are left out.": "Доля участников каждого года по числу календарных лет с их первого соревнования. Каждый учтён один раз в год. Годы, где меньше %d человек, опущены.",
-    "In %d, %s were in their first year, and %s had started at least five years earlier.": "В %d году %s участвовали первый год, а %s начали не менее пяти лет назад."
+    "In %d, %s were in their first year, and %s had started at least five years earlier.": "В %d году %s участвовали первый год, а %s начали не менее пяти лет назад.",
+    "Are they gaining on the field?": "Опережает ли остальных всё больше?",
+    "Share of the competitors of each year whose best %s that year matched or beat this person's best of the same year. Lower is better. Years with fewer than %d competitors, or without a valid result, are left out.": "Доля участников каждого года, чей лучший результат (%s) за год не хуже лучшего результата этого человека за тот же год. Чем ниже, тем лучше. Годы, где меньше %d участников или нет засчитанного результата, опущены.",
+    "Matched or beat it": "Не хуже",
+    "In %d, %s of that year's competitors matched or beat their best; in %d, %s.": "В %d году не хуже выступили %s участников того года, в %d — %s.",
+    "When did they take up each event?": "Когда началась каждая дисциплина?",
+    "Number of competitions with an entry in each event, by year, even without a valid result. The events are in the order in which this person first entered them.": "Число соревнований с участием в каждой дисциплине по годам, даже без засчитанного результата. Дисциплины идут в порядке первого участия."
   }
 }

@@ -1363,6 +1363,12 @@
     "5 to 9 years": "5–9 років",
     "10 years or more": "10 років і більше",
     "Share of the people who competed each year, by calendar years since their first competition. Each person counts once per year. Years with fewer than %d people are left out.": "Частка учасників кожного року за кількістю календарних років від їхнього першого змагання. Кожного враховано раз на рік. Роки, де менше %d людей, пропущено.",
-    "In %d, %s were in their first year, and %s had started at least five years earlier.": "У %d році %s брали участь перший рік, а %s почали щонайменше п’ять років тому."
+    "In %d, %s were in their first year, and %s had started at least five years earlier.": "У %d році %s брали участь перший рік, а %s почали щонайменше п’ять років тому.",
+    "Are they gaining on the field?": "Чи випереджає решту дедалі більше?",
+    "Share of the competitors of each year whose best %s that year matched or beat this person's best of the same year. Lower is better. Years with fewer than %d competitors, or without a valid result, are left out.": "Частка учасників кожного року, чий найкращий результат (%s) за рік не гірший за найкращий результат цієї людини за той самий рік. Що нижче, то краще. Роки, де менше %d учасників або немає зарахованого результату, пропущено.",
+    "Matched or beat it": "Не гірше",
+    "In %d, %s of that year's competitors matched or beat their best; in %d, %s.": "У %d році не гірше виступили %s учасників того року, у %d — %s.",
+    "When did they take up each event?": "Коли почалася кожна дисципліна?",
+    "Number of competitions with an entry in each event, by year, even without a valid result. The events are in the order in which this person first entered them.": "Кількість змагань з участю в кожній дисципліні за роками, навіть без зарахованого результату. Дисципліни йдуть у порядку першої участі."
   }
 }

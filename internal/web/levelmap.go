@@ -95,7 +95,7 @@ func levelInOtherEvents(data *snapshot.Snapshot, cube int, uses []eventUse) (*ch
 				in := col.cells[i]
 				if in.median == 0 {
 					row = append(row, "none", formatCount(in.people))
-					cells = append(cells, heatCell{Detail: l.text("Not enough data")})
+					cells = append(cells, heatCell{Detail: l.text("Not enough data"), Tone: noTone})
 					continue
 				}
 				share := 100 * float64(in.people) / float64(people[i])
