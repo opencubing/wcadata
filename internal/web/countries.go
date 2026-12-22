@@ -54,7 +54,7 @@ type countryLevel struct {
 	people        int
 }
 
-func compareCountries(data *snapshot.Snapshot, ranking snapshot.Ranking, kind snapshot.Kind) (group int, countries []countryLevel) {
+func compareCountries(data *snapshot.Snapshot, ranking snapshot.Ranking, kind snapshot.Kind, enough int, include func(snapshot.Country) bool) (group int, countries []countryLevel) {
 	values := data.Values(kind)
 	best := make([][]int32, len(data.Countries))
 	people := make([]int, len(data.Countries))
@@ -68,7 +68,7 @@ func compareCountries(data *snapshot.Snapshot, ranking snapshot.Ranking, kind sn
 	for _, group = range groupSizes {
 		countries = countries[:0]
 		for c, v := range best {
-			if len(v) < group {
+			if len(v) < group || !include(data.Countries[c]) {
 				continue
 			}
 			countries = append(countries, countryLevel{
@@ -78,7 +78,7 @@ func compareCountries(data *snapshot.Snapshot, ranking snapshot.Ranking, kind sn
 				people: people[c],
 			})
 		}
-		if len(countries) >= enoughCountries {
+		if len(countries) >= enough {
 			break
 		}
 	}
@@ -103,7 +103,7 @@ func buildFastest(data *snapshot.Snapshot) ([]*fastest, error) {
 			if err != nil {
 				return nil, err
 			}
-			group, countries := compareCountries(data, ranking, kind)
+			group, countries := compareCountries(data, ranking, kind, enoughCountries, func(snapshot.Country) bool { return true })
 			if len(countries) == 0 {
 				continue
 			}

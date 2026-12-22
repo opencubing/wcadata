@@ -298,11 +298,15 @@ func growthColumns(data *snapshot.Snapshot, note string, first int, counts []int
 }
 
 func growthCard(data *snapshot.Snapshot, note func(locale) string, first int, counts []int) *chart {
+	return yearCard(data, "growth", "Growth", note, "green", first, counts, "People")
+}
+
+func yearCard(data *snapshot.Snapshot, id, title string, note func(locale) string, color string, first int, counts []int, unit string) *chart {
 	names := yearNames(first, len(counts))
 	return localizedChart(func(l locale) *chart {
 		unfinished := l.unfinishedYear(data)
-		c := l.columnChart("Growth", note(l)+unfinished, "green", names, counts, l.text("People"))
-		c.ID, c.Head[0] = "growth", l.text("Year")
+		c := l.columnChart(title, note(l)+unfinished, color, names, counts, l.text(unit))
+		c.ID, c.Head[0] = id, l.text("Year")
 		c.Columns[len(c.Columns)-1].Faint = unfinished != ""
 		labelYears(c, first)
 		return c

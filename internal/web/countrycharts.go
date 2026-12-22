@@ -51,7 +51,12 @@ func stayingCountries(data *snapshot.Snapshot) *chart {
 }
 
 func countryEventShares(data *snapshot.Snapshot, uses []eventUse, people []int, total int) ([]*chart, error) {
-	bars := make([][]bar, len(data.Countries))
+	return eventShares(data, uses, people, total, func(person int) int { return int(data.PersonCountry[person]) },
+		"For each active event, the share of this country's competitors with a valid single. The worldwide share provides a reference for the same event.", "Country share")
+}
+
+func eventShares(data *snapshot.Snapshot, uses []eventUse, people []int, total int, groupOf func(person int) int, note, heading string) ([]*chart, error) {
+	bars := make([][]bar, len(people))
 	for i, e := range data.Events {
 		if uses[i].recent == 0 {
 			continue
@@ -60,10 +65,10 @@ func countryEventShares(data *snapshot.Snapshot, uses []eventUse, people []int, 
 		if err != nil {
 			return nil, err
 		}
-		counts, worldwide := make([]int, len(data.Countries)), 0
+		counts, worldwide := make([]int, len(people)), 0
 		for j, r := range ranking.Result {
 			if ranking.WorldBest(j) {
-				counts[data.PersonCountry[data.ResultPerson[r]]]++
+				counts[groupOf(int(data.ResultPerson[r]))]++
 				worldwide++
 			}
 		}
@@ -79,7 +84,7 @@ func countryEventShares(data *snapshot.Snapshot, uses []eventUse, people []int, 
 			bars[c] = append(bars[c], bar{Name: e.Name, Icon: e.ID, Value: share, Text: percent(share, n), Row: []string{formatCount(n), world}})
 		}
 	}
-	charts := make([]*chart, len(data.Countries))
+	charts := make([]*chart, len(people))
 	for i, b := range bars {
 		if len(b) == 0 {
 			continue
@@ -96,8 +101,8 @@ func countryEventShares(data *snapshot.Snapshot, uses []eventUse, people []int, 
 				row.Name, row.Text = l.text(row.Name), l.percentText(row.Text)
 				row.Tip = []string{l.text("%s people here", l.groupedCount(row.Row[0])), l.text("%s in the world", l.percentText(row.Row[1]))}
 			}
-			c := percentChart("What do people compete in?", l.text("For each active event, the share of this country's competitors with a valid single. The worldwide share provides a reference for the same event."), "", bars)
-			c.ID, c.Name, c.Head = "events", "Events people compete in", l.labels("Event", "Country share", "People", "World share")
+			c := percentChart("What do people compete in?", l.text(note), "", bars)
+			c.ID, c.Name, c.Head = "events", "Events people compete in", l.labels("Event", heading, "People", "World share")
 			for i, row := range b {
 				c.Rows[i][1] = row.Text
 			}
