@@ -160,6 +160,7 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 		competitors.More = &link{Path: "#staying", Text: "See who keeps competing"}
 	}
 	trends.add("competitors", "Competitors", competitors)
+	trends.add("experience", "Experience", fieldExperience(data))
 	trends.add("staying", "Who keeps competing", staying)
 	held, size, months, reach := competitionTrends(data, sizes)
 	if held != nil && size != nil {

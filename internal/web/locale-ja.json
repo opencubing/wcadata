@@ -1348,6 +1348,16 @@
     "When the 100 best people of each event set their best result: the average, or the single in events where few have an average. The dot is the median date and the line covers the middle half. The closer to today, the faster the top of that event is being renewed.": "各種目の上位100人がベスト記録を出した時期です。平均を使い、平均を持つ人が少ない種目では単発を使います。点は日付の中央値、線は中央の半数の範囲です。今日に近いほど、その種目の上位は早く入れ替わっています。",
     "Date of the result": "記録の日付",
     "Median date": "日付の中央値",
-    "%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.": "上位100人の記録が最も新しいのは%s（中央値%s）、最も古いのは%s（%s）です。"
+    "%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.": "上位100人の記録が最も新しいのは%s（中央値%s）、最も古いのは%s（%s）です。",
+    "Experience of the field": "参加者の経験年数",
+    "Experience": "経験年数",
+    "How experienced are the people who compete?": "大会に出ている人の経験はどのくらい？",
+    "First year": "1年目",
+    "1 to 2 years": "1～2年",
+    "3 to 4 years": "3～4年",
+    "5 to 9 years": "5～9年",
+    "10 years or more": "10年以上",
+    "Share of the people who competed each year, by calendar years since their first competition. Each person counts once per year. Years with fewer than %d people are left out.": "各年に大会へ出た人の割合を、初参加からの暦年数で分けています。各人は1年に1回だけ数えます。%d人未満の年は省きます。",
+    "In %d, %s were in their first year, and %s had started at least five years earlier.": "%d年は、%sが1年目で、%sは5年以上前に始めた人でした。"
   }
 }

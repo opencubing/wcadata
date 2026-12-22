@@ -1341,6 +1341,16 @@
     "When the 100 best people of each event set their best result: the average, or the single in events where few have an average. The dot is the median date and the line covers the middle half. The closer to today, the faster the top of that event is being renewed.": "Wann die 100 Besten jeder Disziplin ihr bestes Ergebnis erzielten: den Durchschnitt oder den Single, wo nur wenige einen Durchschnitt haben. Der Punkt ist das mittlere Datum, die Linie umfasst die mittlere Hälfte. Je näher an heute, desto schneller erneuert sich die Spitze der Disziplin.",
     "Date of the result": "Datum des Ergebnisses",
     "Median date": "Mittleres Datum",
-    "%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.": "%s hat die neueste Top 100, mit mittlerem Datum %s. Die älteste hat %s, mit %s."
+    "%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.": "%s hat die neueste Top 100, mit mittlerem Datum %s. Die älteste hat %s, mit %s.",
+    "Experience of the field": "Erfahrung der Teilnehmenden",
+    "Experience": "Erfahrung",
+    "How experienced are the people who compete?": "Wie erfahren sind die Teilnehmenden?",
+    "First year": "Erstes Jahr",
+    "1 to 2 years": "1 bis 2 Jahre",
+    "3 to 4 years": "3 bis 4 Jahre",
+    "5 to 9 years": "5 bis 9 Jahre",
+    "10 years or more": "10 Jahre oder mehr",
+    "Share of the people who competed each year, by calendar years since their first competition. Each person counts once per year. Years with fewer than %d people are left out.": "Anteil der Personen, die in jedem Jahr angetreten sind, nach Kalenderjahren seit ihrem ersten Wettbewerb. Jede Person zählt einmal pro Jahr. Jahre mit weniger als %d Personen fehlen.",
+    "In %d, %s were in their first year, and %s had started at least five years earlier.": "%d waren %s in ihrem ersten Jahr, und %s hatten mindestens fünf Jahre zuvor angefangen."
   }
 }

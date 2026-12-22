@@ -1341,6 +1341,16 @@
     "When the 100 best people of each event set their best result: the average, or the single in events where few have an average. The dot is the median date and the line covers the middle half. The closer to today, the faster the top of that event is being renewed.": "När de 100 bästa i varje gren satte sitt bästa resultat: snittet, eller singeln där få har ett snitt. Punkten är mediandatumet och linjen täcker den mittersta halvan. Ju närmare i dag, desto snabbare förnyas toppen i grenen.",
     "Date of the result": "Resultatets datum",
     "Median date": "Mediandatum",
-    "%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.": "%s har den färskaste topp 100, med mediandatum %s. Äldst är %s, med %s."
+    "%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.": "%s har den färskaste topp 100, med mediandatum %s. Äldst är %s, med %s.",
+    "Experience of the field": "De tävlandes erfarenhet",
+    "Experience": "Erfarenhet",
+    "How experienced are the people who compete?": "Hur erfarna är de som tävlar?",
+    "First year": "Första året",
+    "1 to 2 years": "1 till 2 år",
+    "3 to 4 years": "3 till 4 år",
+    "5 to 9 years": "5 till 9 år",
+    "10 years or more": "10 år eller mer",
+    "Share of the people who competed each year, by calendar years since their first competition. Each person counts once per year. Years with fewer than %d people are left out.": "Andel av dem som tävlade varje år, efter kalenderår sedan deras första tävling. Varje person räknas en gång per år. År med färre än %d personer utelämnas.",
+    "In %d, %s were in their first year, and %s had started at least five years earlier.": "År %d var %s inne på sitt första år, och %s hade börjat minst fem år tidigare."
   }
 }
