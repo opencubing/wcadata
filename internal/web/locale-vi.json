@@ -1290,9 +1290,10 @@
     "Competitors count for the continent of the country they represent today, with their whole career. The speed chart is the exception: each result counts for the country represented when it was set, and each point is the median of that continent's 100 fastest people that year. Competitions count for the continent of their host, and those held on several continents at once are left out.": "Người thi được tính, với toàn bộ sự nghiệp, cho châu lục của quốc gia họ đại diện hiện nay. Biểu đồ tốc độ là ngoại lệ: mỗi kết quả được tính cho quốc gia được đại diện khi đó, và mỗi điểm là trung vị của 100 người nhanh nhất châu lục trong năm đó. Cuộc thi được tính cho châu lục đăng cai; không tính những cuộc thi tổ chức đồng thời ở nhiều châu lục.",
     "Search": "Tìm kiếm",
     "Close search": "Đóng tìm kiếm",
-    "Charts, countries, events and pages": "Biểu đồ, quốc gia, nội dung và trang",
+    "Competitors, charts, countries and events": "Người thi, biểu đồ, quốc gia và nội dung",
     "Pages": "Trang",
-    "No matches for “%s”. Try fewer words, or the name of a country or an event.": "Không có kết quả cho “%s”. Hãy thử ít từ hơn, hoặc tên một quốc gia hay nội dung.",
+    "No matches for “%s”. Try fewer words, or the name of a competitor, a country or an event.": "Không có kết quả cho “%s”. Hãy thử ít từ hơn, hoặc tên người thi, quốc gia hay nội dung.",
+    "The site search sends what you type to this site to find competitors. We do not keep it.": "Tính năng tìm kiếm gửi nội dung bạn nhập đến trang này để tìm người thi. Chúng tôi không lưu lại.",
     "Results shown: %d / %d": "Kết quả đang hiển thị: %d / %d",
     "Search could not load. Check your connection and try again.": "Không tải được phần tìm kiếm. Hãy kiểm tra kết nối rồi thử lại."
   }

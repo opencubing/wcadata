@@ -4,13 +4,18 @@ const input = dialog.querySelector("input");
 const list = dialog.querySelector(".search-list");
 const status = dialog.querySelector(".search-status");
 
-const limits = { chart: 8, country: 5, event: 5, page: 5 };
-// NFKD leaves these letters whole.
+const limits = { chart: 8, country: 5, event: 5, person: 8, page: 5 };
+// NFKD leaves these letters whole. The server folds the names of people in the same way, in search_people.go.
 const letters = { "ı": "i", "ł": "l", "đ": "d", "ø": "o", "ß": "ss", "×": "x" };
 let entries;
 let loading;
+let people = [];
+let peopleTotal = 0;
+let asked = "";
+let timer;
 let options = [];
 let active = -1;
+let moved = false;
 
 // Starts with a space, so that a space before a word finds where words begin.
 function fold(text) {
@@ -52,7 +57,7 @@ function rank({ fields }, words) {
 
 function find(words) {
   const groups = new Map(Object.keys(limits).map(kind => [kind, []]));
-  for (const entry of entries) {
+  for (const entry of entries.concat(people)) {
     const score = rank(entry, words);
     if (score < Infinity) groups.get(entry.kind).push({ entry, score });
   }
@@ -97,6 +102,7 @@ function row({ href, title, icon, note }, id) {
 
 function render() {
   if (!entries) return;
+  const kept = options[active]?.href;
   const words = fold(input.value).split(" ").filter(Boolean);
   const found = words.length ? find(words) : [];
   options = [];
@@ -114,13 +120,36 @@ function render() {
   }));
   list.scrollTop = 0;
   input.setAttribute("aria-expanded", options.length > 0);
-  select(options.length ? 0 : -1);
-  const total = found.reduce((sum, [, matches]) => sum + matches.length, 0);
+  select(options.length ? Math.max(0, moved ? options.findIndex(({ href }) => href === kept) : 0) : -1);
+  const total = found.reduce((sum, [kind, matches]) => sum + (kind === "person" ? Math.max(matches.length, peopleTotal) : matches.length), 0);
   if (total) status.textContent = dialog.dataset.shown.replace("%d", options.length).replace("%d", total);
-  else status.textContent = input.value.trim() ? dialog.dataset.none.replace("%s", () => input.value.trim()) : "";
+  else status.textContent = input.value.trim() && !timer ? dialog.dataset.none.replace("%s", () => input.value.trim()) : "";
+}
+
+async function findPeople(text) {
+  let found = { total: 0, people: null };
+  try {
+    const response = await fetch(dialog.dataset.people, { method: "POST", body: text });
+    if (response.ok) found = await response.json();
+  } catch {} // The other results still help.
+  if (text !== asked) return;
+  timer = undefined;
+  peopleTotal = found.total;
+  people = (found.people ?? []).map(({ i: id, n: name, c: icon }) => ({
+    kind: "person", href: dialog.dataset.profiles + id, title: name, icon, note: id, fields: [fold(name), fold(id)],
+  }));
+  render();
 }
 
 function update() {
+  const text = input.value.trim();
+  if (text !== asked) {
+    asked = text;
+    moved = false;
+    peopleTotal = 0;
+    clearTimeout(timer);
+    timer = text ? setTimeout(findPeople, 150, text) : undefined;
+  }
   loading ??= load().catch(() => {
     loading = undefined;
     status.textContent = dialog.dataset.error;
@@ -142,6 +171,7 @@ input.addEventListener("keydown", event => {
   if (event.isComposing || !options.length) return;
   const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
   if (step) {
+    moved = true;
     select((active + step + options.length) % options.length);
     options[active].scrollIntoView({ block: "nearest" });
   } else if (event.key === "Enter") {
@@ -154,7 +184,9 @@ input.addEventListener("keydown", event => {
 
 list.addEventListener("pointermove", ({ target }) => {
   const position = options.indexOf(target.closest("a"));
-  if (position !== -1 && position !== active) select(position);
+  if (position === -1 || position === active) return;
+  moved = true;
+  select(position);
 });
 list.addEventListener("click", event => {
   if (event.target.closest("a") && !event.ctrlKey && !event.metaKey && !event.shiftKey) dialog.close();

@@ -1298,9 +1298,10 @@
     "Competitors count for the continent of the country they represent today, with their whole career. The speed chart is the exception: each result counts for the country represented when it was set, and each point is the median of that continent's 100 fastest people that year. Competitions count for the continent of their host, and those held on several continents at once are left out.": "选手的整个生涯计入其目前代表的国家或地区所在的大洲。速度图是例外：每个成绩计入当时代表的国家或地区，每个点是该大洲当年最快100人的中位数。比赛计入主办大洲，同时在多个大洲举办的比赛不计入。",
     "Search": "搜索",
     "Close search": "关闭搜索",
-    "Charts, countries, events and pages": "图表、国家和地区、项目与页面",
+    "Competitors, charts, countries and events": "选手、图表、国家和地区、项目",
     "Pages": "页面",
-    "No matches for “%s”. Try fewer words, or the name of a country or an event.": "没有与“%s”匹配的内容。请减少关键词，或输入国家、地区或项目名称。",
+    "No matches for “%s”. Try fewer words, or the name of a competitor, a country or an event.": "没有与“%s”匹配的结果。请减少关键词，或输入选手、国家和地区或项目的名称。",
+    "The site search sends what you type to this site to find competitors. We do not keep it.": "站内搜索会将您输入的内容发送到本站以查找选手。我们不会保存这些内容。",
     "Results shown: %d / %d": "显示结果：%d / %d",
     "Search could not load. Check your connection and try again.": "无法加载搜索。请检查网络连接后重试。"
   }

@@ -55,15 +55,16 @@
 
 {{define "search-dialog"}}
 <dialog class="search" closedby="any" aria-label="{{tr "Search"}}" data-index="{{searchIndex}}" data-icons="/icons-7.svg"
-data-chart="{{tr "Charts"}}" data-country="{{tr "Countries"}}" data-event="{{tr "Events"}}" data-page="{{tr "Pages"}}"
-data-none="{{tr "No matches for “%s”. Try fewer words, or the name of a country or an event."}}" data-shown="{{tr "Results shown: %d / %d"}}" data-error="{{tr "Search could not load. Check your connection and try again."}}">
+data-people="/search/people" data-profiles="{{href "/level/person/"}}"
+data-person="{{tr "Competitors"}}" data-chart="{{tr "Charts"}}" data-country="{{tr "Countries"}}" data-event="{{tr "Events"}}" data-page="{{tr "Pages"}}"
+data-none="{{tr "No matches for “%s”. Try fewer words, or the name of a competitor, a country or an event."}}" data-shown="{{tr "Results shown: %d / %d"}}" data-error="{{tr "Search could not load. Check your connection and try again."}}">
 <div class="search-bar">
 <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
-<input type="text" role="combobox" aria-label="{{tr "Search"}}" aria-autocomplete="list" aria-expanded="false" aria-controls="search-list" placeholder="{{tr "Charts, countries, events and pages"}}" maxlength="80" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" autofocus>
+<input type="text" role="combobox" aria-label="{{tr "Search"}}" aria-autocomplete="list" aria-expanded="false" aria-controls="search-list" placeholder="{{tr "Competitors, charts, countries and events"}}" maxlength="80" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" autofocus>
 <button class="search-close" type="button" aria-label="{{tr "Close search"}}"><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
 </div>
 <div class="search-list" id="search-list" role="listbox" aria-label="{{tr "Results"}}"></div>
 <p class="search-status" role="status"></p>
 </dialog>
-<script type="module" src="/search-1.js"></script>
+<script type="module" src="/search-2.js"></script>
 {{end}}

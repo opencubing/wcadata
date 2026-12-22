@@ -1314,9 +1314,10 @@
     "Competitors count for the continent of the country they represent today, with their whole career. The speed chart is the exception: each result counts for the country represented when it was set, and each point is the median of that continent's 100 fastest people that year. Competitions count for the continent of their host, and those held on several continents at once are left out.": "Участник со всей своей карьерой относится к континенту страны, которую представляет сейчас. Исключение — график скорости: каждый результат относится к стране, представленной в тот момент, а каждая точка — медиана 100 самых быстрых людей континента за этот год. Соревнования относятся к континенту организатора; прошедшие сразу на нескольких континентах не учтены.",
     "Search": "Поиск",
     "Close search": "Закрыть поиск",
-    "Charts, countries, events and pages": "Диаграммы, страны, дисциплины и страницы",
+    "Competitors, charts, countries and events": "Участники, графики, страны и дисциплины",
     "Pages": "Страницы",
-    "No matches for “%s”. Try fewer words, or the name of a country or an event.": "По запросу «%s» ничего не найдено. Введите меньше слов либо название страны или дисциплины.",
+    "No matches for “%s”. Try fewer words, or the name of a competitor, a country or an event.": "По запросу «%s» ничего не найдено. Попробуйте меньше слов или имя участника, название страны или дисциплины.",
+    "The site search sends what you type to this site to find competitors. We do not keep it.": "Поиск отправляет введённый текст на этот сайт, чтобы найти участников. Мы его не храним.",
     "Results shown: %d / %d": "Показано результатов: %d / %d",
     "Search could not load. Check your connection and try again.": "Не удалось загрузить поиск. Проверьте соединение и попробуйте ещё раз."
   }

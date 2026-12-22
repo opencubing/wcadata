@@ -1290,9 +1290,10 @@
     "Competitors count for the continent of the country they represent today, with their whole career. The speed chart is the exception: each result counts for the country represented when it was set, and each point is the median of that continent's 100 fastest people that year. Competitions count for the continent of their host, and those held on several continents at once are left out.": "Peserta dihitung, dengan seluruh kariernya, untuk benua dari negara yang mereka wakili saat ini. Grafik kecepatan adalah pengecualian: setiap hasil dihitung untuk negara yang diwakili saat itu, dan setiap titik adalah median 100 orang tercepat di benua itu pada tahun tersebut. Kompetisi dihitung untuk benua tuan rumah, dan yang diadakan di beberapa benua sekaligus tidak dihitung.",
     "Search": "Cari",
     "Close search": "Tutup pencarian",
-    "Charts, countries, events and pages": "Grafik, negara, nomor, dan halaman",
+    "Competitors, charts, countries and events": "Peserta, grafik, negara, dan nomor",
     "Pages": "Halaman",
-    "No matches for “%s”. Try fewer words, or the name of a country or an event.": "Tidak ada hasil untuk “%s”. Coba kata yang lebih sedikit, atau nama negara atau nomor.",
+    "No matches for “%s”. Try fewer words, or the name of a competitor, a country or an event.": "Tidak ada hasil untuk “%s”. Coba lebih sedikit kata, atau nama peserta, negara, atau nomor.",
+    "The site search sends what you type to this site to find competitors. We do not keep it.": "Pencarian mengirim teks yang Anda ketik ke situs ini untuk menemukan peserta. Kami tidak menyimpannya.",
     "Results shown: %d / %d": "Hasil yang ditampilkan: %d / %d",
     "Search could not load. Check your connection and try again.": "Pencarian tidak dapat dimuat. Periksa koneksi Anda dan coba lagi."
   }
