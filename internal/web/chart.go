@@ -67,8 +67,9 @@ type chart struct {
 	localized func(locale) *chart
 }
 
-// subject is the country, continent or event that all the chart is about.
-type subject struct{ Icon, Name string }
+// subject is what all the chart is about: a country, continent or event in Name,
+// or a competitor, whose name is never translated, and one of their events.
+type subject struct{ Icon, Name, Person, Event string }
 
 type gridLine struct {
 	Y, TextY float64

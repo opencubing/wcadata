@@ -177,7 +177,7 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 
 func (s *section) nameCharts() {
 	for _, c := range slices.Concat(s.Cards, s.Charts) {
-		c.Subject = subject{s.Icon, s.Heading}
+		c.Subject = subject{Icon: s.Icon, Name: s.Heading}
 	}
 }
 

@@ -180,6 +180,10 @@ func (p *profileIndex) build(person int, eventID string, l locale) (*profileView
 	view.Facts, view.Years = p.career(rows, best, l)
 	view.Standings = p.standings(card.ID, best, selected, l)
 	for _, c := range present(view.Position, view.Progress, view.Recent, view.Years) {
+		c.Subject = subject{Icon: card.Flag(), Person: card.Name, Event: view.Event}
+		if c == view.Years {
+			c.Subject.Event = ""
+		}
 		c.CSVPath = l.csvPath("/chart-data" + profilePath + card.ID + "/" + c.Name + ".csv")
 	}
 	return view, true

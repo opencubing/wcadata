@@ -93,6 +93,22 @@ func TestCubingProfile(t *testing.T) {
 	}
 }
 
+func TestProfileChartsSayWhoTheyAreAbout(t *testing.T) {
+	h, err := New(profileSnapshot(), "v1", "https://example.com")
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/level/person/2020TEST01", nil))
+	page := w.Body.String()
+	charts := strings.Count(page, `<div class="chart-head">`)
+	inEvent := strings.Count(page, `<span>P0 <span aria-hidden="true">&middot;</span> `)
+	career := strings.Count(page, `<span>P0</span></span>`)
+	if charts != 4 || inEvent != 3 || career != 1 {
+		t.Errorf("%d charts: %d name the person and the event, and %d only the person", charts, inEvent, career)
+	}
+}
+
 func TestProfileSharedCompetitions(t *testing.T) {
 	h, err := New(profileSnapshot(), "v1", "https://example.com")
 	if err != nil {
