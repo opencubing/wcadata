@@ -1,6 +1,7 @@
 {{define "section"}}
+{{- with .Charts}}
 <div class="intro">
-<h1>{{with .Icon}}<svg class="icon" aria-hidden="true"><use href="/icons-7.svg#{{.}}"/></svg>{{end}}{{tr .Heading}}</h1>
+<h1>{{with .Icon}}<svg class="icon" aria-hidden="true"><use href="/icons-7.svg#{{.}}"/></svg>{{end}}{{$.Title}}</h1>
 <p>{{tr .Intro}}</p>
 </div>
 {{- with .Pills}}
@@ -28,6 +29,7 @@
 {{- end}}
 </ul>
 </section>
+{{- end}}
 {{- end}}
 {{end}}
 

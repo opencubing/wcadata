@@ -89,7 +89,7 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 	times := careerCompetitions(competitions)
 	people.add("times", "Competitions per person", times)
 	people.add("events", "Events per person", careerEvents(data))
-	level := &section{Path: comparePath, Name: compareName, Heading: "How good is your time?",
+	level := &section{Path: comparePath, Name: compareName,
 		Intro: "Compare your 3x3 time with the distribution of competitors' best official WCA results. See what share of competitors has solved faster."}
 	if cube := slices.IndexFunc(data.Events, func(e snapshot.Event) bool { return e.ID == "333" }); cube >= 0 {
 		top, err := topCountries(data, cube)
@@ -122,6 +122,10 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 		people.add("breaking", "Breaking barriers", breakingBarriers(data, cube))
 		people.add("finals", "Finals", slowerFinals(data, cube))
 		level.add("compare", "How you compare", shares)
+		level.introduction = func(l locale) (string, string) {
+			return l.text("How good is your %s result?", l.text(shortEvent(data.Events[cube]))), l.text(level.Intro)
+		}
+		level.Heading, _ = level.introduction(locale{Tag: "en"})
 	}
 	attendanceLeaders := mostCompetitions(data, competitions)
 	people.add("podiums", "Podiums", podiumFinishers(data, competitions))

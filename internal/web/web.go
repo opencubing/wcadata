@@ -61,6 +61,7 @@ type page struct {
 	Operator    Operator
 
 	Section string
+	Parent  *link
 	Menu    []menuItem
 	Level   *link
 	Footer  []group
@@ -166,6 +167,7 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 	renderPage := func(p page, l locale) ([]byte, error) {
 		p.Version, p.Site, p.Menu, p.Level, p.Footer = version, site, menu, level, footer
 		p.Language, p.Languages = l.Tag, languageLinks(locales, p.Canonical)
+		p.Parent = parentOf(p)
 		p.Canonical = l.href(p.Canonical)
 		p.Title, p.Description = l.text(p.Title), l.text(p.Description)
 		p.ExportDate = l.date(data.ExportDate.UTC())
@@ -315,7 +317,8 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 		if err != nil {
 			return nil, err
 		}
-		pages[address] = staticPage{body: body}
+		hasData := !p.About && p.Legal == ""
+		pages[address] = staticPage{body: body, hasData: hasData}
 		for _, l := range locales[1:] {
 			if l.pages[address] {
 				target := l.href(address)
@@ -352,9 +355,12 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 				if err != nil {
 					return nil, fmt.Errorf("render %s: %w", target, err)
 				}
-				if pages[target], err = compressPage(pageCompressor, body, l.Tag); err != nil {
+				translated, err := compressPage(pageCompressor, body, l.Tag)
+				if err != nil {
 					return nil, fmt.Errorf("compress %s: %w", target, err)
 				}
+				translated.hasData = hasData
+				pages[target] = translated
 			}
 		}
 	}
@@ -394,7 +400,7 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 	csvFiles = nil
 
 	mux := http.NewServeMux()
-	if err := addSearchRoutes(mux, pages, site, etag); err != nil {
+	if err := addSearchRoutes(mux, pages, site, etag, data.ExportDate); err != nil {
 		return nil, err
 	}
 	exportDate := data.ExportDate.UTC().Format("2006-01-02")
@@ -406,7 +412,7 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 		}
 		if l.Tag == "en" || len(l.pages) > 0 {
 			mux.Handle("GET "+l.csvPath(chartDataPrefix), chartData(compressedCSV, l.etag(etag), exportDate, l))
-			prefix := "/chart-range/"
+			prefix := chartRangePrefix
 			if l.Tag != "en" {
 				prefix += strings.ToLower(l.Tag) + "/"
 			}

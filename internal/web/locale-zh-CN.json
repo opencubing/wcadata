@@ -913,7 +913,6 @@
     "Of the %s competitors with a valid %s, the share whose all-time best is %s each threshold. Results are measured in %s.": "在%s名有有效%s的选手中，历史最佳%s各门槛的占比。成绩单位：%s。",
     "minutes and seconds": "分和秒",
     "Result": "成绩",
-    "How good is your time?": "你的成绩有多好？",
     "Compare your 3x3 time with the distribution of competitors' best official WCA results. See what share of competitors has solved faster.": "把你的三阶成绩与选手们的WCA官方最佳成绩分布进行比较，看看有多少比例的选手还原得比你快。",
     "More pages": "更多页面",
     "On this page": "本页内容",
@@ -1271,6 +1270,7 @@
     "Share of people": "人数占比",
     "%s set their best average in the last tenth of their career, and %s in the first half. For %s it came at the very last competition where they had an average.": "%s的人在生涯最后十分之一的时间里创造最佳平均，%s的人在前半段。还有%s的人是在最后一场有平均成绩的比赛中做到的。",
     "When the best comes": "最佳成绩何时出现",
-    "A career here runs from the first to the last competition with a valid 3x3x3 average, for people who had one at 10 or more competitions and have not entered any competition in the last three years; some of them may still return. Days are counted, not competitions, so a long break counts as time. If a person repeated their best average, the first time counts. The last tenth always includes the last competition.": "这里的参赛生涯指从第一场到最后一场有三阶有效平均的比赛，统计在至少10场比赛中有平均、且过去三年没有参加任何比赛的选手；其中有些人仍可能复出。按天数而非比赛场数计算，因此长期停赛也计入时间。如果多次达到相同的最佳平均，以第一次为准。最后十分之一总是包含最后一场比赛。"
+    "A career here runs from the first to the last competition with a valid 3x3x3 average, for people who had one at 10 or more competitions and have not entered any competition in the last three years; some of them may still return. Days are counted, not competitions, so a long break counts as time. If a person repeated their best average, the first time counts. The last tenth always includes the last competition.": "这里的参赛生涯指从第一场到最后一场有三阶有效平均的比赛，统计在至少10场比赛中有平均、且过去三年没有参加任何比赛的选手；其中有些人仍可能复出。按天数而非比赛场数计算，因此长期停赛也计入时间。如果多次达到相同的最佳平均，以第一次为准。最后十分之一总是包含最后一场比赛。",
+    "Countries with a similar number of competitors": "选手人数相近的国家和地区"
   }
 }

@@ -427,7 +427,6 @@
     "Of the %s competitors with a valid %s, the share whose all-time best is %s each threshold. Results are measured in %s.": "Entre os %s competidores com resultado válido de %s, mostramos a proporção cuja melhor marca no histórico é %s cada valor de referência. As marcas são expressas em %s.",
     "minutes and seconds": "minutos e segundos",
     "Result": "Resultado",
-    "How good is your time?": "Como seu tempo se compara aos demais?",
     "Compare your 3x3 time with the distribution of competitors' best official WCA results. See what share of competitors has solved faster.": "Compare seu tempo de 3×3 com as melhores marcas oficiais de cada competidor da WCA. Veja quantas pessoas já resolveram mais rápido.",
     "Result distribution": "Distribuição de resultados",
     "How you compare": "Seu tempo em perspectiva",
@@ -1055,6 +1054,7 @@
     "Share of people": "Porcentagem de pessoas",
     "%s set their best average in the last tenth of their career, and %s in the first half. For %s it came at the very last competition where they had an average.": "%s fizeram a melhor média no último décimo da trajetória, e %s na primeira metade. Para %s, ela veio na última competição em que tiveram uma média.",
     "When the best comes": "Quando vem a melhor marca",
-    "A career here runs from the first to the last competition with a valid 3x3x3 average, for people who had one at 10 or more competitions and have not entered any competition in the last three years; some of them may still return. Days are counted, not competitions, so a long break counts as time. If a person repeated their best average, the first time counts. The last tenth always includes the last competition.": "Aqui a trajetória vai da primeira à última competição com média válida no 3x3x3, para quem teve uma em 10 competições ou mais e não participou de nenhuma nos últimos três anos; algumas dessas pessoas ainda podem voltar. Contamos dias, não competições, então uma pausa longa conta como tempo. Se alguém repetiu a melhor média, vale a primeira vez. O último décimo sempre inclui a última competição."
+    "A career here runs from the first to the last competition with a valid 3x3x3 average, for people who had one at 10 or more competitions and have not entered any competition in the last three years; some of them may still return. Days are counted, not competitions, so a long break counts as time. If a person repeated their best average, the first time counts. The last tenth always includes the last competition.": "Aqui a trajetória vai da primeira à última competição com média válida no 3x3x3, para quem teve uma em 10 competições ou mais e não participou de nenhuma nos últimos três anos; algumas dessas pessoas ainda podem voltar. Contamos dias, não competições, então uma pausa longa conta como tempo. Se alguém repetiu a melhor média, vale a primeira vez. O último décimo sempre inclui a última competição.",
+    "Countries with a similar number of competitors": "Países com um número parecido de competidores"
   }
 }

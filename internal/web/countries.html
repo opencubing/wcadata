@@ -1,6 +1,7 @@
 {{define "countries"}}
+{{- with .Countries}}
 <div class="intro">
-<h1>{{tr "Which countries are the fastest?"}}</h1>
+<h1>{{$.Title}}</h1>
 <p>{{tr "Compare countries using the same number of leading competitors in a given event, rather than the result of a single champion."}}</p>
 </div>
 <nav class="capsules" aria-label="{{tr "Events"}}">
@@ -13,4 +14,5 @@
 </nav>
 </div>
 {{template "chart-analysis" .ChartGroups}}
+{{- end}}
 {{end}}

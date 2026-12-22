@@ -913,7 +913,6 @@
     "Of the %s competitors with a valid %s, the share whose all-time best is %s each threshold. Results are measured in %s.": "유효 %[2]s 기록이 있는 참가자 %[1]s명 중 역대 최고 기록이 각 기준 %[3]s인 비율. 단위: %[4]s.",
     "minutes and seconds": "분과 초",
     "Result": "기록",
-    "How good is your time?": "내 기록은 어느 정도일까요?",
     "Compare your 3x3 time with the distribution of competitors' best official WCA results. See what share of competitors has solved faster.": "내 3×3 기록을 참가자들의 WCA 공식 최고 기록 분포와 비교하고, 나보다 빨리 맞춘 참가자 비율을 확인하세요.",
     "More pages": "더 보기",
     "On this page": "이 페이지 내용",
@@ -1271,6 +1270,7 @@
     "Share of people": "사람 비율",
     "%s set their best average in the last tenth of their career, and %s in the first half. For %s it came at the very last competition where they had an average.": "%s가 선수 생활의 마지막 10분의 1에서, %s가 전반부에 최고 평균을 세웠습니다. %s는 평균을 기록한 마지막 대회에서 세웠습니다.",
     "When the best comes": "최고 기록이 나오는 시기",
-    "A career here runs from the first to the last competition with a valid 3x3x3 average, for people who had one at 10 or more competitions and have not entered any competition in the last three years; some of them may still return. Days are counted, not competitions, so a long break counts as time. If a person repeated their best average, the first time counts. The last tenth always includes the last competition.": "여기서 선수 생활은 유효한 3x3x3 평균을 기록한 첫 대회부터 마지막 대회까지입니다. 10개 이상 대회에서 평균을 기록하고 최근 3년간 어떤 대회에도 나가지 않은 사람이 대상이며, 일부는 앞으로 돌아올 수도 있습니다. 대회 수가 아니라 날짜로 계산하므로 긴 휴식도 시간에 포함됩니다. 최고 평균을 여러 번 기록했다면 처음 기록한 때를 셉니다. 마지막 10분의 1에는 항상 마지막 대회가 포함됩니다."
+    "A career here runs from the first to the last competition with a valid 3x3x3 average, for people who had one at 10 or more competitions and have not entered any competition in the last three years; some of them may still return. Days are counted, not competitions, so a long break counts as time. If a person repeated their best average, the first time counts. The last tenth always includes the last competition.": "여기서 선수 생활은 유효한 3x3x3 평균을 기록한 첫 대회부터 마지막 대회까지입니다. 10개 이상 대회에서 평균을 기록하고 최근 3년간 어떤 대회에도 나가지 않은 사람이 대상이며, 일부는 앞으로 돌아올 수도 있습니다. 대회 수가 아니라 날짜로 계산하므로 긴 휴식도 시간에 포함됩니다. 최고 평균을 여러 번 기록했다면 처음 기록한 때를 셉니다. 마지막 10분의 1에는 항상 마지막 대회가 포함됩니다.",
+    "Countries with a similar number of competitors": "참가자 수가 비슷한 국가"
   }
 }

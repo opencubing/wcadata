@@ -3,9 +3,11 @@ package web
 import (
 	"encoding/json"
 	"encoding/xml"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -23,7 +25,8 @@ func TestSearchDiscovery(t *testing.T) {
 	}
 
 	w := get("/robots.txt")
-	if w.Code != 200 || !strings.Contains(w.Body.String(), "Sitemap: "+site+"/sitemap.xml") {
+	if w.Code != 200 || !strings.Contains(w.Body.String(), "Sitemap: "+site+"/sitemap.xml") ||
+		!strings.Contains(w.Body.String(), "Disallow: /chart-data/\nDisallow: /chart-range/\n") {
 		t.Fatalf("robots.txt (HTTP %d): %s", w.Code, w.Body)
 	}
 	w = get("/sitemap.xml")
@@ -31,6 +34,7 @@ func TestSearchDiscovery(t *testing.T) {
 		XMLName xml.Name `xml:"http://www.sitemaps.org/schemas/sitemap/0.9 urlset"`
 		URLs    []struct {
 			Location string `xml:"loc"`
+			Modified string `xml:"lastmod"`
 		} `xml:"url"`
 	}
 	if err := xml.Unmarshal(w.Body.Bytes(), &sitemap); err != nil || w.Code != 200 || w.Header().Get("Content-Type") != "application/xml; charset=utf-8" {
@@ -43,6 +47,9 @@ func TestSearchDiscovery(t *testing.T) {
 			t.Fatalf("unexpected or repeated sitemap URL: %s", u.Location)
 		}
 		seen[path] = true
+		if dated := !slices.Contains([]string{"/about", "/terms-of-use", "/data-sources", "/privacy-policy"}, englishPath(path)); (u.Modified != "") != dated {
+			t.Errorf("%s: unexpected modification date %q", path, u.Modified)
+		}
 		w := get(path)
 		if w.Code != 200 || w.Header().Get("X-Robots-Tag") != "" ||
 			!strings.Contains(w.Body.String(), `<link rel="canonical" href="`+u.Location+`">`) {
@@ -66,6 +73,31 @@ func TestSearchDiscovery(t *testing.T) {
 	if w := get("/does-not-exist/"); w.Code != 404 {
 		t.Errorf("unknown path: HTTP %d, want 404", w.Code)
 	}
+}
+
+func englishPath(path string) string {
+	if parts := strings.SplitN(path, "/", 3); len(parts) == 3 && (len(parts[1]) == 2 || strings.Contains(parts[1], "-")) {
+		return "/" + parts[2]
+	}
+	return path
+}
+
+func TestSimilarCountries(t *testing.T) {
+	var pages []*countryPage
+	for i := range 10 {
+		pages = append(pages, &countryPage{section: section{Path: fmt.Sprint("/countries/", i)}})
+	}
+	linkSimilarCountries(pages)
+	for i, want := range map[int]string{0: "123456", 5: "234678", 9: "345678"} {
+		got := ""
+		for _, l := range pages[i].Index[0].Links {
+			got += strings.TrimPrefix(l.Path, "/countries/")
+		}
+		if got != want {
+			t.Errorf("country %d links to %s, want %s", i, got, want)
+		}
+	}
+	linkSimilarCountries(pages[:1])
 }
 
 func TestSearchMetadata(t *testing.T) {
@@ -93,8 +125,18 @@ func TestSearchMetadata(t *testing.T) {
 				fields["@type"] != "WebSite" || fields["name"] != "WCA Analysis" || fields["url"] != site+"/" {
 				t.Fatalf("invalid WebSite structured data: %q", data)
 			}
+		} else if path == "/events/333" || path == "/countries/aland" {
+			var trail struct {
+				Type  string                        `json:"@type"`
+				Items []struct{ Name, Item string } `json:"itemListElement"`
+			}
+			overview := site + path[:strings.LastIndex(path, "/")]
+			if data == nil || json.Unmarshal([]byte(data[1]), &trail) != nil ||
+				trail.Type != "BreadcrumbList" || len(trail.Items) != 2 || trail.Items[0].Item != overview {
+				t.Errorf("%s: invalid breadcrumbs: %q", path, data)
+			}
 		} else if data != nil {
-			t.Errorf("%s: WebSite structured data should appear only on the homepage", path)
+			t.Errorf("%s: unexpected structured data", path)
 		}
 		if path == "/years/2025" && (!strings.Contains(body, "<h1>2025 speedcubing statistics</h1>") ||
 			!strings.Contains(desc[1], "180 competitors across 1 competition.")) {

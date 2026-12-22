@@ -917,7 +917,6 @@
     "Of the %s competitors with a valid %s, the share whose all-time best is %s each threshold. Results are measured in %s.": "Von %s Teilnehmenden mit gültigem %s der Anteil, dessen bestes Ergebnis aller Zeiten %s jeder Marke ist. Ergebnisse in %s.",
     "minutes and seconds": "Minuten und Sekunden",
     "Result": "Ergebnis",
-    "How good is your time?": "Wie gut ist deine Zeit?",
     "Compare your 3x3 time with the distribution of competitors' best official WCA results. See what share of competitors has solved faster.": "Vergleiche deine 3×3-Zeit mit der Verteilung der besten offiziellen WCA-Ergebnisse der Teilnehmenden. Sieh, welcher Anteil schneller gelöst hat.",
     "More pages": "Weitere Seiten",
     "On this page": "Auf dieser Seite",
@@ -1264,6 +1263,7 @@
     "Share of people": "Anteil der Personen",
     "%s set their best average in the last tenth of their career, and %s in the first half. For %s it came at the very last competition where they had an average.": "%s erreichten ihren besten Durchschnitt im letzten Zehntel ihrer Laufbahn, %s in der ersten Hälfte. Bei %s kam er beim allerletzten Wettkampf mit einem Durchschnitt.",
     "When the best comes": "Wann die Bestleistung kommt",
-    "A career here runs from the first to the last competition with a valid 3x3x3 average, for people who had one at 10 or more competitions and have not entered any competition in the last three years; some of them may still return. Days are counted, not competitions, so a long break counts as time. If a person repeated their best average, the first time counts. The last tenth always includes the last competition.": "Eine Laufbahn reicht hier vom ersten bis zum letzten Wettkampf mit einem gültigen 3x3x3-Durchschnitt, für Personen, die ihn bei mindestens 10 Wettkämpfen hatten und in den letzten drei Jahren an keinem Wettkampf teilnahmen; manche könnten noch zurückkehren. Gezählt werden Tage, nicht Wettkämpfe, eine lange Pause zählt also als Zeit. Hat jemand den besten Durchschnitt wiederholt, zählt das erste Mal. Das letzte Zehntel enthält immer den letzten Wettkampf."
+    "A career here runs from the first to the last competition with a valid 3x3x3 average, for people who had one at 10 or more competitions and have not entered any competition in the last three years; some of them may still return. Days are counted, not competitions, so a long break counts as time. If a person repeated their best average, the first time counts. The last tenth always includes the last competition.": "Eine Laufbahn reicht hier vom ersten bis zum letzten Wettkampf mit einem gültigen 3x3x3-Durchschnitt, für Personen, die ihn bei mindestens 10 Wettkämpfen hatten und in den letzten drei Jahren an keinem Wettkampf teilnahmen; manche könnten noch zurückkehren. Gezählt werden Tage, nicht Wettkämpfe, eine lange Pause zählt also als Zeit. Hat jemand den besten Durchschnitt wiederholt, zählt das erste Mal. Das letzte Zehntel enthält immer den letzten Wettkampf.",
+    "Countries with a similar number of competitors": "Länder mit ähnlich vielen Teilnehmern"
   }
 }

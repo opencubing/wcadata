@@ -917,7 +917,6 @@
     "Of the %s competitors with a valid %s, the share whose all-time best is %s each threshold. Results are measured in %s.": "Из %s участников с зачётным результатом (%s) — доля тех, чей лучший результат за всё время %s каждого порога. Единицы: %s.",
     "minutes and seconds": "минуты и секунды",
     "Result": "Результат",
-    "How good is your time?": "Насколько хорошо ваше время?",
     "Compare your 3x3 time with the distribution of competitors' best official WCA results. See what share of competitors has solved faster.": "Сравните своё время на 3×3 с распределением лучших официальных результатов WCA участников. Узнайте, какая доля участников собирала быстрее.",
     "More pages": "Другие страницы",
     "On this page": "На этой странице",
@@ -1287,6 +1286,7 @@
     "Share of people": "Доля людей",
     "%s set their best average in the last tenth of their career, and %s in the first half. For %s it came at the very last competition where they had an average.": "%s показали лучшее среднее в последней десятой части карьеры, а %s — в первой половине. У %s оно пришлось на самое последнее соревнование со средним.",
     "When the best comes": "Когда приходит личный рекорд",
-    "A career here runs from the first to the last competition with a valid 3x3x3 average, for people who had one at 10 or more competitions and have not entered any competition in the last three years; some of them may still return. Days are counted, not competitions, so a long break counts as time. If a person repeated their best average, the first time counts. The last tenth always includes the last competition.": "Карьера здесь длится от первого до последнего соревнования с зачётным средним в 3x3x3 — для тех, кто имел его как минимум на 10 соревнованиях и не участвовал ни в одном за последние три года; некоторые ещё могут вернуться. Считаем дни, а не соревнования, поэтому долгий перерыв тоже входит во время. Если человек повторил лучшее среднее, учитывается первый раз. Последняя десятая часть всегда включает последнее соревнование."
+    "A career here runs from the first to the last competition with a valid 3x3x3 average, for people who had one at 10 or more competitions and have not entered any competition in the last three years; some of them may still return. Days are counted, not competitions, so a long break counts as time. If a person repeated their best average, the first time counts. The last tenth always includes the last competition.": "Карьера здесь длится от первого до последнего соревнования с зачётным средним в 3x3x3 — для тех, кто имел его как минимум на 10 соревнованиях и не участвовал ни в одном за последние три года; некоторые ещё могут вернуться. Считаем дни, а не соревнования, поэтому долгий перерыв тоже входит во время. Если человек повторил лучшее среднее, учитывается первый раз. Последняя десятая часть всегда включает последнее соревнование.",
+    "Countries with a similar number of competitors": "Страны с похожим числом участников"
   }
 }

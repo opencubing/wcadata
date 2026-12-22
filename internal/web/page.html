@@ -34,6 +34,11 @@
 {"@context":"https://schema.org","@type":"WebSite","name":"WCA Analysis","url":{{printf "%s/" $.Site}}}
 </script>
 {{- end}}
+{{- with $.Parent}}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":{{tr .Text}},"item":{{printf "%s%s" $.Site (href .Path)}}},{"@type":"ListItem","position":2,"name":{{$.Title}}}]}
+</script>
+{{- end}}
 {{- end}}
 <link rel="icon" href="/brand-3.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/newsreader-v26.woff2" as="font" type="font/woff2" crossorigin>
@@ -435,11 +440,11 @@ footer li a { display: block; padding: .3rem 0 }
 {{- if .Home}}
 {{template "home" .}}
 {{- else if .Countries}}
-{{template "countries" .Countries}}
+{{template "countries" .}}
 {{- else if .Profile}}
 {{template "profile" .}}
 {{- else if .Charts}}
-{{template "section" .Charts}}
+{{template "section" .}}
 {{- else if .About}}
 {{template "about" .}}
 {{- else if .Legal}}
