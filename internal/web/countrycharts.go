@@ -11,13 +11,13 @@ func stayingCountries(data *snapshot.Snapshot) *chart {
 	var bars []bar
 	var indexes []int
 	for i, r := range countries {
-		if r.people < minSample {
+		if r.people[0] < minSample {
 			continue
 		}
 		n := r.stayed[0]
 		share := r.share(0)
 		b := bar{Name: data.Countries[i].Name, Value: share, Text: percent(share, n),
-			Row: []string{formatCount(n), formatCount(r.people)}}
+			Row: []string{formatCount(n), formatCount(r.people[0])}}
 		bars = append(bars, inCountry(data, i, b))
 	}
 	if len(bars) == 0 {
@@ -30,7 +30,7 @@ func stayingCountries(data *snapshot.Snapshot) *chart {
 			indexes = append(indexes, i)
 		}
 	}
-	legend, last := continentLegend(data, indexes), lastRetentionStart(data)
+	legend := continentLegend(data, indexes)
 	return localizedChart(func(l locale) *chart {
 		local := slices.Clone(bars)
 		for i := range local {
@@ -39,7 +39,7 @@ func stayingCountries(data *snapshot.Snapshot) *chart {
 			b.Tip = []string{l.text("%s of %s people", l.groupedCount(b.Row[0]), l.groupedCount(b.Row[1]))}
 		}
 		c := percentChart("Where do people keep competing?",
-			l.text("Among competitors who made their debut from %d to %d, the share who returned at least one year later. Countries with fewer than %d newcomers are excluded.", firstRetentionStart, last, minSample),
+			l.text("Among everyone who made their debut at least one year ago, the share who competed again a year or more after it. Countries with fewer than %d of them are excluded.", minSample),
 			"mixed", local)
 		c.Head = l.labels("Country", "Share", "Competed again", "Started")
 		c.Legend = legend

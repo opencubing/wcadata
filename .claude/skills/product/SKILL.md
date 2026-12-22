@@ -12,6 +12,7 @@ WCA Analysis turns the official results of speedcubing competitions into charts 
 - Analysis that the WCA site does not offer: comparisons, distributions, changes over time.
 - A chart answers one question that a person could ask. If the question is hard to write, the chart is not ready.
 - A chart needs enough data to be fair. Where there is too little, leave the chart out instead of showing noise.
+- Use everyone the data allows. A chart that follows people after their debut counts all who have had that much time, not a fixed range of debut years, so newcomers join as time passes. Limit the period only when the question is about now ("the last 12 months").
 - Compare like with like: one best result per person, shares instead of totals when sizes differ, twelve-month periods instead of an unfinished year.
 - Show gender only as worldwide annual totals and shares, never by person or country.
 

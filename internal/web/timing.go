@@ -8,7 +8,7 @@ import (
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-func returnTiming(days []int, total, firstYear, lastYear int) *chart {
+func returnTiming(days []int, total int) *chart {
 	if total < minSample {
 		return nil
 	}
@@ -31,7 +31,7 @@ func returnTiming(days []int, total, firstYear, lastYear int) *chart {
 	return localizedChart(func(l locale) *chart {
 		text := func(v float64) string { return l.percentText(fmt.Sprintf("%.1f%%", v)) }
 		c := lineChart("How soon do newcomers compete again?",
-			l.text("Cumulative share of %d to %d newcomers who entered another competition on a later start date, with at least 90 days of follow-up. Checkpoints are 15 days apart; the first later date counts, regardless of event or result.", firstYear, lastYear),
+			l.text("Cumulative share of newcomers who entered another competition on a later start date, among everyone whose debut was at least 90 days ago. Checkpoints are 15 days apart; the first later date counts, regardless of event or result."),
 			"blue", names, []series{{name: "", values: shares}},
 			scale{text: text, axis: func(v float64) string { return l.percentText(fmt.Sprintf("%g%%", v)) }, step: axisStep})
 		c.Head = l.labels("Days since debut", "Cumulative share", "Returned by this day", "Eligible newcomers")

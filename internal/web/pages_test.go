@@ -196,8 +196,8 @@ func TestCountryPeopleOverTime(t *testing.T) {
 	pages := build(results)
 	checkPage(t, pages[0], map[string]string{
 		"Level": "",
-		"Who keeps competing?": "[[1 year later 100.0% 100 50.0%] [2 years later 100.0% 100 50.0%] [3 years later 100.0% 100 50.0%] " +
-			"[4 years later 100.0% 100 50.0%] [5 years later 100.0% 100 50.0%] [7 years later 100.0% 100 50.0%]]",
+		"Who keeps competing?": "[[1 year later 100.0% 100 100 50.0%] [2 years later 100.0% 100 100 50.0%] [3 years later 100.0% 100 100 50.0%] " +
+			"[4 years later 100.0% 100 100 50.0%] [5 years later 100.0% 100 100 50.0%] [7 years later 100.0% 100 100 50.0%]]",
 	})
 	years := " [2013 0] [2014 0] [2015 0] [2016 0] [2017 0] [2018 0] [2019 0] [2020 0] [2021 0] [2022 0]]"
 	checkPage(t, pages[1], map[string]string{

@@ -80,8 +80,8 @@ func buildCountryPages(data *snapshot.Snapshot, uses []eventUse, competitions, s
 			newcomers = newcomerBars(data, "Competitors from this country, grouped by the year of their first recorded WCA competition.", color, first+from, starts[c][from:])
 			newcomers.ID, newcomers.Name = "newcomers", "New competitors"
 		}
-		if stayed[c].people >= minSample {
-			staying = retentionBars(data, stayed[c], color, &world)
+		if stayed[c].people[0] >= minSample {
+			staying = retentionBars(stayed[c], color, &world)
 			staying.ID, staying.Name = "retention", "Returning competitors"
 		}
 		regular := countryRegulars(regulars[c], color)
