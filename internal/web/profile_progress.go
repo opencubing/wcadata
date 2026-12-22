@@ -98,7 +98,7 @@ func profileProgress(e snapshot.Event, kind snapshot.Kind, best int32, visits []
 		}
 		pb := marks[j]
 		b := &c.Bands[i]
-		b.MarkerX, b.Points = x(date), []point{{0, y(pb.result)}}
+		b.MarkerX, b.Points = x(date), []point{{Y: y(pb.result)}}
 		tip := []string{l.text("Standing best in %s", years[i]), l.profileResult(e, kind, pb.result), l.text("Set %s", l.profileDate(pb.date, "Jan 2, 2006"))}
 		b.Focus, b.Text = true, strings.Join(tip, ", ")
 		c.setTip(i, y(pb.result)-10, 4, tip...)

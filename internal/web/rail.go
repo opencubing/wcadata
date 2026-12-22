@@ -52,6 +52,12 @@ func (s *section) ChartGroups() []chartGroup {
 			{"Geography", []string{"top", "countries"}},
 			{"Competition performance", []string{"winning", "practice", "personal-bests", "finals"}},
 		}
+	case s.Path == continentsPath:
+		categories = []chartCategory{
+			{"Participation", []string{"competitors", "growing", "staying", "events"}},
+			{"Competitions", []string{"held"}},
+			{"Speed and progression", []string{"speed", "level"}},
+		}
 	case strings.HasPrefix(s.Path, "/countries/"):
 		categories = []chartCategory{
 			{"Event strengths", []string{"strongest-events", "events"}},

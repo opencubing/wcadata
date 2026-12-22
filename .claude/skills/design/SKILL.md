@@ -22,7 +22,7 @@ Calm and editorial: white page, black text, thin serif titles, and color only in
 - Cards have one color per topic: blue for speed, orange for level, green for growth. They are the colors of a cube, each with at least 3:1 contrast on white. In the sections, orange is for events and levels, green for people and blue for trends.
 - Countries, and people from several countries, take the color of their continent, with a legend. They are the usual ones of the Olympic rings: Europe blue, Asia yellow, Africa black, Oceania green, America red, with pink for the south so that both can be told apart. Check any change with a color blindness simulation.
 - A paler bar is one to read with care: a year that is not over, or a value under the reference of the chart. The note says which.
-- Lines of one chart are steps of the same hue, darkest for the fastest.
+- Lines of one chart are steps of the same hue, darkest for the fastest. Lines of continents take the color of each continent, with its legend.
 - Use the existing variables and classes before adding a color.
 
 ## Type
