@@ -1300,6 +1300,13 @@
     "The widest gap is in %s: %s of competitors in %s have a valid single, compared with %s in %s.": "Найбільший розрив — %s: зарахований сингл мають %s учасників (%s) порівняно з %s (%s).",
     "Which continent keeps its competitors?": "Який континент утримує своїх учасників?",
     "Among everyone who made their debut at least one year ago, the share who competed again a year or more after it.": "Частка тих, хто змагався знову через рік або пізніше після дебюту, серед усіх, хто дебютував щонайменше рік тому.",
-    "Competitors count for the continent of the country they represent today, with their whole career. The speed chart is the exception: each result counts for the country represented when it was set, and each point is the median of that continent's 100 fastest people that year. Competitions count for the continent of their host, and those held on several continents at once are left out.": "Учасника з усією його кар’єрою зараховано до континенту країни, яку він представляє зараз. Виняток — графік швидкості: кожен результат зараховано до країни, яку представляли тоді, а кожна точка — медіана 100 найшвидших людей континенту за той рік. Змагання зараховано до континенту-господаря; ті, що відбулися одразу на кількох континентах, не враховано."
+    "Competitors count for the continent of the country they represent today, with their whole career. The speed chart is the exception: each result counts for the country represented when it was set, and each point is the median of that continent's 100 fastest people that year. Competitions count for the continent of their host, and those held on several continents at once are left out.": "Учасника з усією його кар’єрою зараховано до континенту країни, яку він представляє зараз. Виняток — графік швидкості: кожен результат зараховано до країни, яку представляли тоді, а кожна точка — медіана 100 найшвидших людей континенту за той рік. Змагання зараховано до континенту-господаря; ті, що відбулися одразу на кількох континентах, не враховано.",
+    "Search": "Пошук",
+    "Close search": "Закрити пошук",
+    "Charts, countries, events and pages": "Графіки, країни, дисципліни та сторінки",
+    "Pages": "Сторінки",
+    "No matches for “%s”. Try fewer words, or the name of a country or an event.": "За запитом «%s» нічого не знайдено. Введіть менше слів або назву країни чи дисципліни.",
+    "Results shown: %d / %d": "Показано результатів: %d / %d",
+    "Search could not load. Check your connection and try again.": "Не вдалося завантажити пошук. Перевірте з’єднання та спробуйте ще раз."
   }
 }

@@ -1288,6 +1288,13 @@
     "The widest gap is in %s: %s of competitors in %s have a valid single, compared with %s in %s.": "Störst är skillnaden i %s: %s av de tävlande (%s) har en giltig singel, jämfört med %s (%s).",
     "Which continent keeps its competitors?": "Vilken kontinent behåller sina tävlande?",
     "Among everyone who made their debut at least one year ago, the share who competed again a year or more after it.": "Andelen som tävlade igen ett år eller mer efter sin debut, bland alla som debuterade för minst ett år sedan.",
-    "Competitors count for the continent of the country they represent today, with their whole career. The speed chart is the exception: each result counts for the country represented when it was set, and each point is the median of that continent's 100 fastest people that year. Competitions count for the continent of their host, and those held on several continents at once are left out.": "Tävlande räknas, med hela sin karriär, till kontinenten för landet de representerar i dag. Undantaget är diagrammet över snabbhet: där räknas varje resultat till landet som representerades då, och varje punkt är medianen för kontinentens 100 snabbaste det året. Tävlingar räknas till värdkontinenten, och de som hölls på flera kontinenter samtidigt är inte med."
+    "Competitors count for the continent of the country they represent today, with their whole career. The speed chart is the exception: each result counts for the country represented when it was set, and each point is the median of that continent's 100 fastest people that year. Competitions count for the continent of their host, and those held on several continents at once are left out.": "Tävlande räknas, med hela sin karriär, till kontinenten för landet de representerar i dag. Undantaget är diagrammet över snabbhet: där räknas varje resultat till landet som representerades då, och varje punkt är medianen för kontinentens 100 snabbaste det året. Tävlingar räknas till värdkontinenten, och de som hölls på flera kontinenter samtidigt är inte med.",
+    "Search": "Sök",
+    "Close search": "Stäng sökningen",
+    "Charts, countries, events and pages": "Diagram, länder, grenar och sidor",
+    "Pages": "Sidor",
+    "No matches for “%s”. Try fewer words, or the name of a country or an event.": "Inga träffar för ”%s”. Prova färre ord, eller namnet på ett land eller en gren.",
+    "Results shown: %d / %d": "Träffar som visas: %d / %d",
+    "Search could not load. Check your connection and try again.": "Sökningen kunde inte laddas. Kontrollera anslutningen och försök igen."
   }
 }

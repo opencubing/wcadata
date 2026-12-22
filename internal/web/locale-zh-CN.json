@@ -1295,6 +1295,13 @@
     "The widest gap is in %s: %s of competitors in %s have a valid single, compared with %s in %s.": "差距最大的是%[1]s：%[3]s有%[2]s的选手有有效单次，而%[5]s为%[4]s。",
     "Which continent keeps its competitors?": "哪个大洲最能留住选手？",
     "Among everyone who made their debut at least one year ago, the share who competed again a year or more after it.": "在至少一年前首次参赛的所有人中，一年或更久之后再次参赛的占比。",
-    "Competitors count for the continent of the country they represent today, with their whole career. The speed chart is the exception: each result counts for the country represented when it was set, and each point is the median of that continent's 100 fastest people that year. Competitions count for the continent of their host, and those held on several continents at once are left out.": "选手的整个生涯计入其目前代表的国家或地区所在的大洲。速度图是例外：每个成绩计入当时代表的国家或地区，每个点是该大洲当年最快100人的中位数。比赛计入主办大洲，同时在多个大洲举办的比赛不计入。"
+    "Competitors count for the continent of the country they represent today, with their whole career. The speed chart is the exception: each result counts for the country represented when it was set, and each point is the median of that continent's 100 fastest people that year. Competitions count for the continent of their host, and those held on several continents at once are left out.": "选手的整个生涯计入其目前代表的国家或地区所在的大洲。速度图是例外：每个成绩计入当时代表的国家或地区，每个点是该大洲当年最快100人的中位数。比赛计入主办大洲，同时在多个大洲举办的比赛不计入。",
+    "Search": "搜索",
+    "Close search": "关闭搜索",
+    "Charts, countries, events and pages": "图表、国家和地区、项目与页面",
+    "Pages": "页面",
+    "No matches for “%s”. Try fewer words, or the name of a country or an event.": "没有与“%s”匹配的内容。请减少关键词，或输入国家、地区或项目名称。",
+    "Results shown: %d / %d": "显示结果：%d / %d",
+    "Search could not load. Check your connection and try again.": "无法加载搜索。请检查网络连接后重试。"
   }
 }

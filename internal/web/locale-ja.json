@@ -1295,6 +1295,13 @@
     "The widest gap is in %s: %s of competitors in %s have a valid single, compared with %s in %s.": "最も差が大きいのは%[1]sです。有効な単発がある選手は%[3]sで%[2]s、%[5]sで%[4]sです。",
     "Which continent keeps its competitors?": "選手が続けている大陸は？",
     "Among everyone who made their debut at least one year ago, the share who competed again a year or more after it.": "デビューから1年以上たった全員のうち、デビューの1年後以降にも大会に出た人の割合。",
-    "Competitors count for the continent of the country they represent today, with their whole career. The speed chart is the exception: each result counts for the country represented when it was set, and each point is the median of that continent's 100 fastest people that year. Competitions count for the continent of their host, and those held on several continents at once are left out.": "選手は全期間を通じて、現在代表している国・地域の大陸で数えます。例外は速さのグラフで、各記録はそのとき代表した国・地域で数え、各点はその年にその大陸で最も速い100人の中央値です。大会は開催大陸で数え、複数の大陸で同時に開かれた大会は除きます。"
+    "Competitors count for the continent of the country they represent today, with their whole career. The speed chart is the exception: each result counts for the country represented when it was set, and each point is the median of that continent's 100 fastest people that year. Competitions count for the continent of their host, and those held on several continents at once are left out.": "選手は全期間を通じて、現在代表している国・地域の大陸で数えます。例外は速さのグラフで、各記録はそのとき代表した国・地域で数え、各点はその年にその大陸で最も速い100人の中央値です。大会は開催大陸で数え、複数の大陸で同時に開かれた大会は除きます。",
+    "Search": "検索",
+    "Close search": "検索を閉じる",
+    "Charts, countries, events and pages": "グラフ、国・地域、種目、ページ",
+    "Pages": "ページ",
+    "No matches for “%s”. Try fewer words, or the name of a country or an event.": "「%s」に一致するものはありません。言葉を減らすか、国・地域や種目の名前で試してください。",
+    "Results shown: %d / %d": "表示中の結果：%d / %d",
+    "Search could not load. Check your connection and try again.": "検索を読み込めませんでした。接続を確認して、もう一度お試しください。"
   }
 }

@@ -1295,6 +1295,13 @@
     "The widest gap is in %s: %s of competitors in %s have a valid single, compared with %s in %s.": "차이가 가장 큰 종목은 %[1]s입니다. 유효 싱글이 있는 참가자는 %[3]s %[2]s, %[5]s %[4]s입니다.",
     "Which continent keeps its competitors?": "참가자가 가장 오래 남는 대륙은 어디일까요?",
     "Among everyone who made their debut at least one year ago, the share who competed again a year or more after it.": "첫 대회 후 1년이 지난 모든 사람 중 1년 이상 뒤에도 다시 참가한 사람의 비율.",
-    "Competitors count for the continent of the country they represent today, with their whole career. The speed chart is the exception: each result counts for the country represented when it was set, and each point is the median of that continent's 100 fastest people that year. Competitions count for the continent of their host, and those held on several continents at once are left out.": "참가자는 전체 경력을 현재 대표하는 국가의 대륙으로 셉니다. 속도 차트는 예외로, 각 기록은 당시 대표한 국가로 세고 각 점은 그해 그 대륙에서 가장 빠른 100명의 중앙값입니다. 대회는 개최 대륙으로 세며, 여러 대륙에서 동시에 열린 대회는 제외합니다."
+    "Competitors count for the continent of the country they represent today, with their whole career. The speed chart is the exception: each result counts for the country represented when it was set, and each point is the median of that continent's 100 fastest people that year. Competitions count for the continent of their host, and those held on several continents at once are left out.": "참가자는 전체 경력을 현재 대표하는 국가의 대륙으로 셉니다. 속도 차트는 예외로, 각 기록은 당시 대표한 국가로 세고 각 점은 그해 그 대륙에서 가장 빠른 100명의 중앙값입니다. 대회는 개최 대륙으로 세며, 여러 대륙에서 동시에 열린 대회는 제외합니다.",
+    "Search": "검색",
+    "Close search": "검색 닫기",
+    "Charts, countries, events and pages": "차트, 국가, 종목, 페이지",
+    "Pages": "페이지",
+    "No matches for “%s”. Try fewer words, or the name of a country or an event.": "“%s”에 대한 검색 결과가 없습니다. 단어를 줄이거나 국가 또는 종목 이름으로 검색해 보세요.",
+    "Results shown: %d / %d": "표시된 결과: %d / %d",
+    "Search could not load. Check your connection and try again.": "검색을 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요."
   }
 }

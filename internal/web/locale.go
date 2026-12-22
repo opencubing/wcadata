@@ -258,7 +258,7 @@ func (l locale) localizeCharts(charts []*chart, paths map[string]string, files m
 
 func (l locale) templates() (*template.Template, error) {
 	return template.New("").Funcs(template.FuncMap{
-		"tr": l.text, "href": l.href, "region": l.region,
+		"tr": l.text, "href": l.href, "region": l.region, "searchIndex": l.searchPath,
 		"rangeEvent": func(event string) string {
 			if l.Tag == "en" {
 				return event

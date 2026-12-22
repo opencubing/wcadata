@@ -1299,6 +1299,13 @@
     "The widest gap is in %s: %s of competitors in %s have a valid single, compared with %s in %s.": "Największa różnica dotyczy konkurencji %s: ważny single ma %s zawodników (%s) w porównaniu z %s (%s).",
     "Which continent keeps its competitors?": "Który kontynent zatrzymuje swoich zawodników?",
     "Among everyone who made their debut at least one year ago, the share who competed again a year or more after it.": "Odsetek osób, które wystartowały ponownie rok lub więcej po debiucie, wśród wszystkich debiutujących co najmniej rok temu.",
-    "Competitors count for the continent of the country they represent today, with their whole career. The speed chart is the exception: each result counts for the country represented when it was set, and each point is the median of that continent's 100 fastest people that year. Competitions count for the continent of their host, and those held on several continents at once are left out.": "Zawodnicy liczą się, z całą karierą, dla kontynentu kraju, który dziś reprezentują. Wyjątkiem jest wykres szybkości: każdy wynik liczy się dla kraju reprezentowanego w chwili jego uzyskania, a każdy punkt to mediana 100 najszybszych osób z kontynentu w danym roku. Zawody liczą się dla kontynentu gospodarza, a te rozgrywane jednocześnie na kilku kontynentach pominięto."
+    "Competitors count for the continent of the country they represent today, with their whole career. The speed chart is the exception: each result counts for the country represented when it was set, and each point is the median of that continent's 100 fastest people that year. Competitions count for the continent of their host, and those held on several continents at once are left out.": "Zawodnicy liczą się, z całą karierą, dla kontynentu kraju, który dziś reprezentują. Wyjątkiem jest wykres szybkości: każdy wynik liczy się dla kraju reprezentowanego w chwili jego uzyskania, a każdy punkt to mediana 100 najszybszych osób z kontynentu w danym roku. Zawody liczą się dla kontynentu gospodarza, a te rozgrywane jednocześnie na kilku kontynentach pominięto.",
+    "Search": "Szukaj",
+    "Close search": "Zamknij wyszukiwanie",
+    "Charts, countries, events and pages": "Wykresy, kraje, konkurencje i strony",
+    "Pages": "Strony",
+    "No matches for “%s”. Try fewer words, or the name of a country or an event.": "Brak wyników dla „%s”. Wpisz mniej słów albo nazwę kraju lub konkurencji.",
+    "Results shown: %d / %d": "Pokazane wyniki: %d / %d",
+    "Search could not load. Check your connection and try again.": "Nie udało się wczytać wyszukiwania. Sprawdź połączenie i spróbuj ponownie."
   }
 }
