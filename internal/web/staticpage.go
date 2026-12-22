@@ -16,6 +16,9 @@ type staticPage struct {
 	language string
 	kind     string // content type, HTML when empty
 	hasData  bool
+
+	address string // of the English page
+	share   shareTags
 }
 
 func compressPage(writer *gzip.Writer, body []byte, language string) (staticPage, error) {

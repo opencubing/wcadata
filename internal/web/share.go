@@ -1,0 +1,173 @@
+package web
+
+import (
+	"bytes"
+	"compress/gzip"
+	"context"
+	"errors"
+	"html/template"
+	"io"
+	"log"
+	"net/http"
+	"path"
+	"slices"
+	"strings"
+	"time"
+)
+
+const (
+	chartImagePrefix = "/chart-image/"
+	chartParameter   = "chart"
+	shareWait        = 10 * time.Second
+)
+
+type sendChart func(http.ResponseWriter, *http.Request, *chart)
+
+// shareTags are what other sites read to show a link.
+type shareTags struct {
+	Title, Description, URL, Image, Alt string
+}
+
+// imagePath gives the picture of the chart whose data is at csvPath.
+func imagePath(csvPath string) string {
+	return chartImagePrefix + strings.TrimSuffix(strings.TrimPrefix(csvPath, chartDataPrefix), ".csv") + ".png"
+}
+
+// pictured puts a chart in the tags of its page. Other sites keep an image by its address,
+// so each export gets a new one.
+func (t shareTags) pictured(l locale, site, csvPath, exportDate string, c *chart) shareTags {
+	t.Image = site + imagePath(csvPath) + "?v=" + exportDate
+	t.Alt = l.text("%s chart", l.text(c.Title))
+	return t
+}
+
+// about makes the chart the subject of the link, not only its picture.
+func (t shareTags) about(l locale, c *chart) shareTags {
+	t.Title = l.text(c.Title) + " | " + t.Title
+	t.Description = l.text(c.Note)
+	t.URL += "?" + chartParameter + "=" + c.ID
+	return t
+}
+
+// leadChart is the picture of a page when the link does not name a chart.
+func (p page) leadChart() *chart {
+	switch {
+	case p.Countries != nil:
+		return p.Countries.Chart
+	case p.Charts != nil && len(p.Charts.Charts) > 0:
+		return p.Charts.Charts[0]
+	case p.Charts != nil && len(p.Charts.Cards) > 0:
+		return p.Charts.Cards[0]
+	case p.Profile != nil:
+		if charts := p.Profile.shareable(); len(charts) > 0 {
+			return charts[0]
+		}
+	}
+	return nil
+}
+
+func (v *profileView) shareable() []*chart {
+	if v.Duel != nil {
+		return v.Duel.charts()
+	}
+	return v.charts()
+}
+
+func findChart(charts []*chart, id string) *chart {
+	if i := slices.IndexFunc(charts, func(c *chart) bool { return c.ID == id }); i >= 0 && id != "" {
+		return charts[i]
+	}
+	return nil
+}
+
+func renderTags(t *template.Template, tags shareTags) ([]byte, error) {
+	var buf bytes.Buffer
+	err := t.ExecuteTemplate(&buf, "share-tags", tags)
+	return buf.Bytes(), err
+}
+
+// withTags changes the tags of a page that is already rendered.
+func (p staticPage) withTags(t *template.Template, tags shareTags) (staticPage, error) {
+	body, err := decompress(p.body)
+	if err != nil {
+		return p, err
+	}
+	old, err := renderTags(t, p.share)
+	if err != nil {
+		return p, err
+	}
+	replacement, err := renderTags(t, tags)
+	if err != nil {
+		return p, err
+	}
+	if !bytes.Contains(body, old) {
+		return p, errors.New("the page does not have its share tags")
+	}
+	writer, err := gzip.NewWriterLevel(io.Discard, gzip.BestSpeed)
+	if err != nil {
+		return p, err
+	}
+	changed, err := compressPage(writer, bytes.Replace(body, old, replacement, 1), p.language)
+	changed.share = tags
+	return changed, err
+}
+
+func (s *sharePainter) serve(w http.ResponseWriter, r *http.Request, c *chart, l locale, etag, exportDate string) {
+	w.Header().Set("Cache-Control", "public, max-age=86400")
+	w.Header().Set("ETag", etag)
+	w.Header().Set("Content-Type", "image/png")
+	if strings.Contains(r.Header.Get("If-None-Match"), etag) {
+		w.WriteHeader(http.StatusNotModified)
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), shareWait)
+	defer cancel()
+	body, err := s.draw(ctx, c, l, exportDate)
+	if err != nil {
+		if !errors.Is(err, context.Canceled) {
+			log.Printf("draw %s: %v", r.URL.Path, err)
+		}
+		w.Header().Del("ETag")
+		w.Header().Set("Cache-Control", "no-store")
+		http.Error(w, http.StatusText(http.StatusServiceUnavailable), http.StatusServiceUnavailable)
+		return
+	}
+	http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(body))
+}
+
+// pageCharts finds a chart of a page by the English address of its data.
+func pageCharts(pages []page) map[string]*chart {
+	charts := make(map[string]*chart)
+	for _, p := range pages {
+		for _, c := range p.charts() {
+			charts[path.Join(chartDataPrefix, p.Canonical, c.ID+".csv")] = c
+			if c.forget != nil {
+				c.forget()
+			}
+		}
+	}
+	return charts
+}
+
+// addShareImages serves the charts of the pages that are the same for everyone. They are drawn
+// when somebody asks, because there are tens of thousands and few are ever shared.
+func addShareImages(mux *http.ServeMux, painter *sharePainter, charts map[string]*chart, locales []locale, etag string, date func(locale) string) {
+	for _, l := range locales {
+		if l.Tag != "en" && len(l.pages) == 0 {
+			continue
+		}
+		prefix := chartImagePrefix + strings.TrimPrefix(l.csvPath(chartDataPrefix), chartDataPrefix)
+		mux.HandleFunc("GET "+prefix, func(w http.ResponseWriter, r *http.Request) {
+			name, isImage := strings.CutSuffix(strings.TrimPrefix(r.URL.Path, prefix), ".png")
+			c := charts[chartDataPrefix+name+".csv"]
+			if c == nil || !isImage {
+				http.NotFound(w, r)
+				return
+			}
+			if l.Tag != "en" {
+				c = l.localizeChart(c)
+			}
+			painter.serve(w, r, c, l, l.etag(etag), date(l))
+		})
+	}
+}

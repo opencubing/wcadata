@@ -103,6 +103,7 @@ func landingAttendance(data *snapshot.Snapshot, rows []uint32, year int) landing
 }
 
 func (a landingVisits) hero() []*chart {
+	a.visits, a.first, a.second = nil, nil, nil // the charts stay in memory and do not need the list of everyone
 	var cards []*chart
 	for _, item := range []struct {
 		id, title, note, color string

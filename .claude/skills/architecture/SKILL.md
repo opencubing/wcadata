@@ -28,6 +28,7 @@ The data is read-only and changes only when the WCA publishes an export. Everyth
 | `internal/export` | Download and parse the WCA export |
 | `internal/convert` | Turn the export into a snapshot, and check it against the official rankings |
 | `internal/snapshot` | Rankings, and the snapshot file: write it and map it into memory |
+| `internal/raster` | Draw shapes, text and our icons on an image |
 | `internal/web` | Routes, templates, charts and styles |
 
 Dependencies point one way: `web` -> `snapshot` <- `convert` -> `export`. `web` never sees the export format.
@@ -58,11 +59,13 @@ Conversion joins the WCA's `result_attempts` table by result ID. It stores the v
 - Rendering every page at startup leaves several times more garbage than the handler keeps, so the server returns it to the system once the handler is built (`debug.FreeOSMemory`). Without that, the startup peak stays resident.
 - Shared-competition counts read compact, deduplicated competition rosters built at startup. Only rosters for the selected person's competitions are visited; no pairwise graph is stored. The full list is rendered in pages of 30 with the existing `page` cache key.
 - The landing period is part of the path: `/` shows All years and each supported `/years/{year}` page is pre-rendered. The links do not require a new query parameter.
-- Chart display settings and image export run in the browser. Chart links use fragments, so neither changes the page cache key.
+- Chart display settings and image export run in the browser. Neither changes the page cache key.
+- A link to a chart is `page?chart=<id>#<id>`. Other sites never see the fragment, so the parameter tells the server which chart goes in the `og:` tags; the fragment takes people to it. The canonical stays on the page, and an unknown chart redirects to its page, so old links keep working.
+- `/chart-image/` draws those charts as PNG from the same geometry as the SVG, when somebody asks: there are tens of thousands and few are shared. One is drawn at a time (about 20 ms), so that they never slow the pages down, and Cloudflare keeps each for a day. The address carries the export date, because other sites keep an image by its address. They are not in `robots.txt`, or the sites that respect it would show no image. The English charts stay in memory for this, so their closures must not hold a list of everyone.
 - Event time distributions precompute counts for each valid year range at startup. The page includes the all-time chart, and the slider fetches a cacheable HTML fragment by event and year range. The fragment renders only the precomputed counts, never scans results, and does not add a query parameter.
 - Chart CSV downloads use the same snapshot as the pages and are cached by path. Only profile downloads are generated on demand. A download includes all chart rows, regardless of display settings.
 - Profile pages and their CSV downloads ask search engines not to index them. The lookup and profile pages do not send a referrer; this does not make their public URLs private.
-- The server reads only the query parameters `region`, `year` and `page`. Cloudflare's cache key includes the whole query string, so a new filter needs no edge change, and other parameters only split the cache.
+- The server reads only the query parameters `region`, `year`, `page` and `chart`. Cloudflare's cache key includes the whole query string, so a new filter needs no edge change, and other parameters only split the cache.
 - Profile photos are optional. The browser requests approved thumbnails only for the open profile and example profiles in view, one at a time. It keeps thumbnail URLs for up to an hour in the tab and shares only the API cooldown time across tabs. Lists of people at the same competitions show flags, never photos. No WCA API call is made by the Go server or needed to render profile data.
 - Search finds pages and charts in the browser. Each language has an index at `/search/{language}.json`, under 10 KB compressed, built at startup from the list of pages and fetched only when the search opens. New sections and charts enter by themselves; a country adds only its page, because its charts repeat those of every other country. There are too many competitors for that, so the browser sends the text to `/search/people`, which scans the folded names in memory and answers with eight. It is a POST that nobody caches or logs, because what people type must not end up in addresses. `golang.org/x/text` folds the names like the browser does, accents and Korean included.
 - Pages have an `ETag` made of the release and the export, so revalidating an unchanged page does not send it again.

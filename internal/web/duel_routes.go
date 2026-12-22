@@ -10,7 +10,7 @@ import (
 
 type sendProfile func(w http.ResponseWriter, r *http.Request, address string, status int, view *profileView)
 
-func addDuelRoutes(mux *http.ServeMux, index *profileIndex, people *personSearch, send sendProfile, notFound http.HandlerFunc, l locale, etag, exportDate string) {
+func addDuelRoutes(mux *http.ServeMux, index *profileIndex, people *personSearch, send sendProfile, notFound http.HandlerFunc, l locale, etag, exportDate string, sendImage sendChart) {
 	local := l.href(duelPrefix)
 	person := func(r *http.Request, name string) (id string, person int, ok bool) {
 		if id = cleanWCAID(r.PathValue(name)); id != "" {
@@ -91,17 +91,16 @@ func addDuelRoutes(mux *http.ServeMux, index *profileIndex, people *personSearch
 	}
 	mux.HandleFunc("GET "+local+"{first}/{second}", pair)
 	mux.HandleFunc("GET "+local+"{first}/{second}/{event}", pair)
-	mux.HandleFunc("GET "+l.csvPath("/chart-data"+duelPrefix)+"{first}/{second}/{file}", func(w http.ResponseWriter, r *http.Request) {
+	serveCharts(mux, l.csvPath("/chart-data"+duelPrefix)+"{first}/{second}/{file}", func(r *http.Request, name string) []*chart {
 		first, a, okA := person(r, "first")
 		second, b, okB := person(r, "second")
-		name, isCSV := strings.CutSuffix(r.PathValue("file"), ".csv")
-		if !okA || !okB || a == b || !isCSV || first != r.PathValue("first") || second != r.PathValue("second") {
-			notFound(w, r)
-			return
+		if !okA || !okB || a == b || first != r.PathValue("first") || second != r.PathValue("second") {
+			return nil
 		}
 		_, event, _ := strings.Cut(name, "-")
-		if d, ok := index.duel([2]int{a, b}, event, l); !ok || !serveNamedCSV(w, r, d.charts(), name, etag, exportDate, l) {
-			notFound(w, r)
+		if d, ok := index.duel([2]int{a, b}, event, l); ok {
+			return d.charts()
 		}
-	})
+		return nil
+	}, notFound, l, etag, exportDate, sendImage)
 }
