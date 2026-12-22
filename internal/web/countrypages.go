@@ -11,6 +11,7 @@ import (
 const (
 	minCountryPeople = 10
 	minEventPeople   = 20
+	similarCountries = 6
 )
 
 type countryPage struct {
@@ -107,7 +108,24 @@ func buildCountryPages(data *snapshot.Snapshot, uses []eventUse, competitions, s
 			Charts: present(best[c], events[c], hostedCompetitions(data, first, hosted[c], color), newcomers, staying, regular),
 		}})
 	}
+	linkSimilarCountries(pages)
 	return pages, nil
+}
+
+// linkSimilarCountries expects the pages in order of people.
+func linkSimilarCountries(pages []*countryPage) {
+	for i, p := range pages {
+		from := max(0, min(i-similarCountries/2, len(pages)-similarCountries-1))
+		var similar []link
+		for _, other := range pages[from:min(from+similarCountries+1, len(pages))] {
+			if other != p {
+				similar = append(similar, link{Path: other.Path, Text: other.Heading, Icon: other.Icon})
+			}
+		}
+		if len(similar) > 0 {
+			p.Index = []group{{ID: "similar", Name: "Countries with a similar number of competitors", Links: similar}}
+		}
+	}
 }
 
 func cubeCards(data *snapshot.Snapshot, first, years int) (speeds, levels []*chart, err error) {

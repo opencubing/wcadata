@@ -916,7 +916,6 @@
     "Of the %s competitors with a valid %s, the share whose all-time best is %s each threshold. Results are measured in %s.": "Dari %s peserta dengan %s sah, persentase yang hasil terbaik sepanjang masanya %s setiap batas. Hasil diukur dalam %s.",
     "minutes and seconds": "menit dan detik",
     "Result": "Hasil",
-    "How good is your time?": "Seberapa bagus waktumu?",
     "Compare your 3x3 time with the distribution of competitors' best official WCA results. See what share of competitors has solved faster.": "Bandingkan waktu 3×3 kamu dengan sebaran hasil resmi WCA terbaik para peserta. Lihat berapa persen peserta yang menyelesaikan lebih cepat.",
     "More pages": "Halaman lain",
     "On this page": "Di halaman ini",
@@ -1263,6 +1262,7 @@
     "Share of people": "Persentase orang",
     "%s set their best average in the last tenth of their career, and %s in the first half. For %s it came at the very last competition where they had an average.": "%s mencetak rata-rata terbaik di sepersepuluh akhir kariernya, dan %s di paruh pertama. Bagi %s, itu terjadi tepat di kompetisi terakhir tempat mereka punya rata-rata.",
     "When the best comes": "Kapan rekor terbaik datang",
-    "A career here runs from the first to the last competition with a valid 3x3x3 average, for people who had one at 10 or more competitions and have not entered any competition in the last three years; some of them may still return. Days are counted, not competitions, so a long break counts as time. If a person repeated their best average, the first time counts. The last tenth always includes the last competition.": "Karier di sini berlangsung dari kompetisi pertama sampai terakhir dengan rata-rata 3x3x3 sah, untuk orang yang memilikinya di 10 kompetisi atau lebih dan tidak mengikuti kompetisi apa pun dalam tiga tahun terakhir; sebagian mungkin masih akan kembali. Yang dihitung adalah hari, bukan kompetisi, jadi jeda panjang dihitung sebagai waktu. Jika seseorang mengulang rata-rata terbaiknya, yang pertama yang dihitung. Sepersepuluh terakhir selalu mencakup kompetisi terakhir."
+    "A career here runs from the first to the last competition with a valid 3x3x3 average, for people who had one at 10 or more competitions and have not entered any competition in the last three years; some of them may still return. Days are counted, not competitions, so a long break counts as time. If a person repeated their best average, the first time counts. The last tenth always includes the last competition.": "Karier di sini berlangsung dari kompetisi pertama sampai terakhir dengan rata-rata 3x3x3 sah, untuk orang yang memilikinya di 10 kompetisi atau lebih dan tidak mengikuti kompetisi apa pun dalam tiga tahun terakhir; sebagian mungkin masih akan kembali. Yang dihitung adalah hari, bukan kompetisi, jadi jeda panjang dihitung sebagai waktu. Jika seseorang mengulang rata-rata terbaiknya, yang pertama yang dihitung. Sepersepuluh terakhir selalu mencakup kompetisi terakhir.",
+    "Countries with a similar number of competitors": "Negara dengan jumlah peserta yang serupa"
   }
 }

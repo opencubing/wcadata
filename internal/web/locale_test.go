@@ -285,7 +285,7 @@ func TestLocalizedComparison(t *testing.T) {
 		path string
 		want []string
 	}{
-		{"/es/level/333", []string{"¿Dónde se sitúa tu tiempo?", "Tu tiempo frente a los demás",
+		{"/es/level/333", []string{"¿Dónde se sitúa tu marca en Cube?", "Tu tiempo frente a los demás",
 			"Menos de 10", "39,8\u202f%", "Descargar datos (CSV)", `href="/chart-data/es/level/333/compare.csv"`}},
 		{"/chart-data/es/level/333/compare.csv", []string{"Tiempo en segundos,Proporción,Competidores", "Menos de 10,39.8%,80"}},
 		{"/chart-data/level/333/compare.csv", []string{"Time in seconds,Share,People", "Under 10,39.8%,80"}},

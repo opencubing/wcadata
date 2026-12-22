@@ -917,7 +917,6 @@
     "Of the %s competitors with a valid %s, the share whose all-time best is %s each threshold. Results are measured in %s.": "Із %s учасників із зарахованим результатом (%s) — частка тих, чий найкращий результат за весь час %s кожен поріг. Результати вимірюються в %s.",
     "minutes and seconds": "хвилинах і секундах",
     "Result": "Результат",
-    "How good is your time?": "Наскільки добрий ваш час?",
     "Compare your 3x3 time with the distribution of competitors' best official WCA results. See what share of competitors has solved faster.": "Порівняйте свій час на 3×3 із розподілом найкращих офіційних результатів учасників WCA. Подивіться, яка частка учасників збирала швидше.",
     "More pages": "Інші сторінки",
     "On this page": "На цій сторінці",
@@ -1276,6 +1275,7 @@
     "Share of people": "Частка людей",
     "%s set their best average in the last tenth of their career, and %s in the first half. For %s it came at the very last competition where they had an average.": "%s показали найкраще середнє в останній десятій частині кар’єри, а %s — у першій половині. У %s воно припало на останні змагання із середнім.",
     "When the best comes": "Коли приходить особистий рекорд",
-    "A career here runs from the first to the last competition with a valid 3x3x3 average, for people who had one at 10 or more competitions and have not entered any competition in the last three years; some of them may still return. Days are counted, not competitions, so a long break counts as time. If a person repeated their best average, the first time counts. The last tenth always includes the last competition.": "Кар’єра тут триває від перших до останніх змагань із зарахованим середнім у 3x3x3 — для тих, хто мав його щонайменше на 10 змаганнях і не брав участі в жодних за останні три роки; дехто ще може повернутися. Рахуємо дні, а не змагання, тож довга перерва теж входить у час. Якщо людина повторила найкраще середнє, враховуємо перший раз. Остання десята частина завжди містить останні змагання."
+    "A career here runs from the first to the last competition with a valid 3x3x3 average, for people who had one at 10 or more competitions and have not entered any competition in the last three years; some of them may still return. Days are counted, not competitions, so a long break counts as time. If a person repeated their best average, the first time counts. The last tenth always includes the last competition.": "Кар’єра тут триває від перших до останніх змагань із зарахованим середнім у 3x3x3 — для тих, хто мав його щонайменше на 10 змаганнях і не брав участі в жодних за останні три роки; дехто ще може повернутися. Рахуємо дні, а не змагання, тож довга перерва теж входить у час. Якщо людина повторила найкраще середнє, враховуємо перший раз. Остання десята частина завжди містить останні змагання.",
+    "Countries with a similar number of competitors": "Країни з подібною кількістю учасників"
   }
 }

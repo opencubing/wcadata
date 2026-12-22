@@ -913,7 +913,6 @@
     "Of the %s competitors with a valid %s, the share whose all-time best is %s each threshold. Results are measured in %s.": "有効な%[2]sを持つ選手%[1]s人のうち、歴代ベストが各基準%[3]sの割合。単位：%[4]s。",
     "minutes and seconds": "分と秒",
     "Result": "記録",
-    "How good is your time?": "あなたのタイムはどれくらい？",
     "Compare your 3x3 time with the distribution of competitors' best official WCA results. See what share of competitors has solved faster.": "あなたの3×3のタイムを、選手たちのWCA公式ベスト記録の分布と比べ、あなたより速く揃えた選手の割合を確かめましょう。",
     "More pages": "その他のページ",
     "On this page": "このページの内容",
@@ -1271,6 +1270,7 @@
     "Share of people": "人の割合",
     "%s set their best average in the last tenth of their career, and %s in the first half. For %s it came at the very last competition where they had an average.": "%sは競技人生の最後の10分の1で、%sは前半で自己ベスト平均を出しました。%sは、平均を記録した最後の大会で出しています。",
     "When the best comes": "自己ベストが出る時期",
-    "A career here runs from the first to the last competition with a valid 3x3x3 average, for people who had one at 10 or more competitions and have not entered any competition in the last three years; some of them may still return. Days are counted, not competitions, so a long break counts as time. If a person repeated their best average, the first time counts. The last tenth always includes the last competition.": "ここでの競技人生は、3x3x3の有効な平均を記録した最初の大会から最後の大会までです。10大会以上で平均を記録し、直近3年間どの大会にも出場していない人が対象ですが、今後復帰する人もいるかもしれません。大会数ではなく日数で数えるため、長い休止も期間に含みます。同じ自己ベスト平均を繰り返した場合は最初の回を数えます。最後の10分の1には必ず最後の大会が含まれます。"
+    "A career here runs from the first to the last competition with a valid 3x3x3 average, for people who had one at 10 or more competitions and have not entered any competition in the last three years; some of them may still return. Days are counted, not competitions, so a long break counts as time. If a person repeated their best average, the first time counts. The last tenth always includes the last competition.": "ここでの競技人生は、3x3x3の有効な平均を記録した最初の大会から最後の大会までです。10大会以上で平均を記録し、直近3年間どの大会にも出場していない人が対象ですが、今後復帰する人もいるかもしれません。大会数ではなく日数で数えるため、長い休止も期間に含みます。同じ自己ベスト平均を繰り返した場合は最初の回を数えます。最後の10分の1には必ず最後の大会が含まれます。",
+    "Countries with a similar number of competitors": "競技者数が近い国・地域"
   }
 }

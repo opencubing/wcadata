@@ -10,7 +10,10 @@ import (
 	"time"
 )
 
-const chartDataPrefix = "/chart-data/"
+const (
+	chartDataPrefix  = "/chart-data/"
+	chartRangePrefix = "/chart-range/"
+)
 
 func chartCSV(c *chart) ([]byte, error) {
 	var buf bytes.Buffer

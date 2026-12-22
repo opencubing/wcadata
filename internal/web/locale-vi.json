@@ -916,7 +916,6 @@
     "Of the %s competitors with a valid %s, the share whose all-time best is %s each threshold. Results are measured in %s.": "Trong %s người thi có %s hợp lệ, tỷ lệ người có kết quả tốt nhất mọi thời đại %s từng mốc. Kết quả tính bằng %s.",
     "minutes and seconds": "phút và giây",
     "Result": "Kết quả",
-    "How good is your time?": "Thời gian của bạn tốt đến mức nào?",
     "Compare your 3x3 time with the distribution of competitors' best official WCA results. See what share of competitors has solved faster.": "So sánh thời gian 3×3 của bạn với phân bố kết quả chính thức tốt nhất WCA của các người thi. Xem bao nhiêu phần trăm người thi đã giải nhanh hơn.",
     "More pages": "Trang khác",
     "On this page": "Trên trang này",
@@ -1263,6 +1262,7 @@
     "Share of people": "Tỷ lệ người",
     "%s set their best average in the last tenth of their career, and %s in the first half. For %s it came at the very last competition where they had an average.": "%s đạt trung bình tốt nhất trong một phần mười cuối của sự nghiệp, và %s trong nửa đầu. Với %s, thành tích đó đến ở đúng cuộc thi cuối cùng mà họ có trung bình.",
     "When the best comes": "Khi nào đạt thành tích tốt nhất",
-    "A career here runs from the first to the last competition with a valid 3x3x3 average, for people who had one at 10 or more competitions and have not entered any competition in the last three years; some of them may still return. Days are counted, not competitions, so a long break counts as time. If a person repeated their best average, the first time counts. The last tenth always includes the last competition.": "Ở đây sự nghiệp kéo dài từ cuộc thi đầu tiên đến cuộc thi cuối cùng có trung bình 3x3x3 hợp lệ, với những người có trung bình ở ít nhất 10 cuộc thi và không tham gia cuộc thi nào trong ba năm qua; một số người vẫn có thể trở lại. Chúng tôi tính theo ngày chứ không theo cuộc thi, nên một quãng nghỉ dài cũng được tính là thời gian. Nếu ai đó lặp lại trung bình tốt nhất, lần đầu tiên được tính. Phần mười cuối luôn bao gồm cuộc thi cuối cùng."
+    "A career here runs from the first to the last competition with a valid 3x3x3 average, for people who had one at 10 or more competitions and have not entered any competition in the last three years; some of them may still return. Days are counted, not competitions, so a long break counts as time. If a person repeated their best average, the first time counts. The last tenth always includes the last competition.": "Ở đây sự nghiệp kéo dài từ cuộc thi đầu tiên đến cuộc thi cuối cùng có trung bình 3x3x3 hợp lệ, với những người có trung bình ở ít nhất 10 cuộc thi và không tham gia cuộc thi nào trong ba năm qua; một số người vẫn có thể trở lại. Chúng tôi tính theo ngày chứ không theo cuộc thi, nên một quãng nghỉ dài cũng được tính là thời gian. Nếu ai đó lặp lại trung bình tốt nhất, lần đầu tiên được tính. Phần mười cuối luôn bao gồm cuộc thi cuối cùng.",
+    "Countries with a similar number of competitors": "Các quốc gia có số người thi đấu tương đương"
   }
 }

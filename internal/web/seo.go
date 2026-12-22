@@ -22,9 +22,19 @@ func siteOrigin(site string) (string, error) {
 	return site, nil
 }
 
-func addSearchRoutes(mux *http.ServeMux, pages map[string]staticPage, site, etag string) error {
+// parentOf gives the overview page of an event or a country.
+func parentOf(p page) *link {
+	overview := "/" + strings.ToLower(p.Section)
+	if (p.Section == "Events" || p.Section == "Countries") && strings.HasPrefix(p.Canonical, overview+"/") {
+		return &link{Path: overview, Text: p.Section}
+	}
+	return nil
+}
+
+func addSearchRoutes(mux *http.ServeMux, pages map[string]staticPage, site, etag string, updated time.Time) error {
 	type entry struct {
 		Location string `xml:"loc"`
+		Modified string `xml:"lastmod,omitempty"`
 	}
 	sitemap := struct {
 		XMLName xml.Name `xml:"urlset"`
@@ -32,7 +42,11 @@ func addSearchRoutes(mux *http.ServeMux, pages map[string]staticPage, site, etag
 		URLs    []entry  `xml:"url"`
 	}{XMLNS: "http://www.sitemaps.org/schemas/sitemap/0.9"}
 	for _, address := range slices.Sorted(maps.Keys(pages)) {
-		sitemap.URLs = append(sitemap.URLs, entry{site + address})
+		e := entry{Location: site + address}
+		if pages[address].hasData {
+			e.Modified = updated.UTC().Format(time.DateOnly)
+		}
+		sitemap.URLs = append(sitemap.URLs, e)
 	}
 	body, err := xml.MarshalIndent(sitemap, "", "  ")
 	if err != nil {
@@ -43,7 +57,7 @@ func addSearchRoutes(mux *http.ServeMux, pages map[string]staticPage, site, etag
 		body       []byte
 	}{
 		{"sitemap.xml", "application/xml; charset=utf-8", append([]byte(xml.Header), body...)},
-		{"robots.txt", "text/plain; charset=utf-8", []byte("User-agent: *\nAllow: /\n\nSitemap: " + site + "/sitemap.xml\n")},
+		{"robots.txt", "text/plain; charset=utf-8", []byte("User-agent: *\nAllow: /\nDisallow: " + chartDataPrefix + "\nDisallow: " + chartRangePrefix + "\n\nSitemap: " + site + "/sitemap.xml\n")},
 	} {
 		mux.HandleFunc("GET /"+asset.name, func(w http.ResponseWriter, r *http.Request) {
 			setCache(w.Header())

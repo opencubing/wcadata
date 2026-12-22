@@ -917,7 +917,6 @@
     "Of the %s competitors with a valid %s, the share whose all-time best is %s each threshold. Results are measured in %s.": "Geçerli %[2]s sonucu olan %[1]s yarışmacıdan, tüm zamanların en iyisi her eşiğe %[3]s olanların payı. Sonuçlar %[4]s cinsinden ölçülür.",
     "minutes and seconds": "dakika ve saniye",
     "Result": "Sonuç",
-    "How good is your time?": "Süren ne kadar iyi?",
     "Compare your 3x3 time with the distribution of competitors' best official WCA results. See what share of competitors has solved faster.": "3×3 süreni, yarışmacıların resmî WCA en iyi sonuçlarının dağılımıyla karşılaştır. Yarışmacıların ne kadarının daha hızlı çözdüğünü gör.",
     "More pages": "Diğer sayfalar",
     "On this page": "Bu sayfada",
@@ -1264,6 +1263,7 @@
     "Share of people": "Kişilerin payı",
     "%s set their best average in the last tenth of their career, and %s in the first half. For %s it came at the very last competition where they had an average.": "En iyi ortalamasını kariyerinin son onda birinde yapanların payı %s, ilk yarısında yapanların payı %s. Ortalama yaptıkları en son yarışmada yapanların payı ise %s.",
     "When the best comes": "En iyi derece ne zaman geliyor",
-    "A career here runs from the first to the last competition with a valid 3x3x3 average, for people who had one at 10 or more competitions and have not entered any competition in the last three years; some of them may still return. Days are counted, not competitions, so a long break counts as time. If a person repeated their best average, the first time counts. The last tenth always includes the last competition.": "Burada kariyer, geçerli 3x3x3 ortalaması olan ilk yarışmadan son yarışmaya kadar sürer; en az 10 yarışmada ortalaması olan ve son üç yılda hiçbir yarışmaya katılmayan kişiler sayılır. Bazıları ileride geri dönebilir. Yarışmaları değil günleri sayarız, bu yüzden uzun bir ara da süreye dahildir. Bir kişi en iyi ortalamasını tekrarladıysa ilk sefer sayılır. Son onda birlik dilim her zaman son yarışmayı içerir."
+    "A career here runs from the first to the last competition with a valid 3x3x3 average, for people who had one at 10 or more competitions and have not entered any competition in the last three years; some of them may still return. Days are counted, not competitions, so a long break counts as time. If a person repeated their best average, the first time counts. The last tenth always includes the last competition.": "Burada kariyer, geçerli 3x3x3 ortalaması olan ilk yarışmadan son yarışmaya kadar sürer; en az 10 yarışmada ortalaması olan ve son üç yılda hiçbir yarışmaya katılmayan kişiler sayılır. Bazıları ileride geri dönebilir. Yarışmaları değil günleri sayarız, bu yüzden uzun bir ara da süreye dahildir. Bir kişi en iyi ortalamasını tekrarladıysa ilk sefer sayılır. Son onda birlik dilim her zaman son yarışmayı içerir.",
+    "Countries with a similar number of competitors": "Benzer sayıda yarışmacısı olan ülkeler"
   }
 }

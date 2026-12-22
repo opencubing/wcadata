@@ -13,6 +13,7 @@ type staticPage struct {
 	body     []byte
 	size     int
 	language string
+	hasData  bool
 }
 
 func compressPage(writer *gzip.Writer, body []byte, language string) (staticPage, error) {

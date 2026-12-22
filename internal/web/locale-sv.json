@@ -917,7 +917,6 @@
     "Of the %s competitors with a valid %s, the share whose all-time best is %s each threshold. Results are measured in %s.": "Av de %s tävlande med ett giltigt %s, andelen vars bästa resultat genom tiderna är %s varje gräns. Resultaten mäts i %s.",
     "minutes and seconds": "minuter och sekunder",
     "Result": "Resultat",
-    "How good is your time?": "Hur bra är din tid?",
     "Compare your 3x3 time with the distribution of competitors' best official WCA results. See what share of competitors has solved faster.": "Jämför din tid i 3×3 med fördelningen av de tävlandes bästa officiella WCA-resultat. Se hur stor andel som har löst snabbare.",
     "More pages": "Fler sidor",
     "On this page": "På den här sidan",
@@ -1264,6 +1263,7 @@
     "Share of people": "Andel personer",
     "%s set their best average in the last tenth of their career, and %s in the first half. For %s it came at the very last competition where they had an average.": "%s satte sitt bästa snitt i karriärens sista tiondel, och %s i den första halvan. För %s kom det på den allra sista tävlingen där de fick ett snitt.",
     "When the best comes": "När personbästat kommer",
-    "A career here runs from the first to the last competition with a valid 3x3x3 average, for people who had one at 10 or more competitions and have not entered any competition in the last three years; some of them may still return. Days are counted, not competitions, so a long break counts as time. If a person repeated their best average, the first time counts. The last tenth always includes the last competition.": "En karriär går här från den första till den sista tävlingen med ett giltigt 3x3x3-snitt, för personer som hade det på minst 10 tävlingar och inte har ställt upp på någon tävling de senaste tre åren; en del kan fortfarande komma tillbaka. Vi räknar dagar, inte tävlingar, så ett långt uppehåll räknas som tid. Om någon upprepade sitt bästa snitt gäller första gången. Den sista tiondelen innehåller alltid den sista tävlingen."
+    "A career here runs from the first to the last competition with a valid 3x3x3 average, for people who had one at 10 or more competitions and have not entered any competition in the last three years; some of them may still return. Days are counted, not competitions, so a long break counts as time. If a person repeated their best average, the first time counts. The last tenth always includes the last competition.": "En karriär går här från den första till den sista tävlingen med ett giltigt 3x3x3-snitt, för personer som hade det på minst 10 tävlingar och inte har ställt upp på någon tävling de senaste tre åren; en del kan fortfarande komma tillbaka. Vi räknar dagar, inte tävlingar, så ett långt uppehåll räknas som tid. Om någon upprepade sitt bästa snitt gäller första gången. Den sista tiondelen innehåller alltid den sista tävlingen.",
+    "Countries with a similar number of competitors": "Länder med ungefär lika många tävlande"
   }
 }
