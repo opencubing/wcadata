@@ -11,6 +11,7 @@ import (
 
 const (
 	sharedPreviewSize = 12
+	sharedPhoneSize   = 3 // profile.html hides the rest
 	sharedPageSize    = 30
 )
 
@@ -85,7 +86,7 @@ func sharedPath(id string, page int) string {
 func (p *profileIndex) encounters(person int, l locale) profileEncounters {
 	entries, total := p.sharedEntries(person, false)
 	out := p.encounterView(entries, total, l)
-	if total > len(entries) {
+	if total > sharedPhoneSize {
 		out.More = sharedPath(string(p.data.PersonID[person][:]), 1)
 	}
 	return out

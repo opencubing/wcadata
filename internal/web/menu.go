@@ -98,7 +98,7 @@ func (p *profileIndex) menuPeople() group {
 	} {
 		if i, ok := p.find(id); ok {
 			c := p.person(i)
-			people.Links = append(people.Links, link{Path: profilePath + c.ID, Text: withoutLocalName(c.Name), Icon: strings.ToLower(c.CountryCode)})
+			people.Links = append(people.Links, link{Path: profilePath + c.ID, Text: withoutLocalName(c.Name), Icon: c.Flag()})
 		}
 	}
 	return people
