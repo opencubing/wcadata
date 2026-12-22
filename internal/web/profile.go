@@ -20,6 +20,7 @@ type profileIndex struct {
 	data        *snapshot.Snapshot
 	start, rows []uint32
 	world       [][2][]int32
+	fields      [][2][]int // people with a result, by event, kind and year from the first
 	roster      competitionRoster
 }
 
@@ -34,6 +35,7 @@ type profileView struct {
 	Event, Kind, Best, Standing, Detail string
 	Events                              []link
 	Position, Progress, Recent, Years   *chart
+	Yearly, Grid                        *chart
 	Facts                               []profileFact
 	Standings                           []profileStanding
 	Encounters                          profileEncounters
@@ -82,7 +84,17 @@ func newProfileIndex(data *snapshot.Snapshot) (*profileIndex, error) {
 		p.rows[next[person]] = uint32(i)
 		next[person]++
 	}
+	p.fields = make([][2][]int, len(data.Events))
 	for i, e := range data.Events {
+		for k := range p.fields[i] {
+			for year := data.FirstYear; year <= data.LastYear; year++ {
+				r, err := data.Ranking(i, snapshot.Kind(k), year)
+				if err != nil {
+					return nil, err
+				}
+				p.fields[i][k] = append(p.fields[i][k], worldBests(r, len(r.Result)))
+			}
+		}
 		if e.Format == "multi" {
 			continue
 		}
@@ -170,6 +182,7 @@ func (p *profileIndex) build(person int, eventID string, l locale) (*profileView
 		view.Position, view.Standing, view.Detail = profilePosition(e, kind, value, p.world[selected][kind], card.Name, l)
 		view.Progress = profileProgress(e, kind, value, visits, l)
 		view.Recent = profileRecent(data, e, kind, value, visits, l)
+		view.Yearly = p.yearlyStanding(selected, kind, visits, l)
 		if view.Position == nil {
 			view.Detail = "There is not enough comparable data for a worldwide distribution in this event and result type."
 			if e.Format == "multi" {
@@ -178,15 +191,20 @@ func (p *profileIndex) build(person int, eventID string, l locale) (*profileView
 		}
 	}
 	view.Facts, view.Years = p.career(rows, best, l)
+	view.Grid = p.eventGrid(rows, l)
 	view.Standings = p.standings(card.ID, best, selected, l)
-	for _, c := range present(view.Position, view.Progress, view.Recent, view.Years) {
+	for _, c := range view.charts() {
 		c.Subject = subject{Icon: card.Flag(), Person: card.Name, Event: view.Event}
-		if c == view.Years {
+		if c == view.Years || c == view.Grid {
 			c.Subject.Event = ""
 		}
 		c.CSVPath = l.csvPath("/chart-data" + profilePath + card.ID + "/" + c.Name + ".csv")
 	}
 	return view, true
+}
+
+func (v *profileView) charts() []*chart {
+	return present(v.Position, v.Progress, v.Recent, v.Yearly, v.Grid, v.Years)
 }
 
 func (p *profileIndex) visits(rows []uint32, event int, kind snapshot.Kind) []profileVisit {

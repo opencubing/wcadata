@@ -102,6 +102,8 @@
 </ul>
 </section>
 {{- end}}
+{{- with $p.Yearly}}{{template "chart" .}}{{end}}
+{{- with $p.Grid}}{{template "chart" .}}{{end}}
 {{- with $p.Years}}{{template "chart" .}}{{end}}
 {{- else}}
 <p class="profile-empty">{{tr "This profile has no valid results in the current export, so there is no benchmark yet."}}</p>
@@ -258,6 +260,7 @@
 .profile-evidence { margin: 0; max-width: 32ch; font-size: .85rem; color: var(--dim) }
 .profile-trajectory { display: grid; gap: .65rem; min-width: 0 }
 .profile-trajectory > h2 { font-size: 1.65rem }
+.profile-layout .heat :is(th, td) { min-width: 2.4rem }
 .profile-charts { display: grid; gap: .9rem; min-width: 0; align-items: start }
 .profile-empty { padding: .75rem; border: 1px solid var(--line) }
 .profile-encounters { border-top: 1px solid var(--line); padding-top: .85rem; scroll-margin-top: var(--header-offset) }

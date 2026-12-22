@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -65,6 +66,7 @@ func TestCubingProfile(t *testing.T) {
 		{"/chart-data/level/person/2020TEST01/progress-333.csv", 200, "", []string{"2020-01-03,12.00 seconds\n2022-03-09,10.00 seconds\n"}},
 		{"/chart-data/level/person/2020TEST01/recent-333.csv", 200, "", []string{"2022-03-09,10.00 seconds,10.00 seconds,0.0%\nSome,2020-01-03,12.00 seconds,10.00 seconds,20.0%\n"}},
 		{"/chart-data/level/person/2020TEST01/years.csv", 200, "", []string{"Year,Competitions\n2020,2\n2021,0\n2022,1\n"}},
+		{"/chart-data/level/person/2020TEST01/events.csv", 200, "", []string{"Event,2020,2021,2022\nCube,2,0,1\nSmall,1,0,0\n"}},
 		{"/chart-data/level/person/2020TEST01/none.csv", 404, "", nil},
 		{"/chart-data/level/person/2020TEST01/position-222.csv", 404, "", nil},
 	} {
@@ -94,6 +96,31 @@ func TestCubingProfile(t *testing.T) {
 	}
 }
 
+func TestYearlyStanding(t *testing.T) {
+	var results []testResult
+	// The first person is the 10th of 200 in one year and the best in the next, with others at the same time.
+	for p := range 200 {
+		first, second := 1000+p, 900+p
+		if p == 0 {
+			first, second = 1009, 901
+		}
+		results = append(results, testResult{competition: 0, person: p, single: first, average: first}, testResult{competition: 1, person: p, single: second, average: second})
+	}
+	data := sectionsSnapshot(200, []uint32{20200301, 20210301}, results)
+	index, err := newProfileIndex(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	view, ok := index.build(0, "333", locale{Tag: "en"})
+	if !ok || view.Yearly == nil {
+		t.Fatal("missing chart")
+	}
+	want := [][]string{{"2020", "5.0%", "10", "200"}, {"2021", "1.0%", "2", "200"}}
+	if !slices.EqualFunc(view.Yearly.Rows, want, slices.Equal) {
+		t.Errorf("got %v, want %v", view.Yearly.Rows, want)
+	}
+}
+
 func TestProfileChartsSayWhoTheyAreAbout(t *testing.T) {
 	h, err := New(profileSnapshot(), "v1", "https://example.com")
 	if err != nil {
@@ -105,7 +132,7 @@ func TestProfileChartsSayWhoTheyAreAbout(t *testing.T) {
 	charts := strings.Count(page, `<div class="chart-head">`)
 	inEvent := strings.Count(page, `<span>P0 <span aria-hidden="true">&middot;</span> `)
 	career := strings.Count(page, `<span>P0</span></span>`)
-	if charts != 4 || inEvent != 3 || career != 1 {
+	if charts != 5 || inEvent != 3 || career != 2 {
 		t.Errorf("%d charts: %d name the person and the event, and %d only the person", charts, inEvent, career)
 	}
 }

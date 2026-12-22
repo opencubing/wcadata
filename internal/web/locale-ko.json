@@ -1358,6 +1358,12 @@
     "5 to 9 years": "5~9년",
     "10 years or more": "10년 이상",
     "Share of the people who competed each year, by calendar years since their first competition. Each person counts once per year. Years with fewer than %d people are left out.": "해마다 대회에 나온 사람을 첫 대회 이후의 햇수로 나눈 비율입니다. 한 사람은 1년에 한 번만 셉니다. %d명 미만인 해는 뺐습니다.",
-    "In %d, %s were in their first year, and %s had started at least five years earlier.": "%d년에는 %s가 첫해였고, %s는 5년 이상 전에 시작했습니다."
+    "In %d, %s were in their first year, and %s had started at least five years earlier.": "%d년에는 %s가 첫해였고, %s는 5년 이상 전에 시작했습니다.",
+    "Are they gaining on the field?": "다른 참가자들보다 앞서가고 있을까요?",
+    "Share of the competitors of each year whose best %s that year matched or beat this person's best of the same year. Lower is better. Years with fewer than %d competitors, or without a valid result, are left out.": "해마다 그해 최고 기록(%s)이 이 사람의 같은 해 최고 기록과 같거나 더 좋았던 참가자의 비율입니다. 낮을수록 좋습니다. 참가자가 %d명 미만이거나 유효한 기록이 없는 해는 뺐습니다.",
+    "Matched or beat it": "같거나 더 좋음",
+    "In %d, %s of that year's competitors matched or beat their best; in %d, %s.": "%d년에는 그해 참가자의 %s가 같거나 더 좋은 기록이었고, %d년에는 %s였습니다.",
+    "When did they take up each event?": "각 종목을 언제 시작했을까요?",
+    "Number of competitions with an entry in each event, by year, even without a valid result. The events are in the order in which this person first entered them.": "종목별로 참가한 대회 수를 연도별로 보여 줍니다. 유효한 기록이 없어도 셉니다. 종목은 처음 참가한 순서입니다."
   }
 }

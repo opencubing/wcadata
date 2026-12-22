@@ -1350,6 +1350,12 @@
     "5 to 9 years": "5 đến 9 năm",
     "10 years or more": "10 năm trở lên",
     "Share of the people who competed each year, by calendar years since their first competition. Each person counts once per year. Years with fewer than %d people are left out.": "Tỷ lệ người thi đấu mỗi năm, theo số năm dương lịch kể từ cuộc thi đầu tiên của họ. Mỗi người tính một lần mỗi năm. Bỏ qua các năm có dưới %d người.",
-    "In %d, %s were in their first year, and %s had started at least five years earlier.": "Năm %d, %s ở năm đầu tiên và %s đã bắt đầu ít nhất năm năm trước đó."
+    "In %d, %s were in their first year, and %s had started at least five years earlier.": "Năm %d, %s ở năm đầu tiên và %s đã bắt đầu ít nhất năm năm trước đó.",
+    "Are they gaining on the field?": "Có đang vượt lên so với mọi người?",
+    "Share of the competitors of each year whose best %s that year matched or beat this person's best of the same year. Lower is better. Years with fewer than %d competitors, or without a valid result, are left out.": "Tỷ lệ người thi đấu mỗi năm có %s tốt nhất trong năm bằng hoặc tốt hơn của người này trong cùng năm. Càng thấp càng tốt. Bỏ qua các năm có dưới %d người hoặc không có thành tích hợp lệ.",
+    "Matched or beat it": "Bằng hoặc tốt hơn",
+    "In %d, %s of that year's competitors matched or beat their best; in %d, %s.": "Năm %d, %s người thi đấu trong năm đạt bằng hoặc tốt hơn; năm %d là %s.",
+    "When did they take up each event?": "Bắt đầu từng nội dung khi nào?",
+    "Number of competitions with an entry in each event, by year, even without a valid result. The events are in the order in which this person first entered them.": "Số cuộc thi có tham gia từng nội dung theo năm, kể cả khi không có thành tích hợp lệ. Các nội dung xếp theo thứ tự lần đầu tham gia."
   }
 }
