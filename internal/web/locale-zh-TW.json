@@ -1323,6 +1323,10 @@
     "The site search sends what you type to this site to find competitors. We do not keep it.": "站內搜尋會將您輸入的內容傳送到本站以尋找選手。我們不會保存這些內容。",
     "Results shown: %d / %d": "顯示結果：%d / %d",
     "Search could not load. Check your connection and try again.": "無法載入搜尋。請檢查網路連線後再試一次。",
-    "What share of competitors are women?": "參賽者中女性占多大比例？"
+    "What share of competitors are women?": "參賽者中女性占多大比例？",
+    "Your level in other events": "你在其他項目的水準",
+    "What is your 3x3 level worth in other events?": "你的三階水準相當於其他項目的什麼成績？",
+    "Find your best 3x3 average on the left and read across: each cell is the median best average of the people at that level, in seconds or minutes. The darker the cell, the more of them have an average in that event, so a pale one describes a few specialists. Cells with fewer than %d people are empty.": "在左側找到你的三階最佳平均，再橫向閱讀：每格是該水準的人在該項目最佳平均的中位數，單位為秒或分鐘。顏色越深，其中在該項目有平均成績的人越多，因此淺色格描述的是少數專精者。少於%d人的格子留空。",
+    "Best 3x3 average": "三階最佳平均"
   }
 }

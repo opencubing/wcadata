@@ -60,6 +60,13 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 		popular.More = &link{Path: "#together", Text: "See which events go together"}
 	}
 	events.add("together", "Events together", together)
+	if cube := slices.IndexFunc(data.Events, func(e snapshot.Event) bool { return e.ID == "333" }); cube >= 0 {
+		worth, err := levelInOtherEvents(data, cube, uses)
+		if err != nil {
+			return nil, err
+		}
+		events.add("level-map", "Your level in other events", worth)
+	}
 	events.add("failed", "Most failed", failedRounds(data, uses))
 	events.Charts = append(events.Charts, present(debutEvents)...)
 	events.add("first-entry", "First time in an event", eventEntry(data, uses))

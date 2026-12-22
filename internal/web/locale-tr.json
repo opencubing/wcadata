@@ -1316,6 +1316,10 @@
     "The site search sends what you type to this site to find competitors. We do not keep it.": "Site araması, yarışmacıları bulmak için yazdığını bu siteye gönderir. Bunu saklamayız.",
     "Results shown: %d / %d": "Gösterilen sonuçlar: %d / %d",
     "Search could not load. Check your connection and try again.": "Arama yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.",
-    "What share of competitors are women?": "Yarışmacıların ne kadarı kadın?"
+    "What share of competitors are women?": "Yarışmacıların ne kadarı kadın?",
+    "Your level in other events": "Diğer dallardaki seviyen",
+    "What is your 3x3 level worth in other events?": "3×3 seviyen diğer dallarda neye denk geliyor?",
+    "Find your best 3x3 average on the left and read across: each cell is the median best average of the people at that level, in seconds or minutes. The darker the cell, the more of them have an average in that event, so a pale one describes a few specialists. Cells with fewer than %d people are empty.": "Solda en iyi 3×3 ortalamanı bul ve satırı oku: her hücre, o seviyedeki kişilerin en iyi ortalamalarının medyanıdır (saniye veya dakika). Hücre ne kadar koyuysa o dalda ortalaması olan kişi o kadar çoktur; açık bir hücre az sayıda uzmanı anlatır. %d kişiden az olan hücreler boştur.",
+    "Best 3x3 average": "En iyi 3×3 ortalaması"
   }
 }

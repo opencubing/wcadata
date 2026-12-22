@@ -1339,6 +1339,10 @@
     "The site search sends what you type to this site to find competitors. We do not keep it.": "Поиск отправляет введённый текст на этот сайт, чтобы найти участников. Мы его не храним.",
     "Results shown: %d / %d": "Показано результатов: %d / %d",
     "Search could not load. Check your connection and try again.": "Не удалось загрузить поиск. Проверьте соединение и попробуйте ещё раз.",
-    "What share of competitors are women?": "Какую долю участников составляют женщины?"
+    "What share of competitors are women?": "Какую долю участников составляют женщины?",
+    "Your level in other events": "Ваш уровень в других дисциплинах",
+    "What is your 3x3 level worth in other events?": "Чему соответствует ваш уровень в 3×3 в других дисциплинах?",
+    "Find your best 3x3 average on the left and read across: each cell is the median best average of the people at that level, in seconds or minutes. The darker the cell, the more of them have an average in that event, so a pale one describes a few specialists. Cells with fewer than %d people are empty.": "Найдите слева своё лучшее среднее в 3×3 и читайте строку: в каждой ячейке — медиана лучших средних у людей этого уровня, в секундах или минутах. Чем темнее ячейка, тем больше из них имеют среднее в этой дисциплине, поэтому бледная описывает немногих специалистов. Ячейки, где меньше %d человек, пусты.",
+    "Best 3x3 average": "Лучшее среднее в 3×3"
   }
 }
