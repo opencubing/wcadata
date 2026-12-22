@@ -303,8 +303,12 @@ func linkContinents(data *snapshot.Snapshot, pages []*continentPage, countries [
 		}
 		return links
 	}
-	if compare >= 0 {
-		sections[compare].Pills = selector(continentsPath)
+	if len(pages) > 0 {
+		for _, s := range sections {
+			if s.Path == "/countries" || s.Path == continentsPath {
+				s.Pills = selector(s.Path)
+			}
+		}
 	}
 	groups := groupCountries(data, countries)
 	for _, p := range pages {
