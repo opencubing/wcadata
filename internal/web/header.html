@@ -49,10 +49,11 @@
 .header-item:not([data-open]) > .desk-panel { display: none }
 .menu-panel {
   position: absolute; top: calc(100% + .55rem); left: 50%; translate: -50%;
-  z-index: 2; width: min(61rem, calc(100% - 2rem)); max-height: 70vh; overflow: auto;
+  z-index: 2; width: min(61rem, calc(100% - 2rem)); max-height: 70vh; overflow: auto; scrollbar-width: none;
   border: 1px solid #ded8d6; border-radius: 1rem; background: #fff; box-shadow: 0 24px 52px #21121429, 0 5px 12px #21121410;
   transform-origin: 50% 0;
 }
+.menu-panel::-webkit-scrollbar { display: none }
 .header-item[data-open]:not([data-slide]) .menu-panel, .mobile-index[open] .menu-panel { animation: menu-reveal .28s var(--turn) both }
 @keyframes menu-reveal {
   from { opacity: 0; transform: translateY(-.85rem); }
