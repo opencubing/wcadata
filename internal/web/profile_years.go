@@ -59,12 +59,9 @@ func (p *profileIndex) yearlyStanding(event int, kind snapshot.Kind, visits []pr
 	c.Wide, c.ID, c.Name = true, "yearly-standing", "yearly-"+data.Events[event].ID
 	c.Head = l.labels("Year", "Share", "Matched or beat it", "Competitors")
 	for i := range best {
-		year := first + i
-		c.Rows[i] = []string{strconv.Itoa(year), "none", "none", "none"}
-		if year == first || year == last || year%5 == 0 && year-first >= 2 && last-year >= 2 {
-			c.Labels = append(c.Labels, label{c.Bands[i].Middle, c.Bottom + 16, strconv.Itoa(year)})
-		}
+		c.Rows[i] = []string{strconv.Itoa(first + i), "none", "none", "none"}
 	}
+	c.yearLabels(first)
 	for _, i := range years {
 		year := strconv.Itoa(first + i)
 		c.Rows[i] = []string{year, percent(shares.values[i], beaten[i]), formatCount(beaten[i]), formatCount(field[i])}
@@ -74,6 +71,16 @@ func (p *profileIndex) yearlyStanding(event int, kind snapshot.Kind, visits []pr
 	from, to := years[0], years[len(years)-1]
 	c.Observation = l.text("In %d, %s of that year's competitors matched or beat their best; in %d, %s.", first+from, text(from), first+to, text(to))
 	return c
+}
+
+// yearLabels names the ends and the years that are multiples of five.
+func (c *chart) yearLabels(first int) {
+	last := first + len(c.Bands) - 1
+	for i, b := range c.Bands {
+		if year := first + i; year == first || year == last || year%5 == 0 && year-first >= 2 && last-year >= 2 {
+			c.Labels = append(c.Labels, label{b.Middle, c.Bottom + 16, strconv.Itoa(year)})
+		}
+	}
 }
 
 // worldBests counts each person once among the first entries.
