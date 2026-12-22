@@ -44,7 +44,7 @@ The same on every page: the symbol and the name, large and in one color, a link 
 
 ## Shared links
 
-Every page shows `internal/web/share-2.png`, of 1200 by 630 px, when someone shares it. Other sites keep it, so a new image needs a new name. Keep the previous URL working for old links. The README uses the same drawing.
+Every page shows `internal/web/share-2.png`, of 1200 by 630 px, when someone shares it. Other sites keep it, so a new image needs a new name. Keep the previous URL working for old links. The README has its own image, `.github/hero.png`: competitors per year as cube stickers in the colors of their continents, on white.
 
 ## Layout
 
