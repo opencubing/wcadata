@@ -1388,6 +1388,10 @@
     "Who is ahead in each event?": "各項目誰領先？",
     "How much lower the best average of the one ahead is, as a percentage of the other's, or the best single if either has no average. %s is ahead to the left of zero and %s to the right. Multi-Blind is left out, because its results are not times.": "領先者的最佳平均比對方低百分之幾；若有人沒有平均，則用最佳單次。零的左側為%s領先，右側為%s領先。不含多盲，因為其成績不是時間。",
     "Events with a result from both: %s. %s is ahead in %s and %s in %s.": "兩人都有成績的項目：%s個。%s領先%s個，%s領先%s個。",
-    "Ahead": "領先者"
+    "Ahead": "領先者",
+    "Finals, breaks and levels": "決賽、中斷與水準",
+    "Progress and comparisons": "進步與比較",
+    "The chart of who reaches a 3x3 final groups people by their first-round average and by the size of that round, and only counts competitions with more than one round. The chart of breaks compares the last 3x3 average before two years or more without one with the first average after it, not with the all-time best, because most visits are slower than that even without a break. The table of levels in other events takes people with a similar best 3x3 average and shows the middle one of their bests. None of them predicts what one person will do.": "三階決賽圖按首輪平均和首輪人數分組，只統計超過一輪的比賽。中斷圖把至少兩年沒有平均成績之前的最後一次三階平均，與之後的第一次平均相比，而不是與個人最佳相比，因為即使沒有中斷，大多數比賽的成績也慢於個人最佳。其他項目水準表選取三階最佳平均相近的人，顯示他們各項最佳的中間值。這些都不能預測某個人的表現。",
+    "To see whether someone gains on the field, a profile compares their best of each year with the best of everyone else in that same year, so that the general improvement does not count. The comparison of two people uses averages when both have one and singles otherwise. Its gap is the difference divided by the slower of the two results.": "為了看出一個人相對於其他人是否在進步，個人頁面把其每年的最佳與同年所有其他人的最佳相比，因此整體進步不計入。兩人比較時，若雙方都有平均則用平均，否則用單次。差距為兩項成績之差除以較慢的成績。"
   }
 }
