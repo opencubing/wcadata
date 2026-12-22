@@ -66,6 +66,7 @@ type chart struct {
 	More *link
 
 	localized func(locale) *chart
+	forget    func() // drops the rows that only the CSV has, once it is made
 }
 
 // subject is what all the chart is about: a country, continent or event in Name,

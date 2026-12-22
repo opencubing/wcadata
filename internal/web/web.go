@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"html/template"
 	"io"
+	"log"
 	"net/http"
 	"net/mail"
 	"path"
@@ -39,7 +40,7 @@ var icons []byte
 //go:embed icons/brand-2.svg icons/brand-3.svg
 var brand embed.FS
 
-//go:embed chart-tools-4.js chart-tools-5.js chart-tools-6.js chart-tools-7.js chart-image-3.js chart-image-4.js chart-image-5.js chart-range-1.js menu-1.js menu-5.js profile-1.js profile-2.js profile-3.js search-2.js tips-1.js tips-2.js
+//go:embed chart-tools-4.js chart-tools-5.js chart-tools-6.js chart-tools-7.js chart-tools-8.js chart-image-3.js chart-image-4.js chart-image-5.js chart-range-1.js chart-range-2.js menu-1.js menu-5.js profile-1.js profile-2.js profile-3.js search-2.js tips-1.js tips-2.js
 var scripts embed.FS
 
 type page struct {
@@ -58,6 +59,8 @@ type page struct {
 	Profile     *profileView
 	About       bool
 	Legal       string
+	Shared      *chart // the one that the link is about, if any
+	Share       shareTags
 	Operator    Operator
 
 	Section string
@@ -178,7 +181,20 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 	}
 	profiles.roster = newCompetitionRoster(data, byCompetition, sizes)
 	compare := slices.ContainsFunc(sections, func(s *section) bool { return s.Path == comparePath })
-	renderPage := func(p page, l locale) ([]byte, error) {
+	exportDate := data.ExportDate.UTC().Format("2006-01-02")
+	// tagsOf needs the title and the address in the language of the page.
+	tagsOf := func(p page, l locale) shareTags {
+		tags := shareTags{Title: p.Title, Description: p.Description, URL: site + p.Canonical,
+			Image: site + "/share-2.png", Alt: l.text("A chart made of cube stickers: how many people have each 3x3x3 average.")}
+		if p.Shared != nil {
+			return tags.pictured(l, site, p.Shared.CSVPath, exportDate, p.Shared).about(l, p.Shared)
+		}
+		if c := p.leadChart(); c != nil {
+			return tags.pictured(l, site, c.CSVPath, exportDate, c)
+		}
+		return tags
+	}
+	fillPage := func(p page, l locale) page {
 		p.Version, p.Site, p.Menu, p.Level, p.Footer = version, site, menu, level, footer
 		p.Language, p.Languages = l.Tag, languageLinks(locales, p.Canonical)
 		p.Parent = parentOf(p)
@@ -186,11 +202,19 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 		p.Title, p.Description = l.text(p.Title), l.text(p.Description)
 		p.ExportDate = l.date(data.ExportDate.UTC())
 		p.Operator = operator
+		p.Share = tagsOf(p, l)
+		return p
+	}
+	renderPage := func(p page, l locale) ([]byte, error) {
 		var buf bytes.Buffer
-		err := renderers[l.Tag].ExecuteTemplate(&buf, "page.html", p)
+		err := renderers[l.Tag].ExecuteTemplate(&buf, "page.html", fillPage(p, l))
 		return buf.Bytes(), err
 	}
 	render := func(p page) ([]byte, error) { return renderPage(p, locales[0]) }
+	painter, err := newSharePainter(site)
+	if err != nil {
+		return nil, fmt.Errorf("prepare chart images: %w", err)
+	}
 
 	var highlights []highlight
 	for _, feature := range []struct {
@@ -347,7 +371,7 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 		if err != nil {
 			return nil, fmt.Errorf("compress %s: %w", address, err)
 		}
-		english.hasData = hasData
+		english.hasData, english.address, english.share = hasData, address, fillPage(p, locales[0]).Share
 		pages[address] = english
 		for _, l := range locales[1:] {
 			if l.pages[address] {
@@ -389,7 +413,7 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 				if err != nil {
 					return nil, fmt.Errorf("compress %s: %w", target, err)
 				}
-				translated.hasData = hasData
+				translated.hasData, translated.address, translated.share = hasData, address, fillPage(local, l).Share
 				pages[target] = translated
 			}
 		}
@@ -436,14 +460,17 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 	if err := addSearchIndexes(mux, all, data.Events, locales, etag); err != nil {
 		return nil, err
 	}
+	charts := pageCharts(all)
+	addShareImages(mux, painter, charts, locales, etag, func(l locale) string { return l.date(data.ExportDate.UTC()) })
 	search := newPersonSearch(data, competitions)
 	mux.Handle("POST "+searchPeoplePath, search)
-	exportDate := data.ExportDate.UTC().Format("2006-01-02")
 	for _, l := range locales {
 		if l.Tag == "en" || l.pages[levelPath] {
 			addProfileRoutes(mux, profiles, search, func(p page) ([]byte, error) {
 				return renderPage(p, l)
-			}, l, l.etag(etag), compare, exportDate)
+			}, l, l.etag(etag), compare, exportDate, func(w http.ResponseWriter, r *http.Request, c *chart) {
+				painter.serve(w, r, c, l, l.etag(etag), l.date(data.ExportDate.UTC()))
+			})
 		}
 		if l.Tag == "en" || len(l.pages) > 0 {
 			mux.Handle("GET "+l.csvPath(chartDataPrefix), chartData(compressedCSV, l.etag(etag), exportDate, l))
@@ -490,7 +517,29 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 			send(w, http.StatusNotFound, missing)
 			return
 		}
-		body.serve(w, r, etag)
+		if !r.URL.Query().Has(chartParameter) {
+			body.serve(w, r, etag)
+			return
+		}
+		id := r.URL.Query().Get(chartParameter)
+		c := charts[path.Join(chartDataPrefix, body.address, id+".csv")]
+		if c == nil || id != c.ID {
+			// An old link still opens its page. The browser keeps what comes after the #.
+			http.Redirect(w, r, r.URL.Path, http.StatusFound)
+			return
+		}
+		l := locales[slices.IndexFunc(locales, func(l locale) bool { return l.Tag == body.language })]
+		if l.Tag != "en" {
+			c = l.localizeChart(c)
+		}
+		csvPath := l.csvPath(path.Join(chartDataPrefix, body.address, id+".csv"))
+		shared, err := body.withTags(renderers[l.Tag], body.share.pictured(l, site, csvPath, exportDate, c).about(l, c))
+		if err != nil {
+			log.Printf("share %s: %v", r.URL.Path, err)
+			body.serve(w, r, etag)
+			return
+		}
+		shared.serve(w, r, strings.TrimSuffix(etag, `"`)+"-"+id+`"`)
 	})
 	mux.HandleFunc("GET /fonts/{name}", func(w http.ResponseWriter, r *http.Request) {
 		body, err := fonts.ReadFile("fonts/" + r.PathValue("name"))
@@ -521,7 +570,7 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 	mux.HandleFunc("GET /icons-7.svg", func(w http.ResponseWriter, r *http.Request) {
 		sendFile(w, "image/svg+xml", icons)
 	})
-	for _, name := range []string{"chart-tools-4.js", "chart-tools-5.js", "chart-tools-6.js", "chart-tools-7.js", "chart-image-3.js", "chart-image-4.js", "chart-image-5.js", "chart-range-1.js", "menu-1.js", "menu-5.js", "profile-1.js", "profile-2.js", "profile-3.js", "search-2.js", "tips-1.js", "tips-2.js"} {
+	for _, name := range []string{"chart-tools-4.js", "chart-tools-5.js", "chart-tools-6.js", "chart-tools-7.js", "chart-tools-8.js", "chart-image-3.js", "chart-image-4.js", "chart-image-5.js", "chart-range-1.js", "chart-range-2.js", "menu-1.js", "menu-5.js", "profile-1.js", "profile-2.js", "profile-3.js", "search-2.js", "tips-1.js", "tips-2.js"} {
 		body, err := scripts.ReadFile(name)
 		if err != nil {
 			return nil, fmt.Errorf("read script: %w", err)

@@ -18,17 +18,13 @@
 {{- end}}
 {{- with $.Description}}
 <meta name="description" content="{{.}}">
-<meta property="og:description" content="{{.}}">
 {{- end}}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="WCA Analysis">
-<meta property="og:title" content="{{$.Title}}">
-<meta property="og:url" content="{{$.Site}}{{.}}">
-<meta property="og:image" content="{{$.Site}}/share-2.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="{{tr "A chart made of cube stickers: how many people have each 3x3x3 average."}}">
 <meta name="twitter:card" content="summary_large_image">
+{{template "share-tags" $.Share}}
 {{- if eq . "/"}}
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"WCA Analysis","url":{{printf "%s/" $.Site}}}
@@ -538,7 +534,16 @@ footer li a { display: block; padding: .3rem 0 }
 </footer>
 <a class="top-link" href="#top" aria-label="{{tr "Back to top"}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 11l7-7 7 7"/></svg></a>
 <script type="module" src="/menu-5.js"></script>
-{{if or .Home .Countries .Charts}}<script type="module" src="/tips-2.js"></script><script type="module" src="/chart-tools-7.js"></script>{{end}}
-{{with .Profile}}{{if or .Examples (and .Person (not .Directory))}}<script type="module" src="/profile-3.js"></script>{{end}}{{if or .Position .Progress .Recent (and .Duel .Duel.Gaps) (and .Duel .Duel.Progress) (and .Duel .Duel.Meetings)}}<script type="module" src="/tips-2.js"></script><script type="module" src="/chart-tools-7.js"></script>{{end}}{{end}}
+{{if or .Home .Countries .Charts}}<script type="module" src="/tips-2.js"></script><script type="module" src="/chart-tools-8.js"></script>{{end}}
+{{with .Profile}}{{if or .Examples (and .Person (not .Directory))}}<script type="module" src="/profile-3.js"></script>{{end}}{{if or .Position .Progress .Recent (and .Duel .Duel.Gaps) (and .Duel .Duel.Progress) (and .Duel .Duel.Meetings)}}<script type="module" src="/tips-2.js"></script><script type="module" src="/chart-tools-8.js"></script>{{end}}{{end}}
 </body>
 </html>
+
+{{define "share-tags"}}
+{{- with .Description}}<meta property="og:description" content="{{.}}">
+{{end -}}
+<meta property="og:title" content="{{.Title}}">
+<meta property="og:url" content="{{.URL}}">
+<meta property="og:image" content="{{.Image}}">
+<meta property="og:image:alt" content="{{.Alt}}">
+{{- end}}

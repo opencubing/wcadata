@@ -240,10 +240,7 @@ func (l locale) localizeCharts(charts []*chart, paths map[string]string, files m
 		if c.localized == nil {
 			return nil, fmt.Errorf("chart %s does not have localized data", c.CSVPath)
 		}
-		local := c.localized(l)
-		local.ID, local.Name, local.Title, local.Color, local.Subject = c.ID, c.Name, c.Title, c.Color, c.Subject
-		local.IndexLabel, local.More = c.IndexLabel, c.More
-		local.Subheading, local.Range = c.Subheading, c.Range
+		local := l.localizeChart(c)
 		local.linkBars(paths)
 		local.CSVPath = l.csvPath(c.CSVPath)
 		body, err := chartCSV(local)
@@ -254,6 +251,14 @@ func (l locale) localizeCharts(charts []*chart, paths map[string]string, files m
 		result = append(result, local)
 	}
 	return result, nil
+}
+
+func (l locale) localizeChart(c *chart) *chart {
+	local := c.localized(l)
+	local.ID, local.Name, local.Title, local.Color, local.Subject = c.ID, c.Name, c.Title, c.Color, c.Subject
+	local.IndexLabel, local.More = c.IndexLabel, c.More
+	local.Subheading, local.Range = c.Subheading, c.Range
+	return local
 }
 
 func (l locale) templates() (*template.Template, error) {

@@ -51,7 +51,7 @@ func careerDNFs(data *snapshot.Snapshot) *chart {
 	}
 	nPeople, legend := len(people), continentLegend(data, countries)
 	hasValid := slices.ContainsFunc(valid, func(n int) bool { return n > 0 })
-	return localizedChart(func(l locale) *chart {
+	c := localizedChart(func(l locale) *chart {
 		bars := make([]bar, len(leaders))
 		for i, leader := range leaders {
 			b := leader.bar
@@ -70,4 +70,9 @@ func careerDNFs(data *snapshot.Snapshot) *chart {
 		}
 		return c
 	})
+	c.forget = func() {
+		rows = slices.Clone(rows[:len(leaders)])
+		c.Rows = rows
+	}
+	return c
 }
