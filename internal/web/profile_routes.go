@@ -1,16 +1,23 @@
 package web
 
 import (
+	"compress/gzip"
+	"io"
 	"log"
 	"net/http"
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
 func addProfileRoutes(mux *http.ServeMux, index *profileIndex, render func(page) ([]byte, error), l locale, etag string, compare bool, exportDate string) {
+	compressors := sync.Pool{New: func() any {
+		writer, _ := gzip.NewWriterLevel(io.Discard, gzip.BestSpeed) // only an unknown level fails
+		return writer
+	}}
 	landing := profileView{Examples: index.examples(), Compare: compare}
 	search := l.href(levelPath + "/search")
 	localProfilePath := l.href(profilePath)
@@ -23,13 +30,18 @@ func addProfileRoutes(mux *http.ServeMux, index *profileIndex, render func(page)
 		lookup := r.URL.Path == search
 		noindex := lookup || view.Person != nil || status != http.StatusOK
 		w.Header().Set("Content-Language", l.Tag)
+		w.Header().Add("Vary", "Accept-Encoding")
+		tag, gzipped := etag, acceptsGzip(r.Header.Values("Accept-Encoding"))
+		if gzipped {
+			tag = strings.TrimSuffix(etag, `"`) + `-gzip"`
+		}
 		if !lookup {
-			w.Header().Set("ETag", etag)
+			w.Header().Set("ETag", tag)
 		}
 		if noindex {
 			w.Header().Set("X-Robots-Tag", "noindex")
 		}
-		if !lookup && status == http.StatusOK && strings.Contains(r.Header.Get("If-None-Match"), etag) {
+		if !lookup && status == http.StatusOK && strings.Contains(r.Header.Get("If-None-Match"), tag) {
 			setCache(w.Header())
 			w.WriteHeader(http.StatusNotModified)
 			return
@@ -46,6 +58,17 @@ func addProfileRoutes(mux *http.ServeMux, index *profileIndex, render func(page)
 			log.Printf("render %s: %v", address, err)
 			http.Error(w, l.text("Could not render profile"), http.StatusInternalServerError)
 			return
+		}
+		if gzipped {
+			writer := compressors.Get().(*gzip.Writer)
+			body, err = compress(writer, body)
+			compressors.Put(writer)
+			if err != nil {
+				log.Printf("compress %s: %v", address, err)
+				http.Error(w, l.text("Could not render profile"), http.StatusInternalServerError)
+				return
+			}
+			w.Header().Set("Content-Encoding", "gzip")
 		}
 		if lookup {
 			writeHTML(w, status, body)

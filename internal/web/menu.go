@@ -64,7 +64,6 @@ func buildMenu(sections []*section, events []*eventPage, countries []*countryPag
 				{"", "Participation", menuCharts(s, link{Path: "competitors", Text: "New and returning competitors"}, link{Path: "first-timers", Text: "First-timers per competition"}, link{Path: "visits-per-person", Text: "Visits per competitor"}, link{Path: "staying", Text: "Long-term retention"}), nil},
 				{"", "Competition calendar", menuCharts(s, link{Path: "months", Text: "Competitions by month"}, link{Path: "seasonality", Text: "Seasons by continent"}, link{Path: "size", Text: "Competition size"}, link{Path: "events-held", Text: "Events per competition"}), nil},
 				{"", "Global reach", menuCharts(s, link{Path: "reach", Text: "Countries represented"}, link{Path: "gender", Text: "Women in competition"}), nil},
-				{"", "Attendance", menuCharts(s, link{Path: "competitions", Text: "Most competitions attended"}), nil},
 			}
 		}
 		item.Groups = slices.DeleteFunc(item.Groups, func(g group) bool { return len(g.Links) == 0 })

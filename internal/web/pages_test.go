@@ -72,7 +72,7 @@ func TestEventPages(t *testing.T) {
 	}
 }
 
-func TestCompetitionLeadersOnTrends(t *testing.T) {
+func TestCompetitionLeadersOnPeople(t *testing.T) {
 	h, err := New(sectionsSnapshot(2, []uint32{20210101, 20220101}, []testResult{
 		{0, 0, 0, 800, 900, snapshot.FirstRound},
 		{0, 0, 0, 850, 950, snapshot.FinalRound},
@@ -92,13 +92,13 @@ func TestCompetitionLeadersOnTrends(t *testing.T) {
 		}
 		return w.Body.String()
 	}
-	if !strings.Contains(get("/"), `href="/trends#competitions"`) {
+	if !strings.Contains(get("/"), `href="/people#competitions"`) {
 		t.Error("the homepage does not link to the competition leaders")
 	}
-	if !strings.Contains(get("/trends"), `href="/chart-data/trends/competitions.csv"`) {
-		t.Error("Trends is missing its competition leaders chart download")
+	if !strings.Contains(get("/people"), `href="/chart-data/people/competitions.csv"`) || strings.Contains(get("/trends"), `id="competitions"`) {
+		t.Error("the competition leaders must be on People only")
 	}
-	got := get("/chart-data/trends/competitions.csv")
+	got := get("/chart-data/people/competitions.csv")
 	if want := "Person,Competitions,Country\nP0,2,Aland\nP1,1,Bland\n"; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}

@@ -32,6 +32,7 @@ type chart struct {
 	Observation string
 	ID, Name    string
 	IndexLabel  string
+	Kind        string // type of result, after the title
 	CSVPath     string
 	Color       string
 	XName       string

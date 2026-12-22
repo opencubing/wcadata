@@ -343,7 +343,12 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 			return nil, err
 		}
 		hasData := !p.About && p.Legal == ""
-		pages[address] = staticPage{body: body, hasData: hasData}
+		english, err := compressPage(pageCompressor, body, "en")
+		if err != nil {
+			return nil, fmt.Errorf("compress %s: %w", address, err)
+		}
+		english.hasData = hasData
+		pages[address] = english
 		for _, l := range locales[1:] {
 			if l.pages[address] {
 				target := l.href(address)
