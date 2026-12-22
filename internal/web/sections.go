@@ -163,7 +163,15 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 	trends.add("gender", "Women competing", genderTrend(data))
 	trends.Charts = append(trends.Charts, present(visitsPerPerson(data, sizes))...)
 
-	all := []*section{events, countries, people, trends, level}
+	continents, err := buildContinents(data, uses, sizes)
+	if err != nil {
+		return nil, err
+	}
+	if len(continents.Charts) > 0 {
+		countries.More = &link{Path: continentsPath, Text: "Compare the continents"}
+	}
+
+	all := []*section{events, countries, continents, people, trends, level}
 	return slices.DeleteFunc(all, func(s *section) bool { return len(s.Charts) == 0 }), nil
 }
 

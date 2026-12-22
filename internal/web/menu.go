@@ -23,7 +23,7 @@ type group struct {
 func buildMenu(sections []*section, events []*eventPage, countries []*countryPage) (menu []menuItem, level *link) {
 	level = &link{Path: levelPath, Text: profileName}
 	for _, s := range sections {
-		if s.Name == compareName {
+		if s.Name == compareName || s.Path == continentsPath {
 			continue
 		}
 		item := menuItem{Path: s.Path, Text: s.Name}
@@ -47,6 +47,7 @@ func buildMenu(sections []*section, events []*eventPage, countries []*countryPag
 			item.Quick = menuCharts(s, link{Path: "fastest", Text: "Fastest countries"})
 			item.Groups = []group{
 				{"", "Competitive depth", menuCharts(s, link{Path: "size", Text: "Participation and speed"}, link{Path: "top", Text: "World top 100 by country"}, link{Path: "top-history", Text: "World top 100 over time"}, link{Path: "elite-share", Text: "3x3 elite by continent"}, link{Path: "winning", Text: "Winning average by country"}), nil},
+				{"", "Continents", menuContinents(sections), nil},
 				{"", "Local participation", menuCharts(s, link{Path: "visitors", Text: "International competitions"}, link{Path: "calendar-balance", Text: "Calendar balance"}, link{Path: "growing", Text: "Growing scenes"}, link{Path: "staying", Text: "Who keeps competing?"}, link{Path: "abroad", Text: "Competing abroad"}, link{Path: "standout-events", Text: "Standout events"}), nil},
 			}
 			item.Profiles = menuCountries(countries)
@@ -112,6 +113,18 @@ func menuCharts(s *section, links ...link) []link {
 		}
 	}
 	return found
+}
+
+func menuContinents(sections []*section) []link {
+	i := slices.IndexFunc(sections, func(s *section) bool { return s.Path == continentsPath })
+	if i < 0 {
+		return nil
+	}
+	links := []link{{Path: continentsPath, Text: "Compare the continents"}}
+	for _, c := range sections[i].Charts {
+		links = append(links, link{Path: continentsPath + "#" + c.ID, Text: c.Name})
+	}
+	return links
 }
 
 func menuEvents(events []*eventPage) []link {

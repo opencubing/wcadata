@@ -172,10 +172,10 @@
 <text class="end" transform="translate({{.X}} {{.Y}}) rotate(-45)" data-group="{{if $c.Legend}}{{(index $c.Bands $i).Color}}{{else}}entry-{{$i}}{{end}}">{{.Text}}</text>
 {{- end}}
 {{- range $i, $line := .Lines}}
-<g class="plot-mark" data-group="series-{{$i}}"{{if not $c.Legend}} data-series="{{.Name}}"{{end}}>
-<path class="line line{{$i}}" d="{{.Path}}"/>
+<g class="plot-mark" data-group="{{if .Color}}{{.Color}}{{else}}series-{{$i}}{{end}}"{{if not $c.Legend}} data-series="{{.Name}}"{{end}}>
+<path class="line {{if .Color}}{{.Color}}{{else}}line{{$i}}{{end}}" d="{{.Path}}"/>
 {{- if not $c.Position}}
-<rect class="sticker dot{{$i}}" x="{{.StickerX}}" y="{{.StickerY}}" width="9" height="9" rx="2.5"/>
+<rect class="sticker {{if .Color}}dot {{.Color}}{{else}}dot{{$i}}{{end}}" x="{{.StickerX}}" y="{{.StickerY}}" width="9" height="9" rx="2.5"/>
 {{- if .Value}}
 <text class="line-value" x="{{.LabelX}}" y="{{.LabelY}}" dy="4">{{.Value}}{{with .Label}} <tspan class="axis">{{.}}</tspan>{{end}}</text>
 {{- end}}
@@ -228,7 +228,7 @@
 {{- if or .Points $c.Lines}}<path class="cross" d="M{{.PointX}} {{$c.Top}}V{{$c.Bottom}}"/>{{end}}
 {{- if $c.Dots}}{{with index $c.Dots $i}}<circle class="active-dot dot {{.Class}}" cx="{{.X}}" cy="{{.Y}}" r="{{.R}}"/>{{end}}{{end}}
 {{- if $c.Intervals}}{{template "interval-mark" (index $c.Intervals $i)}}{{end}}
-{{- range .Points}}<rect class="sticker dot{{.Line}}" x="{{$band.StickerX}}" y="{{.StickerY}}" width="9" height="9" rx="2.5" data-group="series-{{.Line}}"/>{{end -}}
+{{- range .Points}}<rect class="sticker {{if .Color}}dot {{.Color}}{{else}}dot{{.Line}}{{end}}" x="{{$band.StickerX}}" y="{{.StickerY}}" width="9" height="9" rx="2.5" data-group="{{if .Color}}{{.Color}}{{else}}series-{{.Line}}{{end}}"/>{{end -}}
 <g class="tip-card">
 <rect class="box" x="{{.TipX}}" y="{{.TipY}}" width="{{.TipWidth}}" height="{{.TipHeight}}" rx="6"/>
 {{- with .Icon}}<use class="icon" href="/icons-7.svg#{{.}}" x="{{$band.TipX}}" y="{{$band.TipY}}" width="12" height="12" transform="translate(9 9)"/>{{end}}

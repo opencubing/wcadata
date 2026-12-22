@@ -62,7 +62,7 @@ func buildCountryPages(data *snapshot.Snapshot, uses []eventUse, competitions, s
 	hosted := competitionsByCountry(data, first, len(years), sizes)
 
 	var pages []*countryPage
-	used := map[string]bool{"fastest": true} // addresses that are taken
+	used := map[string]bool{"fastest": true, "continents": true} // addresses that are taken
 	for place, c := range order {
 		if people[c] < minCountryPeople {
 			break

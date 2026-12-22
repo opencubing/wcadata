@@ -98,7 +98,7 @@ type barValue struct {
 type line struct {
 	Name, Value    string
 	Label          string // the name beside the value; empty when the title says it
-	Path           string
+	Path, Color    string
 	X, Y           float64
 	LabelX, LabelY float64
 }
@@ -129,8 +129,9 @@ type band struct {
 }
 
 type point struct {
-	Line int
-	Y    float64
+	Line  int
+	Y     float64
+	Color string
 }
 
 func newSizedChart(title, note, color string, width, height int, left, right, top, bottom, highest, step float64, bands int, axis func(float64) string) *chart {
@@ -433,7 +434,7 @@ func linesChart(title, note, color string, names []string, all []series, scale s
 				fmt.Fprintf(&path, "%s%g %g", command, l.X, l.Y)
 			}
 			command = "L"
-			c.Bands[j].Points = append(c.Bands[j].Points, point{i, l.Y})
+			c.Bands[j].Points = append(c.Bands[j].Points, point{Line: i, Y: l.Y})
 		}
 		l.Path, l.LabelX, l.LabelY = path.String(), l.X+lineLabelGap, l.Y
 		c.Lines = append(c.Lines, l)
@@ -463,6 +464,21 @@ func linesChart(title, note, color string, names []string, all []series, scale s
 		c.Rows = append(c.Rows, row)
 	}
 	return c
+}
+
+// colorLines gives each line a color with a meaning, in place of the steps of one hue.
+func (c *chart) colorLines(parts []legend) {
+	c.Legend = parts
+	for i := range c.Lines {
+		c.Lines[i].Color = parts[i].Color
+	}
+	for i := range c.Bands {
+		b := &c.Bands[i]
+		for j := range b.Points {
+			color := parts[b.Points[j].Line].Color
+			b.Points[j].Color, b.TipGroups[j+1] = color, color
+		}
+	}
 }
 
 const lineLabelGap = 11
