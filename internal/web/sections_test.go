@@ -98,7 +98,7 @@ func TestSections(t *testing.T) {
 		"Who fills the world top 100?":                       "",
 		"Where is cubing growing fastest?":                   "",
 		"Which events are growing?":                          "",
-		"Who keeps competing?":                               "",
+		"Who keeps competing?":                               "[[1 year later 50.0% 1 2] [2 years later 50.0% 1 2]]",
 		"How do results change with competition experience?": "",
 		"Is the final slower than the first round?":          "",
 	})
@@ -231,14 +231,15 @@ func TestSlowerFinals(t *testing.T) {
 }
 
 func TestRetention(t *testing.T) {
-	// The last column needs seven years, so only starts from 2010 to 2014 count.
-	checkCharts(t, sectionsSnapshot(5, []uint32{20091231, 20100501, 20110501, 20141231, 20150101, 20211231}, []testResult{
-		{0, 0, 0, 900, 0, 0}, {0, 5, 0, 900, 0, 0},
+	// The export is from June 15, 2022, so the start in 2020 only counts for the first two bars.
+	checkCharts(t, sectionsSnapshot(6, []uint32{20091231, 20100501, 20110501, 20141231, 20150101, 20200101, 20211231}, []testResult{
+		{0, 0, 0, 900, 0, 0}, {0, 6, 0, 900, 0, 0},
 		{0, 1, 1, 900, 0, 0}, {0, 2, 1, 900, 0, 0},
 		{0, 2, 2, 900, 0, 0},
-		{0, 3, 3, 900, 0, 0}, {0, 5, 3, 900, 0, 0},
-		{0, 4, 4, 900, 0, 0}, {0, 5, 4, 900, 0, 0},
+		{0, 3, 3, 900, 0, 0}, {0, 6, 3, 900, 0, 0},
+		{0, 4, 4, 900, 0, 0}, {0, 6, 4, 900, 0, 0},
+		{0, 5, 5, 900, 0, 0}, {0, 6, 5, 900, 0, 0},
 	}), map[string]string{
-		"Who keeps competing?": "[[1 year later 66.7% 2] [2 years later 33.3% 1] [3 years later 33.3% 1] [4 years later 33.3% 1] [5 years later 33.3% 1] [7 years later 33.3% 1]]",
+		"Who keeps competing?": "[[1 year later 83.3% 5 6] [2 years later 50.0% 3 6] [3 years later 60.0% 3 5] [4 years later 60.0% 3 5] [5 years later 60.0% 3 5] [7 years later 40.0% 2 5]]",
 	})
 }

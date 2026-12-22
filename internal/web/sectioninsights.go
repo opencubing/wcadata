@@ -80,19 +80,10 @@ func debutEvents(data *snapshot.Snapshot, uses []eventUse, first []uint32) *char
 }
 
 func debutFollowup(data *snapshot.Snapshot, first []uint32) (*chart, *chart) {
-	const (
-		followupDays = 90
-		cohortYears  = 5
-	)
+	const followupDays = 90
 	export := data.ExportDate.UTC()
-	lastYear := export.Year() - 1
-	firstYear := lastYear - cohortYears + 1
 	deadlines := make(map[uint32]uint32)
 	for _, date := range data.CompetitionDate {
-		year := int(date / 10000)
-		if year < firstYear || year > lastYear {
-			continue
-		}
 		deadline := factDate(date).AddDate(0, 0, followupDays)
 		if !deadline.After(export) {
 			y, m, d := deadline.Date()
@@ -125,7 +116,7 @@ func debutFollowup(data *snapshot.Snapshot, first []uint32) (*chart, *chart) {
 			days[day]++
 		}
 	}
-	timing := returnTiming(days[:], eligible[0]+eligible[1], firstYear, lastYear)
+	timing := returnTiming(days[:], eligible[0]+eligible[1])
 	if min(eligible[0], eligible[1]) < minSample {
 		return nil, timing
 	}
@@ -139,7 +130,7 @@ func debutFollowup(data *snapshot.Snapshot, first []uint32) (*chart, *chart) {
 			bars = append(bars, b)
 		}
 		c := factBars("debut-return", "Do newcomers return after a debut without a valid single?",
-			l.text("Share who competed again on a later date within %d days, grouped by whether they recorded a valid single in any event at debut. Includes first competition start dates in %d to %d with a full follow-up window.", followupDays, firstYear, lastYear), "green",
+			l.text("Share who competed again on a later date within %d days, grouped by whether they recorded a valid single in any event at debut. Counts everyone whose debut was at least that long ago.", followupDays), "green",
 			l.labels("Debut outcome", "Returned within 90 days", "Returned", "Eligible newcomers"), bars)
 		c.IndexLabel = "Return after debut"
 		horizontalColumns(c)

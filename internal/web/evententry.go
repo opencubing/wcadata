@@ -10,13 +10,16 @@ import (
 )
 
 // Everyone gets the same years to try an event, or recent newcomers would look quicker.
-const (
-	entryYears  = 5
-	entryCohort = 5 // years of debuts
-)
+const entryYears = 5
 
 func eventEntry(data *snapshot.Snapshot, uses []eventUse) *chart {
-	since, until := yearsAgo(data, entryYears+entryCohort), yearsAgo(data, entryYears)
+	until := yearsAgo(data, entryYears)
+	added := make([]uint32, len(data.Events)) // date of the first result
+	for e := range data.Events {
+		if from, to := data.EventResults(e); from < to {
+			added[e] = data.CompetitionDate[data.ResultCompetition[from]]
+		}
+	}
 	type career struct {
 		debut, last, visits uint32
 		tried               uint64 // a bit per event
@@ -34,13 +37,16 @@ func eventEntry(data *snapshot.Snapshot, uses []eventUse) *chart {
 			p.last = competition
 			p.visits++
 		}
-		if p.debut <= since || p.debut > until || date > p.debut+entryYears*10000 {
+		if p.debut > until || date > p.debut+entryYears*10000 {
 			continue
 		}
 		e := sort.Search(len(data.Events), func(i int) bool { return data.EventStart[i+1] > r })
 		if p.tried&(1<<e) == 0 {
 			p.tried |= 1 << e
-			waits[e] = append(waits[e], int(p.visits))
+			// Nobody could enter an event before it was added.
+			if p.debut >= added[e] {
+				waits[e] = append(waits[e], int(p.visits))
+			}
 		}
 	}
 	type entry struct {
@@ -50,9 +56,7 @@ func eventEntry(data *snapshot.Snapshot, uses []eventUse) *chart {
 	}
 	var entries []entry
 	for e, visits := range waits {
-		from, _ := data.EventResults(e)
-		// An event that was added or removed meanwhile could not be tried all along.
-		if len(visits) < minSample || uses[e].recent == 0 || data.CompetitionDate[data.ResultCompetition[from]] > since {
+		if len(visits) < minSample || uses[e].recent == 0 {
 			continue
 		}
 		slices.Sort(visits)
@@ -76,7 +80,7 @@ func eventEntry(data *snapshot.Snapshot, uses []eventUse) *chart {
 			})
 		}
 		c := factBars("first-entry", "How long do people wait to try each event?",
-			l.text("Which competition of their career was the first where people entered each event; 1 is their debut. The bars show the median among people who debuted between ten and five years ago and entered the event within five years of it. Each event needs at least %d of them.", minSample),
+			l.text("Which competition of their career was the first where people entered each event; 1 is their debut. The bars show the median among everyone who debuted at least five years ago and entered the event within five years of their debut. Each event needs at least %d of them.", minSample),
 			"blue", l.labels("Event", "Median competition", "Share entering at debut", "People"), bars)
 		for i, e := range entries {
 			c.Rows[i][1] = strconv.FormatFloat(e.median, 'f', -1, 64)
