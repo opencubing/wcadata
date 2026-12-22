@@ -217,6 +217,8 @@ a:is(:hover, :focus-visible) .link-arrow { opacity: 1 }
 .plot > svg { font-size: calc(11px * var(--label-scale, 1)) }
 .value { font-size: calc(9.5px * var(--label-scale, 1)); font-weight: 600 }
 .wide .value { font-size: calc(11.5px * var(--label-scale, 1)) }
+.rival-0 { --color: #123f8c }
+.rival-1 { --color: #e2601c }
 .first-time { --color: #123f8c }
 .returning { --color: #76a5ee }
 .tenure-0 { --color: #bcd4f8 } .tenure-1 { --color: #82adf0 } .tenure-2 { --color: #2467d6 } .tenure-3 { --color: #123f8c } .tenure-4 { --color: #0a1f47 }
@@ -514,6 +516,6 @@ footer li a { display: block; padding: .3rem 0 }
 <a class="top-link" href="#top" aria-label="{{tr "Back to top"}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 11l7-7 7 7"/></svg></a>
 <script type="module" src="/menu-5.js"></script>
 {{if or .Home .Countries .Charts}}<script type="module" src="/tips-2.js"></script><script type="module" src="/chart-tools-7.js"></script>{{end}}
-{{with .Profile}}{{if or .Examples (and .Person (not .Directory))}}<script type="module" src="/profile-3.js"></script>{{end}}{{if or .Position .Progress .Recent}}<script type="module" src="/tips-2.js"></script><script type="module" src="/chart-tools-7.js"></script>{{end}}{{end}}
+{{with .Profile}}{{if or .Examples (and .Person (not .Directory))}}<script type="module" src="/profile-3.js"></script>{{end}}{{if or .Position .Progress .Recent (and .Duel .Duel.Gaps) (and .Duel .Duel.Progress) (and .Duel .Duel.Meetings)}}<script type="module" src="/tips-2.js"></script><script type="module" src="/chart-tools-7.js"></script>{{end}}{{end}}
 </body>
 </html>

@@ -3,6 +3,8 @@
 <div class="profile-layout">
 {{- if $p.Directory}}
 {{template "shared-directory" $p}}
+{{- else if $p.Duel}}
+{{template "duel" $p.Duel}}
 {{- else if not $p.Person}}
 <section class="profile-search" aria-labelledby="profile-title">
 <div class="profile-search-copy">
@@ -45,6 +47,7 @@
 <h1 id="competitor-name">{{.Name}}</h1>
 <a href="{{$p.WCAURL}}">{{tr "Official WCA profile"}}{{template "link-arrow"}}</a>
 <a href="{{href "/level"}}">{{tr "Look up another ID"}}{{template "link-arrow"}}</a>
+<a href="{{href (printf "/level/compare/%s" .ID)}}">{{tr "Compare with someone"}}{{template "link-arrow"}}</a>
 {{- if $p.Encounters.Peers}}
 <a href="#shared-competitions">{{tr "Who was there?"}}</a>
 {{- end}}
@@ -198,9 +201,71 @@
 <svg class="profile-flag" role="img" viewBox="0 0 24 24"><title>{{region .CountryCode .Country}}</title><use href="/icons-7.svg#{{.Flag}}"/></svg>
 {{end}}
 
+{{define "duel"}}
+{{- $first := index .People 0}}
+<div class="profile-report duel">
+{{- if .Facts}}
+{{- $second := index .People 1}}
+<section class="duel-heading" aria-labelledby="duel-title">
+<h1 id="duel-title">{{tr "Two competitors, side by side"}}</h1>
+<table class="duel-facts">
+<thead><tr><td></td>{{range $i, $p := .People}}<th scope="col" class="rival-{{$i}}"><a href="{{href (printf "/level/person/%s" .ID)}}">{{template "profile-flag" .}}{{.Name}}</a></th>{{end}}</tr></thead>
+<tbody>
+{{- range .Facts}}
+<tr><th scope="row">{{.Name}}</th>{{range .Values}}<td>{{.}}</td>{{end}}</tr>
+{{- end}}
+</tbody>
+</table>
+<p class="duel-links"><a href="{{href (printf "/level/compare/%s/%s" $second.ID $first.ID)}}">{{tr "Swap sides"}}</a> <a href="{{href (printf "/level/compare/%s" $first.ID)}}">{{tr "Choose someone else"}}{{template "link-arrow"}}</a></p>
+</section>
+{{- with .Events}}
+<nav class="capsules profile-event-tabs" id="event-view" aria-label="{{tr "Event to compare"}}">
+{{template "capsule-links" .}}
+</nav>
+{{- else}}
+<p class="profile-empty">{{tr "These two people have no event in common with a valid result from both, so there is nothing to compare."}}</p>
+{{- end}}
+{{- with .Progress}}{{template "chart" .}}{{end}}
+{{- if .Meetings}}{{template "chart" .Meetings}}
+{{- else if .Events}}
+<p class="profile-empty">{{tr "They have not both had a valid result in this event at the same competition."}}</p>
+{{- end}}
+{{- with .Gaps}}{{template "chart" .}}{{end}}
+{{- else}}
+<section class="profile-search" aria-labelledby="duel-title">
+<div class="profile-search-copy">
+<p class="profile-kicker"><a href="{{href (printf "/level/person/%s" $first.ID)}}"><span aria-hidden="true">&larr;</span> {{tr "Back to %s's profile" $first.Name}}</a></p>
+<h1 id="duel-title">{{tr "Compare %s with someone" $first.Name}}</h1>
+<p>{{tr "See how both improved, who is ahead in each event and what happened when they met."}}</p>
+</div>
+<form class="profile-form duel-form" method="post" action="{{href (printf "/level/compare/%s" $first.ID)}}">
+<label for="duel-person">{{tr "Name or WCA ID"}}</label>
+<div class="profile-input-row">
+<input id="duel-person" name="person" value="{{.Query}}" maxlength="80" autocomplete="off" spellcheck="false" required{{if .Error}} aria-invalid="true" aria-describedby="duel-error"{{end}}>
+<button type="submit">{{tr "Find"}}</button>
+</div>
+{{- with .Error}}
+<p class="profile-error" id="duel-error" role="alert">{{tr .}}</p>
+{{- end}}
+</form>
+{{- if .Choices}}
+<div class="profile-examples">
+<p>{{if .Searched}}{{tr "Choose who to compare with"}}{{else}}{{tr "They have met at the most competitions"}}{{end}}</p>
+<ul>
+{{- range .Choices}}
+<li><a href="{{href .Path}}">{{template "profile-flag" .}}<span>{{.Name}} <small>{{.ID}}</small></span></a></li>
+{{- end}}
+</ul>
+</div>
+{{- end}}
+</section>
+{{- end}}
+</div>
+{{end}}
+
 {{define "profile-style"}}
 <style>
-.profile-layout { max-width: 71rem; margin: 0 auto; display: grid; gap: 1.5rem }
+.profile-layout { width: 100%; max-width: 71rem; margin: 0 auto; display: grid; gap: 1.5rem }
 .profile-search { display: grid; gap: 1.05rem; justify-items: start; width: min(100%, 37rem); justify-self: center; min-width: 0 }
 .profile-search h1, .profile-identity h1, .profile-finding h2, .profile-trajectory > h2, .profile-encounters h2, .profile-directory h1 { margin: 0; font-family: var(--serif) }
 .profile-search h1 { font-size: clamp(2.5rem, 5.5vw, 4.6rem); line-height: .98 }
@@ -262,6 +327,21 @@
 .profile-trajectory > h2 { font-size: 1.65rem }
 .profile-layout .heat :is(th, td) { min-width: 2.4rem }
 .profile-charts { display: grid; gap: .9rem; min-width: 0; align-items: start }
+.duel h1 { margin: 0; font-family: var(--serif); overflow-wrap: anywhere }
+.duel-heading h1 { font-size: clamp(1.9rem, 4.5vw, 3.2rem); line-height: 1.05 }
+.duel .profile-search h1 { font-size: clamp(1.9rem, 4.5vw, 3rem) }
+.duel .profile-flag { width: 1.4rem; height: 1.4rem }
+.profile-report.duel .interval-line { stroke: #8a8a8a }
+.duel-form input { text-transform: none }
+.duel small { color: var(--dim); font-size: .75rem }
+.duel-facts { width: 100%; max-width: 46rem; margin-top: 1rem; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums }
+.duel-facts :is(td, th) { padding: .5rem .5rem .5rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: bottom }
+.duel-facts th { font-size: .8125rem; font-weight: 400; color: var(--dim) }
+.duel-facts td { font: 1.4rem/1.15 var(--serif) }
+.duel-facts thead th { border-bottom: 3px solid var(--color); font-size: .9375rem; font-weight: 600; color: var(--text) }
+.duel-facts thead a { display: flex; align-items: center; gap: .5rem; text-decoration: none; overflow-wrap: anywhere }
+.duel-facts thead a:hover { text-decoration: underline }
+.duel-links a { margin-right: 1rem; font-size: .8125rem; text-underline-offset: .15em }
 .profile-empty { padding: .75rem; border: 1px solid var(--line) }
 .profile-encounters { border-top: 1px solid var(--line); padding-top: .85rem; scroll-margin-top: var(--header-offset) }
 .profile-encounters h2 { font-size: 1.65rem }
@@ -306,6 +386,7 @@
 .position-label { fill: var(--brand-ink); font-weight: 600; font-size: calc(12px * var(--label-scale, 1)) }
 @media (max-width: 35rem) {
   .profile-report .axis, .profile-report .position-label { font-size: calc(14px * var(--label-scale, 1)) }
+  .profile-report.duel .interval-name { font-size: calc(12px * var(--label-scale, 1)) }
 }
 @media (width < 35rem) {
   .profile-peers:has(+ .profile-peers-more) li:nth-child(n+4) { display: none }

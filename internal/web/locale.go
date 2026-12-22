@@ -79,7 +79,7 @@ func (l locale) text(source string, values ...any) string {
 func (l locale) href(address string) string {
 	path, _, _ := strings.Cut(address, "#")
 	path, _, _ = strings.Cut(path, "?")
-	if l.pages[path] || l.pages[levelPath] && (path == levelPath+"/search" || strings.HasPrefix(path, profilePath)) {
+	if l.pages[path] || l.pages[levelPath] && (path == levelPath+"/search" || strings.HasPrefix(path, profilePath) || strings.HasPrefix(path, duelPrefix)) {
 		return "/" + strings.ToLower(l.Tag) + address
 	}
 	return address

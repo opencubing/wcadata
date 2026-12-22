@@ -436,11 +436,12 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 	if err := addSearchIndexes(mux, all, data.Events, locales, etag); err != nil {
 		return nil, err
 	}
-	mux.Handle("POST "+searchPeoplePath, newPersonSearch(data, competitions))
+	search := newPersonSearch(data, competitions)
+	mux.Handle("POST "+searchPeoplePath, search)
 	exportDate := data.ExportDate.UTC().Format("2006-01-02")
 	for _, l := range locales {
 		if l.Tag == "en" || l.pages[levelPath] {
-			addProfileRoutes(mux, profiles, func(p page) ([]byte, error) {
+			addProfileRoutes(mux, profiles, search, func(p page) ([]byte, error) {
 				return renderPage(p, l)
 			}, l, l.etag(etag), compare, exportDate)
 		}

@@ -41,6 +41,7 @@ type profileView struct {
 	Encounters                          profileEncounters
 	Directory                           *sharedDirectory
 	Compare                             bool
+	Duel                                *duel
 }
 
 type profileVisit struct {
@@ -136,18 +137,7 @@ func (p *profileIndex) build(person int, eventID string, l locale) (*profileView
 	card := p.person(person)
 	view := &profileView{Person: &card, ID: card.ID, WCAURL: profile(data, person)}
 	rows := p.rows[p.start[person]:p.start[person+1]]
-	best := make([][2]int32, len(data.Events))
-	event, selected := 0, -1
-	for _, r := range rows {
-		for r >= data.EventStart[event+1] {
-			event++
-		}
-		for k, v := range [2]int32{data.ResultSingle[r], data.ResultAverage[r]} {
-			if v > 0 {
-				best[event][k] = bestResult(best[event][k], v)
-			}
-		}
-	}
+	best, selected := p.bests(rows), -1
 	for i, b := range best {
 		e := data.Events[i]
 		if b != [2]int32{} && (e.ID == eventID || eventID == "" && (selected < 0 || e.ID == "333")) {
@@ -201,6 +191,23 @@ func (p *profileIndex) build(person int, eventID string, l locale) (*profileView
 		c.CSVPath = l.csvPath("/chart-data" + profilePath + card.ID + "/" + c.Name + ".csv")
 	}
 	return view, true
+}
+
+func (p *profileIndex) bests(rows []uint32) [][2]int32 {
+	data := p.data
+	best := make([][2]int32, len(data.Events))
+	event := 0
+	for _, r := range rows {
+		for r >= data.EventStart[event+1] {
+			event++
+		}
+		for k, v := range [2]int32{data.ResultSingle[r], data.ResultAverage[r]} {
+			if v > 0 {
+				best[event][k] = bestResult(best[event][k], v)
+			}
+		}
+	}
+	return best
 }
 
 func (v *profileView) charts() []*chart {
