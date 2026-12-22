@@ -28,6 +28,7 @@ const (
 
 type chart struct {
 	Title, Note string
+	Subject     subject
 	Observation string
 	ID, Name    string
 	IndexLabel  string
@@ -65,6 +66,9 @@ type chart struct {
 
 	localized func(locale) *chart
 }
+
+// subject is the country, continent or event that all the chart is about.
+type subject struct{ Icon, Name string }
 
 type gridLine struct {
 	Y, TextY float64

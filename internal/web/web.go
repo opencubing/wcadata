@@ -151,6 +151,15 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 		return nil, err
 	}
 	linkContinents(data, continentPages, countryPages, sections)
+	for _, p := range eventPages {
+		p.nameCharts()
+	}
+	for _, p := range countryPages {
+		p.nameCharts()
+	}
+	for _, p := range continentPages {
+		p.nameCharts()
+	}
 	menu, level := buildMenu(sections, eventPages, countryPages, continentPages)
 	extraLevels, err := moreLevelPages(data, sections, eventPages)
 	if err != nil {
