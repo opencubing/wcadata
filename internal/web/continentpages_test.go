@@ -124,7 +124,7 @@ func TestContinentSelector(t *testing.T) {
 	}
 	for path, name := range map[string]string{"/countries/asia": "Asia", "/countries/cland": "Cland", "/es/countries/north-america": "América del Norte"} {
 		page := get(path)
-		charts, named := strings.Count(page, `<div class="chart-head">`), strings.Count(page, name+"</span>\n<h2>")
+		charts, named := strings.Count(page, `<div class="chart-head">`), strings.Count(page, name+"</span></span>\n<h2>")
 		if charts == 0 || named != charts {
 			t.Errorf("%s: %d of %d charts say what they are about", path, named, charts)
 		}

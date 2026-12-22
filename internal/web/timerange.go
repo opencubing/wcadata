@@ -135,7 +135,7 @@ func (d *timeDistributions) chart(span yearSpan, l locale) *chart {
 	}
 	c := l.distributionChart(d.event, d.kind, sample)
 	c.ID, c.Name, c.Title = timeDistributionID, "Time distribution", "How fast are competitors?"
-	c.Subject = subject{d.event.ID, d.event.Name}
+	c.Subject = subject{Icon: d.event.ID, Name: d.event.Name}
 	if d.event.ID == "333" && d.kind == snapshot.Average {
 		c.Observation = l.subTenObservation(sample.subTen, sample.total)
 	}

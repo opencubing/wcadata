@@ -69,7 +69,7 @@ Every page shows `internal/web/share-2.png`, of 1200 by 630 px, when someone sha
 
 - Charts are server-rendered SVG, except the heat map, which is a table. The grid icon in the toolbar, "Export data", downloads the complete chart data as a CSV without JavaScript.
 - Put the WCA Analysis signature above the plot on the right, opposite the legend when there is one. The toolbar also offers a chart link, a standalone SVG download, and display settings. The SVG shows the description and any reading note above the plot, with the source below it.
-- Every chart of a country, continent or event page says which one it is about in a line over the title, with its flag or icon, because people share screenshots of single charts. `nameCharts` adds it.
+- Every chart of a country, continent or event page says which one it is about in a line over the title, with its flag or icon, because people share screenshots of single charts. `nameCharts` adds it. The charts of a profile carry the name of the person, their flag and the event.
 - Chart titles are text only. Keep decorative event icons out of headings. Toolbar icons stay, and every chart whose data are events or countries, on the front page too, shows their icons or flags next to the names, because they are recognized faster than text.
 - Display settings are local to the card. Offer label size and only the filters that apply to the plot. Hiding content keeps the original scale and CSV data, and an image reflects the visible plot.
 - Event time distributions use one card with a two-handle year range below the plot. Default to all time; year ranges change the underlying data and both exports, not just which bars are visible. Keep the default chart and its CSV available without scripting.
