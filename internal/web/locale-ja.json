@@ -1342,6 +1342,12 @@
     "Change in average between the last competition before a break and the first one after it, for the %s people who went at least two years without a 3x3 average and came back. Groups are by the average before the break. The dot is the median and the line covers the middle half; right of zero means slower. Only the first break of each person counts, and those who never returned are not here.": "2年以上3×3の平均記録がなく、その後復帰した%s人について、中断前最後の大会と復帰後最初の大会の平均の変化を示します。グループは中断前の平均別です。点は中央値、線は中央の半数の範囲で、ゼロより右は遅くなったことを表します。各人の最初の中断だけを数え、復帰していない人は含みません。",
     "Average before the break": "中断前の平均",
     "Came back slower": "復帰後に遅い",
-    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "復帰後に遅くなった人は、%sが「%s」のグループ、%sが「%s」のグループです。"
+    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "復帰後に遅くなった人は、%sが「%s」のグループ、%sが「%s」のグループです。",
+    "Age of the top 100": "上位100人の記録の古さ",
+    "How recent are the 100 best results of each event?": "各種目の上位100記録はどのくらい新しい？",
+    "When the 100 best people of each event set their best result: the average, or the single in events where few have an average. The dot is the median date and the line covers the middle half. The closer to today, the faster the top of that event is being renewed.": "各種目の上位100人がベスト記録を出した時期です。平均を使い、平均を持つ人が少ない種目では単発を使います。点は日付の中央値、線は中央の半数の範囲です。今日に近いほど、その種目の上位は早く入れ替わっています。",
+    "Date of the result": "記録の日付",
+    "Median date": "日付の中央値",
+    "%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.": "上位100人の記録が最も新しいのは%s（中央値%s）、最も古いのは%s（%s）です。"
   }
 }

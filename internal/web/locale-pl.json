@@ -1346,6 +1346,12 @@
     "Change in average between the last competition before a break and the first one after it, for the %s people who went at least two years without a 3x3 average and came back. Groups are by the average before the break. The dot is the median and the line covers the middle half; right of zero means slower. Only the first break of each person counts, and those who never returned are not here.": "Zmiana średniej między ostatnimi zawodami przed przerwą a pierwszymi po niej, dla %s osób, które przez co najmniej dwa lata nie miały średniej w 3×3 i wróciły. Grupy według średniej sprzed przerwy. Kropka to mediana, a linia obejmuje środkową połowę; na prawo od zera znaczy wolniej. Liczy się tylko pierwsza przerwa każdej osoby, a tych, którzy nie wrócili, tu nie ma.",
     "Average before the break": "Średnia przed przerwą",
     "Came back slower": "Wrócili wolniejsi",
-    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "Wolniejsi wrócili: %s grupy „%s” i %s grupy „%s”."
+    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "Wolniejsi wrócili: %s grupy „%s” i %s grupy „%s”.",
+    "Age of the top 100": "Wiek czołowej setki",
+    "How recent are the 100 best results of each event?": "Jak świeże jest 100 najlepszych wyników w każdej konkurencji?",
+    "When the 100 best people of each event set their best result: the average, or the single in events where few have an average. The dot is the median date and the line covers the middle half. The closer to today, the faster the top of that event is being renewed.": "Kiedy 100 najlepszych osób w każdej konkurencji uzyskało swój najlepszy wynik: średnią albo pojedyncze ułożenie tam, gdzie średnią ma niewielu. Kropka to mediana daty, a linia obejmuje środkową połowę. Im bliżej dziś, tym szybciej odnawia się czołówka.",
+    "Date of the result": "Data wyniku",
+    "Median date": "Mediana daty",
+    "%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.": "Najświeższą czołową setkę ma %s, z medianą daty %s. Najstarszą ma %s: %s."
   }
 }

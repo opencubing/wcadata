@@ -47,6 +47,11 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 	events.add("faster", "Got faster", faster)
 	events.add("distance", "Distance from fastest", distance)
 	events.add("gap", "Single vs average", gap)
+	age, err := topAge(data, uses)
+	if err != nil {
+		return nil, err
+	}
+	events.add("top-age", "Age of the top 100", age)
 	closest, err := closestFinals(data)
 	if err != nil {
 		return nil, err

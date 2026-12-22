@@ -35,7 +35,7 @@ func buildMenu(sections []*section, events []*eventPage, countries []*countryPag
 					link{Path: "debut-events", Text: "Events at a first competition"}, link{Path: "first-entry", Text: "First time in an event"}, link{Path: "together", Text: "Which events go together?"},
 					link{Path: "growing", Text: "Growing events"}, link{Path: "failed", Text: "Result reliability"},
 					link{Path: "level-map", Text: "Your level in other events"}, link{Path: "faster", Text: "Which events got faster?"}, link{Path: "distance", Text: "Distance from the world best"},
-					link{Path: "gap", Text: "Singles vs averages"}), nil},
+					link{Path: "top-age", Text: "Age of the top 100"}, link{Path: "gap", Text: "Singles vs averages"}), nil},
 				{"", "Records and finals", menuCharts(s,
 					link{Path: "record-activity", Text: "Records by event"}, link{Path: "record-drought", Text: "Longest-standing records"},
 					link{Path: "record-improvement", Text: "Biggest record gains"}, link{Path: "closest-finals", Text: "Closest finals"}, link{Path: "finals-leaders", Text: "First-round leaders"},

@@ -1126,6 +1126,12 @@
     "Change in average between the last competition before a break and the first one after it, for the %s people who went at least two years without a 3x3 average and came back. Groups are by the average before the break. The dot is the median and the line covers the middle half; right of zero means slower. Only the first break of each person counts, and those who never returned are not here.": "Mudança na média entre a última competição antes de uma pausa e a primeira depois dela, para as %s pessoas que ficaram ao menos dois anos sem uma média de 3×3 e voltaram. Os grupos são pela média antes da pausa. O ponto é a mediana e a linha cobre a metade central; à direita do zero é mais lento. Só conta a primeira pausa de cada pessoa, e quem nunca voltou não aparece.",
     "Average before the break": "Média antes da pausa",
     "Came back slower": "Voltaram mais lentos",
-    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "Voltaram mais lentos: %s do grupo “%s” e %s do grupo “%s”."
+    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "Voltaram mais lentos: %s do grupo “%s” e %s do grupo “%s”.",
+    "Age of the top 100": "Idade do top 100",
+    "How recent are the 100 best results of each event?": "Quão recentes são os 100 melhores resultados de cada evento?",
+    "When the 100 best people of each event set their best result: the average, or the single in events where few have an average. The dot is the median date and the line covers the middle half. The closer to today, the faster the top of that event is being renewed.": "Quando as 100 melhores pessoas de cada evento fizeram seu melhor resultado: a média, ou o single onde poucos têm média. O ponto é a data mediana e a linha cobre a metade central. Quanto mais perto de hoje, mais rápido o topo desse evento se renova.",
+    "Date of the result": "Data do resultado",
+    "Median date": "Data mediana",
+    "%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.": "%s tem o top 100 mais recente, com data mediana de %s. O mais antigo é o de %s, com %s."
   }
 }

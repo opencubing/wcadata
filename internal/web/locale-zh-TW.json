@@ -1342,6 +1342,12 @@
     "Change in average between the last competition before a break and the first one after it, for the %s people who went at least two years without a 3x3 average and came back. Groups are by the average before the break. The dot is the median and the line covers the middle half; right of zero means slower. Only the first break of each person counts, and those who never returned are not here.": "統計至少兩年沒有三階平均成績後又復出的%s人，比較停賽前最後一場與復出後第一場比賽的平均變化。按停賽前的平均分組。圓點為中位數，線段覆蓋中間一半；零的右側表示變慢。每人只計第一次停賽，未復出者不在其中。",
     "Average before the break": "停賽前平均",
     "Came back slower": "復出後變慢",
-    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "復出後變慢的比例：%s（「%s」組）和%s（「%s」組）。"
+    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "復出後變慢的比例：%s（「%s」組）和%s（「%s」組）。",
+    "Age of the top 100": "前100名成績的新舊",
+    "How recent are the 100 best results of each event?": "各項目前100名的成績有多新？",
+    "When the 100 best people of each event set their best result: the average, or the single in events where few have an average. The dot is the median date and the line covers the middle half. The closer to today, the faster the top of that event is being renewed.": "各項目前100名創造個人最佳的時間：取平均，若有平均成績的人較少則取單次。圓點為日期中位數，線段覆蓋中間一半。越接近今天，說明該項目的頂尖成績更新越快。",
+    "Date of the result": "成績日期",
+    "Median date": "日期中位數",
+    "%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.": "前100名成績最新的項目是%s，日期中位數為%s；最舊的是%s，為%s。"
   }
 }

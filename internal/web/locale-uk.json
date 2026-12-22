@@ -1347,6 +1347,12 @@
     "Change in average between the last competition before a break and the first one after it, for the %s people who went at least two years without a 3x3 average and came back. Groups are by the average before the break. The dot is the median and the line covers the middle half; right of zero means slower. Only the first break of each person counts, and those who never returned are not here.": "Зміна середнього між останнім змаганням до перерви та першим після неї у %s людей, які щонайменше два роки не мали середнього в 3×3 і повернулися. Групи — за середнім до перерви. Точка — медіана, лінія охоплює середню половину; праворуч від нуля — повільніше. Враховано лише першу перерву кожного; тих, хто не повернувся, тут немає.",
     "Average before the break": "Середнє до перерви",
     "Came back slower": "Повернулися повільнішими",
-    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "Повернулися повільнішими: %s у групі «%s» і %s у групі «%s»."
+    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "Повернулися повільнішими: %s у групі «%s» і %s у групі «%s».",
+    "Age of the top 100": "Вік топ-100",
+    "How recent are the 100 best results of each event?": "Наскільки свіжі 100 найкращих результатів у кожній дисципліні?",
+    "When the 100 best people of each event set their best result: the average, or the single in events where few have an average. The dot is the median date and the line covers the middle half. The closer to today, the faster the top of that event is being renewed.": "Коли 100 найкращих у кожній дисципліні показали свій найкращий результат: середнє або сингл там, де середнє мають небагато. Точка — медіанна дата, лінія охоплює середню половину. Що ближче до сьогодні, то швидше оновлюється верхівка дисципліни.",
+    "Date of the result": "Дата результату",
+    "Median date": "Медіанна дата",
+    "%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.": "Найсвіжіший топ-100 — %s, медіанна дата %s. Найстаріший — %s: %s."
   }
 }

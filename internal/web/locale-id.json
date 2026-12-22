@@ -1334,6 +1334,12 @@
     "Change in average between the last competition before a break and the first one after it, for the %s people who went at least two years without a 3x3 average and came back. Groups are by the average before the break. The dot is the median and the line covers the middle half; right of zero means slower. Only the first break of each person counts, and those who never returned are not here.": "Perubahan rata-rata antara kompetisi terakhir sebelum jeda dan yang pertama sesudahnya, untuk %s orang yang setidaknya dua tahun tanpa rata-rata 3×3 lalu kembali. Kelompok menurut rata-rata sebelum jeda. Titik adalah median dan garis mencakup separuh tengah; di kanan nol berarti lebih lambat. Hanya jeda pertama tiap orang yang dihitung, dan yang tak pernah kembali tidak termasuk.",
     "Average before the break": "Rata-rata sebelum jeda",
     "Came back slower": "Kembali lebih lambat",
-    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "Kembali lebih lambat: %s dari kelompok “%s” dan %s dari kelompok “%s”."
+    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "Kembali lebih lambat: %s dari kelompok “%s” dan %s dari kelompok “%s”.",
+    "Age of the top 100": "Usia 100 teratas",
+    "How recent are the 100 best results of each event?": "Seberapa baru 100 hasil terbaik di setiap nomor?",
+    "When the 100 best people of each event set their best result: the average, or the single in events where few have an average. The dot is the median date and the line covers the middle half. The closer to today, the faster the top of that event is being renewed.": "Kapan 100 orang terbaik di setiap nomor mencetak hasil terbaiknya: rata-rata, atau single bila sedikit yang punya rata-rata. Titik adalah tanggal median dan garis mencakup separuh tengah. Makin dekat ke hari ini, makin cepat papan atas nomor itu berganti.",
+    "Date of the result": "Tanggal hasil",
+    "Median date": "Tanggal median",
+    "%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.": "%s punya 100 teratas terbaru, dengan tanggal median %s. Yang tertua adalah %s, dengan %s."
   }
 }

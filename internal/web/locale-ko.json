@@ -1342,6 +1342,12 @@
     "Change in average between the last competition before a break and the first one after it, for the %s people who went at least two years without a 3x3 average and came back. Groups are by the average before the break. The dot is the median and the line covers the middle half; right of zero means slower. Only the first break of each person counts, and those who never returned are not here.": "2년 이상 3×3 평균 기록이 없다가 돌아온 %s명을 대상으로, 공백 전 마지막 대회와 복귀 후 첫 대회 사이의 평균 변화를 보여 줍니다. 그룹은 공백 전 평균 기준입니다. 점은 중앙값, 선은 가운데 절반이며 0의 오른쪽은 느려졌다는 뜻입니다. 각자의 첫 공백만 세고, 돌아오지 않은 사람은 포함하지 않습니다.",
     "Average before the break": "공백 전 평균",
     "Came back slower": "복귀 후 느려짐",
-    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "복귀 후 느려진 비율: %s(‘%s’ 그룹), %s(‘%s’ 그룹)."
+    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "복귀 후 느려진 비율: %s(‘%s’ 그룹), %s(‘%s’ 그룹).",
+    "Age of the top 100": "상위 100명 기록의 나이",
+    "How recent are the 100 best results of each event?": "종목별 상위 100개 기록은 얼마나 최근일까요?",
+    "When the 100 best people of each event set their best result: the average, or the single in events where few have an average. The dot is the median date and the line covers the middle half. The closer to today, the faster the top of that event is being renewed.": "종목별 상위 100명이 최고 기록을 세운 시기입니다. 평균을 쓰며, 평균이 있는 사람이 적은 종목은 싱글을 씁니다. 점은 날짜의 중앙값, 선은 가운데 절반입니다. 오늘에 가까울수록 그 종목의 상위권이 빨리 바뀌고 있습니다.",
+    "Date of the result": "기록 날짜",
+    "Median date": "날짜 중앙값",
+    "%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.": "상위 100명 기록이 가장 최근인 종목은 %s(중앙값 %s), 가장 오래된 종목은 %s(%s)입니다."
   }
 }

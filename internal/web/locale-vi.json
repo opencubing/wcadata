@@ -1334,6 +1334,12 @@
     "Change in average between the last competition before a break and the first one after it, for the %s people who went at least two years without a 3x3 average and came back. Groups are by the average before the break. The dot is the median and the line covers the middle half; right of zero means slower. Only the first break of each person counts, and those who never returned are not here.": "Thay đổi của trung bình giữa cuộc thi cuối trước khi nghỉ và cuộc thi đầu tiên sau đó, của %s người ít nhất hai năm không có trung bình 3×3 rồi trở lại. Nhóm theo trung bình trước khi nghỉ. Chấm là trung vị, đường kẻ là nửa ở giữa; bên phải số không nghĩa là chậm hơn. Chỉ tính lần nghỉ đầu tiên của mỗi người, và không có những người không trở lại.",
     "Average before the break": "Trung bình trước khi nghỉ",
     "Came back slower": "Trở lại chậm hơn",
-    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "Trở lại chậm hơn: %s của nhóm “%s” và %s của nhóm “%s”."
+    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "Trở lại chậm hơn: %s của nhóm “%s” và %s của nhóm “%s”.",
+    "Age of the top 100": "Độ mới của top 100",
+    "How recent are the 100 best results of each event?": "100 thành tích tốt nhất của mỗi nội dung mới đến mức nào?",
+    "When the 100 best people of each event set their best result: the average, or the single in events where few have an average. The dot is the median date and the line covers the middle half. The closer to today, the faster the top of that event is being renewed.": "Thời điểm 100 người giỏi nhất mỗi nội dung đạt thành tích tốt nhất: trung bình, hoặc single ở nội dung ít người có trung bình. Chấm là ngày trung vị, đường kẻ là nửa ở giữa. Càng gần hôm nay thì nhóm đầu của nội dung đó càng thay đổi nhanh.",
+    "Date of the result": "Ngày đạt thành tích",
+    "Median date": "Ngày trung vị",
+    "%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.": "%s có top 100 mới nhất, với ngày trung vị %s. Cũ nhất là %s, với %s."
   }
 }
