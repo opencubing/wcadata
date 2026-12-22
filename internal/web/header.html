@@ -14,12 +14,12 @@
   background: #fff; box-shadow: 0 1px var(--line); opacity: var(--nav-opacity, 1);
   transition: opacity .2s var(--turn);
 }
-.site-header[data-nav-hidden]:not(:has([data-open], .mobile-index[open], :focus-visible)) {
+.site-header[data-nav-hidden]:not(:has([data-open], details[open], :focus-visible)) {
   --nav-opacity: 0;
   --nav-shift: -.75rem;
   pointer-events: none;
 }
-.site-header :is(.header-item > a, .search-open, .header-profile, .mobile-index > summary) {
+.site-header :is(.header-item > a, .search-open, .header-language > summary, .header-profile, .mobile-index > summary) {
   opacity: var(--nav-opacity, 1); translate: 0 var(--nav-shift, 0px);
   transition: opacity .2s var(--turn), translate .2s var(--turn), background-color .18s var(--turn);
 }
@@ -34,7 +34,7 @@
 .header-index {
   grid-column: 2; display: flex; gap: .12rem; padding: .18rem; border-radius: 2rem; background: var(--nav-surface);
 }
-.site-header[data-nav-hidden]:not(:has([data-open], .mobile-index[open], :focus-visible)) .header-index { background: transparent }
+.site-header[data-nav-hidden]:not(:has([data-open], details[open], :focus-visible)) .header-index { background: transparent }
 .header-item > a, .mobile-index summary {
   display: flex; align-items: center; min-height: 2.5rem; padding: 0 .85rem;
   border-radius: 2rem; cursor: pointer; list-style: none; white-space: nowrap;
@@ -124,7 +124,29 @@
   transition: background-color .2s var(--turn);
 }
 .site-header .level:is(:hover, [aria-current]) { background: var(--brand) }
+.header-language { position: relative }
+.header-language summary {
+  display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; color: #515157; cursor: pointer; list-style: none;
+}
+.header-language summary::-webkit-details-marker { display: none }
+.header-language summary:hover, .header-language[open] summary { background: var(--nav-surface); color: var(--text) }
+.site-header .globe { width: 1.15rem; fill: none; stroke: currentcolor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+.globe circle { stroke: inherit; stroke-width: inherit }
+.header-language .menu-panel {
+  inset: calc(100% + .55rem) 0 auto auto; translate: none; transform-origin: 100% 0;
+  display: grid; grid-template-columns: repeat(2, max-content); gap: .1rem .3rem; width: max-content; padding: .4rem;
+  border: 0; border-radius: .85rem; background: var(--nav-surface); box-shadow: 0 8px 20px #16161814;
+}
+.header-language[open] .menu-panel { animation: menu-reveal .28s var(--turn) both }
+.language-list a { display: flex; align-items: center; min-height: 2.25rem; padding: 0 .7rem; border-radius: .45rem; color: #4d4d4d; font-size: .875rem; text-decoration: none }
+.language-list a:is(:hover, :focus-visible) { background: #fff; color: var(--brand-ink) }
+.language-list [aria-current] { color: var(--text); font-weight: 600 }
 .mobile-index { display: none }
+@media (64rem <= width < 72rem) {
+  .site-header { column-gap: .75rem }
+  .header-item > a { padding-inline: .5rem }
+  .header-end { gap: .3rem }
+}
 @media (width < 64rem) {
   .site-header { grid-template-columns: 1fr auto }
   body:not(.front) .site-header .home {
@@ -132,7 +154,7 @@
     transition: opacity .2s var(--turn), translate .2s var(--turn);
   }
   body:not(.front) .site-header[data-nav-hidden]:not(:has(.mobile-index[open], :focus-visible)) .home { pointer-events: none }
-  .site-header .header-index, .site-header .header-profile { display: none }
+  .site-header .header-index, .site-header .header-language, .site-header .header-profile { display: none }
   .header-end { grid-column: 2 }
   .mobile-index { display: block }
   .mobile-index summary {
@@ -152,6 +174,9 @@
   .mobile-topic .menu-overview { display: inline-block; margin: .55rem .5rem; color: var(--brand-ink) }
   .mobile-topic .menu-links { grid-auto-flow: row; padding: .35rem .5rem .75rem; gap: .75rem }
   .mobile-topic .menu-column a { min-height: 2.5rem }
+  .mobile-topic .language-list { display: grid; grid-template-columns: 1fr 1fr; padding: .25rem 0 .75rem }
+  .mobile-topic .language-list a { min-height: 2.5rem; padding: 0 .5rem }
+  .mobile-topic .globe { margin-inline-end: -.15rem }
   .mobile-panel .level { justify-content: center; margin: .2rem .4rem .4rem }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -203,6 +228,12 @@
 </nav>
 <div class="header-end">
 {{- template "search-open"}}
+{{- if .Languages}}
+<details class="header-language">
+<summary aria-label="{{tr "Language"}}: {{template "language-name" .}}" title="{{tr "Language"}}">{{template "globe"}}</summary>
+<nav class="menu-panel language-list" aria-label="{{tr "Language"}}">{{template "language-links" .}}</nav>
+</details>
+{{- end}}
 {{- with .Level}}
 <a class="level header-profile" href="{{href .Path}}"{{if eq .Text $.Section}} aria-current="true"{{end}}>{{tr .Text}}</a>
 {{- end}}
@@ -221,6 +252,12 @@
 {{- end}}{{end}}
 </details>
 {{- end}}
+{{- if .Languages}}
+<details class="mobile-topic" name="mobile-menu">
+<summary aria-label="{{tr "Language"}}: {{template "language-name" .}}">{{template "globe"}}{{template "language-name" .}}</summary>
+<div class="language-list">{{template "language-links" .}}</div>
+</details>
+{{- end}}
 {{- with .Level}}
 <a class="level" href="{{href .Path}}"{{if eq .Text $.Section}} aria-current="true"{{end}}>{{tr .Text}}</a>
 {{- end}}
@@ -230,6 +267,16 @@
 </div>
 </header>
 {{template "search-dialog"}}
+{{end}}
+
+{{define "globe"}}<svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3"/></svg>{{end}}
+
+{{define "language-name"}}{{range .Languages}}{{if eq .Tag $.Language}}{{.Name}}{{end}}{{end}}{{end}}
+
+{{define "language-links"}}
+{{- range .Languages}}
+<a href="{{.Path}}" lang="{{.Tag}}" hreflang="{{.Tag}}"{{if eq .Tag $.Language}} aria-current="page"{{end}}>{{.Name}}</a>
+{{- end}}
 {{end}}
 
 {{define "header-groups"}}
