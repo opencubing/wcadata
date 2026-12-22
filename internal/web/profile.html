@@ -304,10 +304,14 @@
 @media (max-width: 35rem) {
   .profile-report .axis, .profile-report .position-label { font-size: calc(14px * var(--label-scale, 1)) }
 }
+@media (width < 35rem) {
+  .profile-peers:has(+ .profile-peers-more) li:nth-child(n+4) { display: none }
+}
 @media (min-width: 35rem) {
   .profile-facts { grid-template-columns: repeat(4, minmax(0, 1fr)) }
   .profile-standings ul { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   .profile-peers { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .profile-peers:not(:has(li:nth-child(12))) + .profile-peers-more { display: none }
 }
 @media (min-width: 52rem) {
   .profile-standings ul { grid-template-columns: repeat(3, minmax(0, 1fr)) }
