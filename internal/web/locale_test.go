@@ -87,7 +87,7 @@ func TestLocalizedSharedCopy(t *testing.T) {
 	}
 	call := regexp.MustCompile(`\btr "([^"]+)"`)
 	for _, l := range locales[1:] {
-		files := []string{"page.html", "header.html", "legal.html", "home.html", "chart-tools.html", "section.html"}
+		files := []string{"page.html", "header.html", "legal.html", "home.html", "chart-tools.html", "section.html", "search.html"}
 		if l.pages[aboutPath] {
 			files = append(files, "about.html")
 		}

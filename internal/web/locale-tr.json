@@ -1288,6 +1288,14 @@
     "The widest gap is in %s: %s of competitors in %s have a valid single, compared with %s in %s.": "En büyük fark %s kategorisinde: yarışmacıların %s kadarının (%s) geçerli teklisi var, karşılaştırma: %s (%s).",
     "Which continent keeps its competitors?": "Hangi kıta yarışmacılarını koruyor?",
     "Among everyone who made their debut at least one year ago, the share who competed again a year or more after it.": "En az bir yıl önce ilk kez yarışan herkes içinde, bir yıl veya daha uzun süre sonra yeniden yarışanların payı.",
-    "Competitors count for the continent of the country they represent today, with their whole career. The speed chart is the exception: each result counts for the country represented when it was set, and each point is the median of that continent's 100 fastest people that year. Competitions count for the continent of their host, and those held on several continents at once are left out.": "Yarışmacılar tüm kariyerleriyle bugün temsil ettikleri ülkenin kıtasına sayılır. Hız grafiği istisnadır: her sonuç o sırada temsil edilen ülkeye sayılır ve her nokta, o yıl kıtanın en hızlı 100 kişisinin medyanıdır. Yarışmalar ev sahibi kıtaya sayılır; aynı anda birden fazla kıtada düzenlenenler dahil değildir."
+    "Competitors count for the continent of the country they represent today, with their whole career. The speed chart is the exception: each result counts for the country represented when it was set, and each point is the median of that continent's 100 fastest people that year. Competitions count for the continent of their host, and those held on several continents at once are left out.": "Yarışmacılar tüm kariyerleriyle bugün temsil ettikleri ülkenin kıtasına sayılır. Hız grafiği istisnadır: her sonuç o sırada temsil edilen ülkeye sayılır ve her nokta, o yıl kıtanın en hızlı 100 kişisinin medyanıdır. Yarışmalar ev sahibi kıtaya sayılır; aynı anda birden fazla kıtada düzenlenenler dahil değildir.",
+    "Search": "Ara",
+    "Close search": "Aramayı kapat",
+    "Competitors, charts, countries and events": "Yarışmacılar, grafikler, ülkeler ve kategoriler",
+    "Pages": "Sayfalar",
+    "No matches for “%s”. Try fewer words, or the name of a competitor, a country or an event.": "“%s” için sonuç yok. Daha az kelime ya da bir yarışmacı, ülke veya kategori adı dene.",
+    "The site search sends what you type to this site to find competitors. We do not keep it.": "Site araması, yarışmacıları bulmak için yazdığını bu siteye gönderir. Bunu saklamayız.",
+    "Results shown: %d / %d": "Gösterilen sonuçlar: %d / %d",
+    "Search could not load. Check your connection and try again.": "Arama yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin."
   }
 }

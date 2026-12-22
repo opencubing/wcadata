@@ -57,7 +57,7 @@ func addSearchRoutes(mux *http.ServeMux, pages map[string]staticPage, site, etag
 		body       []byte
 	}{
 		{"sitemap.xml", "application/xml; charset=utf-8", append([]byte(xml.Header), body...)},
-		{"robots.txt", "text/plain; charset=utf-8", []byte("User-agent: *\nAllow: /\nDisallow: " + chartDataPrefix + "\nDisallow: " + chartRangePrefix + "\n\nSitemap: " + site + "/sitemap.xml\n")},
+		{"robots.txt", "text/plain; charset=utf-8", []byte("User-agent: *\nAllow: /\nDisallow: " + chartDataPrefix + "\nDisallow: " + chartRangePrefix + "\nDisallow: " + searchPrefix + "\n\nSitemap: " + site + "/sitemap.xml\n")},
 	} {
 		mux.HandleFunc("GET /"+asset.name, func(w http.ResponseWriter, r *http.Request) {
 			setCache(w.Header())

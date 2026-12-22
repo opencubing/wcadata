@@ -28,6 +28,8 @@ The menu has Events, Countries, People, Trends and About, and "Cubing Profile" a
 
 Header shortcuts are curated, not a mirror of every chart. The People panel ends with ten well-known competitors, chosen by hand from several countries and not by rank; one who leaves the export leaves the menu. The Countries panel ends the same way, with ten countries that are fast or have many competitors. A panel can name a planned research topic, but it must not have dummy results, a fake link or a promise of a date.
 
+The search finds charts, countries, events, pages and competitors, by name or WCA ID. A competitor leads to their profile, and those with more competitions come first, so that it is not a ranking of results.
+
 Each active event and each country with enough people has its own page. The landing page defaults to All years and offers calendar year views. The year views cover speed, world records, countries, competition experience and finals. The All years view is a short selection: every chart in it links to the page where it lives, so a new chart goes in its section and the header menu, not on the front page. Keep historical or rolling-period charts out of calendar year views. Give each chart a different question, with a finding supported by its data. Keep repeated views of the same measure on event or country pages, not in the landing feed.
 
 ## Text

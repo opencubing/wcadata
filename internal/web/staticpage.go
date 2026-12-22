@@ -2,6 +2,7 @@ package web
 
 import (
 	"bytes"
+	"cmp"
 	"compress/gzip"
 	"io"
 	"net/http"
@@ -13,6 +14,7 @@ type staticPage struct {
 	body     []byte
 	size     int
 	language string
+	kind     string // content type, HTML when empty
 	hasData  bool
 }
 
@@ -96,7 +98,7 @@ func (p staticPage) serve(w http.ResponseWriter, r *http.Request, etag string) {
 	} else if p.language != "" {
 		length = p.size
 	}
-	h.Set("Content-Type", "text/html; charset=utf-8")
+	h.Set("Content-Type", cmp.Or(p.kind, "text/html; charset=utf-8"))
 	h.Set("Content-Length", strconv.Itoa(length))
 	if r.Method == http.MethodHead {
 		return

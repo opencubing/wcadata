@@ -1079,6 +1079,14 @@
     "The widest gap is in %s: %s of competitors in %s have a valid single, compared with %s in %s.": "A maior diferença está em %s: %s dos competidores (%s) têm single válido, contra %s (%s).",
     "Which continent keeps its competitors?": "Qual continente mantém seus competidores?",
     "Among everyone who made their debut at least one year ago, the share who competed again a year or more after it.": "Entre todos que estrearam há pelo menos um ano, a proporção que voltou a competir um ano ou mais depois.",
-    "Competitors count for the continent of the country they represent today, with their whole career. The speed chart is the exception: each result counts for the country represented when it was set, and each point is the median of that continent's 100 fastest people that year. Competitions count for the continent of their host, and those held on several continents at once are left out.": "Cada pessoa conta, com toda a sua carreira, para o continente do país que representa hoje. O gráfico de velocidade é a exceção: cada resultado conta para o país representado naquele momento, e cada ponto é a mediana das 100 pessoas mais rápidas do continente naquele ano. As competições contam para o continente-sede, e as realizadas em vários continentes ao mesmo tempo ficam de fora."
+    "Competitors count for the continent of the country they represent today, with their whole career. The speed chart is the exception: each result counts for the country represented when it was set, and each point is the median of that continent's 100 fastest people that year. Competitions count for the continent of their host, and those held on several continents at once are left out.": "Cada pessoa conta, com toda a sua carreira, para o continente do país que representa hoje. O gráfico de velocidade é a exceção: cada resultado conta para o país representado naquele momento, e cada ponto é a mediana das 100 pessoas mais rápidas do continente naquele ano. As competições contam para o continente-sede, e as realizadas em vários continentes ao mesmo tempo ficam de fora.",
+    "Search": "Buscar",
+    "Close search": "Fechar a busca",
+    "Competitors, charts, countries and events": "Competidores, gráficos, países e modalidades",
+    "Pages": "Páginas",
+    "No matches for “%s”. Try fewer words, or the name of a competitor, a country or an event.": "Nenhum resultado para “%s”. Tente menos palavras ou o nome de um competidor, país ou modalidade.",
+    "The site search sends what you type to this site to find competitors. We do not keep it.": "A busca envia a este site o que você digita para encontrar competidores. Não guardamos esse texto.",
+    "Results shown: %d / %d": "Resultados exibidos: %d / %d",
+    "Search could not load. Check your connection and try again.": "Não foi possível carregar a busca. Verifique sua conexão e tente de novo."
   }
 }

@@ -19,7 +19,7 @@
   --nav-shift: -.75rem;
   pointer-events: none;
 }
-.site-header :is(.header-item > a, .header-profile, .mobile-index > summary) {
+.site-header :is(.header-item > a, .search-open, .header-profile, .mobile-index > summary) {
   opacity: var(--nav-opacity, 1); translate: 0 var(--nav-shift, 0px);
   transition: opacity .2s var(--turn), translate .2s var(--turn), background-color .18s var(--turn);
 }
@@ -115,15 +115,16 @@
   border-radius: .35rem; font-size: .875rem; text-decoration: none; transition: background-color .16s var(--turn);
 }
 .menu-column a:is(:hover, :focus-visible) { color: var(--brand-ink); background: var(--brand-wash) }
+.header-end { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: .5rem }
 .site-header .level {
-  grid-column: 3; justify-self: end; display: flex; align-items: center; gap: .55rem; min-height: 2.5rem;
+  display: flex; align-items: center; gap: .55rem; min-height: 2.5rem;
   padding: 0 .9rem; border-radius: 2rem; background: #000; color: #fff;
   font-size: .875rem; font-weight: 600; text-decoration: none; white-space: nowrap;
   transition: background-color .2s var(--turn);
 }
 .site-header .level:is(:hover, [aria-current]) { background: var(--brand) }
 .mobile-index { display: none }
-@media (width < 58rem) {
+@media (width < 64rem) {
   .site-header { grid-template-columns: 1fr auto }
   body:not(.front) .site-header .home {
     position: static; justify-self: start; opacity: var(--nav-opacity, 1); translate: 0 var(--nav-shift, 0px);
@@ -131,7 +132,8 @@
   }
   body:not(.front) .site-header[data-nav-hidden]:not(:has(.mobile-index[open], :focus-visible)) .home { pointer-events: none }
   .site-header .header-index, .site-header .header-profile { display: none }
-  .mobile-index { grid-column: 2; display: block }
+  .header-end { grid-column: 2 }
+  .mobile-index { display: block }
   .mobile-index summary {
     display: flex; gap: .6rem; min-height: 2.75rem; padding: 0 .9rem;
     border: 1px solid var(--line); background: #fcfaf9; font-size: .875rem; font-weight: 600;
@@ -155,6 +157,7 @@
   .site-header::before, .site-header *, .site-header *::before, .site-header *::after { animation: none !important; transition: none !important }
 }
 </style>
+{{template "search-style"}}
 {{end}}
 
 {{define "site-header"}}
@@ -197,6 +200,8 @@
 </div>
 {{- end}}
 </nav>
+<div class="header-end">
+{{- template "search-open"}}
 {{- with .Level}}
 <a class="level header-profile" href="{{href .Path}}"{{if eq .Text $.Section}} aria-current="true"{{end}}>{{tr .Text}}</a>
 {{- end}}
@@ -221,7 +226,9 @@
 </div>
 </nav>
 </details>
+</div>
 </header>
+{{template "search-dialog"}}
 {{end}}
 
 {{define "header-groups"}}

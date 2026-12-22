@@ -1295,6 +1295,14 @@
     "The widest gap is in %s: %s of competitors in %s have a valid single, compared with %s in %s.": "差距最大的是%[1]s：%[3]s有%[2]s的選手有有效單次，而%[5]s為%[4]s。",
     "Which continent keeps its competitors?": "哪個大洲最能留住選手？",
     "Among everyone who made their debut at least one year ago, the share who competed again a year or more after it.": "在至少一年前首次參賽的所有人中，一年或更久之後再次參賽的佔比。",
-    "Competitors count for the continent of the country they represent today, with their whole career. The speed chart is the exception: each result counts for the country represented when it was set, and each point is the median of that continent's 100 fastest people that year. Competitions count for the continent of their host, and those held on several continents at once are left out.": "選手的整個生涯計入其目前代表的國家或地區所在的大洲。速度圖是例外：每個成績計入當時代表的國家或地區，每個點是該大洲當年最快100人的中位數。比賽計入主辦大洲，同時在多個大洲舉辦的比賽不計入。"
+    "Competitors count for the continent of the country they represent today, with their whole career. The speed chart is the exception: each result counts for the country represented when it was set, and each point is the median of that continent's 100 fastest people that year. Competitions count for the continent of their host, and those held on several continents at once are left out.": "選手的整個生涯計入其目前代表的國家或地區所在的大洲。速度圖是例外：每個成績計入當時代表的國家或地區，每個點是該大洲當年最快100人的中位數。比賽計入主辦大洲，同時在多個大洲舉辦的比賽不計入。",
+    "Search": "搜尋",
+    "Close search": "關閉搜尋",
+    "Competitors, charts, countries and events": "選手、圖表、國家和地區、項目",
+    "Pages": "頁面",
+    "No matches for “%s”. Try fewer words, or the name of a competitor, a country or an event.": "沒有與「%s」相符的結果。請減少關鍵字，或輸入選手、國家和地區或項目的名稱。",
+    "The site search sends what you type to this site to find competitors. We do not keep it.": "站內搜尋會將您輸入的內容傳送到本站以尋找選手。我們不會保存這些內容。",
+    "Results shown: %d / %d": "顯示結果：%d / %d",
+    "Search could not load. Check your connection and try again.": "無法載入搜尋。請檢查網路連線後再試一次。"
   }
 }
