@@ -1388,6 +1388,10 @@
     "Who is ahead in each event?": "종목별로 누가 앞설까요?",
     "How much lower the best average of the one ahead is, as a percentage of the other's, or the best single if either has no average. %s is ahead to the left of zero and %s to the right. Multi-Blind is left out, because its results are not times.": "앞선 사람의 최고 평균이 상대보다 몇 퍼센트 낮은지 보여 줍니다. 한 명이라도 평균이 없으면 최고 싱글을 씁니다. 0의 왼쪽은 %s, 오른쪽은 %s가 앞선 종목입니다. 멀티 블라인드는 기록이 시간이 아니어서 뺐습니다.",
     "Events with a result from both: %s. %s is ahead in %s and %s in %s.": "둘 다 기록이 있는 종목: %s개. %s 우세 %s개, %s 우세 %s개.",
-    "Ahead": "앞선 사람"
+    "Ahead": "앞선 사람",
+    "Finals, breaks and levels": "결승, 휴식, 수준",
+    "Progress and comparisons": "성장과 비교",
+    "The chart of who reaches a 3x3 final groups people by their first-round average and by the size of that round, and only counts competitions with more than one round. The chart of breaks compares the last 3x3 average before two years or more without one with the first average after it, not with the all-time best, because most visits are slower than that even without a break. The table of levels in other events takes people with a similar best 3x3 average and shows the middle one of their bests. None of them predicts what one person will do.": "3x3 결승 진출 차트는 첫 라운드 평균과 그 라운드의 인원으로 사람들을 나누고, 라운드가 둘 이상인 대회만 셉니다. 휴식 차트는 2년 이상 평균 기록이 없던 기간 직전의 3x3 평균을 그 뒤 첫 평균과 비교합니다. 쉬지 않아도 대부분의 대회에서는 개인 최고 기록보다 느리므로 최고 기록과는 비교하지 않습니다. 다른 종목 수준 표는 3x3 최고 평균이 비슷한 사람들을 모아 최고 기록의 가운데 값을 보여 줍니다. 어느 것도 한 사람의 결과를 예측하지 않습니다.",
+    "To see whether someone gains on the field, a profile compares their best of each year with the best of everyone else in that same year, so that the general improvement does not count. The comparison of two people uses averages when both have one and singles otherwise. Its gap is the difference divided by the slower of the two results.": "다른 참가자들보다 앞서가는지 보기 위해 프로필은 해마다의 최고 기록을 같은 해 다른 모든 사람의 최고 기록과 비교하므로 전반적인 발전은 반영되지 않습니다. 두 사람 비교는 둘 다 평균이 있으면 평균을, 아니면 싱글을 씁니다. 격차는 두 기록의 차이를 더 느린 기록으로 나눈 값입니다."
   }
 }
