@@ -15,8 +15,20 @@ func TestMenuPeople(t *testing.T) {
 	}
 	// The other nine are not in this export, so they get no link.
 	country := data.Countries[data.PersonCountry[0]]
-	want := fmt.Sprint([]menuPerson{{"/level/person/2012PARK03", data.PersonName.At(0), strings.ToLower(country.ISO2)}})
-	if got := fmt.Sprint(index.menuPeople()); got != want {
+	want := fmt.Sprint([]link{{Path: "/level/person/2012PARK03", Text: data.PersonName.At(0), Icon: strings.ToLower(country.ISO2)}})
+	if got := fmt.Sprint(index.menuPeople().Links); got != want {
+		t.Errorf("got %s, want %s", got, want)
+	}
+}
+
+func TestMenuCountries(t *testing.T) {
+	pages := []*countryPage{
+		{section: section{Path: "/countries/spain", Heading: "Spain", Icon: "es"}},
+		{section: section{Path: "/countries/mexico", Heading: "Mexico", Icon: "mx"}},
+		{section: section{Path: "/countries/china", Heading: "China", Icon: "cn"}},
+	}
+	want := fmt.Sprint([]link{{Path: "/countries/china", Text: "China", Icon: "cn"}, {Path: "/countries/mexico", Text: "Mexico", Icon: "mx"}})
+	if got := fmt.Sprint(menuCountries(pages).Links); got != want {
 		t.Errorf("got %s, want %s", got, want)
 	}
 }

@@ -159,7 +159,7 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 	}
 	for i := range menu {
 		if menu[i].Path == "/people" {
-			menu[i].People = profiles.menuPeople()
+			menu[i].Profiles = profiles.menuPeople()
 		}
 	}
 	profiles.roster = newCompetitionRoster(data, byCompetition, sizes)

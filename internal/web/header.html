@@ -81,8 +81,8 @@
 .directory-content { min-width: 0; padding-inline: 1.05rem .35rem }
 .directory-content h2 { margin: 0 0 .25rem; color: #515157; font: 600 .75rem/1.4 Inter, sans-serif }
 .directory-keys { border-bottom: 1px solid var(--nav-line); padding-bottom: .65rem; margin-bottom: .6rem }
-.directory-people { border-top: 1px solid var(--nav-line); padding-top: .65rem; margin-top: .65rem }
-.directory-keys ul, .directory-shelf ul, .directory-people ul {
+.directory-profiles { border-top: 1px solid var(--nav-line); padding-top: .65rem; margin-top: .65rem }
+.directory-keys ul, .directory-shelf ul, .directory-profiles ul {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .12rem .7rem;
   margin: 0; padding: 0; list-style: none;
 }
@@ -94,9 +94,9 @@
 .directory-shelf + .directory-shelf:not([hidden]) { margin-top: .55rem }
 .site-header[data-enhanced] .directory-shelf { margin-top: 0 }
 .directory-shelf[data-changed] { --menu-x: 0px; --menu-y: .25rem; animation: menu-index-in .22s var(--turn) both }
-.site-header .flag { flex: none; width: 1.15rem; height: 1.15rem; margin-inline-end: .5rem }
-.directory-people ul { grid-template-columns: repeat(5, minmax(0, 1fr)) }
-.mobile-people { margin-top: 1rem }
+.site-header .flag { flex: none; background: #fff; width: 1.15rem; height: 1.15rem; margin-inline-end: .5rem }
+.directory-profiles ul { grid-template-columns: repeat(5, minmax(0, 1fr)) }
+.mobile-profiles { margin-top: 1rem }
 .menu-overview { width: fit-content; margin-top: .65rem; font-size: .82rem; font-weight: 600; text-decoration-color: currentcolor }
 .menu-links { display: grid; gap: 1rem; min-width: 0 }
 .header-item[data-open] .directory-content, .mobile-index[open] .mobile-links { animation: menu-index-in .28s var(--turn) both }
@@ -185,12 +185,12 @@
 {{template "header-links" $group.Links}}
 </section>
 {{- end}}
-{{- with .People}}
-<div class="directory-people">
-<h2>{{tr "Competitor profiles"}}</h2>
-{{template "header-people" .}}
+{{- with .Profiles}}{{if .Links}}
+<div class="directory-profiles">
+<h2>{{tr .Name}}</h2>
+{{template "header-profiles" .Links}}
 </div>
-{{- end}}
+{{- end}}{{end}}
 </div>
 </div>
 </div>
@@ -210,9 +210,9 @@
 <a class="menu-overview" href="{{href .Path}}"{{if eq .Text $.Section}} aria-current="true"{{end}}>{{tr "%s overview" (tr .Text)}}</a>
 {{- range .Quick}}<a class="menu-overview" href="{{href .Path}}">{{tr .Text}}</a>{{end}}
 {{template "header-groups" .}}
-{{- with .People}}
-<div class="menu-column mobile-people"><h2>{{tr "Competitor profiles"}}</h2>{{template "header-people" .}}</div>
-{{- end}}
+{{- with .Profiles}}{{if .Links}}
+<div class="menu-column mobile-profiles"><h2>{{tr .Name}}</h2>{{template "header-profiles" .Links}}</div>
+{{- end}}{{end}}
 </details>
 {{- end}}
 {{- with .Level}}
@@ -234,8 +234,8 @@
 </div>
 {{end}}
 
-{{define "header-people"}}
-<ul>{{range .}}<li><a href="{{href .Path}}"><svg class="flag" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons-7.svg#{{.Flag}}"/></svg>{{.Name}}</a></li>{{end}}</ul>
+{{define "header-profiles"}}
+<ul>{{range .}}<li><a href="{{href .Path}}"><svg class="flag" viewBox="0 0 24 24" aria-hidden="true"><use href="/icons-7.svg#{{.Icon}}"/></svg>{{tr .Text}}</a></li>{{end}}</ul>
 {{end}}
 
 {{define "header-links"}}
