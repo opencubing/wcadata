@@ -17,7 +17,8 @@
 <p>{{if $.Operator.Country}}{{tr "%s operates WCA Analysis from %s." . (tr $.Operator.Country)}}{{else}}{{tr "%s operates WCA Analysis." .}}{{end}}</p>
 {{- end}}
 <h2>{{tr "Visiting the site"}}</h2>
-<p>{{tr "There are no accounts, advertising trackers or analytics scripts. Cloudflare delivers and protects the site, and AWS hosts it. These services process connection information such as IP addresses and requested URLs to deliver pages and handle abuse. Cloudflare may set security cookies depending on how it handles a request."}}</p>
+<p>{{tr "There are no accounts or advertising trackers. Cloudflare delivers and protects the site, and AWS hosts it. These services process connection information such as IP addresses and requested URLs to deliver pages and handle abuse. Cloudflare may set security cookies depending on how it handles a request."}}</p>
+<p>{{tr "To count visits, Cloudflare adds a small script to each page. It sends Cloudflare the address of the page you open, the page you came from, basic details of your browser and how fast the page loaded. The address of a profile includes its public WCA ID. The script sets no cookies and stores nothing in your browser. If you block it, the site works the same."}}</p>
 <ul>
 <li><a href="https://www.cloudflare.com/privacypolicy/">{{tr "Cloudflare privacy notice"}}</a></li>
 <li><a href="https://aws.amazon.com/privacy/">{{tr "AWS privacy notice"}}</a></li>
