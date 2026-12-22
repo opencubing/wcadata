@@ -134,8 +134,8 @@
 </table>
 </div>
 {{- else}}
-<div class="plot{{if .Intervals}} intervals{{end}}"{{if and .Wide .Yearly}} data-latest{{end}}{{if .Wide}} role="region" aria-label="{{tr "%s chart" (tr .Title)}}" tabindex="0"{{end}}>
-<svg{{if or .Dots .Intervals .Lines}} class="focus-plot{{if .Lines}} line-plot{{end}}"{{end}} viewBox="0 0 {{.Width}} {{.Height}}" role="{{if .Interactive}}group{{else}}img{{end}}" aria-label="{{tr .Title}}.{{with .Quadrant}} {{tr "Shaded quadrant: %s." (tr .Label)}}{{end}} {{tr "Full data available as CSV."}}">
+<div class="plot{{if or .Intervals .Blocks}} compact{{end}}"{{if and .Wide .Yearly}} data-latest{{end}}{{if .Wide}} role="region" aria-label="{{tr "%s chart" (tr .Title)}}" tabindex="0"{{end}}>
+<svg{{if or .Dots .Intervals .Blocks .Lines}} class="focus-plot{{if .Lines}} line-plot{{end}}"{{end}} viewBox="0 0 {{.Width}} {{.Height}}" role="{{if .Interactive}}group{{else}}img{{end}}" aria-label="{{tr .Title}}.{{with .Quadrant}} {{tr "Shaded quadrant: %s." (tr .Label)}}{{end}} {{tr "Full data available as CSV."}}">
 {{- if .Position}}
 <path class="position-fill" d="{{(index .Lines 0).Path}}V{{.Bottom}}H{{.Left}}Z"/>
 {{- end}}
@@ -160,6 +160,11 @@
 {{- range $i, $interval := .Intervals}}
 <g class="plot-mark" data-group="entry-{{$i}}" data-entry-label="{{.Name}}">
 {{- template "interval-mark" .}}
+</g>
+{{- end}}
+{{- range $i, $block := .Blocks}}
+<g class="plot-mark" data-group="entry-{{$i}}" data-entry-label="{{.Label}}">
+{{- template "block-mark" .}}
 </g>
 {{- end}}
 {{- range $i, $col := .Columns}}
@@ -219,7 +224,7 @@
 {{- end}}
 {{- end}}
 {{- range $i, $band := .Bands}}
-<g{{if and $c.Legend $band.Color}} data-group="{{.Color}}"{{else if and $c.Columns (not $c.Legend)}} data-group="entry-{{$i}}" data-entry-label="{{index $c.Rows $i 0}}"{{else if $c.Intervals}} data-group="entry-{{$i}}"{{end}}>
+<g{{if and $c.Legend $band.Color}} data-group="{{.Color}}"{{else if and $c.Columns (not $c.Legend)}} data-group="entry-{{$i}}" data-entry-label="{{index $c.Rows $i 0}}"{{else if or $c.Intervals $c.Blocks}} data-group="entry-{{$i}}"{{end}}>
 {{- if .Path}}<a href="{{href .Path}}" aria-label="{{.Text}}">{{end -}}
 <g class="band{{with .Color}} {{.}}{{end}}"{{if or .Focus (and (or $c.Dots $c.Lines) (not .Path))}} tabindex="0" role="img" aria-label="{{.AccessibleText}}"{{end}}>
 {{- with .Icon}}<rect class="hit icon-hit" x="{{$band.IconX}}" y="{{$c.IconY}}" width="24" height="24"/>{{end -}}
@@ -228,6 +233,7 @@
 {{- if or .Points $c.Lines}}<path class="cross" d="M{{.PointX}} {{$c.Top}}V{{$c.Bottom}}"/>{{end}}
 {{- if $c.Dots}}{{with index $c.Dots $i}}<circle class="active-dot dot {{.Class}}" cx="{{.X}}" cy="{{.Y}}" r="{{.R}}"/>{{end}}{{end}}
 {{- if $c.Intervals}}{{template "interval-mark" (index $c.Intervals $i)}}{{end}}
+{{- if $c.Blocks}}{{template "block-mark" (index $c.Blocks $i)}}{{end}}
 {{- range .Points}}<rect class="sticker {{if .Color}}dot {{.Color}}{{else}}dot{{.Line}}{{end}}" x="{{$band.StickerX}}" y="{{.StickerY}}" width="9" height="9" rx="2.5" data-group="{{if .Color}}{{.Color}}{{else}}series-{{.Line}}{{end}}"/>{{end -}}
 <g class="tip-card">
 <rect class="box" x="{{.TipX}}" y="{{.TipY}}" width="{{.TipWidth}}" height="{{.TipHeight}}" rx="6"/>
@@ -249,7 +255,21 @@
 {{- if .Icon}}
 <use class="icon" href="/icons-7.svg#{{.Icon}}" x="{{.IconX}}" y="{{.IconY}}" width="16" height="16" aria-hidden="true"/>{{end}}
 <path class="interval-line" d="M{{.Low}} {{.Y}}H{{.High}}"/>
-<circle class="dot" cx="{{.Mid}}" cy="{{.Y}}" r="5"/>
+{{- if .StartColor}}
+<circle class="dot {{.StartColor}}" cx="{{.Start}}" cy="{{.Y}}" r="5" data-group="{{.StartColor}}"/>{{end}}
+<circle class="dot{{with .Color}} {{.}}{{end}}" cx="{{.Mid}}" cy="{{.Y}}" r="{{if .Value}}6{{else}}5{{end}}"{{with .Color}} data-group="{{.}}"{{end}}/>
+{{- with .Value}}
+<text class="value{{if $.ValueLeft}} end{{end}}" x="{{$.ValueX}}" y="{{$.Y}}" dy="4">{{.}}</text>{{end}}
+{{end}}
+
+{{define "block-mark"}}
+<rect class="block{{with .Color}} {{.}}{{end}}" x="{{.X}}" y="{{.Y}}" width="{{.Width}}" height="{{.Height}}" rx="3"/>
+{{- if .Icon}}
+<use class="icon" href="/icons-7.svg#{{.Icon}}" x="{{.IconX}}" y="{{.IconY}}" width="18" height="18" aria-hidden="true"/>{{end}}
+{{- if .Name}}
+<text class="block-name" x="{{.TextX}}" y="{{.NameY}}">{{.Name}}</text>{{end}}
+{{- if .Value}}
+<text class="value" x="{{.TextX}}" y="{{.ValueY}}">{{.Value}}</text>{{end}}
 {{end}}
 
 {{define "topic-icon"}}

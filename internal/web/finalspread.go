@@ -20,6 +20,12 @@ type interval struct {
 	Name, Icon     string
 	Low, Mid, High float64
 	Y, LabelX      float64
+
+	Value             string // written at ValueX; empty when only the tooltip has it
+	ValueX            float64
+	ValueLeft         bool    // the text ends at ValueX
+	Start             float64 // of the reference dot, when there is one
+	Color, StartColor string
 }
 
 func (i interval) IconX() float64 { return i.LabelX - intervalIcon }
@@ -87,7 +93,7 @@ func (l locale) finalSpread(events []finalSpread, widest finalSpread, low, high,
 		y := float64(34 + 25*i)
 		start, end, mid := xAt(e.low), xAt(e.high), xAt(e.mid)
 		name := l.text(e.name)
-		c.Intervals = append(c.Intervals, interval{name, e.event, start, mid, end, y, c.AxisX()})
+		c.Intervals = append(c.Intervals, interval{Name: name, Icon: e.event, Low: start, Mid: mid, High: end, Y: y, LabelX: c.AxisX()})
 		row := []string{name, asPercent(e.low), asPercent(e.mid), asPercent(e.high), formatCount(e.count)}
 		c.Rows = append(c.Rows, row)
 		tip := []string{name, l.text("Median: %s", l.percentText(row[2])), l.text("Middle half: %s to %s", l.percentText(row[1]), l.percentText(row[3])), l.text("%s pairs", l.count(e.count))}

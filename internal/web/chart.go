@@ -54,6 +54,7 @@ type chart struct {
 	Lines         []line
 	Dots          []dot
 	Intervals     []interval
+	Blocks        []block
 	Bands         []band
 	Heat          [][]heatCell
 	HeatHeaders   []heatHeading
