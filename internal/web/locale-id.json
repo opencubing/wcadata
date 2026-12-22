@@ -1319,6 +1319,15 @@
     "Your level in other events": "Levelmu di nomor lain",
     "What is your 3x3 level worth in other events?": "Setara apa level 3×3-mu di nomor lain?",
     "Find your best 3x3 average on the left and read across: each cell is the median best average of the people at that level, in seconds or minutes. The darker the cell, the more of them have an average in that event, so a pale one describes a few specialists. Cells with fewer than %d people are empty.": "Cari rata-rata 3×3 terbaikmu di kiri lalu baca barisnya: setiap sel adalah median rata-rata terbaik orang di level itu, dalam detik atau menit. Makin gelap selnya, makin banyak dari mereka yang punya rata-rata di nomor itu, jadi sel pucat menggambarkan segelintir spesialis. Sel dengan kurang dari %d orang dikosongkan.",
-    "Best 3x3 average": "Rata-rata 3×3 terbaik"
+    "Best 3x3 average": "Rata-rata 3×3 terbaik",
+    "averages": "rata-rata",
+    "Getting into the final": "Lolos ke final",
+    "What first-round average gets you into a 3x3 final?": "Rata-rata babak pertama berapa yang membawamu ke final 3×3?",
+    "Up to %d people": "Hingga %d orang",
+    "%d to %d people": "%d sampai %d orang",
+    "Over %d people": "Lebih dari %d orang",
+    "First-round average, in seconds": "Rata-rata babak pertama, dalam detik",
+    "Share of people who reached the final, by their average in the first round, in seconds. Each line is a size of first round. Counts the competitions of the last two years with more than one round: %s small, %s medium and %s large. Points with fewer than %d averages are left out, and this describes past results, not anyone's chances.": "Porsi orang yang mencapai final menurut rata-rata mereka di babak pertama, dalam detik. Setiap garis adalah satu ukuran babak pertama. Yang dihitung adalah kompetisi dua tahun terakhir dengan lebih dari satu babak: %s kecil, %s sedang, dan %s besar. Titik dengan kurang dari %d rata-rata dihilangkan; ini menggambarkan hasil yang lalu, bukan peluang seseorang.",
+    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "Dengan paling banyak %d orang di babak pertama, setidaknya setengah dari yang rata-ratanya hingga %s mencapai final. Dengan lebih dari %d, batasnya %s."
   }
 }

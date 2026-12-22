@@ -1320,6 +1320,15 @@
     "Your level in other events": "Diğer dallardaki seviyen",
     "What is your 3x3 level worth in other events?": "3×3 seviyen diğer dallarda neye denk geliyor?",
     "Find your best 3x3 average on the left and read across: each cell is the median best average of the people at that level, in seconds or minutes. The darker the cell, the more of them have an average in that event, so a pale one describes a few specialists. Cells with fewer than %d people are empty.": "Solda en iyi 3×3 ortalamanı bul ve satırı oku: her hücre, o seviyedeki kişilerin en iyi ortalamalarının medyanıdır (saniye veya dakika). Hücre ne kadar koyuysa o dalda ortalaması olan kişi o kadar çoktur; açık bir hücre az sayıda uzmanı anlatır. %d kişiden az olan hücreler boştur.",
-    "Best 3x3 average": "En iyi 3×3 ortalaması"
+    "Best 3x3 average": "En iyi 3×3 ortalaması",
+    "averages": "ortalama",
+    "Getting into the final": "Finale kalmak",
+    "What first-round average gets you into a 3x3 final?": "İlk turda hangi ortalama 3×3 finaline götürür?",
+    "Up to %d people": "En çok %d kişi",
+    "%d to %d people": "%d-%d kişi",
+    "Over %d people": "%d kişiden fazla",
+    "First-round average, in seconds": "İlk tur ortalaması, saniye",
+    "Share of people who reached the final, by their average in the first round, in seconds. Each line is a size of first round. Counts the competitions of the last two years with more than one round: %s small, %s medium and %s large. Points with fewer than %d averages are left out, and this describes past results, not anyone's chances.": "İlk turdaki ortalamalarına göre (saniye) finale kalanların oranı. Her çizgi bir ilk tur büyüklüğüdür. Son iki yılın birden çok turlu yarışmaları sayılır: %s küçük, %s orta ve %s büyük. %d ortalamadan az olan noktalar gösterilmez; bu geçmiş sonuçları anlatır, kimsenin şansını değil.",
+    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "İlk turda en çok %d kişi varken, ortalaması %s değerine kadar olanların en az yarısı finale kaldı. %d kişiden fazlaysa sınır %s oldu."
   }
 }

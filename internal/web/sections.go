@@ -127,6 +127,7 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 		people.add("personal-bests", "Personal bests", bests)
 		people.add("best-timing", "When the best comes", bestTiming(data, cube))
 		people.add("breaking", "Breaking barriers", breakingBarriers(data, cube))
+		people.add("reaching-final", "Getting into the final", reachingFinal(data, cube))
 		people.add("finals", "Finals", slowerFinals(data, cube))
 		level.add("compare", "How you compare", shares)
 		level.introduction = func(l locale) (string, string) {

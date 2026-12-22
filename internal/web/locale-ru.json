@@ -1343,6 +1343,15 @@
     "Your level in other events": "Ваш уровень в других дисциплинах",
     "What is your 3x3 level worth in other events?": "Чему соответствует ваш уровень в 3×3 в других дисциплинах?",
     "Find your best 3x3 average on the left and read across: each cell is the median best average of the people at that level, in seconds or minutes. The darker the cell, the more of them have an average in that event, so a pale one describes a few specialists. Cells with fewer than %d people are empty.": "Найдите слева своё лучшее среднее в 3×3 и читайте строку: в каждой ячейке — медиана лучших средних у людей этого уровня, в секундах или минутах. Чем темнее ячейка, тем больше из них имеют среднее в этой дисциплине, поэтому бледная описывает немногих специалистов. Ячейки, где меньше %d человек, пусты.",
-    "Best 3x3 average": "Лучшее среднее в 3×3"
+    "Best 3x3 average": "Лучшее среднее в 3×3",
+    "averages": "средние",
+    "Getting into the final": "Выход в финал",
+    "What first-round average gets you into a 3x3 final?": "С каким средним в первом раунде выходят в финал 3×3?",
+    "Up to %d people": "До %d человек",
+    "%d to %d people": "%d–%d человек",
+    "Over %d people": "Больше %d человек",
+    "First-round average, in seconds": "Среднее в первом раунде, в секундах",
+    "Share of people who reached the final, by their average in the first round, in seconds. Each line is a size of first round. Counts the competitions of the last two years with more than one round: %s small, %s medium and %s large. Points with fewer than %d averages are left out, and this describes past results, not anyone's chances.": "Доля вышедших в финал в зависимости от среднего в первом раунде, в секундах. Каждая линия — размер первого раунда. Учтены соревнования последних двух лет, где было больше одного раунда: %s малых, %s средних и %s крупных. Точки, где меньше %d средних, опущены; это прошлые результаты, а не чьи-то шансы.",
+    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "Если в первом раунде до %d человек, в финал вышла как минимум половина тех, у кого среднее до %s. Если больше %d, граница — %s."
   }
 }

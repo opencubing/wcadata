@@ -1327,6 +1327,15 @@
     "Your level in other events": "ほかの種目での実力",
     "What is your 3x3 level worth in other events?": "3×3の実力は、ほかの種目ではどのくらい？",
     "Find your best 3x3 average on the left and read across: each cell is the median best average of the people at that level, in seconds or minutes. The darker the cell, the more of them have an average in that event, so a pale one describes a few specialists. Cells with fewer than %d people are empty.": "左の列で自分の3×3のベスト平均を探し、横に読んでください。各マスは、その実力の人たちのベスト平均の中央値です（秒または分）。色が濃いほど、その種目で平均記録を持つ人が多く、薄いマスは少数の専門家の値です。%d人未満のマスは空欄です。",
-    "Best 3x3 average": "3×3のベスト平均"
+    "Best 3x3 average": "3×3のベスト平均",
+    "averages": "平均記録",
+    "Getting into the final": "決勝への進出",
+    "What first-round average gets you into a 3x3 final?": "1回戦の平均がいくつなら3×3の決勝に進める？",
+    "Up to %d people": "%d人以下",
+    "%d to %d people": "%d～%d人",
+    "Over %d people": "%d人超",
+    "First-round average, in seconds": "1回戦の平均（秒）",
+    "Share of people who reached the final, by their average in the first round, in seconds. Each line is a size of first round. Counts the competitions of the last two years with more than one round: %s small, %s medium and %s large. Points with fewer than %d averages are left out, and this describes past results, not anyone's chances.": "1回戦の平均（秒）別に、決勝へ進んだ人の割合を示します。線は1回戦の人数規模です。過去2年間の2ラウンド以上の大会が対象です（小規模%s、中規模%s、大規模%s）。平均記録が%d件未満の点は省きます。過去の結果であり、個人の見込みではありません。",
+    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "1回戦が%d人以下なら、平均%sまでの人の半数以上が決勝に進みました。%d人を超えると、その境目は%sです。"
   }
 }

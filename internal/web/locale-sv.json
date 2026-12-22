@@ -1320,6 +1320,15 @@
     "Your level in other events": "Din nivå i andra grenar",
     "What is your 3x3 level worth in other events?": "Vad motsvarar din 3×3-nivå i andra grenar?",
     "Find your best 3x3 average on the left and read across: each cell is the median best average of the people at that level, in seconds or minutes. The darker the cell, the more of them have an average in that event, so a pale one describes a few specialists. Cells with fewer than %d people are empty.": "Hitta ditt bästa 3×3-snitt till vänster och läs raden: varje ruta är medianen av de bästa snitten för personer på den nivån, i sekunder eller minuter. Ju mörkare ruta, desto fler av dem har ett snitt i grenen, så en ljus ruta beskriver några få specialister. Rutor med färre än %d personer är tomma.",
-    "Best 3x3 average": "Bästa 3×3-snitt"
+    "Best 3x3 average": "Bästa 3×3-snitt",
+    "averages": "snitt",
+    "Getting into the final": "Ta sig till final",
+    "What first-round average gets you into a 3x3 final?": "Vilket snitt i första omgången räcker till en 3×3-final?",
+    "Up to %d people": "Upp till %d personer",
+    "%d to %d people": "%d till %d personer",
+    "Over %d people": "Över %d personer",
+    "First-round average, in seconds": "Snitt i första omgången, i sekunder",
+    "Share of people who reached the final, by their average in the first round, in seconds. Each line is a size of first round. Counts the competitions of the last two years with more than one round: %s small, %s medium and %s large. Points with fewer than %d averages are left out, and this describes past results, not anyone's chances.": "Andel som nådde finalen, efter deras snitt i första omgången, i sekunder. Varje linje är en storlek på första omgången. Tävlingar de senaste två åren med fler än en omgång räknas: %s små, %s medelstora och %s stora. Punkter med färre än %d snitt utelämnas; det beskriver tidigare resultat, inte någons chanser.",
+    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "Med upp till %d personer i första omgången nådde minst hälften av dem med snitt upp till %s finalen. Med fler än %d gick gränsen vid %s."
   }
 }

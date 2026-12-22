@@ -1108,6 +1108,15 @@
     "Your level in other events": "Tu nivel en otros eventos",
     "What is your 3x3 level worth in other events?": "¿A qué equivale tu nivel de 3×3 en otros eventos?",
     "Find your best 3x3 average on the left and read across: each cell is the median best average of the people at that level, in seconds or minutes. The darker the cell, the more of them have an average in that event, so a pale one describes a few specialists. Cells with fewer than %d people are empty.": "Busca a la izquierda tu mejor promedio de 3×3 y lee la fila: cada celda es la mediana del mejor promedio de las personas de ese nivel, en segundos o minutos. Cuanto más oscura es la celda, más de ellas tienen promedio en ese evento, así que una clara describe a unos pocos especialistas. Las celdas con menos de %d personas quedan vacías.",
-    "Best 3x3 average": "Mejor promedio de 3×3"
+    "Best 3x3 average": "Mejor promedio de 3×3",
+    "averages": "promedios",
+    "Getting into the final": "Entrar a la final",
+    "What first-round average gets you into a 3x3 final?": "¿Qué promedio en primera ronda te mete en una final de 3×3?",
+    "Up to %d people": "Hasta %d personas",
+    "%d to %d people": "%d a %d personas",
+    "Over %d people": "Más de %d personas",
+    "First-round average, in seconds": "Promedio de la primera ronda, en segundos",
+    "Share of people who reached the final, by their average in the first round, in seconds. Each line is a size of first round. Counts the competitions of the last two years with more than one round: %s small, %s medium and %s large. Points with fewer than %d averages are left out, and this describes past results, not anyone's chances.": "Proporción de personas que llegó a la final según su promedio en la primera ronda, en segundos. Cada línea es un tamaño de primera ronda. Cuentan las competiciones de los últimos dos años con más de una ronda: %s pequeñas, %s medianas y %s grandes. Se omiten los puntos con menos de %d promedios. Describe resultados pasados, no las posibilidades de nadie.",
+    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "Con hasta %d personas en la primera ronda, al menos la mitad de quienes promediaron hasta %s llegó a la final. Con más de %d, el límite baja a %s."
   }
 }

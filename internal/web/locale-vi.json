@@ -1319,6 +1319,15 @@
     "Your level in other events": "Trình độ của bạn ở nội dung khác",
     "What is your 3x3 level worth in other events?": "Trình độ 3×3 của bạn tương đương mức nào ở nội dung khác?",
     "Find your best 3x3 average on the left and read across: each cell is the median best average of the people at that level, in seconds or minutes. The darker the cell, the more of them have an average in that event, so a pale one describes a few specialists. Cells with fewer than %d people are empty.": "Tìm trung bình 3×3 tốt nhất của bạn ở cột trái rồi đọc theo hàng: mỗi ô là trung vị của trung bình tốt nhất của những người ở trình độ đó, tính bằng giây hoặc phút. Ô càng đậm thì càng nhiều người trong số họ có trung bình ở nội dung đó, nên ô nhạt chỉ mô tả vài người chuyên sâu. Ô có dưới %d người được để trống.",
-    "Best 3x3 average": "Trung bình 3×3 tốt nhất"
+    "Best 3x3 average": "Trung bình 3×3 tốt nhất",
+    "averages": "kết quả trung bình",
+    "Getting into the final": "Vào vòng chung kết",
+    "What first-round average gets you into a 3x3 final?": "Trung bình vòng một bao nhiêu thì vào chung kết 3×3?",
+    "Up to %d people": "Tối đa %d người",
+    "%d to %d people": "%d đến %d người",
+    "Over %d people": "Trên %d người",
+    "First-round average, in seconds": "Trung bình vòng một, tính bằng giây",
+    "Share of people who reached the final, by their average in the first round, in seconds. Each line is a size of first round. Counts the competitions of the last two years with more than one round: %s small, %s medium and %s large. Points with fewer than %d averages are left out, and this describes past results, not anyone's chances.": "Tỷ lệ người vào chung kết theo trung bình của họ ở vòng một, tính bằng giây. Mỗi đường là một quy mô vòng một. Tính các cuộc thi trong hai năm qua có hơn một vòng: %s nhỏ, %s vừa và %s lớn. Bỏ qua các điểm có dưới %d kết quả trung bình; đây là kết quả đã qua, không phải cơ hội của riêng ai.",
+    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "Khi vòng một có tối đa %d người, ít nhất một nửa số người đạt trung bình đến %s vào chung kết. Khi có hơn %d người, mức đó là %s."
   }
 }
