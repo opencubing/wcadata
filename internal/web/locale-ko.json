@@ -1348,6 +1348,16 @@
     "When the 100 best people of each event set their best result: the average, or the single in events where few have an average. The dot is the median date and the line covers the middle half. The closer to today, the faster the top of that event is being renewed.": "종목별 상위 100명이 최고 기록을 세운 시기입니다. 평균을 쓰며, 평균이 있는 사람이 적은 종목은 싱글을 씁니다. 점은 날짜의 중앙값, 선은 가운데 절반입니다. 오늘에 가까울수록 그 종목의 상위권이 빨리 바뀌고 있습니다.",
     "Date of the result": "기록 날짜",
     "Median date": "날짜 중앙값",
-    "%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.": "상위 100명 기록이 가장 최근인 종목은 %s(중앙값 %s), 가장 오래된 종목은 %s(%s)입니다."
+    "%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.": "상위 100명 기록이 가장 최근인 종목은 %s(중앙값 %s), 가장 오래된 종목은 %s(%s)입니다.",
+    "Experience of the field": "참가자의 경력",
+    "Experience": "경력",
+    "How experienced are the people who compete?": "참가자들은 얼마나 경험이 많을까요?",
+    "First year": "첫해",
+    "1 to 2 years": "1~2년",
+    "3 to 4 years": "3~4년",
+    "5 to 9 years": "5~9년",
+    "10 years or more": "10년 이상",
+    "Share of the people who competed each year, by calendar years since their first competition. Each person counts once per year. Years with fewer than %d people are left out.": "해마다 대회에 나온 사람을 첫 대회 이후의 햇수로 나눈 비율입니다. 한 사람은 1년에 한 번만 셉니다. %d명 미만인 해는 뺐습니다.",
+    "In %d, %s were in their first year, and %s had started at least five years earlier.": "%d년에는 %s가 첫해였고, %s는 5년 이상 전에 시작했습니다."
   }
 }

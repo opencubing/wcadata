@@ -1340,6 +1340,16 @@
     "When the 100 best people of each event set their best result: the average, or the single in events where few have an average. The dot is the median date and the line covers the middle half. The closer to today, the faster the top of that event is being renewed.": "Quando i 100 migliori di ogni evento hanno ottenuto il loro miglior risultato: la media, o il singolo dove pochi hanno una media. Il punto è la data mediana e la linea copre la metà centrale. Più è vicina a oggi, più in fretta si rinnova il vertice di quell’evento.",
     "Date of the result": "Data del risultato",
     "Median date": "Data mediana",
-    "%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.": "%s ha la top 100 più recente, con data mediana %s. La più vecchia è quella di %s, con %s."
+    "%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.": "%s ha la top 100 più recente, con data mediana %s. La più vecchia è quella di %s, con %s.",
+    "Experience of the field": "Esperienza di chi gareggia",
+    "Experience": "Esperienza",
+    "How experienced are the people who compete?": "Quanta esperienza ha chi gareggia?",
+    "First year": "Primo anno",
+    "1 to 2 years": "Da 1 a 2 anni",
+    "3 to 4 years": "Da 3 a 4 anni",
+    "5 to 9 years": "Da 5 a 9 anni",
+    "10 years or more": "10 anni o più",
+    "Share of the people who competed each year, by calendar years since their first competition. Each person counts once per year. Years with fewer than %d people are left out.": "Quota di chi ha gareggiato ogni anno, per anni solari dalla prima gara. Ogni persona conta una volta all’anno. Gli anni con meno di %d persone sono omessi.",
+    "In %d, %s were in their first year, and %s had started at least five years earlier.": "Nel %d, %s era al primo anno e %s aveva iniziato almeno cinque anni prima."
   }
 }

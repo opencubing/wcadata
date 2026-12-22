@@ -1340,6 +1340,16 @@
     "When the 100 best people of each event set their best result: the average, or the single in events where few have an average. The dot is the median date and the line covers the middle half. The closer to today, the faster the top of that event is being renewed.": "Thời điểm 100 người giỏi nhất mỗi nội dung đạt thành tích tốt nhất: trung bình, hoặc single ở nội dung ít người có trung bình. Chấm là ngày trung vị, đường kẻ là nửa ở giữa. Càng gần hôm nay thì nhóm đầu của nội dung đó càng thay đổi nhanh.",
     "Date of the result": "Ngày đạt thành tích",
     "Median date": "Ngày trung vị",
-    "%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.": "%s có top 100 mới nhất, với ngày trung vị %s. Cũ nhất là %s, với %s."
+    "%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.": "%s có top 100 mới nhất, với ngày trung vị %s. Cũ nhất là %s, với %s.",
+    "Experience of the field": "Kinh nghiệm của người thi đấu",
+    "Experience": "Kinh nghiệm",
+    "How experienced are the people who compete?": "Người thi đấu có bao nhiêu năm kinh nghiệm?",
+    "First year": "Năm đầu tiên",
+    "1 to 2 years": "1 đến 2 năm",
+    "3 to 4 years": "3 đến 4 năm",
+    "5 to 9 years": "5 đến 9 năm",
+    "10 years or more": "10 năm trở lên",
+    "Share of the people who competed each year, by calendar years since their first competition. Each person counts once per year. Years with fewer than %d people are left out.": "Tỷ lệ người thi đấu mỗi năm, theo số năm dương lịch kể từ cuộc thi đầu tiên của họ. Mỗi người tính một lần mỗi năm. Bỏ qua các năm có dưới %d người.",
+    "In %d, %s were in their first year, and %s had started at least five years earlier.": "Năm %d, %s ở năm đầu tiên và %s đã bắt đầu ít nhất năm năm trước đó."
   }
 }

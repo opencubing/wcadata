@@ -1340,6 +1340,16 @@
     "When the 100 best people of each event set their best result: the average, or the single in events where few have an average. The dot is the median date and the line covers the middle half. The closer to today, the faster the top of that event is being renewed.": "Kapan 100 orang terbaik di setiap nomor mencetak hasil terbaiknya: rata-rata, atau single bila sedikit yang punya rata-rata. Titik adalah tanggal median dan garis mencakup separuh tengah. Makin dekat ke hari ini, makin cepat papan atas nomor itu berganti.",
     "Date of the result": "Tanggal hasil",
     "Median date": "Tanggal median",
-    "%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.": "%s punya 100 teratas terbaru, dengan tanggal median %s. Yang tertua adalah %s, dengan %s."
+    "%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.": "%s punya 100 teratas terbaru, dengan tanggal median %s. Yang tertua adalah %s, dengan %s.",
+    "Experience of the field": "Pengalaman para peserta",
+    "Experience": "Pengalaman",
+    "How experienced are the people who compete?": "Seberapa berpengalaman orang yang berkompetisi?",
+    "First year": "Tahun pertama",
+    "1 to 2 years": "1 sampai 2 tahun",
+    "3 to 4 years": "3 sampai 4 tahun",
+    "5 to 9 years": "5 sampai 9 tahun",
+    "10 years or more": "10 tahun atau lebih",
+    "Share of the people who competed each year, by calendar years since their first competition. Each person counts once per year. Years with fewer than %d people are left out.": "Porsi orang yang berkompetisi tiap tahun, menurut tahun kalender sejak kompetisi pertama mereka. Tiap orang dihitung sekali per tahun. Tahun dengan kurang dari %d orang dihilangkan.",
+    "In %d, %s were in their first year, and %s had started at least five years earlier.": "Pada %d, %s berada di tahun pertamanya, dan %s sudah mulai setidaknya lima tahun sebelumnya."
   }
 }

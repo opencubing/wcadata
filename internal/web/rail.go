@@ -41,7 +41,7 @@ func (s *section) ChartGroups() []chartGroup {
 		}
 	case s.Path == "/trends":
 		categories = []chartCategory{
-			{"Participation over time", []string{"competitors", "first-timers", "visits-per-person", "staying", "gender"}},
+			{"Participation over time", []string{"competitors", "experience", "first-timers", "visits-per-person", "staying", "gender"}},
 			{"Competitions", []string{"held", "size", "events-held", "months", "seasonality"}},
 			{"Global reach", []string{"reach"}},
 		}

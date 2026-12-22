@@ -1353,6 +1353,16 @@
     "When the 100 best people of each event set their best result: the average, or the single in events where few have an average. The dot is the median date and the line covers the middle half. The closer to today, the faster the top of that event is being renewed.": "Коли 100 найкращих у кожній дисципліні показали свій найкращий результат: середнє або сингл там, де середнє мають небагато. Точка — медіанна дата, лінія охоплює середню половину. Що ближче до сьогодні, то швидше оновлюється верхівка дисципліни.",
     "Date of the result": "Дата результату",
     "Median date": "Медіанна дата",
-    "%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.": "Найсвіжіший топ-100 — %s, медіанна дата %s. Найстаріший — %s: %s."
+    "%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.": "Найсвіжіший топ-100 — %s, медіанна дата %s. Найстаріший — %s: %s.",
+    "Experience of the field": "Досвід учасників",
+    "Experience": "Досвід",
+    "How experienced are the people who compete?": "Наскільки досвідчені учасники змагань?",
+    "First year": "Перший рік",
+    "1 to 2 years": "1–2 роки",
+    "3 to 4 years": "3–4 роки",
+    "5 to 9 years": "5–9 років",
+    "10 years or more": "10 років і більше",
+    "Share of the people who competed each year, by calendar years since their first competition. Each person counts once per year. Years with fewer than %d people are left out.": "Частка учасників кожного року за кількістю календарних років від їхнього першого змагання. Кожного враховано раз на рік. Роки, де менше %d людей, пропущено.",
+    "In %d, %s were in their first year, and %s had started at least five years earlier.": "У %d році %s брали участь перший рік, а %s почали щонайменше п’ять років тому."
   }
 }
