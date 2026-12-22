@@ -73,34 +73,57 @@ func finalSpreadChart(events []finalSpread) *chart {
 }
 
 func (l locale) finalSpread(events []finalSpread, widest finalSpread, low, high, step float64) *chart {
-	c := newSizedChart("How much can a finalist's pace change?",
+	c := l.spreadChart("How much can a finalist's pace change?",
 		l.text("The dot is the median change in average time from first round to final; the line covers the middle half of matched results. Left of zero means faster. Only valid averages by the same person at the same competition count. Shows up to eight events with the most pairs, at least 100 each."),
-		"orange", 740, 82+25*len(events), 165, 718, 18, float64(34+25*len(events)), 0, 0, len(events), nil)
-	c.ID, c.Wide, c.PlainTips = "finals-pace", true, true
+		"orange", events, low, high, step, l.changeAxis(), "%s pairs")
+	c.ID, c.XName = "finals-pace", "Change in average time"
 	c.Head = l.labels("Event", "25th percentile", "Median time change", "75th percentile", "Paired results")
-	c.XName = "Change in average time"
+	c.Observation = l.text("%s had the widest middle half among the events shown: %s to %s, around a median of %s (%s pairs). This describes results, not the effect of pressure.",
+		l.text(widest.name), l.percentText(changeText(widest.low)), l.percentText(changeText(widest.high)), l.percentText(changeText(widest.mid)), l.count(widest.count))
+	return c
+}
+
+type spreadAxis struct {
+	axis      func(float64) string
+	raw, text func(float64) string // for the CSV and for people
+}
+
+func (l locale) changeAxis() spreadAxis {
+	return spreadAxis{
+		axis: func(v float64) string { return l.percentText(fmt.Sprintf("%g%%", v)) },
+		raw:  changeText,
+		text: func(v float64) string { return l.percentText(changeText(v)) },
+	}
+}
+
+func changeText(v float64) string {
+	if math.Abs(v) < .05 {
+		return "0.0%"
+	}
+	return fmt.Sprintf("%+.1f%%", v)
+}
+
+// spreadChart draws the middle half and the median of each group, one under another.
+func (l locale) spreadChart(title, note, color string, groups []finalSpread, low, high, step float64, axis spreadAxis, counted string) *chart {
+	left := 165.0
+	for _, g := range groups {
+		left = max(left, textWidth(l.text(g.name))+intervalIcon+18)
+	}
+	c := newSizedChart(title, note, color, 740, 82+25*len(groups), left, 718, 18, float64(34+25*len(groups)), 0, 0, len(groups), nil)
+	c.Wide, c.PlainTips = true, true
 	xAt := func(v float64) float64 { return round(c.Left + (v-low)/(high-low)*(c.Right-c.Left)) }
 	for v := low; v <= high+.0001; v += step {
-		c.Labels = append(c.Labels, label{xAt(v), c.Bottom + 17, l.percentText(fmt.Sprintf("%g%%", v))})
+		c.Labels = append(c.Labels, label{xAt(v), c.Bottom + 17, axis.axis(v)})
 	}
-	asPercent := func(v float64) string {
-		if math.Abs(v) < .05 {
-			return "0.0%"
-		}
-		return fmt.Sprintf("%+.1f%%", v)
-	}
-	for i, e := range events {
+	for i, g := range groups {
 		y := float64(34 + 25*i)
-		start, end, mid := xAt(e.low), xAt(e.high), xAt(e.mid)
-		name := l.text(e.name)
-		c.Intervals = append(c.Intervals, interval{Name: name, Icon: e.event, Low: start, Mid: mid, High: end, Y: y, LabelX: c.AxisX()})
-		row := []string{name, asPercent(e.low), asPercent(e.mid), asPercent(e.high), formatCount(e.count)}
-		c.Rows = append(c.Rows, row)
-		tip := []string{name, l.text("Median: %s", l.percentText(row[2])), l.text("Middle half: %s to %s", l.percentText(row[1]), l.percentText(row[3])), l.text("%s pairs", l.count(e.count))}
-		c.Bands[i] = band{X: start - 7, Width: end - start + 14, Middle: mid, HitY: y - 8, HitHeight: 16, LinkIcon: e.event, Text: strings.Join(tip, ", ")}
+		start, end, mid := xAt(g.low), xAt(g.high), xAt(g.mid)
+		name := l.text(g.name)
+		c.Intervals = append(c.Intervals, interval{Name: name, Icon: g.event, Low: start, Mid: mid, High: end, Y: y, LabelX: c.AxisX()})
+		c.Rows = append(c.Rows, []string{name, axis.raw(g.low), axis.raw(g.mid), axis.raw(g.high), formatCount(g.count)})
+		tip := []string{name, l.text("Median: %s", axis.text(g.mid)), l.text("Middle half: %s to %s", axis.text(g.low), axis.text(g.high)), l.text(counted, l.count(g.count))}
+		c.Bands[i] = band{X: start - 7, Width: end - start + 14, Middle: mid, HitY: y - 8, HitHeight: 16, LinkIcon: g.event, Text: strings.Join(tip, ", ")}
 		c.setTip(i, y-10, 4, tip...)
 	}
-	c.Observation = l.text("%s had the widest middle half among the events shown: %s to %s, around a median of %s (%s pairs). This describes results, not the effect of pressure.",
-		l.text(widest.name), l.percentText(asPercent(widest.low)), l.percentText(asPercent(widest.high)), l.percentText(asPercent(widest.mid)), l.count(widest.count))
 	return c
 }

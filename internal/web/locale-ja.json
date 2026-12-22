@@ -1336,6 +1336,12 @@
     "Over %d people": "%d人超",
     "First-round average, in seconds": "1回戦の平均（秒）",
     "Share of people who reached the final, by their average in the first round, in seconds. Each line is a size of first round. Counts the competitions of the last two years with more than one round: %s small, %s medium and %s large. Points with fewer than %d averages are left out, and this describes past results, not anyone's chances.": "1回戦の平均（秒）別に、決勝へ進んだ人の割合を示します。線は1回戦の人数規模です。過去2年間の2ラウンド以上の大会が対象です（小規模%s、中規模%s、大規模%s）。平均記録が%d件未満の点は省きます。過去の結果であり、個人の見込みではありません。",
-    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "1回戦が%d人以下なら、平均%sまでの人の半数以上が決勝に進みました。%d人を超えると、その境目は%sです。"
+    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "1回戦が%d人以下なら、平均%sまでの人の半数以上が決勝に進みました。%d人を超えると、その境目は%sです。",
+    "Back after two years": "2年ぶりの復帰",
+    "Do people get rusty after two years away?": "2年離れると腕は落ちる？",
+    "Change in average between the last competition before a break and the first one after it, for the %s people who went at least two years without a 3x3 average and came back. Groups are by the average before the break. The dot is the median and the line covers the middle half; right of zero means slower. Only the first break of each person counts, and those who never returned are not here.": "2年以上3×3の平均記録がなく、その後復帰した%s人について、中断前最後の大会と復帰後最初の大会の平均の変化を示します。グループは中断前の平均別です。点は中央値、線は中央の半数の範囲で、ゼロより右は遅くなったことを表します。各人の最初の中断だけを数え、復帰していない人は含みません。",
+    "Average before the break": "中断前の平均",
+    "Came back slower": "復帰後に遅い",
+    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "復帰後に遅くなった人は、%sが「%s」のグループ、%sが「%s」のグループです。"
   }
 }

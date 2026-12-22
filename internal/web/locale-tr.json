@@ -1329,6 +1329,12 @@
     "Over %d people": "%d kişiden fazla",
     "First-round average, in seconds": "İlk tur ortalaması, saniye",
     "Share of people who reached the final, by their average in the first round, in seconds. Each line is a size of first round. Counts the competitions of the last two years with more than one round: %s small, %s medium and %s large. Points with fewer than %d averages are left out, and this describes past results, not anyone's chances.": "İlk turdaki ortalamalarına göre (saniye) finale kalanların oranı. Her çizgi bir ilk tur büyüklüğüdür. Son iki yılın birden çok turlu yarışmaları sayılır: %s küçük, %s orta ve %s büyük. %d ortalamadan az olan noktalar gösterilmez; bu geçmiş sonuçları anlatır, kimsenin şansını değil.",
-    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "İlk turda en çok %d kişi varken, ortalaması %s değerine kadar olanların en az yarısı finale kaldı. %d kişiden fazlaysa sınır %s oldu."
+    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "İlk turda en çok %d kişi varken, ortalaması %s değerine kadar olanların en az yarısı finale kaldı. %d kişiden fazlaysa sınır %s oldu.",
+    "Back after two years": "İki yıl sonra dönüş",
+    "Do people get rusty after two years away?": "İki yıl ara verince form düşer mi?",
+    "Change in average between the last competition before a break and the first one after it, for the %s people who went at least two years without a 3x3 average and came back. Groups are by the average before the break. The dot is the median and the line covers the middle half; right of zero means slower. Only the first break of each person counts, and those who never returned are not here.": "En az iki yıl 3×3 ortalaması olmayan ve geri dönen %s kişi için, aradan önceki son yarışma ile sonraki ilk yarışma arasındaki ortalama değişimi. Gruplar aradan önceki ortalamaya göredir. Nokta medyan, çizgi ortadaki yarıdır; sıfırın sağı daha yavaş demektir. Herkesin yalnızca ilk arası sayılır; hiç dönmeyenler burada yoktur.",
+    "Average before the break": "Aradan önceki ortalama",
+    "Came back slower": "Daha yavaş dönenler",
+    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "Daha yavaş dönenler: %s (“%s” grubu) ve %s (“%s” grubu)."
   }
 }

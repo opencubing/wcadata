@@ -1336,6 +1336,12 @@
     "Over %d people": "超過%d人",
     "First-round average, in seconds": "首輪平均（秒）",
     "Share of people who reached the final, by their average in the first round, in seconds. Each line is a size of first round. Counts the competitions of the last two years with more than one round: %s small, %s medium and %s large. Points with fewer than %d averages are left out, and this describes past results, not anyone's chances.": "按首輪平均（秒）統計晉級決賽的比例。每條線代表一種首輪規模。統計最近兩年不止一輪的比賽：小型%s場、中型%s場、大型%s場。平均成績少於%d個的點不顯示。這反映過去的結果，而非個人的機會。",
-    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "首輪不超過%d人時，平均在%s以內的人至少有一半晉級決賽；超過%d人時，界限為%s。"
+    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "首輪不超過%d人時，平均在%s以內的人至少有一半晉級決賽；超過%d人時，界限為%s。",
+    "Back after two years": "時隔兩年復出",
+    "Do people get rusty after two years away?": "停賽兩年後水準會下降嗎？",
+    "Change in average between the last competition before a break and the first one after it, for the %s people who went at least two years without a 3x3 average and came back. Groups are by the average before the break. The dot is the median and the line covers the middle half; right of zero means slower. Only the first break of each person counts, and those who never returned are not here.": "統計至少兩年沒有三階平均成績後又復出的%s人，比較停賽前最後一場與復出後第一場比賽的平均變化。按停賽前的平均分組。圓點為中位數，線段覆蓋中間一半；零的右側表示變慢。每人只計第一次停賽，未復出者不在其中。",
+    "Average before the break": "停賽前平均",
+    "Came back slower": "復出後變慢",
+    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "復出後變慢的比例：%s（「%s」組）和%s（「%s」組）。"
   }
 }

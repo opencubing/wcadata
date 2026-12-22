@@ -1329,6 +1329,12 @@
     "Over %d people": "Över %d personer",
     "First-round average, in seconds": "Snitt i första omgången, i sekunder",
     "Share of people who reached the final, by their average in the first round, in seconds. Each line is a size of first round. Counts the competitions of the last two years with more than one round: %s small, %s medium and %s large. Points with fewer than %d averages are left out, and this describes past results, not anyone's chances.": "Andel som nådde finalen, efter deras snitt i första omgången, i sekunder. Varje linje är en storlek på första omgången. Tävlingar de senaste två åren med fler än en omgång räknas: %s små, %s medelstora och %s stora. Punkter med färre än %d snitt utelämnas; det beskriver tidigare resultat, inte någons chanser.",
-    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "Med upp till %d personer i första omgången nådde minst hälften av dem med snitt upp till %s finalen. Med fler än %d gick gränsen vid %s."
+    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "Med upp till %d personer i första omgången nådde minst hälften av dem med snitt upp till %s finalen. Med fler än %d gick gränsen vid %s.",
+    "Back after two years": "Tillbaka efter två år",
+    "Do people get rusty after two years away?": "Blir man ringrostig efter två års uppehåll?",
+    "Change in average between the last competition before a break and the first one after it, for the %s people who went at least two years without a 3x3 average and came back. Groups are by the average before the break. The dot is the median and the line covers the middle half; right of zero means slower. Only the first break of each person counts, and those who never returned are not here.": "Förändring i snitt mellan sista tävlingen före ett uppehåll och den första efter, för de %s personer som var minst två år utan 3×3-snitt och kom tillbaka. Grupperna gäller snittet före uppehållet. Punkten är medianen och linjen täcker den mittersta halvan; till höger om noll betyder långsammare. Bara varje persons första uppehåll räknas, och de som aldrig återvände saknas.",
+    "Average before the break": "Snitt före uppehållet",
+    "Came back slower": "Kom tillbaka långsammare",
+    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "Kom tillbaka långsammare: %s av gruppen ”%s” och %s av gruppen ”%s”."
   }
 }

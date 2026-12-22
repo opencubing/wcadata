@@ -1120,6 +1120,12 @@
     "Over %d people": "Mais de %d pessoas",
     "First-round average, in seconds": "Média da primeira rodada, em segundos",
     "Share of people who reached the final, by their average in the first round, in seconds. Each line is a size of first round. Counts the competitions of the last two years with more than one round: %s small, %s medium and %s large. Points with fewer than %d averages are left out, and this describes past results, not anyone's chances.": "Parcela de pessoas que chegou à final, conforme a média na primeira rodada, em segundos. Cada linha é um tamanho de primeira rodada. Contam as competições dos últimos dois anos com mais de uma rodada: %s pequenas, %s médias e %s grandes. Pontos com menos de %d médias são omitidos; isto descreve resultados passados, não as chances de alguém.",
-    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "Com até %d pessoas na primeira rodada, ao menos metade de quem teve média de até %s chegou à final. Com mais de %d, o limite foi %s."
+    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "Com até %d pessoas na primeira rodada, ao menos metade de quem teve média de até %s chegou à final. Com mais de %d, o limite foi %s.",
+    "Back after two years": "De volta após dois anos",
+    "Do people get rusty after two years away?": "Dois anos parado enferrujam?",
+    "Change in average between the last competition before a break and the first one after it, for the %s people who went at least two years without a 3x3 average and came back. Groups are by the average before the break. The dot is the median and the line covers the middle half; right of zero means slower. Only the first break of each person counts, and those who never returned are not here.": "Mudança na média entre a última competição antes de uma pausa e a primeira depois dela, para as %s pessoas que ficaram ao menos dois anos sem uma média de 3×3 e voltaram. Os grupos são pela média antes da pausa. O ponto é a mediana e a linha cobre a metade central; à direita do zero é mais lento. Só conta a primeira pausa de cada pessoa, e quem nunca voltou não aparece.",
+    "Average before the break": "Média antes da pausa",
+    "Came back slower": "Voltaram mais lentos",
+    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "Voltaram mais lentos: %s do grupo “%s” e %s do grupo “%s”."
   }
 }
