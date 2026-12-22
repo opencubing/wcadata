@@ -157,7 +157,7 @@ func genderTrend(data *snapshot.Snapshot) *chart {
 		pct := percentLines
 		pct.text = func(v float64) string { return l.percentText(percentLines.text(v)) }
 		pct.axis = func(v float64) string { return l.percentText(percentLines.axis(v)) }
-		c := linesChart("Who competes?", note+l.unfinishedYear(data), "blue", years, []series{{l.text(women.name), women.values}}, pct, analysisWidth, wideHeight, false)
+		c := linesChart("What share of competitors are women?", note+l.unfinishedYear(data), "blue", years, []series{{l.text(women.name), women.values}}, pct, analysisWidth, wideHeight, false)
 		c.Head = l.labels("Year", "Share of women", "Women", "People with recorded gender")
 		for i, n := range counts {
 			tip := []string{years[i], l.text("Not enough data")}

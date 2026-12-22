@@ -99,7 +99,7 @@
 <div class="chart-head">
 {{- with .Subject}}{{if or .Name .Person}}
 <span class="chart-subject">{{with .Icon}}<svg class="icon" aria-hidden="true"><use href="/icons-7.svg#{{.}}"/></svg>{{end}}<span>{{if .Person}}{{.Person}}{{with .Event}} <span aria-hidden="true">&middot;</span> {{tr .}}{{end}}{{else}}{{region .Icon .Name}}{{end}}</span></span>{{end}}{{end}}
-{{if .Subheading}}<h3>{{tr .Title}}</h3>{{else}}<h2>{{tr .Title}}</h2>{{end}}
+{{if .Subheading}}<h3>{{tr .Title}}</h3>{{else}}<h2>{{tr .Title}}{{with .Kind}} <small>{{tr .}}</small>{{end}}</h2>{{end}}
 {{template "chart-tools" .}}
 </div>
 <p>{{tr .Note}}</p>

@@ -127,9 +127,8 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 		}
 		level.Heading, _ = level.introduction(locale{Tag: "en"})
 	}
-	attendanceLeaders := mostCompetitions(data, competitions)
 	people.add("podiums", "Podiums", podiumFinishers(data, competitions))
-	people.add("competitions", "Most competitions", attendanceLeaders)
+	people.add("competitions", "Most competitions", mostCompetitions(data, competitions))
 	people.add("records", "World records", worldRecords(data))
 	people.add("dnfs", "DNF volume", careerDNFs(data))
 	people.Charts = append(people.Charts, present(debutReturn)...)
@@ -158,7 +157,6 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 	trends.add("events-held", "Events per competition", eventsPerCompetition(data))
 	trends.add("months", "By month", months)
 	trends.add("seasonality", "Calendar by continent", calendarSeasonality(data, sizes))
-	trends.Charts = append(trends.Charts, present(attendanceLeaders)...)
 	trends.add("reach", "Countries competing", reach)
 	trends.add("gender", "Women competing", genderTrend(data))
 	trends.Charts = append(trends.Charts, present(visitsPerPerson(data, sizes))...)

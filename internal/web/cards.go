@@ -151,7 +151,7 @@ func speedCard(e snapshot.Event, first int, years []string, all []series, s scal
 			}
 		}
 		c := lineChart(speedTitle(e), note, "blue", years, metrics, l.scale(s))
-		c.ID, c.Head[0] = "speed", l.text("Year")
+		c.ID, c.Kind, c.Head[0] = "speed", kindName(snapshot.Single), l.text("Year")
 		labelYears(c, first)
 		c.setSeriesRows(all, s.text)
 		return c
@@ -252,7 +252,7 @@ func levelColumns(e snapshot.Event, kind snapshot.Kind, stored []int32) *chart {
 		}
 		note := l.text("Distribution of competitors by their all-time best %s %s%s. Each person is counted once.", l.eventInSentence(e), l.text(kindName(kind)), groups)
 		c := l.columnChart("Level", note, "orange", names, counts, l.text("People"))
-		c.ID, c.Head[0], c.Labels = "level", l.text("Best "+kindName(kind)), labels
+		c.ID, c.Kind, c.Head[0], c.Labels = "level", kindName(kind), l.text("Best "+kindName(kind)), labels
 		for i := range names {
 			c.Rows[i][0] = csvNames[i]
 		}

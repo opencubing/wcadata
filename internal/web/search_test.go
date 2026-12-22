@@ -72,7 +72,7 @@ func TestSearchIndex(t *testing.T) {
 			t.Errorf("%s: missing %q", tc.index, want)
 		}
 		if shared := tc.prefix + "/trends#competitions"; slices.ContainsFunc(charts, func(c string) bool { return strings.HasPrefix(c, shared+" ") }) {
-			t.Errorf("%s: the chart that People and Trends share is listed twice", tc.index)
+			t.Errorf("%s: the competition leaders belong to People", tc.index)
 		}
 		r := httptest.NewRequest("GET", tc.index, nil)
 		r.Header.Set("If-None-Match", w.Header().Get("ETag"))

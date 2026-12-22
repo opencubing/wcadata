@@ -1,6 +1,7 @@
 package web
 
 import (
+	"bytes"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -106,6 +107,35 @@ func TestProfileChartsSayWhoTheyAreAbout(t *testing.T) {
 	career := strings.Count(page, `<span>P0</span></span>`)
 	if charts != 4 || inEvent != 3 || career != 1 {
 		t.Errorf("%d charts: %d name the person and the event, and %d only the person", charts, inEvent, career)
+	}
+}
+
+func TestEnglishPagesAndProfilesAreCompressed(t *testing.T) {
+	h, err := New(profileSnapshot(), "v1", "https://example.com")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{"/people", "/level/person/2020TEST01"} {
+		get := func(coding, tag string) *httptest.ResponseRecorder {
+			r := httptest.NewRequest(http.MethodGet, path, nil)
+			r.Header.Set("Accept-Encoding", coding)
+			r.Header.Set("If-None-Match", tag)
+			w := httptest.NewRecorder()
+			h.ServeHTTP(w, r)
+			return w
+		}
+		plain, gzipped := get("identity", ""), get("gzip", "")
+		body, err := decompress(gzipped.Body.Bytes())
+		if err != nil || gzipped.Header().Get("Content-Encoding") != "gzip" || !bytes.Equal(body, plain.Body.Bytes()) {
+			t.Fatalf("%s: gzip and identity must hold the same page: %v", path, err)
+		}
+		tag := gzipped.Header().Get("ETag")
+		if tag == plain.Header().Get("ETag") || gzipped.Header().Get("Vary") != "Accept-Encoding" {
+			t.Errorf("%s: the two forms must be told apart: %v", path, gzipped.Header())
+		}
+		if w := get("gzip", tag); w.Code != http.StatusNotModified {
+			t.Errorf("%s: HTTP %d on revalidation, want 304", path, w.Code)
+		}
 	}
 }
 

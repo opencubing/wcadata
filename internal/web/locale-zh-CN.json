@@ -659,7 +659,6 @@
     "Distinct countries represented by competitors in each year's results. This measures participation, not where competitions were held.": "每年成绩中选手所代表的不同国家和地区数量。这衡量的是参与情况，而不是比赛的举办地。",
     "countries": "个国家和地区",
     "Women competing": "女性参赛",
-    "Who competes?": "谁在参赛？",
     "Worldwide share of women among competitors with a recorded gender, counted once per person per year. Years with fewer than %d competitors with a recorded gender are omitted.": "在有性别记录的选手中女性所占的全球比例，每人每年计一次。省略有性别记录的选手少于%d人的年份。",
     "Share of women": "女性占比",
     "Women": "女性",
@@ -1303,7 +1302,7 @@
     "Competitors by country": "各国家和地区选手数",
     "Best results": "最佳成绩",
     "Who are its fastest people?": "该洲最快的选手是谁？",
-    "The %d best 3x3 averages by different people representing one of its countries, in %s. Anyone tied with the last is included. The lines show how far each one is from the fastest, and each row leads to a Cubing Profile.": "代表该洲国家或地区取得的3x3平均成绩前%d名，每人只计一次，单位为%s。与最后一名并列的选手也包括在内。线条表示每人与最快选手的差距，点击每一行可查看选手档案。",
+    "The %d best 3x3 averages by different people representing one of its countries, in %s. Anyone tied with the last is included. The lines show how far each one is from the fastest, and each row leads to a Cubing Profile.": "代表该洲国家或地区取得的3×3平均成绩前%d名，每人只计一次，单位为%s。与最后一名并列的选手也包括在内。线条表示每人与最快选手的差距，点击每一行可查看选手档案。",
     "%s of the continent": "占该洲的%s",
     "Everyone who has competed, counted for the country they represent today. The size of each block is its share of the continent.": "所有参加过比赛的人，按其目前代表的国家或地区计算。每个色块的大小表示其占该洲的比例。",
     "%d other countries": "其他%d个国家和地区",
@@ -1323,6 +1322,7 @@
     "No matches for “%s”. Try fewer words, or the name of a competitor, a country or an event.": "没有与“%s”匹配的结果。请减少关键词，或输入选手、国家和地区或项目的名称。",
     "The site search sends what you type to this site to find competitors. We do not keep it.": "站内搜索会将您输入的内容发送到本站以查找选手。我们不会保存这些内容。",
     "Results shown: %d / %d": "显示结果：%d / %d",
-    "Search could not load. Check your connection and try again.": "无法加载搜索。请检查网络连接后重试。"
+    "Search could not load. Check your connection and try again.": "无法加载搜索。请检查网络连接后重试。",
+    "What share of competitors are women?": "参赛者中女性占多大比例？"
   }
 }
