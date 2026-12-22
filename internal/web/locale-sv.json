@@ -1288,6 +1288,27 @@
     "The widest gap is in %s: %s of competitors in %s have a valid single, compared with %s in %s.": "Störst är skillnaden i %s: %s av de tävlande (%s) har en giltig singel, jämfört med %s (%s).",
     "Which continent keeps its competitors?": "Vilken kontinent behåller sina tävlande?",
     "Among everyone who made their debut at least one year ago, the share who competed again a year or more after it.": "Andelen som tävlade igen ett år eller mer efter sin debut, bland alla som debuterade för minst ett år sedan.",
-    "Competitors count for the continent of the country they represent today, with their whole career. The speed chart is the exception: each result counts for the country represented when it was set, and each point is the median of that continent's 100 fastest people that year. Competitions count for the continent of their host, and those held on several continents at once are left out.": "Tävlande räknas, med hela sin karriär, till kontinenten för landet de representerar i dag. Undantaget är diagrammet över snabbhet: där räknas varje resultat till landet som representerades då, och varje punkt är medianen för kontinentens 100 snabbaste det året. Tävlingar räknas till värdkontinenten, och de som hölls på flera kontinenter samtidigt är inte med."
+    "Competitors count for the continent of the country they represent today, with their whole career. The speed chart is the exception: each result counts for the country represented when it was set, and each point is the median of that continent's 100 fastest people that year. Competitions count for the continent of their host, and those held on several continents at once are left out.": "Tävlande räknas, med hela sin karriär, till kontinenten för landet de representerar i dag. Undantaget är diagrammet över snabbhet: där räknas varje resultat till landet som representerades då, och varje punkt är medianen för kontinentens 100 snabbaste det året. Tävlingar räknas till värdkontinenten, och de som hölls på flera kontinenter samtidigt är inte med.",
+    "%s people from %s countries have competed, %s of the world. Its countries have held %s competitions.": "%s personer från %s länder har tävlat, %s av världen. Kontinentens länder har arrangerat %s tävlingar.",
+    "%s: the fastest speedcubers, the competitors of each country and the best result in every event, from official WCA results.": "%s: de snabbaste speedcubarna, varje lands tävlande och det bästa resultatet i varje gren, från officiella WCA-resultat.",
+    "For each active event, the share of this continent's competitors with a valid single. The worldwide share provides a reference for the same event.": "För varje aktiv gren, andelen av kontinentens tävlande med en giltig singel. Världsandelen ger en referens för samma gren.",
+    "Continent share": "Kontinentens andel",
+    "Fastest people": "De snabbaste",
+    "Competitors by country": "Tävlande per land",
+    "Best results": "Bästa resultat",
+    "Who are its fastest people?": "Vilka är kontinentens snabbaste?",
+    "The %d best 3x3 averages by different people representing one of its countries, in %s. Anyone tied with the last is included. Each bar leads to a Cubing Profile.": "De %d bästa 3x3-snitten av olika personer som representerade ett av kontinentens länder, i %s. Den som delar sista platsen är också med. Varje stapel leder till en kubprofil.",
+    "%s of the continent": "%s av kontinenten",
+    "Everyone who has competed, counted for the country they represent today.": "Alla som har tävlat, räknade för det land de representerar i dag.",
+    "Only the %d countries with the most competitors are shown.": "Bara de %d länderna med flest tävlande visas.",
+    "How many competitors does each country have?": "Hur många tävlande har varje land?",
+    "How close are its best results to the world's best?": "Hur nära världens bästa är kontinentens bästa resultat?",
+    "The best result of the continent in each active event, compared with the world's best: 100% means that they are the same result. Times and moves divide the world's best by the continent's, and Multi-Blind divides the points. Each bar leads to the profile of the person who holds it.": "Kontinentens bästa resultat i varje aktiv gren jämfört med världens bästa: 100 % betyder att det är samma resultat. För tider och drag delas världens bästa med kontinentens, och i multiblind delas poängen. Varje stapel leder till profilen för den som har resultatet.",
+    "Share of the world's best": "Andel av världens bästa",
+    "Type": "Typ",
+    "World best": "Världens bästa",
+    "All continents": "Alla kontinenter",
+    "Continent profiles": "Kontinentprofiler",
+    "The fastest people and the best results of a continent follow the official rankings: a result counts for the country represented when it was set, so someone who changed continent can appear in both. Competitors, participation and events use the country people represent today instead. Each event uses its usual result type, average or single. The fastest countries are compared by the median of the same number of people in each: the largest of 100, 50, 25 or 10 that at least three countries of the continent reach.": "En kontinents snabbaste personer och bästa resultat följer de officiella rankningarna: ett resultat räknas för det land som representerades då, så den som har bytt kontinent kan synas på båda. Tävlande, deltagande och grenar utgår i stället från det land man representerar i dag. Varje gren använder sin vanliga resultattyp, snitt eller singel. De snabbaste länderna jämförs med medianen för lika många personer: den största gruppen av 100, 50, 25 eller 10 som minst tre av kontinentens länder når upp till."
   }
 }

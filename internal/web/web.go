@@ -146,7 +146,12 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 	if err != nil {
 		return nil, err
 	}
-	menu, level := buildMenu(sections, eventPages, countryPages)
+	continentPages, err := buildContinentPages(data, uses, competitions, sizes)
+	if err != nil {
+		return nil, err
+	}
+	linkContinents(data, continentPages, countryPages, sections)
+	menu, level := buildMenu(sections, eventPages, countryPages, continentPages)
 	extraLevels, err := moreLevelPages(data, sections, eventPages)
 	if err != nil {
 		return nil, err
@@ -253,6 +258,15 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 			name := l.region(p.Icon, p.Heading)
 			return l.text("%s speedcubing statistics", name),
 				l.text("Explore speedcubing in %s: see who competes, which events they enter and how participation changes, using official WCA results.", name)
+		}
+		title, description := metadata(locales[0])
+		all = append(all, page{Title: title, Description: description, Canonical: p.Path, Section: p.Name, Charts: &p.section, metadata: metadata})
+	}
+	for _, p := range continentPages {
+		metadata := func(l locale) (string, string) {
+			name := l.text(p.Heading)
+			return l.text("%s speedcubing statistics", name),
+				l.text("%s: the fastest speedcubers, the competitors of each country and the best result in every event, from official WCA results.", name)
 		}
 		title, description := metadata(locales[0])
 		all = append(all, page{Title: title, Description: description, Canonical: p.Path, Section: p.Name, Charts: &p.section, metadata: metadata})

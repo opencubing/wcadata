@@ -1295,6 +1295,27 @@
     "The widest gap is in %s: %s of competitors in %s have a valid single, compared with %s in %s.": "差距最大的是%[1]s：%[3]s有%[2]s的選手有有效單次，而%[5]s為%[4]s。",
     "Which continent keeps its competitors?": "哪個大洲最能留住選手？",
     "Among everyone who made their debut at least one year ago, the share who competed again a year or more after it.": "在至少一年前首次參賽的所有人中，一年或更久之後再次參賽的佔比。",
-    "Competitors count for the continent of the country they represent today, with their whole career. The speed chart is the exception: each result counts for the country represented when it was set, and each point is the median of that continent's 100 fastest people that year. Competitions count for the continent of their host, and those held on several continents at once are left out.": "選手的整個生涯計入其目前代表的國家或地區所在的大洲。速度圖是例外：每個成績計入當時代表的國家或地區，每個點是該大洲當年最快100人的中位數。比賽計入主辦大洲，同時在多個大洲舉辦的比賽不計入。"
+    "Competitors count for the continent of the country they represent today, with their whole career. The speed chart is the exception: each result counts for the country represented when it was set, and each point is the median of that continent's 100 fastest people that year. Competitions count for the continent of their host, and those held on several continents at once are left out.": "選手的整個生涯計入其目前代表的國家或地區所在的大洲。速度圖是例外：每個成績計入當時代表的國家或地區，每個點是該大洲當年最快100人的中位數。比賽計入主辦大洲，同時在多個大洲舉辦的比賽不計入。",
+    "%s people from %s countries have competed, %s of the world. Its countries have held %s competitions.": "來自%[2]s個國家和地區的%[1]s人參加過比賽，佔全球的%[3]s。該洲的國家和地區共舉辦過%[4]s場比賽。",
+    "%s: the fastest speedcubers, the competitors of each country and the best result in every event, from official WCA results.": "%s：根據WCA官方成績，查看最快的選手、各國家和地區的參賽人數，以及每個項目的最佳成績。",
+    "For each active event, the share of this continent's competitors with a valid single. The worldwide share provides a reference for the same event.": "對每個現行項目，計算該洲選手中有有效單次的佔比。全球佔比作為同一項目的參考。",
+    "Continent share": "本洲佔比",
+    "Fastest people": "最快的選手",
+    "Competitors by country": "各國家和地區選手數",
+    "Best results": "最佳成績",
+    "Who are its fastest people?": "該洲最快的選手是誰？",
+    "The %d best 3x3 averages by different people representing one of its countries, in %s. Anyone tied with the last is included. Each bar leads to a Cubing Profile.": "代表該洲國家或地區取得的3x3平均成績前%d名，每人只計一次，單位為%s。與最後一名並列的選手也包括在內。點擊長條可查看選手檔案。",
+    "%s of the continent": "佔該洲的%s",
+    "Everyone who has competed, counted for the country they represent today.": "所有參加過比賽的人，按其目前代表的國家或地區計算。",
+    "Only the %d countries with the most competitors are shown.": "僅顯示選手最多的%d個國家和地區。",
+    "How many competitors does each country have?": "各國家和地區有多少選手？",
+    "How close are its best results to the world's best?": "該洲的最佳成績離世界最佳有多近？",
+    "The best result of the continent in each active event, compared with the world's best: 100% means that they are the same result. Times and moves divide the world's best by the continent's, and Multi-Blind divides the points. Each bar leads to the profile of the person who holds it.": "該洲在每個現行項目中的最佳成績與世界最佳的比較：100%表示兩者相同。時間和步數用世界最佳除以該洲最佳，多顆盲解則按分數計算比例。點擊長條可查看成績保持者的檔案。",
+    "Share of the world's best": "相對世界最佳的比例",
+    "Type": "類型",
+    "World best": "世界最佳",
+    "All continents": "所有大洲",
+    "Continent profiles": "各大洲概況",
+    "The fastest people and the best results of a continent follow the official rankings: a result counts for the country represented when it was set, so someone who changed continent can appear in both. Competitors, participation and events use the country people represent today instead. Each event uses its usual result type, average or single. The fastest countries are compared by the median of the same number of people in each: the largest of 100, 50, 25 or 10 that at least three countries of the continent reach.": "各大洲最快的選手和最佳成績與官方排名的算法一致：成績計入當時代表的國家或地區，因此更換過大洲的人可能在兩邊都出現。選手數、參賽情況和項目則按目前代表的國家或地區計算。每個項目使用其常用成績類型，即平均或單次。最快的國家和地區按相同人數的中位數比較：人數取100、50、25、10中該洲至少三個國家或地區能達到的最大值。"
   }
 }

@@ -1,0 +1,323 @@
+package web
+
+import (
+	"cmp"
+	"fmt"
+	"slices"
+	"strings"
+
+	"github.com/bryanlundberg/wcadata/internal/snapshot"
+)
+
+const (
+	continentLeaders      = 10
+	minContinentCountries = 3
+)
+
+type continentPage struct {
+	section
+	continent int
+}
+
+// People count for their current country, except in the charts of best results.
+func buildContinentPages(data *snapshot.Snapshot, uses []eventUse, competitions, sizes []int) ([]*continentPage, error) {
+	first, years := chartYears(data)
+	if len(years) == 0 {
+		return nil, nil
+	}
+	total, byCountry := 0, make([]int, len(data.Countries))
+	people, countries, held := make([]int, len(data.Continents)), make([]int, len(data.Continents)), make([]int, len(data.Continents))
+	active, hosted := make([][]int, len(data.Continents)), make([][]int, len(data.Continents))
+	for i := range data.Continents {
+		active[i], hosted[i] = make([]int, len(years)), make([]int, len(years))
+	}
+	for p, competed := range peopleByYear(data, 0, len(data.ResultPerson), first) {
+		if competitions[p] > 0 {
+			c := personContinent(data, p)
+			total++
+			people[c]++
+			byCountry[data.PersonCountry[p]]++
+			addYears(active[c], competed)
+		}
+	}
+	for c, n := range byCountry {
+		if n > 0 {
+			countries[data.Countries[c].Continent]++
+		}
+	}
+	for host, counts := range competitionsByCountry(data, first, len(years), sizes) {
+		c := data.Countries[host].Continent
+		for y, n := range counts {
+			hosted[c][y] += n
+		}
+	}
+	for i, host := range data.CompetitionCountry {
+		if sizes[i] > 0 {
+			held[data.Countries[host].Continent]++
+		}
+	}
+	events, err := eventShares(data, uses, people, total, func(person int) int { return personContinent(data, person) },
+		"For each active event, the share of this continent's competitors with a valid single. The worldwide share provides a reference for the same event.", "Continent share")
+	if err != nil {
+		return nil, err
+	}
+	bests, err := continentBests(data, uses)
+	if err != nil {
+		return nil, err
+	}
+	cube, err := continentCube(data)
+	if err != nil {
+		return nil, err
+	}
+
+	var pages []*continentPage
+	for i, continent := range data.Continents {
+		n := people[i]
+		if n < minSample {
+			continue
+		}
+		share := 100 * float64(n) / float64(total)
+		intro := func(l locale) (string, string) {
+			return l.text(continent.Name), l.text("%s people from %s countries have competed, %s of the world. Its countries have held %s competitions.",
+				l.count(n), l.count(countries[i]), l.percentage(share, n), l.count(held[i]))
+		}
+		heading, description := intro(locale{Tag: "en"})
+		p := &continentPage{continent: i, section: section{
+			Path: "/countries/" + slug(continent.Name), Name: "Countries", Heading: heading, Intro: description, introduction: intro,
+			Cards: present(cube[i].level,
+				continentYears(data, "growth", "Growth", "Annual participation across all events. Each competitor counts once per year.", "green", first, active[i], "People"),
+				continentYears(data, "held", "Competitions", "Annual count of competitions with published results, assigned to the host country rather than the countries competitors represented.", "blue", first, hosted[i], "Competitions")),
+		}}
+		p.add("fastest-people", "Fastest people", cube[i].people)
+		p.add("fastest-countries", "Fastest countries", cube[i].countries)
+		p.add("competitors", "Competitors by country", countryCompetitors(data, i, byCountry, n))
+		p.add("best-results", "Best results", bests[i])
+		p.add("events", "Events people compete in", events[i])
+		for _, c := range p.Charts {
+			c.Color = slug(continent.Name)
+		}
+		pages = append(pages, p)
+	}
+	return pages, nil
+}
+
+func continentYears(data *snapshot.Snapshot, id, title, note, color string, first int, counts []int, unit string) *chart {
+	from := slices.IndexFunc(counts, func(n int) bool { return n > 0 })
+	if from < 0 {
+		return nil
+	}
+	return yearCard(data, id, title, func(l locale) string { return l.text(note) }, color, first+from, counts[from:], unit)
+}
+
+type cubeCharts struct{ level, people, countries *chart }
+
+func continentCube(data *snapshot.Snapshot) ([]cubeCharts, error) {
+	charts := make([]cubeCharts, len(data.Continents))
+	cube := slices.IndexFunc(data.Events, func(e snapshot.Event) bool { return e.ID == "333" })
+	if cube < 0 {
+		return charts, nil
+	}
+	ranking, err := data.Ranking(cube, snapshot.Average, 0)
+	if err != nil {
+		return nil, err
+	}
+	averages := make([][]int32, len(data.Continents))
+	for i, r := range ranking.Result {
+		if ranking.WorldBest(i) {
+			c := personContinent(data, int(data.ResultPerson[r]))
+			averages[c] = append(averages[c], data.ResultAverage[r])
+		}
+	}
+	for i := range charts {
+		if len(averages[i]) >= minSample {
+			charts[i].level = levelColumns(data.Events[cube], snapshot.Average, averages[i])
+		}
+		charts[i].people = fastestPeople(data, cube, ranking, i)
+		group, countries := compareCountries(data, ranking, snapshot.Average, minContinentCountries, func(c snapshot.Country) bool { return c.Continent == i })
+		if len(countries) >= minContinentCountries {
+			charts[i].countries = fastestOfContinent(data, &fastest{event: data.Events[cube], kind: snapshot.Average, group: group, countries: countries})
+		}
+	}
+	return charts, nil
+}
+
+func fastestPeople(data *snapshot.Snapshot, event int, ranking snapshot.Ranking, continent int) *chart {
+	entries, total := data.Page(ranking, snapshot.Average, snapshot.InContinent(continent), 0, maxBars)
+	if total < continentLeaders {
+		return nil
+	}
+	entries = slices.DeleteFunc(entries, func(e snapshot.Entry) bool { return e.Rank > continentLeaders })
+	slowest := float64(data.ResultAverage[entries[len(entries)-1].Result])
+	s := scaleOf(data.Events[event], snapshot.Average, slowest)
+	return localizedChart(func(l locale) *chart {
+		var bars []bar
+		for _, e := range entries {
+			person, country := data.ResultPerson[e.Result], data.Countries[data.ResultCountry[e.Result]]
+			value, name := s.value(float64(data.ResultAverage[e.Result])), l.region(country.ISO2, country.Name)
+			bars = append(bars, bar{Name: withoutLocalName(data.PersonName.At(int(person))), Value: value, Text: l.decimal(s.text(value)),
+				Icon: strings.ToLower(country.ISO2), Path: profilePath + string(data.PersonID[person][:]),
+				Tip: []string{l.text("average"), name}, Row: []string{name}})
+		}
+		c := barChart("Who are its fastest people?",
+			l.text("The %d best 3x3 averages by different people representing one of its countries, in %s. Anyone tied with the last is included. Each bar leads to a Cubing Profile.", continentLeaders, l.text(s.name)),
+			bars, s.step(s.value(slowest)))
+		c.Head = l.labels("Person", "Average", "Country")
+		for i, b := range bars {
+			c.Rows[i][1] = s.text(b.Value)
+		}
+		return c
+	})
+}
+
+func fastestOfContinent(data *snapshot.Snapshot, f *fastest) *chart {
+	return localizedChart(func(l locale) *chart {
+		c := f.localizedBars(data, l)
+		c.Title, c.Legend = "Which countries are the fastest?", nil
+		return c
+	})
+}
+
+func countryCompetitors(data *snapshot.Snapshot, continent int, people []int, total int) *chart {
+	counts, all := make([]int, len(people)), 0
+	for i, n := range people {
+		if data.Countries[i].Continent == continent && n > 0 {
+			counts[i] = n
+			all++
+		}
+	}
+	countries := largest(counts)
+	if len(countries) < 2 {
+		return nil
+	}
+	return localizedChart(func(l locale) *chart {
+		var bars []bar
+		for _, i := range countries {
+			country, share := data.Countries[i], percent(100*float64(counts[i])/float64(total), counts[i])
+			bars = append(bars, bar{Name: l.region(country.ISO2, country.Name), Value: float64(counts[i]), Text: l.count(counts[i]),
+				Icon: strings.ToLower(country.ISO2), Tip: []string{l.text("people"), l.text("%s of the continent", l.percentText(share))}, Row: []string{share}})
+		}
+		note := l.text("Everyone who has competed, counted for the country they represent today.")
+		if all > len(countries) {
+			note += " " + l.text("Only the %d countries with the most competitors are shown.", len(countries))
+		}
+		c := countChart("How many competitors does each country have?", note, "", bars)
+		c.Head = l.labels("Country", "People", "Share")
+		for i, country := range countries {
+			c.Rows[i][1] = formatCount(counts[country])
+		}
+		return c
+	})
+}
+
+type continentBest struct {
+	event        snapshot.Event
+	kind         snapshot.Kind
+	share        float64 // of the best in the world
+	value, world int32
+	results      []uint32 // several when they are tied
+}
+
+func continentBests(data *snapshot.Snapshot, uses []eventUse) ([]*chart, error) {
+	bests := make([][]continentBest, len(data.Continents))
+	for i, e := range data.Events {
+		if uses[i].recent == 0 {
+			continue
+		}
+		kind, err := usualKind(data, i)
+		if err != nil {
+			return nil, err
+		}
+		ranking, err := data.Ranking(i, kind, 0)
+		if err != nil {
+			return nil, err
+		}
+		values, found := data.Values(kind), make([]continentBest, len(data.Continents))
+		for j, r := range ranking.Result {
+			b := &found[data.Countries[ranking.Country(j)].Continent]
+			if ranking.ContinentBest(j) && (len(b.results) == 0 || values[r] == b.value) {
+				b.value, b.results = values[r], append(b.results, r)
+			}
+		}
+		for c, b := range found {
+			if len(b.results) == 0 {
+				continue
+			}
+			b.event, b.kind, b.world = e, kind, values[ranking.Result[0]]
+			s := scaleOf(e, kind, float64(b.value))
+			best, world := s.value(float64(b.value)), s.value(float64(b.world))
+			if e.Format == "multi" {
+				best, world = world, best
+			}
+			b.share = 100 * world / best
+			if b.value != b.world {
+				b.share = min(b.share, 99.9) // 100% is only for the best in the world
+			}
+			bests[c] = append(bests[c], b)
+		}
+	}
+	charts := make([]*chart, len(data.Continents))
+	for c, rows := range bests {
+		if len(rows) == 0 {
+			continue
+		}
+		slices.SortStableFunc(rows, func(a, b continentBest) int { return cmp.Compare(b.share, a.share) })
+		charts[c] = localizedChart(func(l locale) *chart { return l.continentBests(data, rows) })
+	}
+	return charts, nil
+}
+
+func (l locale) continentBests(data *snapshot.Snapshot, rows []continentBest) *chart {
+	var bars []bar
+	for _, b := range rows {
+		var people, countries []string
+		for _, r := range b.results {
+			country := data.Countries[data.ResultCountry[r]]
+			people = append(people, withoutLocalName(data.PersonName.At(int(data.ResultPerson[r]))))
+			countries = append(countries, l.region(country.ISO2, country.Name))
+		}
+		holders, kind := strings.Join(people, ", "), l.text(kindName(b.kind))
+		bars = append(bars, bar{Name: factEvent(b.event) + " · " + holders, Value: b.share, Text: l.percentText(fmt.Sprintf("%.1f%%", b.share)), Icon: b.event.ID,
+			Path: profilePath + string(data.PersonID[data.ResultPerson[b.results[0]]][:]),
+			Tip:  []string{l.profileResult(b.event, b.kind, b.value), kind},
+			Row: []string{l.profileCSVResult(b.event, b.kind, b.value), kind, holders, strings.Join(countries, ", "),
+				l.profileCSVResult(b.event, b.kind, b.world)}})
+	}
+	c := percentChart("How close are its best results to the world's best?",
+		l.text("The best result of the continent in each active event, compared with the world's best: 100% means that they are the same result. Times and moves divide the world's best by the continent's, and Multi-Blind divides the points. Each bar leads to the profile of the person who holds it."), "", bars)
+	c.Head = l.labels("Event", "Share of the world's best", "Result", "Type", "Person", "Country", "World best")
+	for i, b := range rows {
+		c.Rows[i][0], c.Rows[i][1] = l.text(b.event.Name), fmt.Sprintf("%.1f%%", b.share)
+	}
+	return c
+}
+
+func linkContinents(data *snapshot.Snapshot, pages []*continentPage, countries []*countryPage, sections []*section) {
+	compare := slices.IndexFunc(sections, func(s *section) bool { return s.Path == continentsPath })
+	selector := func(current string) []link {
+		var links []link
+		if compare >= 0 {
+			links = append(links, link{Path: continentsPath, Text: "All continents", Current: current == continentsPath})
+		}
+		for _, p := range pages {
+			links = append(links, link{Path: p.Path, Text: p.Heading, Current: current == p.Path})
+		}
+		return links
+	}
+	if compare >= 0 {
+		sections[compare].Pills = selector(continentsPath)
+	}
+	groups := groupCountries(data, countries)
+	for _, p := range pages {
+		p.Pills = selector(p.Path)
+		for _, g := range groups {
+			if g.ID == slug(p.Heading) {
+				p.Index = []group{{ID: "country-profiles", Name: "Country profiles", Links: g.Links}}
+			}
+		}
+		for _, c := range countries {
+			if c.continent == p.continent {
+				c.Index = append([]group{{ID: "continent", Name: "Continent", Links: []link{{Path: p.Path, Text: p.Heading}}}}, c.Index...)
+			}
+		}
+	}
+}

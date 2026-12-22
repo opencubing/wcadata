@@ -18,7 +18,7 @@ WCA Analysis turns the official results of speedcubing competitions into charts 
 
 ## What does not
 
-- Rankings, lists of results and lists of records. The WCA has them: link to it.
+- Rankings, lists of results and lists of records. The WCA has them: link to it. The one exception is the page of a continent, with a chart of its 10 fastest people in 3x3 and another of its best result in each event: they summarize a scene and lead to our profiles. Do not extend them to pages or longer lists.
 - Accounts, comments, or anything that stores what visitors write.
 - Anything that makes the site look official. It is not, and the About page says so.
 
@@ -28,7 +28,7 @@ The menu has Events, Countries, People, Trends and About, and "Cubing Profile" a
 
 Header shortcuts are curated, not a mirror of every chart. The People panel ends with ten well-known competitors, chosen by hand from several countries and not by rank; one who leaves the export leaves the menu. The Countries panel ends the same way, with ten countries that are fast or have many competitors. A panel can name a planned research topic, but it must not have dummy results, a fake link or a promise of a date.
 
-Each active event and each country with enough people has its own page. The landing page defaults to All years and offers calendar year views. The year views cover speed, world records, countries, competition experience and finals. The All years view is a short selection: every chart in it links to the page where it lives, so a new chart goes in its section and the header menu, not on the front page. Keep historical or rolling-period charts out of calendar year views. Give each chart a different question, with a finding supported by its data. Keep repeated views of the same measure on event or country pages, not in the landing feed.
+Each active event, each country with enough people and each continent has its own page. The continents share a selector under the title, which starts with the page that compares them; a chart that compares continents goes there, not on the page of one. The landing page defaults to All years and offers calendar year views. The year views cover speed, world records, countries, competition experience and finals. The All years view is a short selection: every chart in it links to the page where it lives, so a new chart goes in its section and the header menu, not on the front page. Keep historical or rolling-period charts out of calendar year views. Give each chart a different question, with a finding supported by its data. Keep repeated views of the same measure on event or country pages, not in the landing feed.
 
 ## Text
 
@@ -45,6 +45,6 @@ Each active event and each country with enough people has its own page. The land
 
 | Decision | Why |
 |---|---|
-| No rankings | The WCA already does them well |
+| No rankings, except the two charts of each continent | The WCA already does them well; the maintainer wants to see at a glance who leads each continent |
 | Fastest countries use the median of their best people | One champion does not make a fast country |
 | Public and read-only, without accounts | Every page is the same for everyone, so it can be cached |

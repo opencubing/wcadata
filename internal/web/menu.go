@@ -20,7 +20,7 @@ type group struct {
 	More     *link
 }
 
-func buildMenu(sections []*section, events []*eventPage, countries []*countryPage) (menu []menuItem, level *link) {
+func buildMenu(sections []*section, events []*eventPage, countries []*countryPage, continents []*continentPage) (menu []menuItem, level *link) {
 	level = &link{Path: levelPath, Text: profileName}
 	for _, s := range sections {
 		if s.Name == compareName || s.Path == continentsPath {
@@ -47,7 +47,7 @@ func buildMenu(sections []*section, events []*eventPage, countries []*countryPag
 			item.Quick = menuCharts(s, link{Path: "fastest", Text: "Fastest countries"})
 			item.Groups = []group{
 				{"", "Competitive depth", menuCharts(s, link{Path: "size", Text: "Participation and speed"}, link{Path: "top", Text: "World top 100 by country"}, link{Path: "top-history", Text: "World top 100 over time"}, link{Path: "elite-share", Text: "3x3 elite by continent"}, link{Path: "winning", Text: "Winning average by country"}), nil},
-				{"", "Continents", menuContinents(sections), nil},
+				{"", "Continents", menuContinents(sections, continents), nil},
 				{"", "Local participation", menuCharts(s, link{Path: "visitors", Text: "International competitions"}, link{Path: "calendar-balance", Text: "Calendar balance"}, link{Path: "growing", Text: "Growing scenes"}, link{Path: "staying", Text: "Who keeps competing?"}, link{Path: "abroad", Text: "Competing abroad"}, link{Path: "standout-events", Text: "Standout events"}), nil},
 			}
 			item.Profiles = menuCountries(countries)
@@ -98,11 +98,15 @@ func (p *profileIndex) menuPeople() group {
 	} {
 		if i, ok := p.find(id); ok {
 			c := p.person(i)
-			name, _, _ := strings.Cut(c.Name, " (")
-			people.Links = append(people.Links, link{Path: profilePath + c.ID, Text: name, Icon: strings.ToLower(c.CountryCode)})
+			people.Links = append(people.Links, link{Path: profilePath + c.ID, Text: withoutLocalName(c.Name), Icon: strings.ToLower(c.CountryCode)})
 		}
 	}
 	return people
+}
+
+func withoutLocalName(name string) string {
+	name, _, _ = strings.Cut(name, " (")
+	return name
 }
 
 func menuCharts(s *section, links ...link) []link {
@@ -115,12 +119,16 @@ func menuCharts(s *section, links ...link) []link {
 	return found
 }
 
-func menuContinents(sections []*section) []link {
+func menuContinents(sections []*section, pages []*continentPage) []link {
+	var links []link
+	for _, p := range pages {
+		links = append(links, link{Path: p.Path, Text: p.Heading})
+	}
 	i := slices.IndexFunc(sections, func(s *section) bool { return s.Path == continentsPath })
 	if i < 0 {
-		return nil
+		return links
 	}
-	links := []link{{Path: continentsPath, Text: "Compare the continents"}}
+	links = append(links, link{Path: continentsPath, Text: "Compare the continents"})
 	for _, c := range sections[i].Charts {
 		links = append(links, link{Path: continentsPath + "#" + c.ID, Text: c.Name})
 	}
