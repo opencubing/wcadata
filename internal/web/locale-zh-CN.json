@@ -1327,6 +1327,15 @@
     "Your level in other events": "你在其他项目的水平",
     "What is your 3x3 level worth in other events?": "你的三阶水平相当于其他项目的什么成绩？",
     "Find your best 3x3 average on the left and read across: each cell is the median best average of the people at that level, in seconds or minutes. The darker the cell, the more of them have an average in that event, so a pale one describes a few specialists. Cells with fewer than %d people are empty.": "在左侧找到你的三阶最佳平均，再横向阅读：每格是该水平的人在该项目最佳平均的中位数，单位为秒或分钟。颜色越深，其中在该项目有平均成绩的人越多，因此浅色格描述的是少数专精者。少于%d人的格子留空。",
-    "Best 3x3 average": "三阶最佳平均"
+    "Best 3x3 average": "三阶最佳平均",
+    "averages": "平均成绩",
+    "Getting into the final": "晋级决赛",
+    "What first-round average gets you into a 3x3 final?": "首轮平均多少能进三阶决赛？",
+    "Up to %d people": "%d人以内",
+    "%d to %d people": "%d至%d人",
+    "Over %d people": "超过%d人",
+    "First-round average, in seconds": "首轮平均（秒）",
+    "Share of people who reached the final, by their average in the first round, in seconds. Each line is a size of first round. Counts the competitions of the last two years with more than one round: %s small, %s medium and %s large. Points with fewer than %d averages are left out, and this describes past results, not anyone's chances.": "按首轮平均（秒）统计晋级决赛的比例。每条线代表一种首轮规模。统计最近两年不止一轮的比赛：小型%s场、中型%s场、大型%s场。平均成绩少于%d个的点不显示。这反映过去的结果，而非个人的机会。",
+    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "首轮不超过%d人时，平均在%s以内的人至少有一半晋级决赛；超过%d人时，界限为%s。"
   }
 }

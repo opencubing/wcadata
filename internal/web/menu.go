@@ -55,7 +55,7 @@ func buildMenu(sections []*section, events []*eventPage, countries []*countryPag
 			item.Quick = []link{*level}
 			item.Groups = []group{
 				{"", "Getting started", menuCharts(s, link{Path: "return-timing", Text: "When newcomers come back"}, link{Path: "debut-return", Text: "Return after debut"}, link{Path: "times", Text: "Competitions per person"}), nil},
-				{"", "Performance", menuCharts(s, link{Path: "practice", Text: "Results across visits"}, link{Path: "personal-bests", Text: "Personal bests by experience"}, link{Path: "debut-level", Text: "Progress in two years"}, link{Path: "breaking", Text: "Breaking 20, 15 and 10 seconds"}, link{Path: "best-timing", Text: "When the best comes"}, link{Path: "finals", Text: "First rounds and finals"}, link{Path: "events", Text: "Events per person"}), nil},
+				{"", "Performance", menuCharts(s, link{Path: "practice", Text: "Results across visits"}, link{Path: "personal-bests", Text: "Personal bests by experience"}, link{Path: "debut-level", Text: "Progress in two years"}, link{Path: "breaking", Text: "Breaking 20, 15 and 10 seconds"}, link{Path: "best-timing", Text: "When the best comes"}, link{Path: "reaching-final", Text: "Getting into the final"}, link{Path: "finals", Text: "First rounds and finals"}, link{Path: "events", Text: "Events per person"}), nil},
 				{"", "Career totals", menuCharts(s, link{Path: "podiums", Text: "Reaching a podium"}, link{Path: "competitions", Text: "Most competitions attended"}, link{Path: "records", Text: "World records"}, link{Path: "dnfs", Text: "DNF volume"}), nil},
 			}
 		case "/trends":

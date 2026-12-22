@@ -1319,6 +1319,15 @@
     "Your level in other events": "Il tuo livello negli altri eventi",
     "What is your 3x3 level worth in other events?": "A cosa corrisponde il tuo livello di 3×3 negli altri eventi?",
     "Find your best 3x3 average on the left and read across: each cell is the median best average of the people at that level, in seconds or minutes. The darker the cell, the more of them have an average in that event, so a pale one describes a few specialists. Cells with fewer than %d people are empty.": "Trova a sinistra la tua migliore media di 3×3 e leggi la riga: ogni cella è la mediana delle migliori medie di chi ha quel livello, in secondi o minuti. Più la cella è scura, più persone hanno una media in quell’evento; una chiara descrive quindi pochi specialisti. Le celle con meno di %d persone restano vuote.",
-    "Best 3x3 average": "Migliore media di 3×3"
+    "Best 3x3 average": "Migliore media di 3×3",
+    "averages": "medie",
+    "Getting into the final": "Arrivare in finale",
+    "What first-round average gets you into a 3x3 final?": "Con quale media al primo turno si arriva in finale di 3×3?",
+    "Up to %d people": "Fino a %d persone",
+    "%d to %d people": "Da %d a %d persone",
+    "Over %d people": "Oltre %d persone",
+    "First-round average, in seconds": "Media del primo turno, in secondi",
+    "Share of people who reached the final, by their average in the first round, in seconds. Each line is a size of first round. Counts the competitions of the last two years with more than one round: %s small, %s medium and %s large. Points with fewer than %d averages are left out, and this describes past results, not anyone's chances.": "Quota di chi è arrivato in finale in base alla media del primo turno, in secondi. Ogni linea è una dimensione del primo turno. Contano le gare degli ultimi due anni con più di un turno: %s piccole, %s medie e %s grandi. I punti con meno di %d medie sono omessi; descrive risultati passati, non le possibilità di qualcuno.",
+    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "Con al massimo %d persone al primo turno, almeno metà di chi aveva una media fino a %s è arrivata in finale. Con più di %d, il limite era %s."
   }
 }

@@ -1331,6 +1331,15 @@
     "Your level in other events": "Twój poziom w innych konkurencjach",
     "What is your 3x3 level worth in other events?": "Czemu odpowiada twój poziom w 3×3 w innych konkurencjach?",
     "Find your best 3x3 average on the left and read across: each cell is the median best average of the people at that level, in seconds or minutes. The darker the cell, the more of them have an average in that event, so a pale one describes a few specialists. Cells with fewer than %d people are empty.": "Znajdź po lewej swoją najlepszą średnią w 3×3 i czytaj wiersz: każde pole to mediana najlepszych średnich osób na tym poziomie, w sekundach lub minutach. Im ciemniejsze pole, tym więcej z nich ma średnią w danej konkurencji, więc jasne opisuje nielicznych specjalistów. Pola z mniej niż %d osobami są puste.",
-    "Best 3x3 average": "Najlepsza średnia w 3×3"
+    "Best 3x3 average": "Najlepsza średnia w 3×3",
+    "averages": "średnie",
+    "Getting into the final": "Awans do finału",
+    "What first-round average gets you into a 3x3 final?": "Jaka średnia z pierwszej rundy daje finał 3×3?",
+    "Up to %d people": "Do %d osób",
+    "%d to %d people": "%d–%d osób",
+    "Over %d people": "Ponad %d osób",
+    "First-round average, in seconds": "Średnia z pierwszej rundy, w sekundach",
+    "Share of people who reached the final, by their average in the first round, in seconds. Each line is a size of first round. Counts the competitions of the last two years with more than one round: %s small, %s medium and %s large. Points with fewer than %d averages are left out, and this describes past results, not anyone's chances.": "Odsetek osób, które dotarły do finału, według średniej z pierwszej rundy, w sekundach. Każda linia to wielkość pierwszej rundy. Liczą się zawody z ostatnich dwóch lat z więcej niż jedną rundą: %s małych, %s średnich i %s dużych. Pominięto punkty z mniej niż %d średnimi; to opis dawnych wyników, a nie czyichś szans.",
+    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "Gdy w pierwszej rundzie było do %d osób, co najmniej połowa osób ze średnią do %s dotarła do finału. Powyżej %d granicą było %s."
   }
 }
