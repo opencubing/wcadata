@@ -23,8 +23,8 @@ func TestColumnChart(t *testing.T) {
 	if len(c.Values) != 2 || c.Values[0].Text != "1,000" || c.Values[0].X != c.Bands[1].Middle || c.Values[0].Y >= c.Top {
 		t.Errorf("expected the values centered above their bars: %+v", c.Values)
 	}
-	if v := c.Values[1]; !v.Inside || v.Text != "500" || v.Y >= c.Bottom {
-		t.Errorf("expected a label inside the second bar: %+v", v)
+	if v := c.Values[1]; v.Text != "500" || v.Y >= c.y(500, 1000) {
+		t.Errorf("expected a label above the second bar: %+v", v)
 	}
 	if got := c.Rows[2]; !slices.Equal(got, []string{"c", "500"}) {
 		t.Errorf("table row %v", got)
@@ -53,7 +53,7 @@ func TestDenseColumnsKeepExactCountsInTable(t *testing.T) {
 	values := make([]int, 23)
 	values[22] = 61_432
 	c := columnChart("T", "", "", make([]string, len(values)), values, "People")
-	if len(c.Values) != 1 || c.Values[0].Text != "61K" || c.Rows[22][1] != "61,432" {
+	if len(c.Values) != 1 || c.Values[0].Text != "61.4K" || c.Rows[22][1] != "61,432" {
 		t.Errorf("labels %+v, last row %v", c.Values, c.Rows[22])
 	}
 }
@@ -67,8 +67,27 @@ func TestSignedBarsIncludeZeroAndLabelBothSides(t *testing.T) {
 	if len(c.Grid) != 4 || !slices.ContainsFunc(c.Grid, func(g gridLine) bool { return g.Y == zero }) {
 		t.Errorf("expected four guides including the zero line: %+v", c.Grid)
 	}
-	if len(c.Values) != 2 || !c.Values[0].Inside || !c.Values[1].Inside ||
-		c.Values[0].Y >= zero || c.Values[1].Y <= zero {
-		t.Errorf("labels not inside bars on both sides of zero: %+v", c.Values)
+	if len(c.Values) != 2 || c.Values[0].Y >= c.Top || c.Values[1].Y <= c.Bottom {
+		t.Errorf("labels not beyond the ends of the bars: %+v", c.Values)
+	}
+}
+
+func TestEndLabelsLeaveRoomAndCutLongNames(t *testing.T) {
+	text := func(float64) string { return "2.69" }
+	one := []series{{"Competitions per participant", []float64{1}}}
+	if labels, _ := endLabels(one, text, 90); labels[0] != "" {
+		t.Errorf("a single line repeats its name: %q", labels[0])
+	}
+	labels, space := endLabels(append(one, series{"Median", []float64{1}}), text, 90)
+	if labels[1] != "Median" || !strings.HasSuffix(labels[0], "…") || space > 125 {
+		t.Errorf("labels %q take %v", labels, space)
+	}
+}
+
+func TestZeroPercentInEveryLanguage(t *testing.T) {
+	for text, want := range map[string]bool{"0%": true, "0\u00a0%": true, "%0": true, "10%": false, "-20\u00a0%": false} {
+		if got := (label{Text: text}).ZeroPercent(); got != want {
+			t.Errorf("%q: got %v", text, got)
+		}
 	}
 }

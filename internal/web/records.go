@@ -103,7 +103,7 @@ func recordChart(e snapshot.Event, first int, years []string, all []series, path
 	c.Grid = nil
 	for v := 0.0; v <= top; v += step {
 		y := c.y(v, top)
-		c.Grid = append(c.Grid, gridLine{Y: y, TextY: y + 4, Text: axis(v)})
+		c.Grid = append(c.Grid, gridLine{Y: y, TextY: y + 4, Text: axis(v), Zero: v == 0})
 	}
 	for j, changes := range paths {
 		var path strings.Builder
@@ -123,7 +123,7 @@ func recordChart(e snapshot.Event, first int, years []string, all []series, path
 		}
 		l := &c.Lines[j]
 		l.X, l.Y = end, c.y(changes[len(changes)-1].value, top)
-		l.LabelX, l.LabelY = end+9, l.Y
+		l.LabelX, l.LabelY = end+lineLabelGap, l.Y
 		fmt.Fprintf(&path, "H%g", end)
 		l.Path = path.String()
 	}

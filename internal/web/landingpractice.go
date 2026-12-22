@@ -71,7 +71,7 @@ func (l locale) newcomerReturn(bars []bar, note string, year int) *chart {
 		}
 	}
 	c := linesChart("How often do newcomers come back within 90 days?", l.text(note), "green",
-		names, l.series([]series{s}), l.percentScale(), analysisWidth, wideHeight, analysisWidth-100, false)
+		names, l.series([]series{s}), l.percentScale(), analysisWidth, wideHeight, false)
 	c.ID, c.Wide, c.XName = "practice-return", true, "Debut cohort"
 	c.Head = l.labels("Debut cohort", "Returned within 90 days", "Returned", "Eligible newcomers")
 	c.Rows = nil

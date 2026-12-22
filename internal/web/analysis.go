@@ -121,7 +121,7 @@ func (l locale) logScatterChart(title, note, color, xName string, yAxis func(flo
 	const (
 		height = 276
 		left   = 64
-		right  = analysisWidth - 18
+		right  = analysisWidth - 32
 		top    = 24
 		bottom = height - 48
 	)
@@ -137,7 +137,7 @@ func (l locale) logScatterChart(title, note, color, xName string, yAxis func(flo
 	step := axisStep(highest)
 	c := newSizedChart(title, note, color, analysisWidth, height, left, right, top, bottom, highest, step, 1, yAxis)
 	c.Bands = c.Bands[:0]
-	c.Wide = true
+	c.Wide, c.TipMain = true, 2
 	c.XName = xName
 	lo, hi := math.Floor(math.Log10(minX)), math.Ceil(math.Log10(maxX))
 	if hi == lo {
@@ -158,7 +158,7 @@ func (l locale) logScatterChart(title, note, color, xName string, yAxis func(flo
 		for i := range c.Grid {
 			grid := &c.Grid[i]
 			grid.Y = round(c.Top + c.Bottom - grid.Y)
-			grid.TextY = grid.Y + 4
+			grid.TextY, grid.Zero = grid.Y+4, false
 		}
 	}
 	for p := lo; p <= hi; p++ {

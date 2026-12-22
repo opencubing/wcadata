@@ -110,7 +110,7 @@ func barriers(data *snapshot.Snapshot, event int) (*chart, error) {
 		for i, limit := range limits {
 			metrics[i] = series{l.text("Under %s", l.decimal(limitTime(limit))), all[i].values}
 		}
-		c := linesChart("How many people are this fast?", note+l.unfinishedYear(data), "blue", years, metrics, l.percentScale(), analysisWidth, wideHeight, analysisWidth-130, false)
+		c := linesChart("How many people are this fast?", note+l.unfinishedYear(data), "blue", years, metrics, l.percentScale(), analysisWidth, wideHeight, false)
 		c.ID, c.Name, c.XName, c.Wide = "barriers", "This fast", "Year", true
 		c.Head[0] = l.text("Year")
 		for i, limit := range limits {

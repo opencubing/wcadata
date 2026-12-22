@@ -19,7 +19,7 @@ Calm and editorial: white page, black text, thin serif titles, and color only in
 ## Color
 
 - Color identifies a topic or a series. Keep those colors separate from the brand: crimson `#a6192e` on the footer, favicon, and primary profile controls, with white text; use pale red `#ffd9db` and dark red `#611120` for the analysis selector and other soft accents.
-- Cards have one color per topic: blue for speed, orange for level, green for growth. In the sections, orange is for events and levels, green for people and blue for trends.
+- Cards have one color per topic: blue for speed, orange for level, green for growth. They are the colors of a cube, each with at least 3:1 contrast on white. In the sections, orange is for events and levels, green for people and blue for trends.
 - Countries, and people from several countries, take the color of their continent, with a legend. They are the usual ones of the Olympic rings: Europe blue, Asia yellow, Africa black, Oceania green, America red, with pink for the south so that both can be told apart. Check any change with a color blindness simulation.
 - A paler bar is one to read with care: a year that is not over, or a value under the reference of the chart. The note says which.
 - Lines of one chart are steps of the same hue, darkest for the fastest.
@@ -51,7 +51,7 @@ Every page shows `internal/web/share-2.png`, of 1200 by 630 px, when someone sha
 - The content is at most 1440 px wide.
 - The front page uses narrower desktop gutters, shared by the logo, the period capsule and the content. Its analysis category headings use small, monochrome icons; individual chart headings stay text-only. One card border encloses the title, note, plot and toolbar.
 - Summary cards use three columns from `60rem` up. Below `60rem` they stack, at full width on the front page.
-- Wide charts take the full width and scroll sideways inside their card on a phone. The page itself never does.
+- Wide charts take the full width and scroll sideways inside their card on a phone, with a shadow on the side that has more. Those by year open at the latest one. The page itself never scrolls sideways.
 - Keep chart cards compact. Use 22 px titles and 13 px notes at the default text size, and shorten the plot itself instead of clipping it.
 - Controls are 2.5rem high. Navigation is round, filters have small corners.
 - Put a small diagonal arrow after the title of a linked feature and after contextual links to another page or an external source. Skip it for menus, tabs and links that only jump within the page. The arrow is decorative and does not change how the link opens.
@@ -74,9 +74,11 @@ Every page shows `internal/web/share-2.png`, of 1200 by 630 px, when someone sha
 - Use `barChart`, `columnChart` or `lineChart` before writing another kind. Their helpers round, label and place tooltips.
 - Bars start at zero. One vertical axis per chart.
 - Bars are in order of value, highest first, unless the horizontal axis has its own order, such as years. A chart of speed puts the fastest first.
-- Single-series bars and columns use four light dotted guides, including zero, without Y-axis numbers. Put a small value inside each bar when it fits, or just beyond the end. Use plain text around 10 px with enough contrast against the bar, not outlined text. Dense charts can shorten or omit labels; the tooltip and CSV keep the exact values.
+- The charts share two marks with the brand: the sticker, a small rounded square like those of a cube, and the black of the logo. The sticker marks the end of a line, the points under the pointer, and the keys of legends and tooltips. Zero is a black line; the other guides are thin, light and solid, so that the data stand out.
+- Single-series bars and columns use four guides, including zero, without Y-axis numbers. Put the value in black semibold text just beyond the end of each bar, never inside: it reads the same on every color. A label never runs over a taller neighbor. Dense charts can shorten or omit labels; the tooltip and CSV keep the exact values.
+- The end of a line has its value in semibold and, when there are several lines, its name. The chart leaves the room that this text needs. A single line needs no name, because the title says it.
 - A bar of a country or a person has its flag under it, and a bar of an event its icon. The event icons are our own drawings, in the colors of the puzzles: never take them from an icon package. They are in `internal/web/icons`, one file for all pages with a new name after each change.
-- The bar under the pointer gets a gray band and a compact white tooltip with a neutral border and a light shadow. Draw tooltips above the flags and event icons, without taking away the icon's link. Size the box to its own lines, and use weight rather than oversized type to emphasize the name and main value. A bar leads to the page of its country or event, and that of a person to their WCA profile.
+- The bar under the pointer or with keyboard focus keeps its color while the others fade; without JavaScript it gets a light gray band. The tooltip is black like the logo, with the main value in Newsreader, large, and the rest in small Inter. Draw tooltips above the flags and event icons, without taking away the icon's link. Size the box to its own lines. A bar leads to the page of its country or event, and that of a person to their WCA profile.
 - Every bar or point has a tooltip. Nothing is only in the tooltip: the CSV has it too.
 - A tooltip follows the mouse without leaving the visible plot. With the keyboard or without JavaScript it keeps its server-rendered position.
 - In a line chart, a pointer click or tap leaves no selection. Keyboard focus shows the crosshair and tooltip instead of outlining a whole year band.
@@ -87,7 +89,7 @@ Every page shows `internal/web/share-2.png`, of 1200 by 630 px, when someone sha
 - Stack columns only for parts of one total: two shades for first-time and returning competitors, or continent colors for the full top 100. Give the parts and their total in the CSV.
 - A heat map uses shades of one color and prints a percentage in every cell. Use row and column headings and put the underlying counts in the CSV.
 - To compare the spread of paired changes, use a line for the middle half and a dot for the median, with a visible zero reference. Keep the quartiles and sample size in the tooltip and CSV.
-- In non-bar charts, dim the other data marks on hover and keep axes, tooltips and reference lines legible. Apply the same emphasis when an interactive SVG mark receives keyboard focus. Exports keep the normal opacity.
+- In scatter and interval charts, dim the other data marks on hover; in a line chart, keep the line that is being read. Always keep axes, tooltips and reference lines legible. Apply the same emphasis when an interactive SVG mark receives keyboard focus. Exports keep the normal opacity.
 - Use shaded scatter quadrants only for named reference cuts. State both cutoffs and which direction is faster; keep all eligible points and avoid presenting the zone as a ranking.
 - Long names are cut under the bar and complete in the tooltip and the CSV.
 - Line, scatter and stacked charts keep labeled scales. Use a thin gray grid with round numbers.
