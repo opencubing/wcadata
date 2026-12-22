@@ -1316,6 +1316,14 @@
     "World best": "세계 최고",
     "All continents": "모든 대륙",
     "Continent profiles": "대륙 프로필",
-    "The fastest people and the best results of a continent follow the official rankings: a result counts for the country represented when it was set, so someone who changed continent can appear in both. Competitors, participation and events use the country people represent today instead. Each event uses its usual result type, average or single. The fastest countries are compared by the median of the same number of people in each: the largest of 100, 50, 25 or 10 that at least three countries of the continent reach.": "대륙의 가장 빠른 사람과 최고 기록은 공식 랭킹 방식을 따릅니다. 기록은 세울 당시 대표한 국가로 집계하므로 대륙을 옮긴 사람은 두 곳에 모두 나올 수 있습니다. 반면 참가자 수, 참가, 종목은 현재 대표하는 국가를 기준으로 합니다. 종목마다 일반적인 기록 유형(평균 또는 싱글)을 사용합니다. 가장 빠른 국가는 같은 인원의 중앙값으로 비교하며, 인원은 100, 50, 25, 10 가운데 대륙에서 3개국 이상이 채우는 가장 큰 수입니다."
+    "The fastest people and the best results of a continent follow the official rankings: a result counts for the country represented when it was set, so someone who changed continent can appear in both. Competitors, participation and events use the country people represent today instead. Each event uses its usual result type, average or single. The fastest countries are compared by the median of the same number of people in each: the largest of 100, 50, 25 or 10 that at least three countries of the continent reach.": "대륙의 가장 빠른 사람과 최고 기록은 공식 랭킹 방식을 따릅니다. 기록은 세울 당시 대표한 국가로 집계하므로 대륙을 옮긴 사람은 두 곳에 모두 나올 수 있습니다. 반면 참가자 수, 참가, 종목은 현재 대표하는 국가를 기준으로 합니다. 종목마다 일반적인 기록 유형(평균 또는 싱글)을 사용합니다. 가장 빠른 국가는 같은 인원의 중앙값으로 비교하며, 인원은 100, 50, 25, 10 가운데 대륙에서 3개국 이상이 채우는 가장 큰 수입니다.",
+    "Search": "검색",
+    "Close search": "검색 닫기",
+    "Competitors, charts, countries and events": "참가자, 차트, 국가, 종목",
+    "Pages": "페이지",
+    "No matches for “%s”. Try fewer words, or the name of a competitor, a country or an event.": "“%s”에 대한 결과가 없습니다. 단어를 줄이거나 참가자, 국가, 종목 이름으로 검색해 보세요.",
+    "The site search sends what you type to this site to find competitors. We do not keep it.": "사이트 검색은 참가자를 찾기 위해 입력한 내용을 이 사이트로 보냅니다. 저장하지 않습니다.",
+    "Results shown: %d / %d": "표시된 결과: %d / %d",
+    "Search could not load. Check your connection and try again.": "검색을 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요."
   }
 }

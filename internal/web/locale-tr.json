@@ -1309,6 +1309,14 @@
     "World best": "Dünyanın en iyisi",
     "All continents": "Tüm kıtalar",
     "Continent profiles": "Kıta profilleri",
-    "The fastest people and the best results of a continent follow the official rankings: a result counts for the country represented when it was set, so someone who changed continent can appear in both. Competitors, participation and events use the country people represent today instead. Each event uses its usual result type, average or single. The fastest countries are compared by the median of the same number of people in each: the largest of 100, 50, 25 or 10 that at least three countries of the continent reach.": "Bir kıtanın en hızlı kişileri ve en iyi sonuçları resmî sıralamaları izler: sonuç, elde edildiği sırada temsil edilen ülkeye sayılır; bu yüzden kıta değiştiren biri ikisinde de görünebilir. Yarışmacı sayısı, katılım ve kategoriler ise bugün temsil edilen ülkeye göredir. Her kategoride olağan sonuç türü kullanılır: ortalama ya da tekli. En hızlı ülkeler, her birinde aynı sayıda kişinin medyanıyla karşılaştırılır: 100, 50, 25 ve 10 arasından, kıtanın en az üç ülkesinin ulaştığı en büyük sayı."
+    "The fastest people and the best results of a continent follow the official rankings: a result counts for the country represented when it was set, so someone who changed continent can appear in both. Competitors, participation and events use the country people represent today instead. Each event uses its usual result type, average or single. The fastest countries are compared by the median of the same number of people in each: the largest of 100, 50, 25 or 10 that at least three countries of the continent reach.": "Bir kıtanın en hızlı kişileri ve en iyi sonuçları resmî sıralamaları izler: sonuç, elde edildiği sırada temsil edilen ülkeye sayılır; bu yüzden kıta değiştiren biri ikisinde de görünebilir. Yarışmacı sayısı, katılım ve kategoriler ise bugün temsil edilen ülkeye göredir. Her kategoride olağan sonuç türü kullanılır: ortalama ya da tekli. En hızlı ülkeler, her birinde aynı sayıda kişinin medyanıyla karşılaştırılır: 100, 50, 25 ve 10 arasından, kıtanın en az üç ülkesinin ulaştığı en büyük sayı.",
+    "Search": "Ara",
+    "Close search": "Aramayı kapat",
+    "Competitors, charts, countries and events": "Yarışmacılar, grafikler, ülkeler ve kategoriler",
+    "Pages": "Sayfalar",
+    "No matches for “%s”. Try fewer words, or the name of a competitor, a country or an event.": "“%s” için sonuç yok. Daha az kelime ya da bir yarışmacı, ülke veya kategori adı dene.",
+    "The site search sends what you type to this site to find competitors. We do not keep it.": "Site araması, yarışmacıları bulmak için yazdığını bu siteye gönderir. Bunu saklamayız.",
+    "Results shown: %d / %d": "Gösterilen sonuçlar: %d / %d",
+    "Search could not load. Check your connection and try again.": "Arama yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin."
   }
 }

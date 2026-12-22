@@ -1321,6 +1321,14 @@
     "World best": "Найкращий у світі",
     "All continents": "Усі континенти",
     "Continent profiles": "Профілі континентів",
-    "The fastest people and the best results of a continent follow the official rankings: a result counts for the country represented when it was set, so someone who changed continent can appear in both. Competitors, participation and events use the country people represent today instead. Each event uses its usual result type, average or single. The fastest countries are compared by the median of the same number of people in each: the largest of 100, 50, 25 or 10 that at least three countries of the continent reach.": "Найшвидші люди та найкращі результати континенту рахуються як в офіційних рейтингах: результат належить країні, яку людина представляла тоді, тож той, хто змінив континент, може бути в обох. Кількість учасників, участь за роками та дисципліни натомість рахуються за країною, яку люди представляють зараз. Кожна дисципліна використовує свій звичний тип результату: середнє або сингл. Найшвидші країни порівнюються за медіаною однакової кількості людей: найбільшої з 100, 50, 25 і 10, яку мають принаймні три країни континенту."
+    "The fastest people and the best results of a continent follow the official rankings: a result counts for the country represented when it was set, so someone who changed continent can appear in both. Competitors, participation and events use the country people represent today instead. Each event uses its usual result type, average or single. The fastest countries are compared by the median of the same number of people in each: the largest of 100, 50, 25 or 10 that at least three countries of the continent reach.": "Найшвидші люди та найкращі результати континенту рахуються як в офіційних рейтингах: результат належить країні, яку людина представляла тоді, тож той, хто змінив континент, може бути в обох. Кількість учасників, участь за роками та дисципліни натомість рахуються за країною, яку люди представляють зараз. Кожна дисципліна використовує свій звичний тип результату: середнє або сингл. Найшвидші країни порівнюються за медіаною однакової кількості людей: найбільшої з 100, 50, 25 і 10, яку мають принаймні три країни континенту.",
+    "Search": "Пошук",
+    "Close search": "Закрити пошук",
+    "Competitors, charts, countries and events": "Учасники, графіки, країни й дисципліни",
+    "Pages": "Сторінки",
+    "No matches for “%s”. Try fewer words, or the name of a competitor, a country or an event.": "За запитом «%s» нічого не знайдено. Спробуйте менше слів або ім’я учасника, назву країни чи дисципліни.",
+    "The site search sends what you type to this site to find competitors. We do not keep it.": "Пошук надсилає введений текст на цей сайт, щоб знайти учасників. Ми його не зберігаємо.",
+    "Results shown: %d / %d": "Показано результатів: %d / %d",
+    "Search could not load. Check your connection and try again.": "Не вдалося завантажити пошук. Перевірте з’єднання та спробуйте ще раз."
   }
 }

@@ -1308,6 +1308,14 @@
     "World best": "Terbaik dunia",
     "All continents": "Semua benua",
     "Continent profiles": "Profil benua",
-    "The fastest people and the best results of a continent follow the official rankings: a result counts for the country represented when it was set, so someone who changed continent can appear in both. Competitors, participation and events use the country people represent today instead. Each event uses its usual result type, average or single. The fastest countries are compared by the median of the same number of people in each: the largest of 100, 50, 25 or 10 that at least three countries of the continent reach.": "Orang tercepat dan hasil terbaik suatu benua mengikuti peringkat resmi: hasil dihitung untuk negara yang diwakili saat itu, sehingga orang yang pindah benua dapat muncul di keduanya. Sebaliknya, jumlah peserta, partisipasi, dan nomor memakai negara yang diwakili saat ini. Setiap nomor memakai jenis hasil yang biasa, rata-rata atau single. Negara tercepat dibandingkan dengan median dari jumlah orang yang sama: kelompok terbesar dari 100, 50, 25, atau 10 yang dicapai oleh setidaknya tiga negara di benua itu."
+    "The fastest people and the best results of a continent follow the official rankings: a result counts for the country represented when it was set, so someone who changed continent can appear in both. Competitors, participation and events use the country people represent today instead. Each event uses its usual result type, average or single. The fastest countries are compared by the median of the same number of people in each: the largest of 100, 50, 25 or 10 that at least three countries of the continent reach.": "Orang tercepat dan hasil terbaik suatu benua mengikuti peringkat resmi: hasil dihitung untuk negara yang diwakili saat itu, sehingga orang yang pindah benua dapat muncul di keduanya. Sebaliknya, jumlah peserta, partisipasi, dan nomor memakai negara yang diwakili saat ini. Setiap nomor memakai jenis hasil yang biasa, rata-rata atau single. Negara tercepat dibandingkan dengan median dari jumlah orang yang sama: kelompok terbesar dari 100, 50, 25, atau 10 yang dicapai oleh setidaknya tiga negara di benua itu.",
+    "Search": "Cari",
+    "Close search": "Tutup pencarian",
+    "Competitors, charts, countries and events": "Peserta, grafik, negara, dan nomor",
+    "Pages": "Halaman",
+    "No matches for “%s”. Try fewer words, or the name of a competitor, a country or an event.": "Tidak ada hasil untuk “%s”. Coba lebih sedikit kata, atau nama peserta, negara, atau nomor.",
+    "The site search sends what you type to this site to find competitors. We do not keep it.": "Pencarian mengirim teks yang Anda ketik ke situs ini untuk menemukan peserta. Kami tidak menyimpannya.",
+    "Results shown: %d / %d": "Hasil yang ditampilkan: %d / %d",
+    "Search could not load. Check your connection and try again.": "Pencarian tidak dapat dimuat. Periksa koneksi Anda dan coba lagi."
   }
 }

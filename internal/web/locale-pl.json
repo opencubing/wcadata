@@ -1320,6 +1320,14 @@
     "World best": "Najlepszy na świecie",
     "All continents": "Wszystkie kontynenty",
     "Continent profiles": "Profile kontynentów",
-    "The fastest people and the best results of a continent follow the official rankings: a result counts for the country represented when it was set, so someone who changed continent can appear in both. Competitors, participation and events use the country people represent today instead. Each event uses its usual result type, average or single. The fastest countries are compared by the median of the same number of people in each: the largest of 100, 50, 25 or 10 that at least three countries of the continent reach.": "Najszybsze osoby i najlepsze wyniki kontynentu są liczone jak w oficjalnych rankingach: wynik liczy się dla kraju reprezentowanego w chwili jego uzyskania, więc ktoś, kto zmienił kontynent, może pojawić się na obu. Liczba zawodników, frekwencja i konkurencje opierają się natomiast na kraju reprezentowanym dziś. Każda konkurencja używa swojego zwykłego rodzaju wyniku, średniej lub singla. Najszybsze kraje porównujemy medianą tej samej liczby osób: największej spośród 100, 50, 25 i 10, którą osiągają co najmniej trzy kraje kontynentu."
+    "The fastest people and the best results of a continent follow the official rankings: a result counts for the country represented when it was set, so someone who changed continent can appear in both. Competitors, participation and events use the country people represent today instead. Each event uses its usual result type, average or single. The fastest countries are compared by the median of the same number of people in each: the largest of 100, 50, 25 or 10 that at least three countries of the continent reach.": "Najszybsze osoby i najlepsze wyniki kontynentu są liczone jak w oficjalnych rankingach: wynik liczy się dla kraju reprezentowanego w chwili jego uzyskania, więc ktoś, kto zmienił kontynent, może pojawić się na obu. Liczba zawodników, frekwencja i konkurencje opierają się natomiast na kraju reprezentowanym dziś. Każda konkurencja używa swojego zwykłego rodzaju wyniku, średniej lub singla. Najszybsze kraje porównujemy medianą tej samej liczby osób: największej spośród 100, 50, 25 i 10, którą osiągają co najmniej trzy kraje kontynentu.",
+    "Search": "Szukaj",
+    "Close search": "Zamknij wyszukiwanie",
+    "Competitors, charts, countries and events": "Zawodnicy, wykresy, kraje i konkurencje",
+    "Pages": "Strony",
+    "No matches for “%s”. Try fewer words, or the name of a competitor, a country or an event.": "Brak wyników dla „%s”. Spróbuj użyć mniej słów albo nazwiska zawodnika, nazwy kraju lub konkurencji.",
+    "The site search sends what you type to this site to find competitors. We do not keep it.": "Wyszukiwarka wysyła wpisany tekst do tej strony, aby znaleźć zawodników. Nie przechowujemy go.",
+    "Results shown: %d / %d": "Pokazane wyniki: %d / %d",
+    "Search could not load. Check your connection and try again.": "Nie udało się wczytać wyszukiwania. Sprawdź połączenie i spróbuj ponownie."
   }
 }

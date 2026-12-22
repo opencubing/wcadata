@@ -1316,6 +1316,14 @@
     "World best": "世界ベスト",
     "All continents": "すべての大陸",
     "Continent profiles": "大陸別プロフィール",
-    "The fastest people and the best results of a continent follow the official rankings: a result counts for the country represented when it was set, so someone who changed continent can appear in both. Competitors, participation and events use the country people represent today instead. Each event uses its usual result type, average or single. The fastest countries are compared by the median of the same number of people in each: the largest of 100, 50, 25 or 10 that at least three countries of the continent reach.": "大陸の最も速い選手とベスト記録は公式ランキングと同じ数え方で、各記録はそのとき代表していた国・地域で数えます。そのため、大陸を移った人は両方に現れることがあります。一方、選手数、参加、種目は現在代表している国・地域で数えます。各種目では通常の記録の種類（平均または単発）を使います。最も速い国・地域は、同じ人数の中央値で比べます。人数は100、50、25、10のうち、大陸の3つ以上の国・地域が満たす最大のものです。"
+    "The fastest people and the best results of a continent follow the official rankings: a result counts for the country represented when it was set, so someone who changed continent can appear in both. Competitors, participation and events use the country people represent today instead. Each event uses its usual result type, average or single. The fastest countries are compared by the median of the same number of people in each: the largest of 100, 50, 25 or 10 that at least three countries of the continent reach.": "大陸の最も速い選手とベスト記録は公式ランキングと同じ数え方で、各記録はそのとき代表していた国・地域で数えます。そのため、大陸を移った人は両方に現れることがあります。一方、選手数、参加、種目は現在代表している国・地域で数えます。各種目では通常の記録の種類（平均または単発）を使います。最も速い国・地域は、同じ人数の中央値で比べます。人数は100、50、25、10のうち、大陸の3つ以上の国・地域が満たす最大のものです。",
+    "Search": "検索",
+    "Close search": "検索を閉じる",
+    "Competitors, charts, countries and events": "選手、グラフ、国・地域、種目",
+    "Pages": "ページ",
+    "No matches for “%s”. Try fewer words, or the name of a competitor, a country or an event.": "「%s」に一致するものはありません。言葉を減らすか、選手、国・地域、種目の名前で試してください。",
+    "The site search sends what you type to this site to find competitors. We do not keep it.": "サイト内検索では、選手を探すために入力した文字を当サイトに送信します。保存はしません。",
+    "Results shown: %d / %d": "表示中の結果：%d / %d",
+    "Search could not load. Check your connection and try again.": "検索を読み込めませんでした。接続を確認して、もう一度お試しください。"
   }
 }

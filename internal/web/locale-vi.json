@@ -1308,6 +1308,14 @@
     "World best": "Tốt nhất thế giới",
     "All continents": "Tất cả châu lục",
     "Continent profiles": "Hồ sơ châu lục",
-    "The fastest people and the best results of a continent follow the official rankings: a result counts for the country represented when it was set, so someone who changed continent can appear in both. Competitors, participation and events use the country people represent today instead. Each event uses its usual result type, average or single. The fastest countries are compared by the median of the same number of people in each: the largest of 100, 50, 25 or 10 that at least three countries of the continent reach.": "Những người nhanh nhất và kết quả tốt nhất của một châu lục theo cách tính của bảng xếp hạng chính thức: mỗi kết quả tính cho quốc gia được đại diện lúc đó, nên người đã đổi châu lục có thể xuất hiện ở cả hai. Ngược lại, số người thi, mức tham gia và nội dung dùng quốc gia đang đại diện hiện nay. Mỗi nội dung dùng loại kết quả thông thường, trung bình hoặc single. Các quốc gia nhanh nhất được so sánh bằng trung vị của cùng số người: nhóm lớn nhất trong 100, 50, 25 hoặc 10 mà ít nhất ba quốc gia của châu lục đạt được."
+    "The fastest people and the best results of a continent follow the official rankings: a result counts for the country represented when it was set, so someone who changed continent can appear in both. Competitors, participation and events use the country people represent today instead. Each event uses its usual result type, average or single. The fastest countries are compared by the median of the same number of people in each: the largest of 100, 50, 25 or 10 that at least three countries of the continent reach.": "Những người nhanh nhất và kết quả tốt nhất của một châu lục theo cách tính của bảng xếp hạng chính thức: mỗi kết quả tính cho quốc gia được đại diện lúc đó, nên người đã đổi châu lục có thể xuất hiện ở cả hai. Ngược lại, số người thi, mức tham gia và nội dung dùng quốc gia đang đại diện hiện nay. Mỗi nội dung dùng loại kết quả thông thường, trung bình hoặc single. Các quốc gia nhanh nhất được so sánh bằng trung vị của cùng số người: nhóm lớn nhất trong 100, 50, 25 hoặc 10 mà ít nhất ba quốc gia của châu lục đạt được.",
+    "Search": "Tìm kiếm",
+    "Close search": "Đóng tìm kiếm",
+    "Competitors, charts, countries and events": "Người thi, biểu đồ, quốc gia và nội dung",
+    "Pages": "Trang",
+    "No matches for “%s”. Try fewer words, or the name of a competitor, a country or an event.": "Không có kết quả cho “%s”. Hãy thử ít từ hơn, hoặc tên người thi, quốc gia hay nội dung.",
+    "The site search sends what you type to this site to find competitors. We do not keep it.": "Tính năng tìm kiếm gửi nội dung bạn nhập đến trang này để tìm người thi. Chúng tôi không lưu lại.",
+    "Results shown: %d / %d": "Kết quả đang hiển thị: %d / %d",
+    "Search could not load. Check your connection and try again.": "Không tải được phần tìm kiếm. Hãy kiểm tra kết nối rồi thử lại."
   }
 }

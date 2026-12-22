@@ -1316,6 +1316,14 @@
     "World best": "世界最佳",
     "All continents": "所有大洲",
     "Continent profiles": "各大洲概况",
-    "The fastest people and the best results of a continent follow the official rankings: a result counts for the country represented when it was set, so someone who changed continent can appear in both. Competitors, participation and events use the country people represent today instead. Each event uses its usual result type, average or single. The fastest countries are compared by the median of the same number of people in each: the largest of 100, 50, 25 or 10 that at least three countries of the continent reach.": "各大洲最快的选手和最佳成绩与官方排名的算法一致：成绩计入当时代表的国家或地区，因此更换过大洲的人可能在两边都出现。选手数、参赛情况和项目则按目前代表的国家或地区计算。每个项目使用其常用成绩类型，即平均或单次。最快的国家和地区按相同人数的中位数比较：人数取100、50、25、10中该洲至少三个国家或地区能达到的最大值。"
+    "The fastest people and the best results of a continent follow the official rankings: a result counts for the country represented when it was set, so someone who changed continent can appear in both. Competitors, participation and events use the country people represent today instead. Each event uses its usual result type, average or single. The fastest countries are compared by the median of the same number of people in each: the largest of 100, 50, 25 or 10 that at least three countries of the continent reach.": "各大洲最快的选手和最佳成绩与官方排名的算法一致：成绩计入当时代表的国家或地区，因此更换过大洲的人可能在两边都出现。选手数、参赛情况和项目则按目前代表的国家或地区计算。每个项目使用其常用成绩类型，即平均或单次。最快的国家和地区按相同人数的中位数比较：人数取100、50、25、10中该洲至少三个国家或地区能达到的最大值。",
+    "Search": "搜索",
+    "Close search": "关闭搜索",
+    "Competitors, charts, countries and events": "选手、图表、国家和地区、项目",
+    "Pages": "页面",
+    "No matches for “%s”. Try fewer words, or the name of a competitor, a country or an event.": "没有与“%s”匹配的结果。请减少关键词，或输入选手、国家和地区或项目的名称。",
+    "The site search sends what you type to this site to find competitors. We do not keep it.": "站内搜索会将您输入的内容发送到本站以查找选手。我们不会保存这些内容。",
+    "Results shown: %d / %d": "显示结果：%d / %d",
+    "Search could not load. Check your connection and try again.": "无法加载搜索。请检查网络连接后重试。"
   }
 }

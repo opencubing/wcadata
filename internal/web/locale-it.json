@@ -1308,6 +1308,14 @@
     "World best": "Migliore al mondo",
     "All continents": "Tutti i continenti",
     "Continent profiles": "Profili dei continenti",
-    "The fastest people and the best results of a continent follow the official rankings: a result counts for the country represented when it was set, so someone who changed continent can appear in both. Competitors, participation and events use the country people represent today instead. Each event uses its usual result type, average or single. The fastest countries are compared by the median of the same number of people in each: the largest of 100, 50, 25 or 10 that at least three countries of the continent reach.": "Le persone più veloci e i migliori risultati di un continente seguono le classifiche ufficiali: un risultato conta per il paese rappresentato in quel momento, quindi chi ha cambiato continente può comparire in entrambi. Concorrenti, partecipazione ed eventi usano invece il paese rappresentato oggi. Ogni evento usa il suo tipo di risultato abituale, media o singolo. I paesi più veloci si confrontano con la mediana dello stesso numero di persone: il gruppo più grande tra 100, 50, 25 e 10 raggiunto da almeno tre paesi del continente."
+    "The fastest people and the best results of a continent follow the official rankings: a result counts for the country represented when it was set, so someone who changed continent can appear in both. Competitors, participation and events use the country people represent today instead. Each event uses its usual result type, average or single. The fastest countries are compared by the median of the same number of people in each: the largest of 100, 50, 25 or 10 that at least three countries of the continent reach.": "Le persone più veloci e i migliori risultati di un continente seguono le classifiche ufficiali: un risultato conta per il paese rappresentato in quel momento, quindi chi ha cambiato continente può comparire in entrambi. Concorrenti, partecipazione ed eventi usano invece il paese rappresentato oggi. Ogni evento usa il suo tipo di risultato abituale, media o singolo. I paesi più veloci si confrontano con la mediana dello stesso numero di persone: il gruppo più grande tra 100, 50, 25 e 10 raggiunto da almeno tre paesi del continente.",
+    "Search": "Cerca",
+    "Close search": "Chiudi la ricerca",
+    "Competitors, charts, countries and events": "Concorrenti, grafici, paesi ed eventi",
+    "Pages": "Pagine",
+    "No matches for “%s”. Try fewer words, or the name of a competitor, a country or an event.": "Nessun risultato per “%s”. Prova con meno parole o con il nome di un concorrente, di un paese o di un evento.",
+    "The site search sends what you type to this site to find competitors. We do not keep it.": "La ricerca invia a questo sito ciò che scrivi per trovare i concorrenti. Non lo conserviamo.",
+    "Results shown: %d / %d": "Risultati mostrati: %d / %d",
+    "Search could not load. Check your connection and try again.": "Impossibile caricare la ricerca. Controlla la connessione e riprova."
   }
 }

@@ -1316,6 +1316,14 @@
     "World best": "世界最佳",
     "All continents": "所有大洲",
     "Continent profiles": "各大洲概況",
-    "The fastest people and the best results of a continent follow the official rankings: a result counts for the country represented when it was set, so someone who changed continent can appear in both. Competitors, participation and events use the country people represent today instead. Each event uses its usual result type, average or single. The fastest countries are compared by the median of the same number of people in each: the largest of 100, 50, 25 or 10 that at least three countries of the continent reach.": "各大洲最快的選手和最佳成績與官方排名的算法一致：成績計入當時代表的國家或地區，因此更換過大洲的人可能在兩邊都出現。選手數、參賽情況和項目則按目前代表的國家或地區計算。每個項目使用其常用成績類型，即平均或單次。最快的國家和地區按相同人數的中位數比較：人數取100、50、25、10中該洲至少三個國家或地區能達到的最大值。"
+    "The fastest people and the best results of a continent follow the official rankings: a result counts for the country represented when it was set, so someone who changed continent can appear in both. Competitors, participation and events use the country people represent today instead. Each event uses its usual result type, average or single. The fastest countries are compared by the median of the same number of people in each: the largest of 100, 50, 25 or 10 that at least three countries of the continent reach.": "各大洲最快的選手和最佳成績與官方排名的算法一致：成績計入當時代表的國家或地區，因此更換過大洲的人可能在兩邊都出現。選手數、參賽情況和項目則按目前代表的國家或地區計算。每個項目使用其常用成績類型，即平均或單次。最快的國家和地區按相同人數的中位數比較：人數取100、50、25、10中該洲至少三個國家或地區能達到的最大值。",
+    "Search": "搜尋",
+    "Close search": "關閉搜尋",
+    "Competitors, charts, countries and events": "選手、圖表、國家和地區、項目",
+    "Pages": "頁面",
+    "No matches for “%s”. Try fewer words, or the name of a competitor, a country or an event.": "沒有與「%s」相符的結果。請減少關鍵字，或輸入選手、國家和地區或項目的名稱。",
+    "The site search sends what you type to this site to find competitors. We do not keep it.": "站內搜尋會將您輸入的內容傳送到本站以尋找選手。我們不會保存這些內容。",
+    "Results shown: %d / %d": "顯示結果：%d / %d",
+    "Search could not load. Check your connection and try again.": "無法載入搜尋。請檢查網路連線後再試一次。"
   }
 }

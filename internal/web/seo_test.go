@@ -26,7 +26,7 @@ func TestSearchDiscovery(t *testing.T) {
 
 	w := get("/robots.txt")
 	if w.Code != 200 || !strings.Contains(w.Body.String(), "Sitemap: "+site+"/sitemap.xml") ||
-		!strings.Contains(w.Body.String(), "Disallow: /chart-data/\nDisallow: /chart-range/\n") {
+		!strings.Contains(w.Body.String(), "Disallow: /chart-data/\nDisallow: /chart-range/\nDisallow: /search/\n") {
 		t.Fatalf("robots.txt (HTTP %d): %s", w.Code, w.Body)
 	}
 	w = get("/sitemap.xml")

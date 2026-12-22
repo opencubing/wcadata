@@ -18,7 +18,7 @@ import (
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-//go:embed page.html header.html home.html countries.html section.html about.html legal.html chart-tools.html profile.html
+//go:embed page.html header.html home.html countries.html section.html about.html legal.html chart-tools.html profile.html search.html
 var templates embed.FS
 
 // Browsers keep fonts for good: a changed file needs a new name.
@@ -39,7 +39,7 @@ var icons []byte
 //go:embed icons/brand-2.svg icons/brand-3.svg
 var brand embed.FS
 
-//go:embed chart-tools-4.js chart-tools-5.js chart-tools-6.js chart-image-3.js chart-image-4.js chart-range-1.js menu-1.js menu-5.js profile-1.js profile-2.js profile-3.js tips-1.js tips-2.js
+//go:embed chart-tools-4.js chart-tools-5.js chart-tools-6.js chart-image-3.js chart-image-4.js chart-range-1.js menu-1.js menu-5.js profile-1.js profile-2.js profile-3.js search-2.js tips-1.js tips-2.js
 var scripts embed.FS
 
 type page struct {
@@ -417,6 +417,10 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 	if err := addSearchRoutes(mux, pages, site, etag, data.ExportDate); err != nil {
 		return nil, err
 	}
+	if err := addSearchIndexes(mux, all, data.Events, locales, etag); err != nil {
+		return nil, err
+	}
+	mux.Handle("POST "+searchPeoplePath, newPersonSearch(data, competitions))
 	exportDate := data.ExportDate.UTC().Format("2006-01-02")
 	for _, l := range locales {
 		if l.Tag == "en" || l.pages[levelPath] {
@@ -500,7 +504,7 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 	mux.HandleFunc("GET /icons-7.svg", func(w http.ResponseWriter, r *http.Request) {
 		sendFile(w, "image/svg+xml", icons)
 	})
-	for _, name := range []string{"chart-tools-4.js", "chart-tools-5.js", "chart-tools-6.js", "chart-image-3.js", "chart-image-4.js", "chart-range-1.js", "menu-1.js", "menu-5.js", "profile-1.js", "profile-2.js", "profile-3.js", "tips-1.js", "tips-2.js"} {
+	for _, name := range []string{"chart-tools-4.js", "chart-tools-5.js", "chart-tools-6.js", "chart-image-3.js", "chart-image-4.js", "chart-range-1.js", "menu-1.js", "menu-5.js", "profile-1.js", "profile-2.js", "profile-3.js", "search-2.js", "tips-1.js", "tips-2.js"} {
 		body, err := scripts.ReadFile(name)
 		if err != nil {
 			return nil, fmt.Errorf("read script: %w", err)

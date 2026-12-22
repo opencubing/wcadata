@@ -1309,6 +1309,14 @@
     "World best": "Världens bästa",
     "All continents": "Alla kontinenter",
     "Continent profiles": "Kontinentprofiler",
-    "The fastest people and the best results of a continent follow the official rankings: a result counts for the country represented when it was set, so someone who changed continent can appear in both. Competitors, participation and events use the country people represent today instead. Each event uses its usual result type, average or single. The fastest countries are compared by the median of the same number of people in each: the largest of 100, 50, 25 or 10 that at least three countries of the continent reach.": "En kontinents snabbaste personer och bästa resultat följer de officiella rankningarna: ett resultat räknas för det land som representerades då, så den som har bytt kontinent kan synas på båda. Tävlande, deltagande och grenar utgår i stället från det land man representerar i dag. Varje gren använder sin vanliga resultattyp, snitt eller singel. De snabbaste länderna jämförs med medianen för lika många personer: den största gruppen av 100, 50, 25 eller 10 som minst tre av kontinentens länder når upp till."
+    "The fastest people and the best results of a continent follow the official rankings: a result counts for the country represented when it was set, so someone who changed continent can appear in both. Competitors, participation and events use the country people represent today instead. Each event uses its usual result type, average or single. The fastest countries are compared by the median of the same number of people in each: the largest of 100, 50, 25 or 10 that at least three countries of the continent reach.": "En kontinents snabbaste personer och bästa resultat följer de officiella rankningarna: ett resultat räknas för det land som representerades då, så den som har bytt kontinent kan synas på båda. Tävlande, deltagande och grenar utgår i stället från det land man representerar i dag. Varje gren använder sin vanliga resultattyp, snitt eller singel. De snabbaste länderna jämförs med medianen för lika många personer: den största gruppen av 100, 50, 25 eller 10 som minst tre av kontinentens länder når upp till.",
+    "Search": "Sök",
+    "Close search": "Stäng sökningen",
+    "Competitors, charts, countries and events": "Tävlande, diagram, länder och grenar",
+    "Pages": "Sidor",
+    "No matches for “%s”. Try fewer words, or the name of a competitor, a country or an event.": "Inga träffar för ”%s”. Försök med färre ord eller namnet på en tävlande, ett land eller en gren.",
+    "The site search sends what you type to this site to find competitors. We do not keep it.": "Sökningen skickar det du skriver till den här webbplatsen för att hitta tävlande. Vi sparar det inte.",
+    "Results shown: %d / %d": "Träffar som visas: %d / %d",
+    "Search could not load. Check your connection and try again.": "Sökningen kunde inte laddas. Kontrollera anslutningen och försök igen."
   }
 }

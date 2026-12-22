@@ -1332,6 +1332,14 @@
     "World best": "Лучший в мире",
     "All continents": "Все континенты",
     "Continent profiles": "Профили континентов",
-    "The fastest people and the best results of a continent follow the official rankings: a result counts for the country represented when it was set, so someone who changed continent can appear in both. Competitors, participation and events use the country people represent today instead. Each event uses its usual result type, average or single. The fastest countries are compared by the median of the same number of people in each: the largest of 100, 50, 25 or 10 that at least three countries of the continent reach.": "Самые быстрые люди и лучшие результаты континента считаются как в официальных рейтингах: результат относится к стране, которую человек представлял в тот момент, поэтому сменивший континент может быть в обоих. Число участников, участие по годам и дисциплины, напротив, считаются по стране, которую люди представляют сейчас. В каждой дисциплине берётся её обычный тип результата: среднее или сингл. Самые быстрые страны сравниваются по медиане одинакового числа людей: наибольшего из 100, 50, 25 и 10, которое набирают хотя бы три страны континента."
+    "The fastest people and the best results of a continent follow the official rankings: a result counts for the country represented when it was set, so someone who changed continent can appear in both. Competitors, participation and events use the country people represent today instead. Each event uses its usual result type, average or single. The fastest countries are compared by the median of the same number of people in each: the largest of 100, 50, 25 or 10 that at least three countries of the continent reach.": "Самые быстрые люди и лучшие результаты континента считаются как в официальных рейтингах: результат относится к стране, которую человек представлял в тот момент, поэтому сменивший континент может быть в обоих. Число участников, участие по годам и дисциплины, напротив, считаются по стране, которую люди представляют сейчас. В каждой дисциплине берётся её обычный тип результата: среднее или сингл. Самые быстрые страны сравниваются по медиане одинакового числа людей: наибольшего из 100, 50, 25 и 10, которое набирают хотя бы три страны континента.",
+    "Search": "Поиск",
+    "Close search": "Закрыть поиск",
+    "Competitors, charts, countries and events": "Участники, графики, страны и дисциплины",
+    "Pages": "Страницы",
+    "No matches for “%s”. Try fewer words, or the name of a competitor, a country or an event.": "По запросу «%s» ничего не найдено. Попробуйте меньше слов или имя участника, название страны или дисциплины.",
+    "The site search sends what you type to this site to find competitors. We do not keep it.": "Поиск отправляет введённый текст на этот сайт, чтобы найти участников. Мы его не храним.",
+    "Results shown: %d / %d": "Показано результатов: %d / %d",
+    "Search could not load. Check your connection and try again.": "Не удалось загрузить поиск. Проверьте соединение и попробуйте ещё раз."
   }
 }
