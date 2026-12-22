@@ -200,13 +200,16 @@ a:is(:hover, :focus-visible) .link-arrow { opacity: 1 }
 .oceania { --color: #12946b }
 .south-america { --color: #f080a8 }
 .africa { --color: #222 }
+.world { --color: #8a8a8a }
 .wide { max-width: none }
 .wide h2::before { display: none }
 .wide .plot {
   overflow-x: auto; scrollbar-width: thin; scrollbar-color: #bbb transparent;
 }
 .wide .plot > svg { min-width: 52rem; font-size: calc(12px * var(--label-scale, 1)) }
-.wide .intervals > svg { min-width: 35rem }
+.wide .compact > svg { min-width: 35rem }
+.block { fill: color-mix(in srgb, var(--color) 28%, #fff) }
+.block-name { font-size: calc(12px * var(--label-scale, 1)) }
 .interval-line { stroke: var(--color); stroke-width: 2.5; stroke-linecap: round }
 .plot > svg { font-size: calc(11px * var(--label-scale, 1)) }
 .value { font-size: calc(9.5px * var(--label-scale, 1)); font-weight: 600 }

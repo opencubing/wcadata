@@ -160,10 +160,12 @@ func (c *chart) addBarValue(slot int, end, zero float64, text string) {
 	c.Values = append(c.Values, barValue{label: label{x, y, text}, Color: b.Color, Slot: slot})
 }
 
-func shorten(name string) string {
+func shorten(name string) string { return shortenTo(name, barNameLength) }
+
+func shortenTo(name string, length int) string {
 	runes := []rune(name)
-	if len(runes) <= barNameLength {
+	if len(runes) <= length {
 		return name
 	}
-	return strings.TrimRight(string(runes[:barNameLength-1]), " ,") + "…"
+	return strings.TrimRight(string(runes[:length-1]), " ,") + "…"
 }
