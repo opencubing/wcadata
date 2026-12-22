@@ -97,6 +97,8 @@
 {{define "chart-content"}}
 {{- $c := .}}
 <div class="chart-head">
+{{- with .Subject}}{{if .Name}}
+<span class="chart-subject">{{with .Icon}}<svg class="icon" aria-hidden="true"><use href="/icons-7.svg#{{.}}"/></svg>{{end}}{{region .Icon .Name}}</span>{{end}}{{end}}
 {{if .Subheading}}<h3>{{tr .Title}}</h3>{{else}}<h2>{{tr .Title}}</h2>{{end}}
 {{template "chart-tools" .}}
 </div>

@@ -241,7 +241,7 @@ func (l locale) localizeCharts(charts []*chart, paths map[string]string, files m
 			return nil, fmt.Errorf("chart %s does not have localized data", c.CSVPath)
 		}
 		local := c.localized(l)
-		local.ID, local.Name, local.Title, local.Color = c.ID, c.Name, c.Title, c.Color
+		local.ID, local.Name, local.Title, local.Color, local.Subject = c.ID, c.Name, c.Title, c.Color, c.Subject
 		local.IndexLabel, local.More = c.IndexLabel, c.More
 		local.Subheading, local.Range = c.Subheading, c.Range
 		local.linkBars(paths)

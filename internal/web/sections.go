@@ -175,6 +175,12 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 	return slices.DeleteFunc(all, func(s *section) bool { return len(s.Charts) == 0 }), nil
 }
 
+func (s *section) nameCharts() {
+	for _, c := range slices.Concat(s.Cards, s.Charts) {
+		c.Subject = subject{s.Icon, s.Heading}
+	}
+}
+
 func (s *section) add(id, name string, c *chart) {
 	if c != nil {
 		c.ID, c.Name = id, name
