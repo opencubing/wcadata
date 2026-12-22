@@ -22,7 +22,7 @@ func (s *section) ChartGroups() []chartGroup {
 		categories = []chartCategory{
 			{"Participation", []string{"popular", "debut-events", "first-entry", "growing", "together"}},
 			{"Competition volume", []string{"solves-by-country", "solves-by-continent", "solves-by-person"}},
-			{"Speed and progression", []string{"level-map", "faster", "distance", "gap"}},
+			{"Speed and progression", []string{"level-map", "faster", "top-age", "distance", "gap"}},
 			{"World records", []string{"record-activity", "record-drought", "record-improvement"}},
 			{"Finals", []string{"closest-finals", "finals-leaders", "finals-dnf"}},
 			{"Reliability", []string{"failed"}},

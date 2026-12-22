@@ -1358,6 +1358,12 @@
     "Change in average between the last competition before a break and the first one after it, for the %s people who went at least two years without a 3x3 average and came back. Groups are by the average before the break. The dot is the median and the line covers the middle half; right of zero means slower. Only the first break of each person counts, and those who never returned are not here.": "Изменение среднего между последним соревнованием до перерыва и первым после него у %s человек, которые не меньше двух лет не имели среднего в 3×3 и вернулись. Группы — по среднему до перерыва. Точка — медиана, линия охватывает среднюю половину; правее нуля — медленнее. Учтён только первый перерыв каждого; тех, кто не вернулся, здесь нет.",
     "Average before the break": "Среднее до перерыва",
     "Came back slower": "Вернулись медленнее",
-    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "Вернулись медленнее: %s в группе «%s» и %s в группе «%s»."
+    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "Вернулись медленнее: %s в группе «%s» и %s в группе «%s».",
+    "Age of the top 100": "Возраст топ-100",
+    "How recent are the 100 best results of each event?": "Насколько свежи 100 лучших результатов в каждой дисциплине?",
+    "When the 100 best people of each event set their best result: the average, or the single in events where few have an average. The dot is the median date and the line covers the middle half. The closer to today, the faster the top of that event is being renewed.": "Когда 100 лучших в каждой дисциплине показали свой лучший результат: среднее или сингл там, где среднее есть у немногих. Точка — медианная дата, линия охватывает среднюю половину. Чем ближе к сегодняшнему дню, тем быстрее обновляется верхушка дисциплины.",
+    "Date of the result": "Дата результата",
+    "Median date": "Медианная дата",
+    "%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.": "Самый свежий топ-100 — %s, медианная дата %s. Самый старый — %s: %s."
   }
 }

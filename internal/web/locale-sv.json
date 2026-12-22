@@ -1335,6 +1335,12 @@
     "Change in average between the last competition before a break and the first one after it, for the %s people who went at least two years without a 3x3 average and came back. Groups are by the average before the break. The dot is the median and the line covers the middle half; right of zero means slower. Only the first break of each person counts, and those who never returned are not here.": "Förändring i snitt mellan sista tävlingen före ett uppehåll och den första efter, för de %s personer som var minst två år utan 3×3-snitt och kom tillbaka. Grupperna gäller snittet före uppehållet. Punkten är medianen och linjen täcker den mittersta halvan; till höger om noll betyder långsammare. Bara varje persons första uppehåll räknas, och de som aldrig återvände saknas.",
     "Average before the break": "Snitt före uppehållet",
     "Came back slower": "Kom tillbaka långsammare",
-    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "Kom tillbaka långsammare: %s av gruppen ”%s” och %s av gruppen ”%s”."
+    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "Kom tillbaka långsammare: %s av gruppen ”%s” och %s av gruppen ”%s”.",
+    "Age of the top 100": "Topp 100:s ålder",
+    "How recent are the 100 best results of each event?": "Hur färska är de 100 bästa resultaten i varje gren?",
+    "When the 100 best people of each event set their best result: the average, or the single in events where few have an average. The dot is the median date and the line covers the middle half. The closer to today, the faster the top of that event is being renewed.": "När de 100 bästa i varje gren satte sitt bästa resultat: snittet, eller singeln där få har ett snitt. Punkten är mediandatumet och linjen täcker den mittersta halvan. Ju närmare i dag, desto snabbare förnyas toppen i grenen.",
+    "Date of the result": "Resultatets datum",
+    "Median date": "Mediandatum",
+    "%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.": "%s har den färskaste topp 100, med mediandatum %s. Äldst är %s, med %s."
   }
 }

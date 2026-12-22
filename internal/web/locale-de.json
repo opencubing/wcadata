@@ -1335,6 +1335,12 @@
     "Change in average between the last competition before a break and the first one after it, for the %s people who went at least two years without a 3x3 average and came back. Groups are by the average before the break. The dot is the median and the line covers the middle half; right of zero means slower. Only the first break of each person counts, and those who never returned are not here.": "Veränderung des Durchschnitts zwischen dem letzten Wettbewerb vor einer Pause und dem ersten danach, für die %s Personen, die mindestens zwei Jahre keinen 3×3-Durchschnitt hatten und zurückkamen. Gruppiert nach dem Durchschnitt vor der Pause. Der Punkt ist der Median, die Linie die mittlere Hälfte; rechts von null heißt langsamer. Es zählt nur die erste Pause jeder Person; wer nie zurückkam, fehlt.",
     "Average before the break": "Durchschnitt vor der Pause",
     "Came back slower": "Langsamer zurück",
-    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "Langsamer zurück kamen %s der Gruppe „%s“ und %s der Gruppe „%s“."
+    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "Langsamer zurück kamen %s der Gruppe „%s“ und %s der Gruppe „%s“.",
+    "Age of the top 100": "Alter der Top 100",
+    "How recent are the 100 best results of each event?": "Wie neu sind die 100 besten Ergebnisse jeder Disziplin?",
+    "When the 100 best people of each event set their best result: the average, or the single in events where few have an average. The dot is the median date and the line covers the middle half. The closer to today, the faster the top of that event is being renewed.": "Wann die 100 Besten jeder Disziplin ihr bestes Ergebnis erzielten: den Durchschnitt oder den Single, wo nur wenige einen Durchschnitt haben. Der Punkt ist das mittlere Datum, die Linie umfasst die mittlere Hälfte. Je näher an heute, desto schneller erneuert sich die Spitze der Disziplin.",
+    "Date of the result": "Datum des Ergebnisses",
+    "Median date": "Mittleres Datum",
+    "%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.": "%s hat die neueste Top 100, mit mittlerem Datum %s. Die älteste hat %s, mit %s."
   }
 }
