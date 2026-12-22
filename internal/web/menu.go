@@ -10,10 +10,8 @@ type menuItem struct {
 	Groups     []group
 	Links      []link
 	Quick      []link
-	People     []menuPerson
+	Profiles   group
 }
-
-type menuPerson struct{ Path, Name, Flag string }
 
 // ID is its anchor in the page of its section, or empty if it is not there.
 type group struct {
@@ -50,8 +48,8 @@ func buildMenu(sections []*section, events []*eventPage, countries []*countryPag
 			item.Groups = []group{
 				{"", "Competitive depth", menuCharts(s, link{Path: "size", Text: "Participation and speed"}, link{Path: "top", Text: "World top 100 by country"}, link{Path: "top-history", Text: "World top 100 over time"}, link{Path: "elite-share", Text: "3x3 elite by continent"}, link{Path: "winning", Text: "Winning average by country"}), nil},
 				{"", "Local participation", menuCharts(s, link{Path: "visitors", Text: "International competitions"}, link{Path: "calendar-balance", Text: "Calendar balance"}, link{Path: "growing", Text: "Growing scenes"}, link{Path: "staying", Text: "Who keeps competing?"}, link{Path: "abroad", Text: "Competing abroad"}, link{Path: "standout-events", Text: "Standout events"}), nil},
-				{"", "Country profiles", menuCountryProfiles(countries), nil},
 			}
+			item.Profiles = menuCountries(countries)
 		case "/people":
 			item.Quick = []link{*level}
 			item.Groups = []group{
@@ -91,8 +89,8 @@ func buildMenu(sections []*section, events []*eventPage, countries []*countryPag
 	}), level
 }
 
-func (p *profileIndex) menuPeople() []menuPerson {
-	var people []menuPerson
+func (p *profileIndex) menuPeople() group {
+	people := group{Name: "Competitor profiles"}
 	for _, id := range []string{
 		"2012PARK03", "2019WANY36", "2009ZEMD01", "2016KOLA02", "2023GENG02",
 		"2021ZAJD03", "2017GARR05", "2014SEBA01", "2015BORR01", "2016CHAP04",
@@ -100,7 +98,7 @@ func (p *profileIndex) menuPeople() []menuPerson {
 		if i, ok := p.find(id); ok {
 			c := p.person(i)
 			name, _, _ := strings.Cut(c.Name, " (")
-			people = append(people, menuPerson{profilePath + c.ID, name, strings.ToLower(c.CountryCode)})
+			people.Links = append(people.Links, link{Path: profilePath + c.ID, Text: name, Icon: strings.ToLower(c.CountryCode)})
 		}
 	}
 	return people
@@ -124,16 +122,19 @@ func menuEvents(events []*eventPage) []link {
 	return links
 }
 
-func menuCountryProfiles(countries []*countryPage) []link {
-	var links []link
-	for _, slug := range []string{"united-states", "india", "poland", "brazil", "mexico", "japan"} {
+func menuCountries(countries []*countryPage) group {
+	profiles := group{Name: "Country profiles"}
+	for _, slug := range []string{
+		"china", "united-states", "poland", "australia", "canada",
+		"philippines", "united-kingdom", "india", "mexico", "brazil",
+	} {
 		for _, p := range countries {
 			if p.Path == "/countries/"+slug {
-				links = append(links, link{Path: p.Path, Text: p.Heading})
+				profiles.Links = append(profiles.Links, link{Path: p.Path, Text: p.Heading, Icon: p.Icon})
 			}
 		}
 	}
-	return links
+	return profiles
 }
 
 func buildFooter(menu []menuItem, events []*eventPage) []group {
