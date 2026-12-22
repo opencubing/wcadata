@@ -71,6 +71,7 @@ Conversion joins the WCA's `result_attempts` table by result ID. It stores the v
 - Canonicals and the sitemap use the configured public origin, not the request host. The sitemap is generated at startup from the public page routes. Lookups, chart fragments, downloads and individual profiles stay out of the search index. `robots.txt` also blocks downloads, chart fragments and search indexes, so crawlers spend their visits on pages; never block profiles there, or crawlers could not read their `noindex`. The HTTPS redirect belongs at the edge, where the visitor's scheme is known.
 - English keeps its existing URLs. Other languages use a locale prefix and server-rendered templates with embedded catalogs, so locale selection never varies a cached path by cookie or request header. Only paths with their own translation appear in the sitemap and reciprocal language alternates; never publish a localized URL that serves an English copy.
 - A Cloudflare Tunnel serves the domain. `cloudflared` connects out from EC2 and forwards traffic to the local Go server. Cloudflare handles DNS and HTTPS; the connector credential stays out of Terraform state. See [the infrastructure guide](../../../infra/README.md).
+- Cloudflare Web Analytics counts visits. Cloudflare adds its script to the pages at the edge, so the repo has no script tag, only the permission in the content security policy: one host to load it and one to send its data. It is the only outside script, and its 10 KB come on top of the budget for ours. The privacy policy describes what it sends: change both together.
 - `/healthz` returns the running release and is never cached.
 - The firewall accepts only SSH, from the maintainer's addresses; no web port is open. The hop from `cloudflared` to the server is plain HTTP on the same machine. The server sends HSTS and its other protections itself, since no edge policy adds them.
 
@@ -79,7 +80,7 @@ Conversion joins the WCA's `result_attempts` table by result ID. It stores the v
 | What | Limit |
 |---|---|
 | Server time for an uncached page, p99 | 5 ms |
-| JavaScript per page, compressed | 10 KB |
+| Our JavaScript per page, compressed | 10 KB |
 | CSS per page, compressed | 15 KB |
 | LCP, mid-range phone on 4G | 1 s |
 | Server and conversion together, resident memory | 1.5 GB |

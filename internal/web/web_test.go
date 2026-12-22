@@ -90,7 +90,8 @@ func TestPages(t *testing.T) {
 			}
 			if w.Header().Get("Referrer-Policy") != "no-referrer" || w.Header().Get("X-Content-Type-Options") != "nosniff" ||
 				w.Header().Get("Strict-Transport-Security") != "max-age=31536000" ||
-				!strings.Contains(w.Header().Get("Content-Security-Policy"), "frame-ancestors 'none'") {
+				!strings.Contains(w.Header().Get("Content-Security-Policy"), "frame-ancestors 'none'") ||
+				!strings.Contains(w.Header().Get("Content-Security-Policy"), "script-src 'self' https://static.cloudflareinsights.com;") {
 				t.Errorf("missing page protections: %v", w.Header())
 			}
 			for _, want := range tt.want {
