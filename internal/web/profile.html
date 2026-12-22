@@ -130,7 +130,7 @@
 <section class="profile-directory" aria-labelledby="shared-directory-title">
 <a class="profile-directory-back" href="{{href (printf "/level/person/%s#shared-competitions" $person.ID)}}"><span aria-hidden="true">&larr;</span> {{tr "Back to %s's profile" $person.Name}}</a>
 <div class="profile-directory-heading">
-{{template "profile-avatar-placeholder"}}
+{{template "profile-flag" $person}}
 <div>
 <p class="profile-kicker">{{$person.Name}} <span aria-hidden="true">&middot;</span> {{$person.ID}}</p>
 <h1 id="shared-directory-title">{{tr "Who was at the same competitions?"}}</h1>
@@ -174,7 +174,7 @@
 {{- range .}}
 <li>
 <a href="{{href (printf "/level/person/%s" .ID)}}">
-{{template "profile-avatar-placeholder"}}
+{{template "profile-flag" .}}
 <span class="profile-peer-text">
 <strong>{{.Name}}{{template "link-arrow"}}</strong>
 <span>{{if eq .Count 1}}{{tr "At the same competition once"}}{{else}}{{tr "At %d of the same competitions" .Count}}{{end}}</span>
@@ -188,16 +188,12 @@
 
 {{define "profile-avatar"}}
 <span class="profile-avatar" aria-hidden="true" data-avatar="{{.ID}}">
-{{template "profile-avatar-icon"}}
+<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.25"/><path d="M5.5 19v-1a6.5 6.5 0 0 1 13 0v1"/></svg>
 </span>
 {{end}}
 
-{{define "profile-avatar-placeholder"}}
-<span class="profile-avatar" aria-hidden="true">{{template "profile-avatar-icon"}}</span>
-{{end}}
-
-{{define "profile-avatar-icon"}}
-<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.25"/><path d="M5.5 19v-1a6.5 6.5 0 0 1 13 0v1"/></svg>
+{{define "profile-flag"}}
+<svg class="profile-flag" role="img" viewBox="0 0 24 24"><title>{{region .CountryCode .Country}}</title><use href="/icons-7.svg#{{.Flag}}"/></svg>
 {{end}}
 
 {{define "profile-style"}}
@@ -272,14 +268,14 @@
 .profile-peers a { display: flex; align-items: start; gap: .65rem; height: 100%; padding: .7rem .6rem; text-decoration: none }
 .profile-peers a:is(:hover, :focus-visible) { background: var(--brand-wash) }
 .profile-peers a:is(:hover, :focus-visible) strong { text-decoration: underline }
-.profile-peers .profile-avatar { align-self: start; width: 2rem }
+.profile-flag { flex: none; width: 1.75rem; height: 1.75rem; border: 1px solid var(--line); border-radius: 3px }
 .profile-peer-text { display: grid; gap: .12rem; overflow-wrap: anywhere; font-size: .8125rem }
 .profile-peer-text small { color: var(--dim); font-size: .75rem }
 .profile-peers-more { display: inline-block; font-size: .875rem }
 .profile-directory { width: min(100%, 66rem); justify-self: center }
 .profile-directory-back { font-size: .8125rem; text-underline-offset: .15em }
 .profile-directory-heading { display: flex; align-items: center; gap: .75rem; margin-block: 1rem .5rem }
-.profile-directory-heading .profile-avatar { width: 3rem }
+.profile-directory-heading .profile-flag { width: 2.75rem; height: 2.75rem }
 .profile-directory h1 { font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1.06 }
 .profile-directory > p { max-width: 65ch; margin: .5rem 0 1rem; color: var(--dim); font-size: .875rem }
 .profile-directory .profile-directory-range { margin-block: 1.35rem .6rem; color: var(--text); font-variant-numeric: tabular-nums }

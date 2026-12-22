@@ -25,6 +25,8 @@ type profileIndex struct {
 
 type profileCard struct{ ID, Name, Country, CountryCode string }
 
+func (c profileCard) Flag() string { return strings.ToLower(c.CountryCode) }
+
 type profileView struct {
 	Examples                            []profileCard
 	Person                              *profileCard

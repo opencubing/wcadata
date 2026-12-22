@@ -170,6 +170,10 @@ func TestSharedCompetitorsDirectory(t *testing.T) {
 			}
 			_, list, _ := strings.Cut(html, `<ul class="profile-peers">`)
 			list, _, _ = strings.Cut(list, "</ul>")
+			flags := strings.Count(list, `<title>Aland</title><use href="/icons-7.svg#es"/>`) + strings.Count(list, `<title>Bland</title><use href="/icons-7.svg#mx"/>`)
+			if flags != tc.peers {
+				t.Errorf("got %d flags, want %d", flags, tc.peers)
+			}
 			if count := strings.Count(list, `<a href="/level/person/2020TEST`); w.Code == http.StatusOK && count != tc.peers {
 				t.Errorf("got %d peer links, want %d", count, tc.peers)
 			}
