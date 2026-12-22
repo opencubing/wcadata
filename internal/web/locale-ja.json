@@ -1323,6 +1323,10 @@
     "The site search sends what you type to this site to find competitors. We do not keep it.": "サイト内検索では、選手を探すために入力した文字を当サイトに送信します。保存はしません。",
     "Results shown: %d / %d": "表示中の結果：%d / %d",
     "Search could not load. Check your connection and try again.": "検索を読み込めませんでした。接続を確認して、もう一度お試しください。",
-    "What share of competitors are women?": "大会参加者に占める女性の割合は？"
+    "What share of competitors are women?": "大会参加者に占める女性の割合は？",
+    "Your level in other events": "ほかの種目での実力",
+    "What is your 3x3 level worth in other events?": "3×3の実力は、ほかの種目ではどのくらい？",
+    "Find your best 3x3 average on the left and read across: each cell is the median best average of the people at that level, in seconds or minutes. The darker the cell, the more of them have an average in that event, so a pale one describes a few specialists. Cells with fewer than %d people are empty.": "左の列で自分の3×3のベスト平均を探し、横に読んでください。各マスは、その実力の人たちのベスト平均の中央値です（秒または分）。色が濃いほど、その種目で平均記録を持つ人が多く、薄いマスは少数の専門家の値です。%d人未満のマスは空欄です。",
+    "Best 3x3 average": "3×3のベスト平均"
   }
 }

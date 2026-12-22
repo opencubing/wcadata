@@ -1315,6 +1315,10 @@
     "The site search sends what you type to this site to find competitors. We do not keep it.": "Pencarian mengirim teks yang Anda ketik ke situs ini untuk menemukan peserta. Kami tidak menyimpannya.",
     "Results shown: %d / %d": "Hasil yang ditampilkan: %d / %d",
     "Search could not load. Check your connection and try again.": "Pencarian tidak dapat dimuat. Periksa koneksi Anda dan coba lagi.",
-    "What share of competitors are women?": "Berapa porsi perempuan di antara para peserta?"
+    "What share of competitors are women?": "Berapa porsi perempuan di antara para peserta?",
+    "Your level in other events": "Levelmu di nomor lain",
+    "What is your 3x3 level worth in other events?": "Setara apa level 3×3-mu di nomor lain?",
+    "Find your best 3x3 average on the left and read across: each cell is the median best average of the people at that level, in seconds or minutes. The darker the cell, the more of them have an average in that event, so a pale one describes a few specialists. Cells with fewer than %d people are empty.": "Cari rata-rata 3×3 terbaikmu di kiri lalu baca barisnya: setiap sel adalah median rata-rata terbaik orang di level itu, dalam detik atau menit. Makin gelap selnya, makin banyak dari mereka yang punya rata-rata di nomor itu, jadi sel pucat menggambarkan segelintir spesialis. Sel dengan kurang dari %d orang dikosongkan.",
+    "Best 3x3 average": "Rata-rata 3×3 terbaik"
   }
 }

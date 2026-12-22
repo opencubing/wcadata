@@ -1107,6 +1107,10 @@
     "The site search sends what you type to this site to find competitors. We do not keep it.": "A busca envia a este site o que você digita para encontrar competidores. Não guardamos esse texto.",
     "Results shown: %d / %d": "Resultados exibidos: %d / %d",
     "Search could not load. Check your connection and try again.": "Não foi possível carregar a busca. Verifique sua conexão e tente de novo.",
-    "What share of competitors are women?": "Qual é a participação das mulheres nas competições?"
+    "What share of competitors are women?": "Qual é a participação das mulheres nas competições?",
+    "Your level in other events": "Seu nível em outros eventos",
+    "What is your 3x3 level worth in other events?": "A que equivale seu nível de 3×3 em outros eventos?",
+    "Find your best 3x3 average on the left and read across: each cell is the median best average of the people at that level, in seconds or minutes. The darker the cell, the more of them have an average in that event, so a pale one describes a few specialists. Cells with fewer than %d people are empty.": "Encontre à esquerda sua melhor média de 3×3 e leia a linha: cada célula é a mediana da melhor média das pessoas nesse nível, em segundos ou minutos. Quanto mais escura a célula, mais delas têm média nesse evento; uma clara descreve poucos especialistas. Células com menos de %d pessoas ficam vazias.",
+    "Best 3x3 average": "Melhor média de 3×3"
   }
 }

@@ -1315,6 +1315,10 @@
     "The site search sends what you type to this site to find competitors. We do not keep it.": "Tính năng tìm kiếm gửi nội dung bạn nhập đến trang này để tìm người thi. Chúng tôi không lưu lại.",
     "Results shown: %d / %d": "Kết quả đang hiển thị: %d / %d",
     "Search could not load. Check your connection and try again.": "Không tải được phần tìm kiếm. Hãy kiểm tra kết nối rồi thử lại.",
-    "What share of competitors are women?": "Phụ nữ chiếm bao nhiêu phần trăm người thi đấu?"
+    "What share of competitors are women?": "Phụ nữ chiếm bao nhiêu phần trăm người thi đấu?",
+    "Your level in other events": "Trình độ của bạn ở nội dung khác",
+    "What is your 3x3 level worth in other events?": "Trình độ 3×3 của bạn tương đương mức nào ở nội dung khác?",
+    "Find your best 3x3 average on the left and read across: each cell is the median best average of the people at that level, in seconds or minutes. The darker the cell, the more of them have an average in that event, so a pale one describes a few specialists. Cells with fewer than %d people are empty.": "Tìm trung bình 3×3 tốt nhất của bạn ở cột trái rồi đọc theo hàng: mỗi ô là trung vị của trung bình tốt nhất của những người ở trình độ đó, tính bằng giây hoặc phút. Ô càng đậm thì càng nhiều người trong số họ có trung bình ở nội dung đó, nên ô nhạt chỉ mô tả vài người chuyên sâu. Ô có dưới %d người được để trống.",
+    "Best 3x3 average": "Trung bình 3×3 tốt nhất"
   }
 }
