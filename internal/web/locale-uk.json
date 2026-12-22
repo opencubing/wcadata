@@ -1341,6 +1341,12 @@
     "Over %d people": "Понад %d людей",
     "First-round average, in seconds": "Середнє в першому раунді, у секундах",
     "Share of people who reached the final, by their average in the first round, in seconds. Each line is a size of first round. Counts the competitions of the last two years with more than one round: %s small, %s medium and %s large. Points with fewer than %d averages are left out, and this describes past results, not anyone's chances.": "Частка тих, хто вийшов у фінал, залежно від середнього в першому раунді, у секундах. Кожна лінія — розмір першого раунду. Враховано змагання останніх двох років, де було більше одного раунду: %s малих, %s середніх і %s великих. Точки, де менше %d середніх, пропущено; це минулі результати, а не чиїсь шанси.",
-    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "Якщо в першому раунді до %d людей, у фінал вийшла щонайменше половина тих, у кого середнє до %s. Якщо більше %d, межа — %s."
+    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "Якщо в першому раунді до %d людей, у фінал вийшла щонайменше половина тих, у кого середнє до %s. Якщо більше %d, межа — %s.",
+    "Back after two years": "Повернення через два роки",
+    "Do people get rusty after two years away?": "Чи втрачають форму після двох років перерви?",
+    "Change in average between the last competition before a break and the first one after it, for the %s people who went at least two years without a 3x3 average and came back. Groups are by the average before the break. The dot is the median and the line covers the middle half; right of zero means slower. Only the first break of each person counts, and those who never returned are not here.": "Зміна середнього між останнім змаганням до перерви та першим після неї у %s людей, які щонайменше два роки не мали середнього в 3×3 і повернулися. Групи — за середнім до перерви. Точка — медіана, лінія охоплює середню половину; праворуч від нуля — повільніше. Враховано лише першу перерву кожного; тих, хто не повернувся, тут немає.",
+    "Average before the break": "Середнє до перерви",
+    "Came back slower": "Повернулися повільнішими",
+    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "Повернулися повільнішими: %s у групі «%s» і %s у групі «%s»."
   }
 }

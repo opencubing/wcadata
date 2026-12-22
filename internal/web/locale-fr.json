@@ -1329,6 +1329,12 @@
     "Over %d people": "Plus de %d personnes",
     "First-round average, in seconds": "Moyenne du premier tour, en secondes",
     "Share of people who reached the final, by their average in the first round, in seconds. Each line is a size of first round. Counts the competitions of the last two years with more than one round: %s small, %s medium and %s large. Points with fewer than %d averages are left out, and this describes past results, not anyone's chances.": "Part des personnes ayant atteint la finale selon leur moyenne au premier tour, en secondes. Chaque ligne correspond à une taille de premier tour. Sont comptées les compétitions des deux dernières années à plusieurs tours : %s petites, %s moyennes et %s grandes. Les points de moins de %d moyennes sont omis ; cela décrit des résultats passés, pas les chances de quelqu’un.",
-    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "Avec au plus %d personnes au premier tour, au moins la moitié de celles dont la moyenne allait jusqu’à %s ont atteint la finale. Au-delà de %d, la limite était de %s."
+    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "Avec au plus %d personnes au premier tour, au moins la moitié de celles dont la moyenne allait jusqu’à %s ont atteint la finale. Au-delà de %d, la limite était de %s.",
+    "Back after two years": "De retour après deux ans",
+    "Do people get rusty after two years away?": "Perd-on son niveau après deux ans d’arrêt ?",
+    "Change in average between the last competition before a break and the first one after it, for the %s people who went at least two years without a 3x3 average and came back. Groups are by the average before the break. The dot is the median and the line covers the middle half; right of zero means slower. Only the first break of each person counts, and those who never returned are not here.": "Évolution de la moyenne entre la dernière compétition avant une pause et la première après, pour les %s personnes restées au moins deux ans sans moyenne en 3×3 puis revenues. Les groupes suivent la moyenne d’avant la pause. Le point est la médiane et la ligne couvre la moitié centrale ; à droite de zéro, c’est plus lent. Seule la première pause de chacun compte, et ceux qui ne sont jamais revenus n’y figurent pas.",
+    "Average before the break": "Moyenne avant la pause",
+    "Came back slower": "Revenus plus lents",
+    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "Revenus plus lents : %s du groupe « %s » et %s du groupe « %s »."
   }
 }

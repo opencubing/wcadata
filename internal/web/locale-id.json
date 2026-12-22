@@ -1328,6 +1328,12 @@
     "Over %d people": "Lebih dari %d orang",
     "First-round average, in seconds": "Rata-rata babak pertama, dalam detik",
     "Share of people who reached the final, by their average in the first round, in seconds. Each line is a size of first round. Counts the competitions of the last two years with more than one round: %s small, %s medium and %s large. Points with fewer than %d averages are left out, and this describes past results, not anyone's chances.": "Porsi orang yang mencapai final menurut rata-rata mereka di babak pertama, dalam detik. Setiap garis adalah satu ukuran babak pertama. Yang dihitung adalah kompetisi dua tahun terakhir dengan lebih dari satu babak: %s kecil, %s sedang, dan %s besar. Titik dengan kurang dari %d rata-rata dihilangkan; ini menggambarkan hasil yang lalu, bukan peluang seseorang.",
-    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "Dengan paling banyak %d orang di babak pertama, setidaknya setengah dari yang rata-ratanya hingga %s mencapai final. Dengan lebih dari %d, batasnya %s."
+    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "Dengan paling banyak %d orang di babak pertama, setidaknya setengah dari yang rata-ratanya hingga %s mencapai final. Dengan lebih dari %d, batasnya %s.",
+    "Back after two years": "Kembali setelah dua tahun",
+    "Do people get rusty after two years away?": "Apakah kemampuan menurun setelah absen dua tahun?",
+    "Change in average between the last competition before a break and the first one after it, for the %s people who went at least two years without a 3x3 average and came back. Groups are by the average before the break. The dot is the median and the line covers the middle half; right of zero means slower. Only the first break of each person counts, and those who never returned are not here.": "Perubahan rata-rata antara kompetisi terakhir sebelum jeda dan yang pertama sesudahnya, untuk %s orang yang setidaknya dua tahun tanpa rata-rata 3×3 lalu kembali. Kelompok menurut rata-rata sebelum jeda. Titik adalah median dan garis mencakup separuh tengah; di kanan nol berarti lebih lambat. Hanya jeda pertama tiap orang yang dihitung, dan yang tak pernah kembali tidak termasuk.",
+    "Average before the break": "Rata-rata sebelum jeda",
+    "Came back slower": "Kembali lebih lambat",
+    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "Kembali lebih lambat: %s dari kelompok “%s” dan %s dari kelompok “%s”."
   }
 }

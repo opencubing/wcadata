@@ -1328,6 +1328,12 @@
     "Over %d people": "Trên %d người",
     "First-round average, in seconds": "Trung bình vòng một, tính bằng giây",
     "Share of people who reached the final, by their average in the first round, in seconds. Each line is a size of first round. Counts the competitions of the last two years with more than one round: %s small, %s medium and %s large. Points with fewer than %d averages are left out, and this describes past results, not anyone's chances.": "Tỷ lệ người vào chung kết theo trung bình của họ ở vòng một, tính bằng giây. Mỗi đường là một quy mô vòng một. Tính các cuộc thi trong hai năm qua có hơn một vòng: %s nhỏ, %s vừa và %s lớn. Bỏ qua các điểm có dưới %d kết quả trung bình; đây là kết quả đã qua, không phải cơ hội của riêng ai.",
-    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "Khi vòng một có tối đa %d người, ít nhất một nửa số người đạt trung bình đến %s vào chung kết. Khi có hơn %d người, mức đó là %s."
+    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "Khi vòng một có tối đa %d người, ít nhất một nửa số người đạt trung bình đến %s vào chung kết. Khi có hơn %d người, mức đó là %s.",
+    "Back after two years": "Trở lại sau hai năm",
+    "Do people get rusty after two years away?": "Nghỉ hai năm có làm giảm trình độ không?",
+    "Change in average between the last competition before a break and the first one after it, for the %s people who went at least two years without a 3x3 average and came back. Groups are by the average before the break. The dot is the median and the line covers the middle half; right of zero means slower. Only the first break of each person counts, and those who never returned are not here.": "Thay đổi của trung bình giữa cuộc thi cuối trước khi nghỉ và cuộc thi đầu tiên sau đó, của %s người ít nhất hai năm không có trung bình 3×3 rồi trở lại. Nhóm theo trung bình trước khi nghỉ. Chấm là trung vị, đường kẻ là nửa ở giữa; bên phải số không nghĩa là chậm hơn. Chỉ tính lần nghỉ đầu tiên của mỗi người, và không có những người không trở lại.",
+    "Average before the break": "Trung bình trước khi nghỉ",
+    "Came back slower": "Trở lại chậm hơn",
+    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "Trở lại chậm hơn: %s của nhóm “%s” và %s của nhóm “%s”."
   }
 }

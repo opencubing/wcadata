@@ -125,6 +125,7 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 			return nil, err
 		}
 		people.add("personal-bests", "Personal bests", bests)
+		people.add("comebacks", "Back after two years", comebacks(data, cube))
 		people.add("best-timing", "When the best comes", bestTiming(data, cube))
 		people.add("breaking", "Breaking barriers", breakingBarriers(data, cube))
 		people.add("reaching-final", "Getting into the final", reachingFinal(data, cube))

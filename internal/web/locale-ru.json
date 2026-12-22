@@ -1352,6 +1352,12 @@
     "Over %d people": "Больше %d человек",
     "First-round average, in seconds": "Среднее в первом раунде, в секундах",
     "Share of people who reached the final, by their average in the first round, in seconds. Each line is a size of first round. Counts the competitions of the last two years with more than one round: %s small, %s medium and %s large. Points with fewer than %d averages are left out, and this describes past results, not anyone's chances.": "Доля вышедших в финал в зависимости от среднего в первом раунде, в секундах. Каждая линия — размер первого раунда. Учтены соревнования последних двух лет, где было больше одного раунда: %s малых, %s средних и %s крупных. Точки, где меньше %d средних, опущены; это прошлые результаты, а не чьи-то шансы.",
-    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "Если в первом раунде до %d человек, в финал вышла как минимум половина тех, у кого среднее до %s. Если больше %d, граница — %s."
+    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "Если в первом раунде до %d человек, в финал вышла как минимум половина тех, у кого среднее до %s. Если больше %d, граница — %s.",
+    "Back after two years": "Возвращение через два года",
+    "Do people get rusty after two years away?": "Теряют ли форму после двух лет перерыва?",
+    "Change in average between the last competition before a break and the first one after it, for the %s people who went at least two years without a 3x3 average and came back. Groups are by the average before the break. The dot is the median and the line covers the middle half; right of zero means slower. Only the first break of each person counts, and those who never returned are not here.": "Изменение среднего между последним соревнованием до перерыва и первым после него у %s человек, которые не меньше двух лет не имели среднего в 3×3 и вернулись. Группы — по среднему до перерыва. Точка — медиана, линия охватывает среднюю половину; правее нуля — медленнее. Учтён только первый перерыв каждого; тех, кто не вернулся, здесь нет.",
+    "Average before the break": "Среднее до перерыва",
+    "Came back slower": "Вернулись медленнее",
+    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "Вернулись медленнее: %s в группе «%s» и %s в группе «%s»."
   }
 }

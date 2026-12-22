@@ -1336,6 +1336,12 @@
     "Over %d people": "%d명 초과",
     "First-round average, in seconds": "1라운드 평균(초)",
     "Share of people who reached the final, by their average in the first round, in seconds. Each line is a size of first round. Counts the competitions of the last two years with more than one round: %s small, %s medium and %s large. Points with fewer than %d averages are left out, and this describes past results, not anyone's chances.": "1라운드 평균(초)별로 결승에 오른 사람의 비율입니다. 각 선은 1라운드 규모입니다. 최근 2년간 라운드가 둘 이상인 대회만 셉니다: 소규모 %s, 중규모 %s, 대규모 %s. 평균 기록이 %d개 미만인 점은 뺐습니다. 지난 결과일 뿐 개인의 가능성을 뜻하지 않습니다.",
-    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "1라운드가 %d명 이하면 평균 %s까지인 사람의 절반 이상이 결승에 올랐습니다. %d명을 넘으면 그 경계는 %s입니다."
+    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "1라운드가 %d명 이하면 평균 %s까지인 사람의 절반 이상이 결승에 올랐습니다. %d명을 넘으면 그 경계는 %s입니다.",
+    "Back after two years": "2년 만의 복귀",
+    "Do people get rusty after two years away?": "2년을 쉬면 실력이 줄어들까요?",
+    "Change in average between the last competition before a break and the first one after it, for the %s people who went at least two years without a 3x3 average and came back. Groups are by the average before the break. The dot is the median and the line covers the middle half; right of zero means slower. Only the first break of each person counts, and those who never returned are not here.": "2년 이상 3×3 평균 기록이 없다가 돌아온 %s명을 대상으로, 공백 전 마지막 대회와 복귀 후 첫 대회 사이의 평균 변화를 보여 줍니다. 그룹은 공백 전 평균 기준입니다. 점은 중앙값, 선은 가운데 절반이며 0의 오른쪽은 느려졌다는 뜻입니다. 각자의 첫 공백만 세고, 돌아오지 않은 사람은 포함하지 않습니다.",
+    "Average before the break": "공백 전 평균",
+    "Came back slower": "복귀 후 느려짐",
+    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "복귀 후 느려진 비율: %s(‘%s’ 그룹), %s(‘%s’ 그룹)."
   }
 }

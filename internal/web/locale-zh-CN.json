@@ -1336,6 +1336,12 @@
     "Over %d people": "超过%d人",
     "First-round average, in seconds": "首轮平均（秒）",
     "Share of people who reached the final, by their average in the first round, in seconds. Each line is a size of first round. Counts the competitions of the last two years with more than one round: %s small, %s medium and %s large. Points with fewer than %d averages are left out, and this describes past results, not anyone's chances.": "按首轮平均（秒）统计晋级决赛的比例。每条线代表一种首轮规模。统计最近两年不止一轮的比赛：小型%s场、中型%s场、大型%s场。平均成绩少于%d个的点不显示。这反映过去的结果，而非个人的机会。",
-    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "首轮不超过%d人时，平均在%s以内的人至少有一半晋级决赛；超过%d人时，界限为%s。"
+    "With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.": "首轮不超过%d人时，平均在%s以内的人至少有一半晋级决赛；超过%d人时，界限为%s。",
+    "Back after two years": "时隔两年复出",
+    "Do people get rusty after two years away?": "停赛两年后水平会下降吗？",
+    "Change in average between the last competition before a break and the first one after it, for the %s people who went at least two years without a 3x3 average and came back. Groups are by the average before the break. The dot is the median and the line covers the middle half; right of zero means slower. Only the first break of each person counts, and those who never returned are not here.": "统计至少两年没有三阶平均成绩后又复出的%s人，比较停赛前最后一场与复出后第一场比赛的平均变化。按停赛前的平均分组。圆点为中位数，线段覆盖中间一半；零的右侧表示变慢。每人只计第一次停赛，未复出者不在其中。",
+    "Average before the break": "停赛前平均",
+    "Came back slower": "复出后变慢",
+    "Came back slower: %s of the group \"%s\" and %s of the group \"%s\".": "复出后变慢的比例：%s（“%s”组）和%s（“%s”组）。"
   }
 }
