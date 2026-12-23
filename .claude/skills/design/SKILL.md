@@ -36,7 +36,7 @@ Calm and editorial: white page, black text, thin serif titles, and color only in
 
 ## Logo
 
-The logo is the cubing sequence R U / R' U' in a two-by-two grid. The stepped counters of the R letters and unequal stems of the U letters recall charts. Keep the mark in one color: white in the black header pill and on the crimson footer and favicon. The favicon lives in `internal/web/icons/brand-3.svg`. Give a changed icon a new asset name so browsers do not keep the old one.
+The logo is the cubing sequence R U / R' U' in a two-by-two grid. The stepped counters of the R letters and unequal stems of the U letters recall charts. Keep the mark in one color: white in the black header pill and on the crimson footer and favicon. The favicon lives in `internal/web/icons/brand-3.svg`. Google Search does not list SVG among its favicon formats, so the same drawing is also in `icon-1.png`, in `favicon.ico` and, with square corners because iOS rounds them, in `touch-1.png`: change them together. Give a changed icon a new asset name so browsers do not keep the old one, except `favicon.ico`, which has a fixed name and a one-day cache.
 
 ## Footer
 

@@ -363,3 +363,33 @@ func TestShareImage(t *testing.T) {
 		t.Errorf("image of %dx%d, error %v", size.Width, size.Height, err)
 	}
 }
+
+func TestSiteIcons(t *testing.T) {
+	h, err := New(testSnapshot(), "v1", "https://example.com")
+	if err != nil {
+		t.Fatal(err)
+	}
+	get := func(path string) *httptest.ResponseRecorder {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+		return w
+	}
+	home := get("/").Body.String()
+	for _, icon := range []struct {
+		path, kind string
+		linked     bool
+	}{
+		{"/icon-1.png", "image/png", true},
+		{"/brand-3.svg", "image/svg+xml", true},
+		{"/touch-1.png", "image/png", true},
+		{"/favicon.ico", "image/x-icon", false},
+	} {
+		w := get(icon.path)
+		if w.Code != 200 || w.Header().Get("Content-Type") != icon.kind || w.Body.Len() == 0 {
+			t.Errorf("%s: status %d, type %q, %d bytes", icon.path, w.Code, w.Header().Get("Content-Type"), w.Body.Len())
+		}
+		if icon.linked && !strings.Contains(home, `icon" href="`+icon.path+`"`) {
+			t.Errorf("the page does not link %s", icon.path)
+		}
+	}
+}
