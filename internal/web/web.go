@@ -37,8 +37,11 @@ var shareImages embed.FS
 //go:embed icons/icons-7.svg
 var icons []byte
 
-//go:embed icons/brand-2.svg icons/brand-3.svg
+//go:embed icons/brand-2.svg icons/brand-3.svg icons/icon-1.png icons/touch-1.png
 var brand embed.FS
+
+//go:embed icons/favicon.ico
+var favicon []byte
 
 //go:embed chart-tools-4.js chart-tools-5.js chart-tools-6.js chart-tools-7.js chart-tools-8.js chart-image-3.js chart-image-4.js chart-image-5.js chart-range-1.js chart-range-2.js menu-1.js menu-5.js menu-6.js profile-1.js profile-2.js profile-3.js search-2.js tips-1.js tips-2.js
 var scripts embed.FS
@@ -558,15 +561,25 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 			sendFile(w, "image/png", body)
 		})
 	}
-	for _, name := range []string{"brand-2.svg", "brand-3.svg"} {
+	for _, name := range []string{"brand-2.svg", "brand-3.svg", "icon-1.png", "touch-1.png"} {
 		body, err := brand.ReadFile("icons/" + name)
 		if err != nil {
 			return nil, err
 		}
+		kind := "image/svg+xml"
+		if path.Ext(name) == ".png" {
+			kind = "image/png"
+		}
 		mux.HandleFunc("GET /"+name, func(w http.ResponseWriter, r *http.Request) {
-			sendFile(w, "image/svg+xml", body)
+			sendFile(w, kind, body)
 		})
 	}
+	mux.HandleFunc("GET /favicon.ico", func(w http.ResponseWriter, r *http.Request) {
+		// Browsers ask for this exact name, so a changed file cannot get a new one.
+		w.Header().Set("Cache-Control", "public, max-age=86400")
+		w.Header().Set("Content-Type", "image/x-icon")
+		w.Write(favicon)
+	})
 	mux.HandleFunc("GET /icons-7.svg", func(w http.ResponseWriter, r *http.Request) {
 		sendFile(w, "image/svg+xml", icons)
 	})
