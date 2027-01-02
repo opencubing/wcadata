@@ -6,11 +6,12 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-func debutInsights(data *snapshot.Snapshot, uses []eventUse) (events, followup, timing *chart) {
+func debutInsights(data *snapshot.Snapshot, uses []eventUse) (events, followup, timing *chart.Chart) {
 	debut, _ := careers(data)
 	first := make([]uint32, len(debut))
 	for p, c := range debut {
@@ -22,7 +23,7 @@ func debutInsights(data *snapshot.Snapshot, uses []eventUse) (events, followup, 
 	return debutEvents(data, uses, first), followup, timing
 }
 
-func debutEvents(data *snapshot.Snapshot, uses []eventUse, first []uint32) *chart {
+func debutEvents(data *snapshot.Snapshot, uses []eventUse, first []uint32) *chart.Chart {
 	type debut struct {
 		name, id string
 		n, size  int
@@ -53,8 +54,8 @@ func debutEvents(data *snapshot.Snapshot, uses []eventUse, first []uint32) *char
 	if len(entrants) < 2 {
 		return nil
 	}
-	return localizedChart(func(l locale.Locale) *chart {
-		var bars []bar
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
+		var bars []chart.Bar
 		for _, e := range entrants {
 			b := shareBar(l.Text(e.name), e.n, e.size)
 			b.Icon, b.Tip = e.id, []string{l.Text("%s of %s", l.Count(e.n), l.Count(e.size))}
@@ -80,7 +81,7 @@ func debutEvents(data *snapshot.Snapshot, uses []eventUse, first []uint32) *char
 	})
 }
 
-func debutFollowup(data *snapshot.Snapshot, first []uint32) (*chart, *chart) {
+func debutFollowup(data *snapshot.Snapshot, first []uint32) (*chart.Chart, *chart.Chart) {
 	const followupDays = 90
 	export := data.ExportDate.UTC()
 	deadlines := make(map[uint32]uint32)
@@ -121,9 +122,9 @@ func debutFollowup(data *snapshot.Snapshot, first []uint32) (*chart, *chart) {
 	if min(eligible[0], eligible[1]) < minSample {
 		return nil, timing
 	}
-	c := localizedChart(func(l locale.Locale) *chart {
+	c := chart.Localized(func(l locale.Locale) *chart.Chart {
 		names := l.Labels("No valid single", "Valid single")
-		var bars []bar
+		var bars []chart.Bar
 		for i, name := range names {
 			b := shareBar(name, back[i], eligible[i])
 			b.Text = l.PercentText(b.Text)
@@ -134,7 +135,7 @@ func debutFollowup(data *snapshot.Snapshot, first []uint32) (*chart, *chart) {
 			l.Text("Share who competed again on a later date within %d days, grouped by whether they recorded a valid single in any event at debut. Counts everyone whose debut was at least that long ago.", followupDays), "green",
 			l.Labels("Debut outcome", "Returned within 90 days", "Returned", "Eligible newcomers"), bars)
 		c.IndexLabel = "Return after debut"
-		horizontalColumns(c)
+		chart.HorizontalColumns(c)
 		c.Observation = l.Text("%s of newcomers without a valid single returned, versus %s of those with one. The comparison does not tell us why they returned.", bars[0].Text, bars[1].Text)
 		for i, b := range bars {
 			c.Rows[i][1] = locale.Percent(b.Value, back[i])
@@ -144,7 +145,7 @@ func debutFollowup(data *snapshot.Snapshot, first []uint32) (*chart, *chart) {
 	return c, timing
 }
 
-func calendarBalance(data *snapshot.Snapshot, sizes []int) *chart {
+func calendarBalance(data *snapshot.Snapshot, sizes []int) *chart.Chart {
 	const (
 		fullYears       = 3
 		minCompetitions = 60
@@ -187,8 +188,8 @@ func calendarBalance(data *snapshot.Snapshot, sizes []int) *chart {
 	}
 	slices.SortStableFunc(hosts, func(a, b hostSeason) int { return descending(b.busiest*a.total, a.busiest*b.total) })
 	hosts = hosts[:min(len(hosts), 10)]
-	return localizedChart(func(l locale.Locale) *chart {
-		var bars []bar
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
+		var bars []chart.Bar
 		for _, host := range hosts {
 			b := shareBar(l.Region(host.country.ISO2, host.country.Name), host.busiest, host.total)
 			b.Text = l.PercentText(b.Text)
@@ -200,7 +201,7 @@ func calendarBalance(data *snapshot.Snapshot, sizes []int) *chart {
 			l.Labels("Host country", "Share in busiest three months", "Competitions in busiest months", "Competitions"), bars)
 		c.IndexLabel = "Calendar balance"
 		c.Observation = l.Text("In %s, the three busiest months accounted for just %s of competitions. An exactly even calendar would put 25%% in those months.", bars[0].Name, bars[0].Text)
-		c.More = &moreLink{Path: "/trends#months", Text: "See the global competition calendar"}
+		c.More = &chart.Link{Path: "/trends#months", Text: "See the global competition calendar"}
 		for i, host := range hosts {
 			c.Rows[i][1] = locale.Percent(bars[i].Value, host.busiest)
 		}
@@ -212,7 +213,7 @@ func isSingleCountry(c snapshot.Country) bool {
 	return !strings.HasPrefix(c.Name, "Multiple Countries (")
 }
 
-func visitsPerPerson(data *snapshot.Snapshot, sizes []int) *chart {
+func visitsPerPerson(data *snapshot.Snapshot, sizes []int) *chart.Chart {
 	first, _ := chartYears(data)
 	last := min(data.LastYear, data.ExportDate.UTC().Year()-1)
 	if last <= first {
@@ -228,11 +229,11 @@ func visitsPerPerson(data *snapshot.Snapshot, sizes []int) *chart {
 	for _, competed := range peopleByYear(data, 0, len(data.ResultPerson), first) {
 		addYears(people, competed&((uint64(1)<<len(names))-1))
 	}
-	mean := newSeries("Visits per competitor", len(names))
+	mean := chart.NewSeries("Visits per competitor", len(names))
 	firstSample, lastSample := -1, -1
 	for i, n := range people {
 		if n >= minSample {
-			mean.values[i] = float64(visits[i]) / float64(n)
+			mean.Values[i] = float64(visits[i]) / float64(n)
 			if firstSample < 0 {
 				firstSample = i
 			}
@@ -243,12 +244,12 @@ func visitsPerPerson(data *snapshot.Snapshot, sizes []int) *chart {
 		return nil
 	}
 	format := func(v float64) string { return fmt.Sprintf("%.2f", v) }
-	return localizedChart(func(l locale.Locale) *chart {
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
 		value := func(v float64) string { return l.Decimal(format(v)) }
-		unit := scale{text: value, axis: func(v float64) string { return l.Decimal(strconv.FormatFloat(v, 'f', -1, 64)) }, step: axisStep}
-		c := linesChart("Are active competitors entering more competitions?",
+		unit := chart.Scale{Text: value, Axis: func(v float64) string { return l.Decimal(strconv.FormatFloat(v, 'f', -1, 64)) }, Step: chart.AxisStep}
+		c := chart.SizedLines("Are active competitors entering more competitions?",
 			l.Text("Each complete year's competition visits divided by its distinct competitors. Each person counts once per competition, even without a valid result. Years need 100 competitors; the line breaks when data are insufficient."), "blue",
-			names[firstSample:lastSample+1], []series{{l.Text(mean.name), mean.values[firstSample : lastSample+1]}}, unit, analysisWidth, wideHeight, false)
+			names[firstSample:lastSample+1], []chart.Series{{Name: l.Text(mean.Name), Values: mean.Values[firstSample : lastSample+1]}}, unit, chart.WideWidth, chart.WideHeight, false)
 		c.ID = "visits-per-person"
 		c.IndexLabel = "Visits per competitor"
 		c.Head = l.Labels("Year", "Mean visits", "Competitor visits", "Active competitors")
@@ -256,15 +257,15 @@ func visitsPerPerson(data *snapshot.Snapshot, sizes []int) *chart {
 			y := i + firstSample
 			c.Rows[i] = append(c.Rows[i], locale.FormatCount(visits[y]), locale.FormatCount(people[y]))
 			if people[y] >= minSample {
-				c.Rows[i][1] = format(mean.values[y])
-				c.setTip(i, c.Top, 0, names[y], l.Text("%s per competitor", value(mean.values[y])),
+				c.Rows[i][1] = format(mean.Values[y])
+				c.SetTip(i, c.Top, 0, names[y], l.Text("%s per competitor", value(mean.Values[y])),
 					l.Text("%s visits", l.Count(visits[y])), l.Text("%s people", l.Count(people[y])))
 			} else if l.Tag != "en" {
-				c.setTip(i, c.Top, 0, names[y], l.Text("Not enough data"))
+				c.SetTip(i, c.Top, 0, names[y], l.Text("Not enough data"))
 			}
 		}
-		c.localizeWideYears(first+firstSample, l)
-		c.Observation = l.Text("In %s, active competitors averaged %s visits, versus %s in %s.", names[lastSample], value(mean.values[lastSample]), value(mean.values[firstSample]), names[firstSample])
+		c.LocalizeWideYears(first+firstSample, l)
+		c.Observation = l.Text("In %s, active competitors averaged %s visits, versus %s in %s.", names[lastSample], value(mean.Values[lastSample]), value(mean.Values[firstSample]), names[firstSample])
 		return c
 	})
 }

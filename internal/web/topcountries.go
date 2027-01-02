@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -14,7 +15,7 @@ const (
 	minNewcomers = 100
 )
 
-func topCountries(data *snapshot.Snapshot, event int) (*chart, error) {
+func topCountries(data *snapshot.Snapshot, event int) (*chart.Chart, error) {
 	kind, err := usualKind(data, event)
 	if err != nil {
 		return nil, err
@@ -33,8 +34,8 @@ func topCountries(data *snapshot.Snapshot, event int) (*chart, error) {
 	}
 	countries := largest(people)
 	legend, e := continentLegend(data, countries), data.Events[event]
-	return localizedChart(func(l locale.Locale) *chart {
-		var bars []bar
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
+		var bars []chart.Bar
 		for _, i := range countries {
 			country := data.Countries[i]
 			b := countBar(l.Region(country.ISO2, country.Name), people[i], l.Text("people"))
@@ -54,7 +55,7 @@ func topCountries(data *snapshot.Snapshot, event int) (*chart, error) {
 }
 
 // Whole years would leave little to compare each January.
-func growingCountries(data *snapshot.Snapshot) *chart {
+func growingCountries(data *snapshot.Snapshot) *chart.Chart {
 	debut, _ := careers(data)
 	year, before := yearsAgo(data, 1), yearsAgo(data, 2)
 	recent, earlier := make([]int, len(data.Countries)), make([]int, len(data.Countries))
@@ -83,8 +84,8 @@ func growingCountries(data *snapshot.Snapshot) *chart {
 	slices.SortStableFunc(countries, func(a, b int) int { return descending(growth[a], growth[b]) })
 	countries = countries[:min(len(countries), maxBars)]
 	legend := continentLegend(data, countries)
-	return localizedChart(func(l locale.Locale) *chart {
-		var bars []bar
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
+		var bars []chart.Bar
 		for _, c := range countries {
 			country := data.Countries[c]
 			b := growthBar(l.Region(country.ISO2, country.Name), growth[c], earlier[c], "started the year before", recent[c], "in the last 12 months")
@@ -103,21 +104,21 @@ func growingCountries(data *snapshot.Snapshot) *chart {
 	})
 }
 
-func inCountry(data *snapshot.Snapshot, country int, b bar) bar {
+func inCountry(data *snapshot.Snapshot, country int, b chart.Bar) chart.Bar {
 	c := data.Countries[country]
 	b.Icon, b.Color = strings.ToLower(c.ISO2), slug(data.Continents[c.Continent].Name)
 	return b
 }
 
-func continentLegend(data *snapshot.Snapshot, countries []int) []legend {
+func continentLegend(data *snapshot.Snapshot, countries []int) []chart.Legend {
 	used := make([]bool, len(data.Continents))
 	for _, c := range countries {
 		used[data.Countries[c].Continent] = true
 	}
-	var all []legend
+	var all []chart.Legend
 	for i, continent := range data.Continents {
 		if used[i] {
-			all = append(all, legend{slug(continent.Name), continent.Name})
+			all = append(all, chart.Legend{Color: slug(continent.Name), Name: continent.Name})
 		}
 	}
 	return all

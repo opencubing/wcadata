@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -29,7 +30,7 @@ type home struct {
 	Summary    string
 	Highlights []highlight
 	Tabs       []link
-	Cards      []*chart
+	Cards      []*chart.Chart
 	Analysis   []homeTopic
 	summary    func(locale.Locale) string
 }
@@ -38,7 +39,7 @@ type highlight struct{ Path, Title, Text string }
 
 type homeTopic struct {
 	ID, Title, Preamble string
-	Charts              []*chart
+	Charts              []*chart.Chart
 }
 
 func buildHomes(data *snapshot.Snapshot, byCompetition []uint32, highlights []highlight) (map[string]*home, error) {
@@ -108,13 +109,13 @@ func (h *home) buildCharts(data *snapshot.Snapshot, byCompetition []uint32, year
 	if err != nil {
 		return err
 	}
-	charts := [][]*chart{speed, nil, countries, nil, nil}
+	charts := [][]*chart.Chart{speed, nil, countries, nil, nil}
 	if year != 0 {
 		charts[1], charts[3], charts[4] = landingRecords(data, year), landingPractice(data, year, a), landingFinals(data, year)
 	}
 	for i, topic := range charts {
 		if year == 0 {
-			topic = slices.DeleteFunc(topic, func(c *chart) bool { return c.More == nil })
+			topic = slices.DeleteFunc(topic, func(c *chart.Chart) bool { return c.More == nil })
 		}
 		for _, c := range topic {
 			c.Subheading = true
@@ -126,8 +127,8 @@ func (h *home) buildCharts(data *snapshot.Snapshot, byCompetition []uint32, year
 					return " " + l.Text("Selected year: %d.", year)
 				}
 				c.Note += period(locale.Locale{Tag: "en"})
-				build := c.localized
-				c.localized = func(l locale.Locale) *chart {
+				build := c.Localized
+				c.Localized = func(l locale.Locale) *chart.Chart {
 					local := build(l)
 					local.Note += period(l)
 					return local
@@ -185,16 +186,16 @@ func (h *home) addSectionCharts(sections []*section) {
 			continue
 		}
 		s := sections[i]
-		var charts []*chart
+		var charts []*chart.Chart
 		for _, id := range feature.ids {
-			j := slices.IndexFunc(s.Charts, func(c *chart) bool { return c.ID == id })
+			j := slices.IndexFunc(s.Charts, func(c *chart.Chart) bool { return c.ID == id })
 			if j < 0 {
 				continue
 			}
 			c := *s.Charts[j]
 			c.ID, c.Subheading = feature.section+"-"+id, true
 			c.Bands = slices.Clone(c.Bands)
-			c.More = &moreLink{Path: s.Path + "#" + id, Text: "See on the " + s.Name + " page"}
+			c.More = &chart.Link{Path: s.Path + "#" + id, Text: "See on the " + s.Name + " page"}
 			charts = append(charts, &c)
 		}
 		if len(charts) == 0 {

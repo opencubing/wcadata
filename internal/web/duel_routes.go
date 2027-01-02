@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -92,7 +93,7 @@ func addDuelRoutes(mux *http.ServeMux, index *profileIndex, people *personSearch
 	}
 	mux.HandleFunc("GET "+local+"{first}/{second}", pair)
 	mux.HandleFunc("GET "+local+"{first}/{second}/{event}", pair)
-	serveCharts(mux, csvPath(l, "/chart-data"+duelPrefix)+"{first}/{second}/{file}", func(r *http.Request, name string) []*chart {
+	serveCharts(mux, csvPath(l, "/chart-data"+duelPrefix)+"{first}/{second}/{file}", func(r *http.Request, name string) []*chart.Chart {
 		first, a, okA := person(r, "first")
 		second, b, okB := person(r, "second")
 		if !okA || !okB || a == b || first != r.PathValue("first") || second != r.PathValue("second") {

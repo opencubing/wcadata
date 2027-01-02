@@ -5,11 +5,12 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-func firstTimers(data *snapshot.Snapshot, sizes []int) *chart {
+func firstTimers(data *snapshot.Snapshot, sizes []int) *chart.Chart {
 	debut, _ := careers(data)
 	newcomers := make([]int, len(sizes))
 	for _, c := range debut {
@@ -52,10 +53,10 @@ func firstTimers(data *snapshot.Snapshot, sizes []int) *chart {
 	median := func(y yearShare) string { return fmt.Sprintf("%.1f%%", y.median) }
 	without := func(y yearShare) string { return locale.Percent(100*float64(y.none)/float64(y.competitions), y.none) }
 	last, peak := years[len(years)-1], years[highest]
-	return localizedChart(func(l locale.Locale) *chart {
-		var bars []bar
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
+		var bars []chart.Bar
 		for _, y := range years {
-			bars = append(bars, bar{Name: strconv.Itoa(y.year), Value: y.median, Text: l.PercentText(median(y)),
+			bars = append(bars, chart.Bar{Name: strconv.Itoa(y.year), Value: y.median, Text: l.PercentText(median(y)),
 				Tip: []string{l.Text("at their first competition"), l.Text("%s of competitions had nobody new", l.PercentText(without(y))), l.Text("%s competitions", l.Count(y.competitions))},
 				Row: []string{without(y), locale.FormatCount(y.competitions)}})
 		}
@@ -67,7 +68,7 @@ func firstTimers(data *snapshot.Snapshot, sizes []int) *chart {
 		}
 		c := percentChart("How many people at a competition are there for the first time?", note, "orange", bars)
 		c.Head = l.Labels("Year", "Median share of first-timers", "Competitions without first-timers", "Competitions")
-		horizontalColumns(c)
+		chart.HorizontalColumns(c)
 		c.Observation = l.Text("In %d, first-timers were %s of a typical competition, and %s of competitions had none. The highest share was %s, in %d.",
 			last.year, l.PercentText(median(last)), l.PercentText(without(last)), l.PercentText(median(peak)), peak.year)
 		for i, y := range years {

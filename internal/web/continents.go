@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -42,7 +43,7 @@ func personContinent(data *snapshot.Snapshot, person int) int {
 	return data.Countries[data.PersonCountry[person]].Continent
 }
 
-func continentCompetitors(data *snapshot.Snapshot) *chart {
+func continentCompetitors(data *snapshot.Snapshot) *chart.Chart {
 	first, years := chartYears(data)
 	counts := make([][]int, len(data.Continents))
 	for i := range counts {
@@ -55,7 +56,7 @@ func continentCompetitors(data *snapshot.Snapshot) *chart {
 		"Distinct competitors per year, split by the continent of the country they represent today.", "Total people", first, years, counts)
 }
 
-func continentCompetitions(data *snapshot.Snapshot, sizes []int) *chart {
+func continentCompetitions(data *snapshot.Snapshot, sizes []int) *chart.Chart {
 	first, years := chartYears(data)
 	counts := make([][]int, len(data.Continents))
 	for i := range counts {
@@ -72,14 +73,14 @@ func continentCompetitions(data *snapshot.Snapshot, sizes []int) *chart {
 }
 
 // counts goes by continent and year.
-func continentStack(data *snapshot.Snapshot, title, note, total string, first int, years []string, counts [][]int) *chart {
-	var parts []legend
+func continentStack(data *snapshot.Snapshot, title, note, total string, first int, years []string, counts [][]int) *chart.Chart {
+	var parts []chart.Legend
 	groups := make([][]int, len(years))
 	for i, continent := range data.Continents {
 		if !slices.ContainsFunc(counts[i], func(n int) bool { return n > 0 }) {
 			continue
 		}
-		parts = append(parts, legend{slug(continent.Name), continent.Name})
+		parts = append(parts, chart.Legend{Color: slug(continent.Name), Name: continent.Name})
 		for y, n := range counts[i] {
 			groups[y] = append(groups[y], n)
 		}
@@ -87,13 +88,13 @@ func continentStack(data *snapshot.Snapshot, title, note, total string, first in
 	if len(parts) < 2 {
 		return nil
 	}
-	return localizedChart(func(l locale.Locale) *chart {
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
 		return stackYears(data, title, l.Text(note), "mixed", first, years, groups, parts, false, total, l)
 	})
 }
 
 // Whole years would leave little to compare each January.
-func growingContinents(data *snapshot.Snapshot) *chart {
+func growingContinents(data *snapshot.Snapshot) *chart.Chart {
 	year, before := yearsAgo(data, 1), yearsAgo(data, 2)
 	var active [2][]bool
 	var counts [2][]int
@@ -124,8 +125,8 @@ func growingContinents(data *snapshot.Snapshot) *chart {
 	}
 	growth := func(i int) float64 { return 100 * float64(counts[1][i]-counts[0][i]) / float64(counts[0][i]) }
 	slices.SortStableFunc(continents, func(a, b int) int { return descending(growth(a), growth(b)) })
-	return localizedChart(func(l locale.Locale) *chart {
-		var bars []bar
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
+		var bars []chart.Bar
 		for _, i := range continents {
 			b := signedBar(l.Text(data.Continents[i].Name), growth(i), "%", locale.FormatCount(counts[0][i]), locale.FormatCount(counts[1][i]))
 			b.Color, b.Text = slug(data.Continents[i].Name), l.PercentText(b.Text)
@@ -144,17 +145,17 @@ func growingContinents(data *snapshot.Snapshot) *chart {
 }
 
 // A few bars leave room for whole names, which factBars turns when they are long.
-func nameContinents(c *chart) {
+func nameContinents(c *chart.Chart) {
 	if c.Names != nil {
-		horizontalColumns(c)
+		chart.HorizontalColumns(c)
 	}
 }
 
-func continentSpeed(data *snapshot.Snapshot, event int) (*chart, error) {
+func continentSpeed(data *snapshot.Snapshot, event int) (*chart.Chart, error) {
 	first, years := chartYears(data)
-	all, slowest := make([]series, len(data.Continents)), 0.0
+	all, slowest := make([]chart.Series, len(data.Continents)), 0.0
 	for i, continent := range data.Continents {
-		all[i] = newSeries(continent.Name, len(years))
+		all[i] = chart.NewSeries(continent.Name, len(years))
 	}
 	drawn := make([]int, len(data.Continents))
 	for y := range years {
@@ -171,17 +172,17 @@ func continentSpeed(data *snapshot.Snapshot, event int) (*chart, error) {
 		}
 		for c, results := range fastest {
 			if len(results) == topPeople {
-				all[c].values[y] = middleResult(results)
-				slowest = max(slowest, all[c].values[y])
+				all[c].Values[y] = middleResult(results)
+				slowest = max(slowest, all[c].Values[y])
 				drawn[c]++
 			}
 		}
 	}
-	var lines []series
-	var parts []legend
+	var lines []chart.Series
+	var parts []chart.Legend
 	for i, line := range all {
 		if drawn[i] >= 2 {
-			lines, parts = append(lines, line), append(parts, legend{slug(line.name), line.name})
+			lines, parts = append(lines, line), append(parts, chart.Legend{Color: slug(line.Name), Name: line.Name})
 		}
 	}
 	if len(lines) < 2 {
@@ -189,22 +190,22 @@ func continentSpeed(data *snapshot.Snapshot, event int) (*chart, error) {
 	}
 	s := scaleOf(data.Events[event], snapshot.Average, slowest)
 	for _, line := range lines {
-		for i, v := range line.values {
-			line.values[i] = s.value(v)
+		for i, v := range line.Values {
+			line.Values[i] = s.Value(v)
 		}
 	}
-	return localizedChart(func(l locale.Locale) *chart {
-		c := linesChart("Which continent has the fastest top 100?",
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
+		c := chart.SizedLines("Which continent has the fastest top 100?",
 			l.Text("Median 3x3 average of the 100 fastest competitors of each continent, each year, in seconds. People count for the country they represented in that result. A line needs 100 people with a valid average, so it starts or breaks where there are fewer.")+localUnfinishedYear(l, data),
-			"mixed", years, localSeries(l, lines), localScale(l, s), analysisWidth, wideHeight, false)
-		c.colorLines(parts)
-		c.localizeWideYears(first, l)
-		c.setSeriesRows(lines, s.text)
+			"mixed", years, chart.LocalSeries(l, lines), chart.LocalScale(l, s), chart.WideWidth, chart.WideHeight, false)
+		c.ColorLines(parts)
+		c.LocalizeWideYears(first, l)
+		c.SetSeriesRows(lines, s.Text)
 		return c
 	}), nil
 }
 
-func continentLevel(data *snapshot.Snapshot, event int) (*chart, error) {
+func continentLevel(data *snapshot.Snapshot, event int) (*chart.Chart, error) {
 	const fast = 10 // seconds
 	ranking, err := data.Ranking(event, snapshot.Average, 0)
 	if err != nil {
@@ -241,12 +242,12 @@ func continentLevel(data *snapshot.Snapshot, event int) (*chart, error) {
 	}
 	slices.SortStableFunc(levels, func(a, b level) int { return cmp.Compare(a.median, b.median) })
 	s := scaleOf(data.Events[event], snapshot.Average, slowest)
-	return localizedChart(func(l locale.Locale) *chart {
-		var bars []bar
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
+		var bars []chart.Bar
 		for _, c := range levels {
 			share := locale.Percent(100*float64(c.fast)/float64(c.people), c.fast)
-			value := s.value(c.median)
-			bars = append(bars, bar{Name: l.Text(c.name), Color: slug(c.name), Value: value, Text: l.Decimal(s.text(value)),
+			value := s.Value(c.median)
+			bars = append(bars, chart.Bar{Name: l.Text(c.name), Color: slug(c.name), Value: value, Text: l.Decimal(s.Text(value)),
 				Tip: []string{l.Text("median best average"), l.Text("%s people", l.Count(c.people)), l.Text("%s under 10 seconds", l.PercentText(share))},
 				Row: []string{locale.FormatCount(c.people), share}})
 		}
@@ -255,13 +256,13 @@ func continentLevel(data *snapshot.Snapshot, event int) (*chart, error) {
 			"mixed", append(l.Labels("Continent", "Median best average", "People"), l.Text("Under %d", fast)), bars)
 		nameContinents(c)
 		for i, b := range bars {
-			c.Rows[i][1] = s.text(b.Value)
+			c.Rows[i][1] = s.Text(b.Value)
 		}
 		return c
 	}), nil
 }
 
-func continentEvents(data *snapshot.Snapshot, uses []eventUse) (*chart, error) {
+func continentEvents(data *snapshot.Snapshot, uses []eventUse) (*chart.Chart, error) {
 	people := make([]int, len(data.Continents))
 	debut, _ := careers(data)
 	for p, c := range debut {
@@ -312,23 +313,23 @@ func continentEvents(data *snapshot.Snapshot, uses []eventUse) (*chart, error) {
 			widest, low, high, gap = e, from, to, difference
 		}
 	}
-	return localizedChart(func(l locale.Locale) *chart {
-		c := &chart{Title: "Which events do people enter on each continent?", Color: "orange", Wide: true,
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
+		c := &chart.Chart{Title: "Which events do people enter on each continent?", Color: "orange", Wide: true,
 			Note: l.Text("Share of each continent's competitors with a valid single in each active event. Darker cells mean a larger share."),
 			Head: l.Labels("Continent")}
 		for _, e := range events {
 			name := l.Text(shortEvent(e.event))
 			c.Head = append(c.Head, name)
-			c.HeatHeaders = append(c.HeatHeaders, heatHeading{name, e.event.ID})
+			c.HeatHeaders = append(c.HeatHeaders, chart.HeatHeading{Name: name, Icon: e.event.ID})
 		}
 		c.Head = append(c.Head, l.Text("People"))
 		for _, i := range continents {
 			row := []string{l.Text(data.Continents[i].Name)}
-			var cells []heatCell
+			var cells []chart.HeatCell
 			for _, e := range events {
 				raw := locale.Percent(share(e, i), e.people[i])
 				row = append(row, fmt.Sprintf("%s (%s)", raw, locale.FormatCount(e.people[i])))
-				cells = append(cells, heatCell{l.PercentText(raw), l.Text("%s of %s people", l.Count(e.people[i]), l.Count(people[i])), min(4, int(share(e, i)/12))})
+				cells = append(cells, chart.HeatCell{Text: l.PercentText(raw), Detail: l.Text("%s of %s people", l.Count(e.people[i]), l.Count(people[i])), Tone: min(4, int(share(e, i)/12))})
 			}
 			c.Heat = append(c.Heat, cells)
 			c.Rows = append(c.Rows, append(row, locale.FormatCount(people[i])))
@@ -342,7 +343,7 @@ func continentEvents(data *snapshot.Snapshot, uses []eventUse) (*chart, error) {
 	}), nil
 }
 
-func stayingContinents(data *snapshot.Snapshot) *chart {
+func stayingContinents(data *snapshot.Snapshot) *chart.Chart {
 	_, countries := retainedPeople(data)
 	people, stayed := make([]int, len(data.Continents)), make([]int, len(data.Continents))
 	for i, r := range countries {
@@ -350,7 +351,7 @@ func stayingContinents(data *snapshot.Snapshot) *chart {
 		people[c] += r.people[0]
 		stayed[c] += r.stayed[0]
 	}
-	var rows []bar
+	var rows []chart.Bar
 	for i, n := range people {
 		if n >= minSample {
 			b := shareBar(data.Continents[i].Name, stayed[i], n)
@@ -362,7 +363,7 @@ func stayingContinents(data *snapshot.Snapshot) *chart {
 		return nil
 	}
 	sortBars(rows)
-	return localizedChart(func(l locale.Locale) *chart {
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
 		bars := slices.Clone(rows)
 		for i := range bars {
 			b := &bars[i]

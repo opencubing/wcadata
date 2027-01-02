@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -164,7 +165,7 @@ func addProfileRoutes(mux *http.ServeMux, index *profileIndex, people *personSea
 		sendProfile(w, r, address, http.StatusOK, &profileView{Person: &card, Directory: peers})
 	})
 	addDuelRoutes(mux, index, people, sendProfile, notFound, l, etag, exportDate, sendImage)
-	serveCharts(mux, csvPath(l, "/chart-data"+profilePath)+"{id}/{file}", func(r *http.Request, name string) []*chart {
+	serveCharts(mux, csvPath(l, "/chart-data"+profilePath)+"{id}/{file}", func(r *http.Request, name string) []*chart.Chart {
 		id := r.PathValue("id")
 		if cleanWCAID(id) != id || id == "" {
 			return nil
@@ -183,14 +184,14 @@ func addProfileRoutes(mux *http.ServeMux, index *profileIndex, people *personSea
 }
 
 // serveCharts serves the data and the images of the charts that are built for each request.
-func serveCharts(mux *http.ServeMux, pattern string, build func(r *http.Request, name string) []*chart, notFound http.HandlerFunc, l locale.Locale, etag, exportDate string, sendImage sendChart) {
-	find := func(r *http.Request, extension string) *chart {
+func serveCharts(mux *http.ServeMux, pattern string, build func(r *http.Request, name string) []*chart.Chart, notFound http.HandlerFunc, l locale.Locale, etag, exportDate string, sendImage sendChart) {
+	find := func(r *http.Request, extension string) *chart.Chart {
 		name, ok := strings.CutSuffix(r.PathValue("file"), extension)
 		if !ok {
 			return nil
 		}
 		charts := build(r, name)
-		if i := slices.IndexFunc(charts, func(c *chart) bool { return c.Name == name }); i >= 0 {
+		if i := slices.IndexFunc(charts, func(c *chart.Chart) bool { return c.Name == name }); i >= 0 {
 			return charts[i]
 		}
 		return nil
@@ -201,7 +202,7 @@ func serveCharts(mux *http.ServeMux, pattern string, build func(r *http.Request,
 			notFound(w, r)
 			return
 		}
-		body, err := chartCSV(c)
+		body, err := chart.CSV(c)
 		if err != nil {
 			log.Printf("export profile chart: %v", err)
 			http.Error(w, l.Text("Could not export chart"), http.StatusInternalServerError)

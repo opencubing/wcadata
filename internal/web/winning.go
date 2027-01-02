@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"slices"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -53,7 +54,7 @@ func medianPodium(finals []podium) (winner, third float64) {
 }
 
 // Only averages decide these events.
-func winningAverage(data *snapshot.Snapshot, event int) (*chart, error) {
+func winningAverage(data *snapshot.Snapshot, event int) (*chart.Chart, error) {
 	e := data.Events[event]
 	kind, err := usualKind(data, event)
 	if err != nil || e.Format != "time" || kind != snapshot.Average {
@@ -72,41 +73,41 @@ func winningAverage(data *snapshot.Snapshot, event int) (*chart, error) {
 		return nil, nil
 	}
 	first, years, byYear = first+start, years[start:], byYear[start:]
-	winner, third := newSeries("Winner", len(years)), newSeries("Third place", len(years))
+	winner, third := chart.NewSeries("Winner", len(years)), chart.NewSeries("Third place", len(years))
 	slowest, shown, last := 0.0, 0, 0
 	for i, finals := range byYear {
 		if !enough(finals) {
 			continue
 		}
 		w, t := medianPodium(finals)
-		winner.values[i], third.values[i] = w/100, t/100
+		winner.Values[i], third.Values[i] = w/100, t/100
 		slowest, shown, last = max(slowest, t), shown+1, i
 	}
 	if shown < 2 {
 		return nil, nil
 	}
-	all, unit := []series{winner, third}, scaleOf(e, kind, slowest)
-	return localizedChart(func(l locale.Locale) *chart {
+	all, unit := []chart.Series{winner, third}, scaleOf(e, kind, slowest)
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
 		s := unit
-		s.text = func(v float64) string { return l.Decimal(unit.text(v)) }
-		c := linesChart("What average does it take to win?",
+		s.Text = func(v float64) string { return l.Decimal(unit.Text(v)) }
+		c := chart.SizedLines("What average does it take to win?",
 			l.Text("Median average of the winner and of third place in %s finals, in %s. Only finals with at least three valid averages count, and only years with at least %d of them.",
-				eventInSentence(l, e), l.Text(unit.name), minFinals)+localUnfinishedYear(l, data),
-			"blue", years, localSeries(l, all), s, analysisWidth, wideHeight, false)
+				eventInSentence(l, e), l.Text(unit.Name), minFinals)+localUnfinishedYear(l, data),
+			"blue", years, chart.LocalSeries(l, all), s, chart.WideWidth, chart.WideHeight, false)
 		c.Wide = true
-		c.localizeWideYears(first, l)
-		c.setSeriesRows(all, unit.text)
+		c.LocalizeWideYears(first, l)
+		c.SetSeriesRows(all, unit.Text)
 		c.Head = append(c.Head, l.Text("Finals"))
 		for i, finals := range byYear {
 			c.Rows[i] = append(c.Rows[i], locale.FormatCount(len(finals)))
 		}
 		c.Observation = l.Text("In %d, the median winner averaged %s and third place %s, across %s finals.",
-			first+last, s.text(winner.values[last]), s.text(third.values[last]), l.Count(len(byYear[last])))
+			first+last, s.Text(winner.Values[last]), s.Text(third.Values[last]), l.Count(len(byYear[last])))
 		return c
 	}), nil
 }
 
-func hardestCountries(data *snapshot.Snapshot, event int) *chart {
+func hardestCountries(data *snapshot.Snapshot, event int) *chart.Chart {
 	yearAgo := yearsAgo(data, 1)
 	byCountry := make([][]podium, len(data.Countries))
 	for _, p := range podiums(data, event) {
@@ -136,23 +137,23 @@ func hardestCountries(data *snapshot.Snapshot, event int) *chart {
 		indexes[i], slowest = h.country, max(slowest, h.winner)
 	}
 	legend := continentLegend(data, indexes)
-	return localizedChart(func(l locale.Locale) *chart {
-		var bars []bar
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
+		var bars []chart.Bar
 		for _, h := range hosts {
 			country := data.Countries[h.country]
-			bars = append(bars, inCountry(data, h.country, bar{
-				Name: l.Region(country.ISO2, country.Name), Value: h.winner, Text: l.Decimal(timeText(h.winner)),
-				Tip: []string{l.Text("median winning average"), l.Text("%s for third place", l.Decimal(timeText(h.third))), l.Text("%s finals", l.Count(h.finals))},
-				Row: []string{timeText(h.third), locale.FormatCount(h.finals)},
+			bars = append(bars, inCountry(data, h.country, chart.Bar{
+				Name: l.Region(country.ISO2, country.Name), Value: h.winner, Text: l.Decimal(chart.TimeText(h.winner)),
+				Tip: []string{l.Text("median winning average"), l.Text("%s for third place", l.Decimal(chart.TimeText(h.third))), l.Text("%s finals", l.Count(h.finals))},
+				Row: []string{chart.TimeText(h.third), locale.FormatCount(h.finals)},
 			}))
 		}
-		c := barChart("Where is it hardest to win at 3x3?",
+		c := chart.Bars("Where is it hardest to win at 3x3?",
 			l.Text("Median winning average in the 3x3 finals held in each country over the last 12 months, in seconds. Only finals with at least three valid averages count, and only countries with at least %d of them. Shows up to %d countries, fastest first.", minFinals, maxBars),
-			bars, axisStep(slowest))
+			bars, chart.AxisStep(slowest))
 		c.Head = l.Labels("Country", "Winner", "Third place", "Finals")
 		c.Legend = legend
 		for i, h := range hosts {
-			c.Rows[i][1] = timeText(h.winner)
+			c.Rows[i][1] = chart.TimeText(h.winner)
 		}
 		fastest, last := bars[0], bars[len(bars)-1]
 		c.Observation = l.Text("%s has the fastest median winner, at %s. The slowest of the countries shown is %s, at %s.", fastest.Name, fastest.Text, last.Name, last.Text)

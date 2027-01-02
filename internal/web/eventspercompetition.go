@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -14,7 +15,7 @@ const (
 	fewEvents           = 4
 )
 
-func eventsPerCompetition(data *snapshot.Snapshot) *chart {
+func eventsPerCompetition(data *snapshot.Snapshot) *chart.Chart {
 	events := make([]int, len(data.CompetitionDate))
 	for e := range data.Events {
 		from, to := data.EventResults(e)
@@ -62,10 +63,10 @@ func eventsPerCompetition(data *snapshot.Snapshot) *chart {
 	mean := func(y yearEvents) string { return fmt.Sprintf("%.1f", y.mean) }
 	few := func(y yearEvents) string { return locale.Percent(100*float64(y.few)/float64(y.competitions), y.few) }
 	last, peak := years[len(years)-1], years[highest]
-	return localizedChart(func(l locale.Locale) *chart {
-		var bars []bar
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
+		var bars []chart.Bar
 		for _, y := range years {
-			bars = append(bars, bar{Name: strconv.Itoa(y.year), Value: y.mean, Text: l.Decimal(mean(y)),
+			bars = append(bars, chart.Bar{Name: strconv.Itoa(y.year), Value: y.mean, Text: l.Decimal(mean(y)),
 				Tip: []string{l.Text("events on average"), l.Text("%s with four events or fewer", l.PercentText(few(y))), l.Text("%s competitions", l.Count(y.competitions))},
 				Row: []string{strconv.FormatFloat(y.median, 'f', -1, 64), few(y), locale.FormatCount(y.competitions)}})
 		}
@@ -75,9 +76,9 @@ func eventsPerCompetition(data *snapshot.Snapshot) *chart {
 			note += unfinished
 			bars[len(bars)-1].Faint = unfinished != ""
 		}
-		c := barChart("How many events does a competition hold?", note, bars, axisStep(peak.mean))
+		c := chart.Bars("How many events does a competition hold?", note, bars, chart.AxisStep(peak.mean))
 		c.Color, c.Head = "blue", l.Labels("Year", "Average events", "Median events", "Share with four events or fewer", "Competitions")
-		horizontalColumns(c)
+		chart.HorizontalColumns(c)
 		c.Observation = l.Text("In %d, competitions averaged %s events, and %s of them held four or fewer. The highest average was %s, in %d.",
 			last.year, l.Decimal(mean(last)), l.PercentText(few(last)), l.Decimal(mean(peak)), peak.year)
 		for i, y := range years {

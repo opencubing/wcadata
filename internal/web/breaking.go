@@ -5,6 +5,7 @@ import (
 	"math"
 	"strconv"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -18,7 +19,7 @@ const (
 )
 
 // Including people who stopped keeps the lines from describing only the most persistent.
-func breakingBarriers(data *snapshot.Snapshot, event int) *chart {
+func breakingBarriers(data *snapshot.Snapshot, event int) *chart.Chart {
 	const months = 12 * breakYears
 	type career struct {
 		date  uint32
@@ -63,7 +64,7 @@ func breakingBarriers(data *snapshot.Snapshot, event int) *chart {
 		}
 	}
 	half := make([]int, len(breakLimits))
-	var all []series
+	var all []chart.Series
 	for i := range breakLimits {
 		if eligible[i] < minSample {
 			return nil
@@ -77,36 +78,36 @@ func breakingBarriers(data *snapshot.Snapshot, event int) *chart {
 		for 2*reached[i][half[i]] < reached[i][months] {
 			half[i]++
 		}
-		s := newSeries("", months/breakStep)
-		for j := range s.values {
-			s.values[j] = 100 * float64(reached[i][(j+1)*breakStep]) / float64(eligible[i])
+		s := chart.NewSeries("", months/breakStep)
+		for j := range s.Values {
+			s.Values[j] = 100 * float64(reached[i][(j+1)*breakStep]) / float64(eligible[i])
 		}
 		all = append(all, s)
 	}
 	raw := func(i, m int) string {
 		return locale.Percent(100*float64(reached[i][m])/float64(eligible[i]), reached[i][m])
 	}
-	return localizedChart(func(l locale.Locale) *chart {
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
 		names := make([]string, months/breakStep)
 		for j := range names {
 			names[j] = l.Text("%d months", (j+1)*breakStep)
 		}
-		lines := make([]series, len(all))
+		lines := make([]chart.Series, len(all))
 		for i, limit := range breakLimits {
-			lines[i] = series{l.Text("Under %s", strconv.Itoa(limit)+" s"), all[i].values}
+			lines[i] = chart.Series{Name: l.Text("Under %s", strconv.Itoa(limit)+" s"), Values: all[i].Values}
 		}
-		c := linesChart("How long does it take to break 20, 15 and 10 seconds?",
+		c := chart.SizedLines("How long does it take to break 20, 15 and 10 seconds?",
 			l.Text("Share of people with a 3x3 average under each barrier, by months since their first valid average. Each line counts only people who started above that barrier at least five years ago: %s, %s and %s people. Those who stopped competing stay in the total.",
 				l.Count(eligible[0]), l.Count(eligible[1]), l.Count(eligible[2])),
-			"blue", names, lines, scale{
-				text: func(v float64) string { return l.PercentText(locale.Percent(v, int(math.Ceil(v)))) },
-				axis: func(v float64) string { return l.PercentText(fmt.Sprintf("%g%%", v)) },
-				step: axisStep,
-			}, analysisWidth, wideHeight, false)
+			"blue", names, lines, chart.Scale{
+				Text: func(v float64) string { return l.PercentText(locale.Percent(v, int(math.Ceil(v)))) },
+				Axis: func(v float64) string { return l.PercentText(fmt.Sprintf("%g%%", v)) },
+				Step: chart.AxisStep,
+			}, chart.WideWidth, chart.WideHeight, false)
 		c.Wide, c.XName = true, "Months since first average"
 		c.Head[0] = l.Text(c.XName)
 		for i := range lines {
-			c.Head = append(c.Head, lines[i].name+" ("+l.Text("people")+")")
+			c.Head = append(c.Head, lines[i].Name+" ("+l.Text("people")+")")
 		}
 		for j := range c.Rows {
 			m := (j + 1) * breakStep
@@ -118,7 +119,7 @@ func breakingBarriers(data *snapshot.Snapshot, event int) *chart {
 				c.Rows[j] = append(c.Rows[j], locale.FormatCount(reached[i][m]))
 			}
 			if m%12 == 0 {
-				c.Labels = append(c.Labels, label{c.Bands[j].Middle, c.Bottom + 16, strconv.Itoa(m)})
+				c.Labels = append(c.Labels, chart.Label{X: c.Bands[j].Middle, Y: c.Bottom + 16, Text: strconv.Itoa(m)})
 			}
 		}
 		end := func(i int) string { return l.PercentText(raw(i, months)) }

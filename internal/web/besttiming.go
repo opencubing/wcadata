@@ -3,6 +3,7 @@ package web
 import (
 	"fmt"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -13,7 +14,7 @@ const (
 	careerParts  = 10
 )
 
-func bestTiming(data *snapshot.Snapshot, event int) *chart {
+func bestTiming(data *snapshot.Snapshot, event int) *chart.Chart {
 	type career struct {
 		best              int32
 		first, last, when uint32 // competitions, plus one
@@ -63,8 +64,8 @@ func bestTiming(data *snapshot.Snapshot, event int) *chart {
 	if total < minSample {
 		return nil
 	}
-	return localizedChart(func(l locale.Locale) *chart {
-		var bars []bar
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
+		var bars []chart.Bar
 		half := 0
 		for i, n := range parts {
 			if i < careerParts/2 {
@@ -72,7 +73,7 @@ func bestTiming(data *snapshot.Snapshot, event int) *chart {
 			}
 			step := 100 / careerParts
 			share := 100 * float64(n) / float64(total)
-			bars = append(bars, bar{Name: fmt.Sprintf("%d-%d", i*step, (i+1)*step), Value: share, Text: l.Percentage(share, n),
+			bars = append(bars, chart.Bar{Name: fmt.Sprintf("%d-%d", i*step, (i+1)*step), Value: share, Text: l.Percentage(share, n),
 				Tip: []string{l.Text("%s of %s people", l.Count(n), l.Count(total))}, Row: []string{locale.FormatCount(n)}})
 		}
 		c := factBars("best-timing", "When in a career do people set their best average?",

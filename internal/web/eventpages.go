@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"slices"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -66,7 +67,7 @@ func buildEventPages(data *snapshot.Snapshot, uses []eventUse, countries []*fast
 		}
 		practiceChart, finals := practice(data, i), slowerFinals(data, i)
 		var distributions *timeDistributions
-		var distribution *chart
+		var distribution *chart.Chart
 		if e.Format == "time" {
 			distributions, err = buildTimeDistributions(data, i, kind)
 			if err != nil {
@@ -74,8 +75,8 @@ func buildEventPages(data *snapshot.Snapshot, uses []eventUse, countries []*fast
 			}
 			if distributions != nil {
 				bounds := distributions.bounds
-				distribution = localizedChart(func(l locale.Locale) *chart { return distributions.chart(bounds, l) })
-				distribution.Range = &rangeControl{yearSpan: bounds, Event: e.ID}
+				distribution = chart.Localized(func(l locale.Locale) *chart.Chart { return distributions.chart(bounds, l) })
+				distribution.Range = &chart.Range{YearSpan: bounds, Event: e.ID}
 				for _, year := range landingYears {
 					if year >= bounds.First && year <= bounds.Last {
 						distribution.Range.Presets = append(distribution.Range.Presets, year)
@@ -86,7 +87,7 @@ func buildEventPages(data *snapshot.Snapshot, uses []eventUse, countries []*fast
 		if practiceChart != nil {
 			practiceChart.ID, practiceChart.Name = "practice", "Practice"
 			if barriersChart != nil {
-				barriersChart.More = &moreLink{Path: "#practice", Text: "Compare results across competition visits"}
+				barriersChart.More = &chart.Link{Path: "#practice", Text: "Compare results across competition visits"}
 			}
 		}
 		if finals != nil {
@@ -144,6 +145,6 @@ func groupEvents(pages []*eventPage) []group {
 	return slices.DeleteFunc(groups, func(g group) bool { return len(g.Links) == 0 })
 }
 
-func present(charts ...*chart) []*chart {
-	return slices.DeleteFunc(charts, func(c *chart) bool { return c == nil })
+func present(charts ...*chart.Chart) []*chart.Chart {
+	return slices.DeleteFunc(charts, func(c *chart.Chart) bool { return c == nil })
 }

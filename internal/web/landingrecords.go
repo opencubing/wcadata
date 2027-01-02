@@ -5,12 +5,13 @@ import (
 	"strings"
 	"time"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-func landingRecords(data *snapshot.Snapshot, year int) []*chart {
-	var activity, droughts, gains []bar
+func landingRecords(data *snapshot.Snapshot, year int) []*chart.Chart {
+	var activity, droughts, gains []chart.Bar
 	for e, event := range data.Events {
 		from, to := yearResultRange(data, e, year)
 		var singles, averages int
@@ -41,22 +42,22 @@ func landingRecords(data *snapshot.Snapshot, year int) []*chart {
 		if before > best && best > 0 {
 			gain := 100 * float64(before-best) / float64(before)
 			start, end := float64(before)/100, float64(best)/100
-			gains = append(gains, bar{Name: name, Icon: event.ID, Value: gain, Text: fmt.Sprintf("%.1f%%", gain),
+			gains = append(gains, chart.Bar{Name: name, Icon: event.ID, Value: gain, Text: fmt.Sprintf("%.1f%%", gain),
 				Tip: []string{recordTime(start), recordTime(end)}, Row: []string{fmt.Sprintf("%.2f", start), fmt.Sprintf("%.2f", end)}})
 		}
 	}
 	frequency := localizedFacts("record-activity", "Which events saw the most world-record results?",
 		"Official results marked as world records by the WCA, counting single and average separately. A tied record counts when it is marked as such in the export.", "blue",
-		[]string{"Event", "Record results", "Singles", "Averages"}, leadingFacts(activity), func(l locale.Locale, b *bar) { b.Tip = l.Labels("world-record results") },
-		func(l locale.Locale, bars []bar) string {
+		[]string{"Event", "Record results", "Singles", "Averages"}, leadingFacts(activity), func(l locale.Locale, b *chart.Bar) { b.Tip = l.Labels("world-record results") },
+		func(l locale.Locale, bars []chart.Bar) string {
 			b := bars[0]
 			return l.Text("%s leads the chart with %s world-record results: %s singles and %s averages.", b.Name, b.Text, l.GroupedCount(b.Row[0]), l.GroupedCount(b.Row[1]))
 		})
 	drought := localizedFacts("record-drought", "Which long-standing records finally fell?",
 		"The longest gap between strictly better world-best singles in each timed event, excluding marks set before the modern WCA era in 2003. A gap counts in the period when it ended.", "orange",
 		[]string{"Event", "Days the old mark stood", "Set on", "Beaten on"}, leadingFacts(droughts),
-		func(l locale.Locale, b *bar) { b.Tip = l.Labels("days between marks") },
-		func(l locale.Locale, bars []bar) string {
+		func(l locale.Locale, b *chart.Bar) { b.Tip = l.Labels("days between marks") },
+		func(l locale.Locale, bars []chart.Bar) string {
 			b := bars[0]
 			set, beaten := b.Row[0], b.Row[1]
 			if l.Tag != "en" {
@@ -72,14 +73,14 @@ func landingRecords(data *snapshot.Snapshot, year int) []*chart {
 	}
 	improvement := localizedFacts("record-improvement", "Where did the world best move most?",
 		note, "blue", []string{"Event", "Reduction", "Starting seconds", "Ending seconds"}, leadingFacts(gains),
-		func(l locale.Locale, b *bar) {
+		func(l locale.Locale, b *chart.Bar) {
 			b.Tip = []string{localRecordTime(l, b.Tip[0]), localRecordTime(l, b.Tip[1])}
-		}, func(l locale.Locale, bars []bar) string {
+		}, func(l locale.Locale, bars []chart.Bar) string {
 			b := bars[0]
 			return l.Text("%s went from %s to %s, a reduction of %s.", b.Name, b.Tip[0], b.Tip[1], b.Text)
 		})
 	if improvement != nil {
-		improvement.More = &moreLink{Path: "https://www.worldcubeassociation.org/results/records", Text: "See official world records"}
+		improvement.More = &chart.Link{Path: "https://www.worldcubeassociation.org/results/records", Text: "See official world records"}
 	}
 	return present(frequency, drought, improvement)
 }

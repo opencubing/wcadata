@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 )
 
@@ -23,7 +24,7 @@ const (
 	shareWait        = 10 * time.Second
 )
 
-type sendChart func(http.ResponseWriter, *http.Request, *chart)
+type sendChart func(http.ResponseWriter, *http.Request, *chart.Chart)
 
 // shareTags are what other sites read to show a link.
 type shareTags struct {
@@ -37,14 +38,14 @@ func imagePath(csvPath string) string {
 
 // pictured puts a chart in the tags of its page. Other sites keep an image by its address,
 // so each export gets a new one.
-func (t shareTags) pictured(l locale.Locale, site, csvPath, exportDate string, c *chart) shareTags {
+func (t shareTags) pictured(l locale.Locale, site, csvPath, exportDate string, c *chart.Chart) shareTags {
 	t.Image = site + imagePath(csvPath) + "?v=" + exportDate
 	t.Alt = l.Text("%s chart", l.Text(c.Title))
 	return t
 }
 
 // about makes the chart the subject of the link, not only its picture.
-func (t shareTags) about(l locale.Locale, c *chart) shareTags {
+func (t shareTags) about(l locale.Locale, c *chart.Chart) shareTags {
 	t.Title = l.Text(c.Title) + " | " + t.Title
 	t.Description = l.Text(c.Note)
 	t.URL += "?" + chartParameter + "=" + c.ID
@@ -52,7 +53,7 @@ func (t shareTags) about(l locale.Locale, c *chart) shareTags {
 }
 
 // leadChart is the picture of a page when the link does not name a chart.
-func (p page) leadChart() *chart {
+func (p page) leadChart() *chart.Chart {
 	switch {
 	case p.Countries != nil:
 		return p.Countries.Chart
@@ -68,15 +69,15 @@ func (p page) leadChart() *chart {
 	return nil
 }
 
-func (v *profileView) shareable() []*chart {
+func (v *profileView) shareable() []*chart.Chart {
 	if v.Duel != nil {
 		return v.Duel.charts()
 	}
 	return v.charts()
 }
 
-func findChart(charts []*chart, id string) *chart {
-	if i := slices.IndexFunc(charts, func(c *chart) bool { return c.ID == id }); i >= 0 && id != "" {
+func findChart(charts []*chart.Chart, id string) *chart.Chart {
+	if i := slices.IndexFunc(charts, func(c *chart.Chart) bool { return c.ID == id }); i >= 0 && id != "" {
 		return charts[i]
 	}
 	return nil
@@ -114,7 +115,7 @@ func (p staticPage) withTags(t *template.Template, tags shareTags) (staticPage, 
 	return changed, err
 }
 
-func (s *sharePainter) serve(w http.ResponseWriter, r *http.Request, c *chart, l locale.Locale, etag, exportDate string) {
+func (s *sharePainter) serve(w http.ResponseWriter, r *http.Request, c *chart.Chart, l locale.Locale, etag, exportDate string) {
 	w.Header().Set("Cache-Control", "public, max-age=86400")
 	w.Header().Set("ETag", etag)
 	w.Header().Set("Content-Type", "image/png")
@@ -138,13 +139,13 @@ func (s *sharePainter) serve(w http.ResponseWriter, r *http.Request, c *chart, l
 }
 
 // pageCharts finds a chart of a page by the English address of its data.
-func pageCharts(pages []page) map[string]*chart {
-	charts := make(map[string]*chart)
+func pageCharts(pages []page) map[string]*chart.Chart {
+	charts := make(map[string]*chart.Chart)
 	for _, p := range pages {
 		for _, c := range p.charts() {
 			charts[path.Join(chartDataPrefix, p.Canonical, c.ID+".csv")] = c
-			if c.forget != nil {
-				c.forget()
+			if c.Forget != nil {
+				c.Forget()
 			}
 		}
 	}
@@ -153,7 +154,7 @@ func pageCharts(pages []page) map[string]*chart {
 
 // addShareImages serves the charts of the pages that are the same for everyone. They are drawn
 // when somebody asks, because there are tens of thousands and few are ever shared.
-func addShareImages(mux *http.ServeMux, painter *sharePainter, charts map[string]*chart, locales []locale.Locale, etag string, date func(locale.Locale) string) {
+func addShareImages(mux *http.ServeMux, painter *sharePainter, charts map[string]*chart.Chart, locales []locale.Locale, etag string, date func(locale.Locale) string) {
 	for _, l := range locales {
 		if l.Tag != "en" && len(l.Translated) == 0 {
 			continue
@@ -167,7 +168,7 @@ func addShareImages(mux *http.ServeMux, painter *sharePainter, charts map[string
 				return
 			}
 			if l.Tag != "en" {
-				c = localizeChart(l, c)
+				c = chart.Localize(l, c)
 			}
 			painter.serve(w, r, c, l, localETag(l, etag), date(l))
 		})

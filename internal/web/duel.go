@@ -6,6 +6,7 @@ import (
 	"math"
 	"slices"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -26,7 +27,7 @@ type duel struct {
 	Event                    string
 	Events                   []link
 	Facts                    []duelFact
-	Progress, Gaps, Meetings *chart
+	Progress, Gaps, Meetings *chart.Chart
 }
 
 type duelChoice struct {
@@ -46,7 +47,7 @@ func (d *duel) title() string {
 	return d.People[0].Name + " – " + d.People[1].Name
 }
 
-func (d *duel) charts() []*chart { return present(d.Progress, d.Meetings, d.Gaps) }
+func (d *duel) charts() []*chart.Chart { return present(d.Progress, d.Meetings, d.Gaps) }
 
 func duelPath(first, second string) string { return duelPrefix + first + "/" + second }
 
@@ -118,7 +119,7 @@ func (p *profileIndex) duel(people [2]int, eventID string, l locale.Locale) (*du
 		d.Gaps = duelGaps(data, common, kinds, best, names, l)
 	}
 	for _, c := range d.charts() {
-		c.Subject = subject{Person: names[0] + " – " + names[1], Event: d.Event}
+		c.Subject = chart.Subject{Person: names[0] + " – " + names[1], Event: d.Event}
 		if c == d.Gaps {
 			c.Subject.Event = ""
 		}
@@ -137,11 +138,11 @@ func commonKind(a, b [2]int32) (snapshot.Kind, bool) {
 	return 0, false
 }
 
-func rivalLegend(names [2]string) []legend {
-	return []legend{{rivalColors[0], names[0]}, {rivalColors[1], names[1]}}
+func rivalLegend(names [2]string) []chart.Legend {
+	return []chart.Legend{{Color: rivalColors[0], Name: names[0]}, {Color: rivalColors[1], Name: names[1]}}
 }
 
-func duelProgress(e snapshot.Event, kind snapshot.Kind, visits [2][]profileVisit, names [2]string, l locale.Locale) *chart {
+func duelProgress(e snapshot.Event, kind snapshot.Kind, visits [2][]profileVisit, names [2]string, l locale.Locale) *chart.Chart {
 	first, last, slowest := math.MaxInt, 0, int32(0)
 	for _, all := range visits {
 		first, last = min(first, int(all[0].date/10000)), max(last, int(all[len(all)-1].date/10000))
@@ -153,30 +154,30 @@ func duelProgress(e snapshot.Event, kind snapshot.Kind, visits [2][]profileVisit
 		return nil
 	}
 	raw := scaleOf(e, kind, float64(slowest))
-	var all []series
+	var all []chart.Series
 	for i, name := range names {
-		s, record, next := newSeries(name, last-first+1), int32(0), 0
+		s, record, next := chart.NewSeries(name, last-first+1), int32(0), 0
 		for year := int(visits[i][0].date / 10000); year <= int(visits[i][len(visits[i])-1].date/10000); year++ {
 			for ; next < len(visits[i]) && int(visits[i][next].date/10000) == year; next++ {
 				record = bestResult(record, visits[i][next].result)
 			}
-			s.values[year-first] = raw.value(float64(record))
+			s.Values[year-first] = raw.Value(float64(record))
 		}
 		all = append(all, s)
 	}
 	years := yearNames(first, last-first+1)
-	c := linesChart("How did their bests move?",
-		l.Text("The best %s of each one at the end of each year, in %s. Lower is better. Each line ends in the year of the last valid result.", l.Text(kindName(kind)), l.Text(raw.name)),
-		"", years, all, localScale(l, raw), analysisWidth, wideHeight, true)
-	c.setSeriesRows(all, raw.text)
-	c.colorLines(rivalLegend(names))
-	c.yearLabels(first)
+	c := chart.SizedLines("How did their bests move?",
+		l.Text("The best %s of each one at the end of each year, in %s. Lower is better. Each line ends in the year of the last valid result.", l.Text(kindName(kind)), l.Text(raw.Name)),
+		"", years, all, chart.LocalScale(l, raw), chart.WideWidth, chart.WideHeight, true)
+	c.SetSeriesRows(all, raw.Text)
+	c.ColorLines(rivalLegend(names))
+	c.YearLabels(first)
 	c.Wide, c.ID, c.Name = true, "progress", "progress-"+e.ID
 	c.Head[0] = l.Text("Year")
 	return c
 }
 
-func duelMeetings(data *snapshot.Snapshot, e snapshot.Event, kind snapshot.Kind, visits [2][]profileVisit, names [2]string, l locale.Locale) *chart {
+func duelMeetings(data *snapshot.Snapshot, e snapshot.Event, kind snapshot.Kind, visits [2][]profileVisit, names [2]string, l locale.Locale) *chart.Chart {
 	other := make(map[uint32]int32, len(visits[1]))
 	for _, v := range visits[1] {
 		other[v.competition] = v.result
@@ -210,38 +211,38 @@ func duelMeetings(data *snapshot.Snapshot, e snapshot.Event, kind snapshot.Kind,
 		fastest, slowest = min(fastest, m.result, m.other), max(slowest, m.result, m.other)
 	}
 	s := scaleOf(e, kind, float64(slowest))
-	low, high := s.value(float64(fastest)), s.value(float64(slowest))
-	step := s.step(high - low)
+	low, high := s.Value(float64(fastest)), s.Value(float64(slowest))
+	step := s.Step(high - low)
 	low, high = math.Floor(low/step)*step, math.Ceil(high/step)*step
 	if low == high {
 		high += step
 	}
-	rows := make([]dotRow, len(meetings))
+	rows := make([]chart.DotRow, len(meetings))
 	for i, m := range meetings {
-		a, b := s.value(float64(m.result)), s.value(float64(m.other))
+		a, b := s.Value(float64(m.result)), s.Value(float64(m.other))
 		date := profileVisit{date: m.date}
-		rows[i] = dotRow{name: data.CompetitionName.At(int(m.competition)), from: b, to: a, text: l.Decimal(s.text(math.Abs(a - b))),
-			tip: []string{names[0] + ": " + profileResult(l, e, kind, m.result), names[1] + ": " + profileResult(l, e, kind, m.other), localProfileDate(l, m.date, "Jan 2, 2006")},
-			row: []string{date.dateText("2006-01-02"), profileCSVResult(l, e, kind, m.result), profileCSVResult(l, e, kind, m.other)}}
+		rows[i] = chart.DotRow{Name: data.CompetitionName.At(int(m.competition)), From: b, To: a, Text: l.Decimal(s.Text(math.Abs(a - b))),
+			Tip: []string{names[0] + ": " + profileResult(l, e, kind, m.result), names[1] + ": " + profileResult(l, e, kind, m.other), localProfileDate(l, m.date, "Jan 2, 2006")},
+			Row: []string{date.dateText("2006-01-02"), profileCSVResult(l, e, kind, m.result), profileCSVResult(l, e, kind, m.other)}}
 	}
-	c := dotChart("Who did better when they met?",
-		l.Text("The best %s of each one at the last competitions where both have a valid result in this event, up to %d, latest first, in %s. The number is the difference. Lower is better.", l.Text(kindName(kind)), maxMeetings, l.Text(s.name)),
-		rows, low, high, step, func(v float64) string { return l.Decimal(s.axis(v)) }, rivalLegend(names))
+	c := chart.DotRows("Who did better when they met?",
+		l.Text("The best %s of each one at the last competitions where both have a valid result in this event, up to %d, latest first, in %s. The number is the difference. Lower is better.", l.Text(kindName(kind)), maxMeetings, l.Text(s.Name)),
+		rows, low, high, step, func(v float64) string { return l.Decimal(s.Axis(v)) }, rivalLegend(names))
 	c.Observation = l.Text("Competitions with a result from both: %s. %s did better at %s, %s at %s.",
 		l.Count(total), names[0], l.Count(wins[0]), names[1], l.Count(wins[1]))
 	c.ID, c.Name = "meetings", "meetings-"+e.ID
 	c.Head = append(l.Labels("Competition", "Difference", "Competition start"), names[0], names[1])
 	for i, r := range rows {
-		c.Rows[i][1] = s.text(math.Abs(r.to - r.from))
+		c.Rows[i][1] = s.Text(math.Abs(r.To - r.From))
 	}
 	return c
 }
 
-func duelGaps(data *snapshot.Snapshot, events []int, kinds []snapshot.Kind, best [2][][2]int32, names [2]string, l locale.Locale) *chart {
+func duelGaps(data *snapshot.Snapshot, events []int, kinds []snapshot.Kind, best [2][][2]int32, names [2]string, l locale.Locale) *chart.Chart {
 	if len(events) < 2 {
 		return nil
 	}
-	rows, winners := make([]dotRow, len(events)), make([]string, len(events))
+	rows, winners := make([]chart.DotRow, len(events)), make([]string, len(events))
 	var wins [2]int
 	highest := 0.0
 	for i, event := range events {
@@ -250,25 +251,25 @@ func duelGaps(data *snapshot.Snapshot, events []int, kinds []snapshot.Kind, best
 		gap := 100 * (1 - float64(min(a, b))/float64(max(a, b)))
 		highest = max(highest, gap)
 		text := fmt.Sprintf("%.1f%%", gap)
-		r := dotRow{name: l.Text(shortEvent(e)), icon: e.ID, to: gap, text: l.PercentText(text)}
+		r := chart.DotRow{Name: l.Text(shortEvent(e)), Icon: e.ID, To: gap, Text: l.PercentText(text)}
 		csvWinner := ""
 		switch {
 		case a < b:
-			r.to, winners[i], csvWinner = -gap, rivalColors[0], names[0]
+			r.To, winners[i], csvWinner = -gap, rivalColors[0], names[0]
 			wins[0]++
 		case b < a:
 			winners[i], csvWinner = rivalColors[1], names[1]
 			wins[1]++
 		}
-		r.tip = []string{names[0] + ": " + profileResult(l, e, kind, a), names[1] + ": " + profileResult(l, e, kind, b), l.Text("Best %s", l.Text(kindName(kind)))}
-		r.row = []string{text, csvWinner, l.Text(kindName(kind)), profileCSVResult(l, e, kind, a), profileCSVResult(l, e, kind, b)}
+		r.Tip = []string{names[0] + ": " + profileResult(l, e, kind, a), names[1] + ": " + profileResult(l, e, kind, b), l.Text("Best %s", l.Text(kindName(kind)))}
+		r.Row = []string{text, csvWinner, l.Text(kindName(kind)), profileCSVResult(l, e, kind, a), profileCSVResult(l, e, kind, b)}
 		rows[i] = r
 	}
-	step := axisStep(highest)
-	top := axisTop(highest*1.25, step) // room for the numbers on the left
-	c := dotChart("Who is ahead in each event?",
+	step := chart.AxisStep(highest)
+	top := chart.AxisTop(highest*1.25, step) // room for the numbers on the left
+	c := chart.DotRows("Who is ahead in each event?",
 		l.Text("How much lower the best average of the one ahead is, as a percentage of the other's, or the best single if either has no average. %s is ahead to the left of zero and %s to the right. Multi-Blind is left out, because its results are not times.", names[0], names[1]),
-		rows, -top, top, step, func(v float64) string { return l.PercentText(fmt.Sprintf("%g%%", round(math.Abs(v)))) }, rivalLegend(names))
+		rows, -top, top, step, func(v float64) string { return l.PercentText(fmt.Sprintf("%g%%", chart.Round(math.Abs(v)))) }, rivalLegend(names))
 	for i := range c.Intervals {
 		c.Intervals[i].StartColor, c.Intervals[i].Color = "", winners[i]
 	}

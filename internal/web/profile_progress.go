@@ -5,11 +5,12 @@ import (
 	"math"
 	"strings"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-func profileProgress(e snapshot.Event, kind snapshot.Kind, best int32, visits []profileVisit, l locale.Locale) *chart {
+func profileProgress(e snapshot.Event, kind snapshot.Kind, best int32, visits []profileVisit, l locale.Locale) *chart.Chart {
 	if len(visits) < 2 || visits[0].date == visits[len(visits)-1].date {
 		return nil
 	}
@@ -30,7 +31,7 @@ func profileProgress(e snapshot.Event, kind snapshot.Kind, best int32, visits []
 	}
 	firstVisit := marks[0]
 	s := scaleOf(e, kind, float64(firstVisit.result))
-	value := func(v int32) float64 { return s.value(float64(v)) }
+	value := func(v int32) float64 { return s.Value(float64(v)) }
 	if e.Format == "multi" {
 		value = func(v int32) float64 {
 			solved, missed, _ := multiResult(v)
@@ -52,11 +53,11 @@ func profileProgress(e snapshot.Event, kind snapshot.Kind, best int32, visits []
 	for _, m := range marks {
 		highest, lowest = max(highest, value(m.result)), min(lowest, value(m.result))
 	}
-	step := s.step(highest - lowest)
+	step := s.Step(highest - lowest)
 	base := math.Floor(lowest/step) * step
-	top := axisTop(highest-base, step)
-	c := newSizedChart("How the personal best moved", note, "blue", 480, 215, 42, 450, 19, 181, top, step, len(years),
-		func(v float64) string { return l.Decimal(s.axis(v + base)) })
+	top := chart.AxisTop(highest-base, step)
+	c := chart.New("How the personal best moved", note, "blue", 480, 215, 42, 450, 19, 181, top, step, len(years),
+		func(v float64) string { return l.Decimal(s.Axis(v + base)) })
 	c.ID, c.Name, c.XName = "progress", "progress-"+e.ID, "Competition year"
 	c.Head = []string{l.Text("Competition start"), l.Text("Standing personal best")}
 	bestVisit := marks[len(marks)-1]
@@ -68,7 +69,7 @@ func profileProgress(e snapshot.Event, kind snapshot.Kind, best int32, visits []
 			l.Text(kindName(kind)), profileResult(l, e, kind, best), localProfileDate(l, bestVisit.date, "Jan 2, 2006"))
 	}
 	var path strings.Builder
-	y := func(v int32) float64 { return c.y(value(v)-base, top) }
+	y := func(v int32) float64 { return c.Y(value(v)-base, top) }
 	x := func(date uint32) float64 { return recordX(c, first, len(years), date) }
 	for i, v := range marks {
 		if i == 0 {
@@ -83,12 +84,12 @@ func profileProgress(e snapshot.Event, kind snapshot.Kind, best int32, visits []
 		c.Rows = append(c.Rows, []string{lastVisit.dateText("2006-01-02"), profileCSVResult(l, e, kind, best)})
 	}
 	fmt.Fprintf(&path, "H%g", x(lastVisit.date))
-	c.Lines = []line{{Path: path.String(), X: x(lastVisit.date), Y: y(best)}}
+	c.Lines = []chart.Line{{Path: path.String(), X: x(lastVisit.date), Y: y(best)}}
 	j := 0
 	for i := range c.Bands {
 		year := first + i
 		if year == first || year == last || year%5 == 0 && year-first >= 2 && last-year >= 2 {
-			c.Labels = append(c.Labels, label{c.Bands[i].Middle, c.Bottom + 15, years[i]})
+			c.Labels = append(c.Labels, chart.Label{X: c.Bands[i].Middle, Y: c.Bottom + 15, Text: years[i]})
 		}
 		date := uint32(year*10000 + 1231)
 		if i == len(years)-1 {
@@ -99,15 +100,15 @@ func profileProgress(e snapshot.Event, kind snapshot.Kind, best int32, visits []
 		}
 		pb := marks[j]
 		b := &c.Bands[i]
-		b.MarkerX, b.Points = x(date), []point{{Y: y(pb.result)}}
+		b.MarkerX, b.Points = x(date), []chart.Point{{Y: y(pb.result)}}
 		tip := []string{l.Text("Standing best in %s", years[i]), profileResult(l, e, kind, pb.result), l.Text("Set %s", localProfileDate(l, pb.date, "Jan 2, 2006"))}
 		b.Focus, b.Text = true, strings.Join(tip, ", ")
-		c.setTip(i, y(pb.result)-10, 4, tip...)
+		c.SetTip(i, y(pb.result)-10, 4, tip...)
 	}
 	return c
 }
 
-func profileRecent(data *snapshot.Snapshot, e snapshot.Event, kind snapshot.Kind, best int32, visits []profileVisit, l locale.Locale) *chart {
+func profileRecent(data *snapshot.Snapshot, e snapshot.Event, kind snapshot.Kind, best int32, visits []profileVisit, l locale.Locale) *chart.Chart {
 	if len(visits) < 2 || e.Format == "multi" {
 		return nil
 	}
@@ -123,15 +124,15 @@ func profileRecent(data *snapshot.Snapshot, e snapshot.Event, kind snapshot.Kind
 		quantity = "slower than the personal best"
 	}
 	note := l.Text("The best valid %s at each of the last %d competitions, compared with the all-time personal best of %s. Zero matches the best.", l.Text(kindName(kind)), n, profileResult(l, e, kind, best))
-	c := newSizedChart("How close are the latest results?", note,
+	c := chart.New("How close are the latest results?", note,
 		"green", 480, 67+25*n, 99, 449, 18, float64(18+25*n), 0, 0, n, nil)
 	c.ID, c.Name, c.XName, c.PlainTips = "recent-form", "recent-"+e.ID, "Percent "+quantity, true
 	c.Head = []string{l.Text("Competition"), l.Text("Competition start"), l.Text("Best at competition"), l.Text("Personal best"), l.Text(c.XName)}
-	step := max(1, axisStep(highest))
-	top := max(step*3, axisTop(highest, step))
-	x := func(v float64) float64 { return round(c.Left + v/top*(c.Right-c.Left)) }
+	step := max(1, chart.AxisStep(highest))
+	top := max(step*3, chart.AxisTop(highest, step))
+	x := func(v float64) float64 { return chart.Round(c.Left + v/top*(c.Right-c.Left)) }
 	for v := 0.0; v <= top; v += step {
-		c.Labels = append(c.Labels, label{x(v), c.Bottom + 17, l.PercentText(fmt.Sprintf("%g%%", v))})
+		c.Labels = append(c.Labels, chart.Label{X: x(v), Y: c.Bottom + 17, Text: l.PercentText(fmt.Sprintf("%g%%", v))})
 	}
 	for i := range n {
 		visit := visits[n-1-i]
@@ -139,11 +140,11 @@ func profileRecent(data *snapshot.Snapshot, e snapshot.Event, kind snapshot.Kind
 		y, at := float64(30+25*i), x(diff)
 		competition := data.CompetitionName.At(int(visit.competition))
 		result, deviation := profileCSVResult(l, e, kind, visit.result), fmt.Sprintf("%.1f%%", diff)
-		c.Intervals = append(c.Intervals, interval{Name: localProfileDate(l, visit.date, "Jan 2 '06"), Low: c.Left, Mid: at, High: at, Y: y, LabelX: c.AxisX()})
+		c.Intervals = append(c.Intervals, chart.Interval{Name: localProfileDate(l, visit.date, "Jan 2 '06"), Low: c.Left, Mid: at, High: at, Y: y, LabelX: c.AxisX()})
 		c.Rows = append(c.Rows, []string{competition, visit.dateText("2006-01-02"), result, profileCSVResult(l, e, kind, best), deviation})
 		tip := []string{competition, localProfileDate(l, visit.date, "Jan 2, 2006"), profileResult(l, e, kind, visit.result), l.PercentText(deviation) + " " + l.Text(quantity)}
-		c.Bands[i] = band{X: c.Left - 7, Width: at - c.Left + 14, Middle: at, HitY: y - 8, HitHeight: 16, Focus: true, Text: strings.Join(tip, ", ")}
-		c.setTip(i, y-10, 4, tip...)
+		c.Bands[i] = chart.Band{X: c.Left - 7, Width: at - c.Left + 14, Middle: at, HitY: y - 8, HitHeight: 16, Focus: true, Text: strings.Join(tip, ", ")}
+		c.SetTip(i, y-10, 4, tip...)
 	}
 	latest := visits[n-1]
 	if latest.result == best {

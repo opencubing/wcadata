@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -107,7 +108,7 @@ func buildContinentPages(data *snapshot.Snapshot, uses []eventUse, competitions,
 	return pages, nil
 }
 
-func continentYears(data *snapshot.Snapshot, id, title, note, color string, first int, counts []int, unit string) *chart {
+func continentYears(data *snapshot.Snapshot, id, title, note, color string, first int, counts []int, unit string) *chart.Chart {
 	from := slices.IndexFunc(counts, func(n int) bool { return n > 0 })
 	if from < 0 {
 		return nil
@@ -115,7 +116,7 @@ func continentYears(data *snapshot.Snapshot, id, title, note, color string, firs
 	return yearCard(data, id, title, func(l locale.Locale) string { return l.Text(note) }, color, first+from, counts[from:], unit)
 }
 
-type cubeCharts struct{ level, people, countries *chart }
+type cubeCharts struct{ level, people, countries *chart.Chart }
 
 func continentCube(data *snapshot.Snapshot) ([]cubeCharts, error) {
 	charts := make([]cubeCharts, len(data.Continents))
@@ -147,7 +148,7 @@ func continentCube(data *snapshot.Snapshot) ([]cubeCharts, error) {
 	return charts, nil
 }
 
-func fastestPeople(data *snapshot.Snapshot, event int, ranking snapshot.Ranking, continent int) *chart {
+func fastestPeople(data *snapshot.Snapshot, event int, ranking snapshot.Ranking, continent int) *chart.Chart {
 	entries, total := data.Page(ranking, snapshot.Average, snapshot.InContinent(continent), 0, maxBars)
 	if total < continentLeaders {
 		return nil
@@ -155,40 +156,40 @@ func fastestPeople(data *snapshot.Snapshot, event int, ranking snapshot.Ranking,
 	entries = slices.DeleteFunc(entries, func(e snapshot.Entry) bool { return e.Rank > continentLeaders })
 	slowest := float64(data.ResultAverage[entries[len(entries)-1].Result])
 	s := scaleOf(data.Events[event], snapshot.Average, slowest)
-	fastest, last := s.value(float64(data.ResultAverage[entries[0].Result])), s.value(slowest)
-	step := axisStep(last - fastest)
+	fastest, last := s.Value(float64(data.ResultAverage[entries[0].Result])), s.Value(slowest)
+	step := chart.AxisStep(last - fastest)
 	low, high := math.Floor(fastest/step)*step, math.Ceil(last/step)*step
 	if low == high {
 		high += step
 	}
-	return localizedChart(func(l locale.Locale) *chart {
-		var rows []dotRow
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
+		var rows []chart.DotRow
 		for _, e := range entries {
 			person, country := data.ResultPerson[e.Result], data.Countries[data.ResultCountry[e.Result]]
-			value, name := s.value(float64(data.ResultAverage[e.Result])), l.Region(country.ISO2, country.Name)
-			rows = append(rows, dotRow{name: withoutLocalName(data.PersonName.At(int(person))), icon: strings.ToLower(country.ISO2), path: profilePath + string(data.PersonID[person][:]),
-				from: fastest, to: value, text: l.Decimal(s.text(value)), tip: []string{l.Text("average"), name}, row: []string{name}})
+			value, name := s.Value(float64(data.ResultAverage[e.Result])), l.Region(country.ISO2, country.Name)
+			rows = append(rows, chart.DotRow{Name: withoutLocalName(data.PersonName.At(int(person))), Icon: strings.ToLower(country.ISO2), Path: profilePath + string(data.PersonID[person][:]),
+				From: fastest, To: value, Text: l.Decimal(s.Text(value)), Tip: []string{l.Text("average"), name}, Row: []string{name}})
 		}
-		c := dotChart("Who are its fastest people?",
-			l.Text("The %d best 3x3 averages by different people representing one of its countries, in %s. Anyone tied with the last is included. The lines show how far each one is from the fastest, and each row leads to a Cubing Profile.", continentLeaders, l.Text(s.name)),
-			rows, low, high, step, func(v float64) string { return l.Decimal(s.text(v)) }, nil)
+		c := chart.DotRows("Who are its fastest people?",
+			l.Text("The %d best 3x3 averages by different people representing one of its countries, in %s. Anyone tied with the last is included. The lines show how far each one is from the fastest, and each row leads to a Cubing Profile.", continentLeaders, l.Text(s.Name)),
+			rows, low, high, step, func(v float64) string { return l.Decimal(s.Text(v)) }, nil)
 		c.Head = l.Labels("Person", "Average", "Country")
 		for i, r := range rows {
-			c.Rows[i][1] = s.text(r.to)
+			c.Rows[i][1] = s.Text(r.To)
 		}
 		return c
 	})
 }
 
-func fastestOfContinent(data *snapshot.Snapshot, f *fastest) *chart {
-	return localizedChart(func(l locale.Locale) *chart {
+func fastestOfContinent(data *snapshot.Snapshot, f *fastest) *chart.Chart {
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
 		c := f.localizedBars(data, l)
 		c.Title, c.Legend = "Which countries are the fastest?", nil
 		return c
 	})
 }
 
-func countryCompetitors(data *snapshot.Snapshot, continent int, people []int, total int) *chart {
+func countryCompetitors(data *snapshot.Snapshot, continent int, people []int, total int) *chart.Chart {
 	var countries []int
 	for i, n := range people {
 		if data.Countries[i].Continent == continent && n > 0 {
@@ -203,12 +204,12 @@ func countryCompetitors(data *snapshot.Snapshot, continent int, people []int, to
 	if len(countries) > maxBars {
 		shown = countries[:maxBars-1]
 	}
-	return localizedChart(func(l locale.Locale) *chart {
-		item := func(name string, n int) blockItem {
-			return blockItem{name: name, text: l.Count(n), value: float64(n),
-				tip: []string{l.Text("people"), l.Text("%s of the continent", l.Percentage(100*float64(n)/float64(total), n))}}
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
+		item := func(name string, n int) chart.BlockItem {
+			return chart.BlockItem{Name: name, Text: l.Count(n), Value: float64(n),
+				Tip: []string{l.Text("people"), l.Text("%s of the continent", l.Percentage(100*float64(n)/float64(total), n))}}
 		}
-		var items []blockItem
+		var items []chart.BlockItem
 		var rows [][]string
 		rest := total
 		for i, c := range countries {
@@ -217,17 +218,17 @@ func countryCompetitors(data *snapshot.Snapshot, continent int, people []int, to
 			rows = append(rows, []string{name, locale.FormatCount(n), locale.Percent(100*float64(n)/float64(total), n)})
 			if i < len(shown) {
 				b := item(name, n)
-				b.icon = strings.ToLower(country.ISO2)
+				b.Icon = strings.ToLower(country.ISO2)
 				items = append(items, b)
 				rest -= n
 			}
 		}
 		if rest > 0 {
 			b := item(l.Text("%d other countries", len(countries)-len(shown)), rest)
-			b.color = "world"
+			b.Color = "world"
 			items = append(items, b)
 		}
-		c := blockChart("How many competitors does each country have?",
+		c := chart.Blocks("How many competitors does each country have?",
 			l.Text("Everyone who has competed, counted for the country they represent today. The size of each block is its share of the continent."), items)
 		c.Head, c.Rows = l.Labels("Country", "People", "Share"), rows
 		return c
@@ -242,7 +243,7 @@ type continentBest struct {
 	results      []uint32 // several when they are tied
 }
 
-func continentBests(data *snapshot.Snapshot, uses []eventUse) ([]*chart, error) {
+func continentBests(data *snapshot.Snapshot, uses []eventUse) ([]*chart.Chart, error) {
 	bests := make([][]continentBest, len(data.Continents))
 	for i, e := range data.Events {
 		if uses[i].recent == 0 {
@@ -269,7 +270,7 @@ func continentBests(data *snapshot.Snapshot, uses []eventUse) ([]*chart, error) 
 			}
 			b.event, b.kind, b.world = e, kind, values[ranking.Result[0]]
 			s := scaleOf(e, kind, float64(b.value))
-			best, world := s.value(float64(b.value)), s.value(float64(b.world))
+			best, world := s.Value(float64(b.value)), s.Value(float64(b.world))
 			if e.Format == "multi" {
 				best, world = world, best
 			}
@@ -280,19 +281,19 @@ func continentBests(data *snapshot.Snapshot, uses []eventUse) ([]*chart, error) 
 			bests[c] = append(bests[c], b)
 		}
 	}
-	charts := make([]*chart, len(data.Continents))
+	charts := make([]*chart.Chart, len(data.Continents))
 	for c, rows := range bests {
 		if len(rows) == 0 {
 			continue
 		}
 		slices.SortStableFunc(rows, func(a, b continentBest) int { return cmp.Compare(b.share, a.share) })
-		charts[c] = localizedChart(func(l locale.Locale) *chart { return continentBestsChart(l, data, rows) })
+		charts[c] = chart.Localized(func(l locale.Locale) *chart.Chart { return continentBestsChart(l, data, rows) })
 	}
 	return charts, nil
 }
 
-func continentBestsChart(l locale.Locale, data *snapshot.Snapshot, rows []continentBest) *chart {
-	var bars []bar
+func continentBestsChart(l locale.Locale, data *snapshot.Snapshot, rows []continentBest) *chart.Chart {
+	var bars []chart.Bar
 	for _, b := range rows {
 		var people, countries []string
 		for _, r := range b.results {
@@ -301,7 +302,7 @@ func continentBestsChart(l locale.Locale, data *snapshot.Snapshot, rows []contin
 			countries = append(countries, l.Region(country.ISO2, country.Name))
 		}
 		holders, kind := strings.Join(people, ", "), l.Text(kindName(b.kind))
-		bars = append(bars, bar{Name: factEvent(b.event) + " · " + holders, Value: b.share, Text: l.PercentText(fmt.Sprintf("%.1f%%", b.share)), Icon: b.event.ID,
+		bars = append(bars, chart.Bar{Name: factEvent(b.event) + " · " + holders, Value: b.share, Text: l.PercentText(fmt.Sprintf("%.1f%%", b.share)), Icon: b.event.ID,
 			Path: profilePath + string(data.PersonID[data.ResultPerson[b.results[0]]][:]),
 			Tip:  []string{profileResult(l, b.event, b.kind, b.value), kind},
 			Row: []string{profileCSVResult(l, b.event, b.kind, b.value), kind, holders, strings.Join(countries, ", "),

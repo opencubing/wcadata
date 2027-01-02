@@ -15,6 +15,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/raster"
 	"golang.org/x/image/font/opentype"
@@ -138,7 +139,7 @@ func (p *sharePainter) font(l locale.Locale, name string, size float64) *raster.
 type shareCard struct {
 	*raster.Canvas
 	painter *sharePainter
-	chart   *chart
+	chart   *chart.Chart
 	locale  locale.Locale
 
 	text, small, strong, numbers *raster.Font
@@ -146,7 +147,7 @@ type shareCard struct {
 	left, right, top, bottom float64 // the area of the plot and its labels
 }
 
-func (p *sharePainter) draw(ctx context.Context, c *chart, l locale.Locale, exportDate string) ([]byte, error) {
+func (p *sharePainter) draw(ctx context.Context, c *chart.Chart, l locale.Locale, exportDate string) ([]byte, error) {
 	select {
 	case p.turn <- struct{}{}:
 		defer func() { <-p.turn }()
@@ -223,7 +224,7 @@ func (s *shareCard) header() {
 		s.Text(big, s.left, y-size*.22, inkText, line)
 	}
 	// The titles of the small cards are too short to stand alone.
-	if s.chart.Width == chartWidth {
+	if s.chart.Width == chart.CardWidth {
 		y += 26
 		s.Text(s.text, s.left, y-4, inkDim, s.text.Cut(s.locale.Text(s.chart.Note), s.right-s.left))
 	}
@@ -339,7 +340,7 @@ func (s *shareCard) axisName() {
 func (s *shareCard) columns() {
 	c := s.chart
 	shown := len(c.Bands)
-	pictures := slices.ContainsFunc(c.Bands, func(b band) bool { return b.Icon != "" })
+	pictures := slices.ContainsFunc(c.Bands, func(b chart.Band) bool { return b.Icon != "" })
 	if pictures {
 		shown = min(shown, shareBars)
 	}
@@ -393,7 +394,7 @@ func (s *shareCard) columns() {
 			continue
 		}
 		low, high := path.Bounds()
-		slots[i] = slices.IndexFunc(c.Bands[:shown], func(b band) bool { m := (low.X + high.X) / 2; return m >= b.X && m < b.X+b.Width })
+		slots[i] = slices.IndexFunc(c.Bands[:shown], func(b chart.Band) bool { m := (low.X + high.X) / 2; return m >= b.X && m < b.X+b.Width })
 		if slots[i] < 0 {
 			continue
 		}
@@ -657,7 +658,7 @@ func (s *shareCard) blocks() {
 	}
 }
 
-func (s *shareCard) blockValue(b block) string {
+func (s *shareCard) blockValue(b chart.Block) string {
 	for i := range s.chart.Blocks {
 		if s.chart.Blocks[i].Label == b.Label && len(s.chart.Bands[i].Tip) > 1 {
 			return s.chart.Bands[i].Tip[1].Text
@@ -675,7 +676,7 @@ func (s *shareCard) heat() {
 	}
 	names = min(names, 280) + 16
 	width := (s.right - s.left - names) / float64(columns)
-	pictures := slices.ContainsFunc(c.HeatHeaders, func(h heatHeading) bool { return h.Icon != "" })
+	pictures := slices.ContainsFunc(c.HeatHeaders, func(h chart.HeatHeading) bool { return h.Icon != "" })
 	headers, first := c.HeatHeaders[:columns], 0
 	if !pictures {
 		first = len(c.HeatHeaders) - columns // the latest years

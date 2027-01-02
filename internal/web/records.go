@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -14,7 +15,7 @@ type recordMark struct {
 	value float64
 }
 
-func recordHistory(data *snapshot.Snapshot, event int) *chart {
+func recordHistory(data *snapshot.Snapshot, event int) *chart.Chart {
 	e := data.Events[event]
 	if e.Format == "multi" {
 		return nil
@@ -51,7 +52,7 @@ func recordHistory(data *snapshot.Snapshot, event int) *chart {
 	first := int(firstDate / 10000)
 	years := yearNames(first, data.LastYear-first+1)
 	slowest := 0.0
-	var all []series
+	var all []chart.Series
 	var paths [][]recordMark
 	for k, changes := range marks {
 		if len(changes) == 0 {
@@ -61,7 +62,7 @@ func recordHistory(data *snapshot.Snapshot, event int) *chart {
 		if k == int(snapshot.Average) {
 			name = "Average"
 		}
-		s := newSeries(name, len(years))
+		s := chart.NewSeries(name, len(years))
 		for i := range changes {
 			if e.Format == "time" || k == int(snapshot.Average) {
 				changes[i].value /= 100
@@ -72,45 +73,45 @@ func recordHistory(data *snapshot.Snapshot, event int) *chart {
 				i++
 			}
 			if i > 0 {
-				s.values[y] = changes[i-1].value
+				s.Values[y] = changes[i-1].value
 			}
 		}
 		slowest = max(slowest, changes[0].value)
 		paths, all = append(paths, changes), append(all, s)
 	}
 	unfinished, exportDate := unfinishedYear(data) != "", data.ExportDate.UTC()
-	return localizedChart(func(l locale.Locale) *chart {
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
 		return recordChart(e, first, years, all, paths, slowest, unfinished, exportDate, l)
 	})
 }
 
-func recordChart(e snapshot.Event, first int, years []string, all []series, paths [][]recordMark, slowest float64, unfinished bool, exportDate time.Time, loc locale.Locale) *chart {
+func recordChart(e snapshot.Event, first int, years []string, all []chart.Series, paths [][]recordMark, slowest float64, unfinished bool, exportDate time.Time, loc locale.Locale) *chart.Chart {
 	unit, direction := "seconds", "Lower is faster."
 	if e.Format == "number" {
 		unit, direction = "moves", "Fewer is better."
 	}
 	text := func(v float64) string { return fmt.Sprintf("%.2f", v) }
 	axis := func(v float64) string { return loc.CompactCount(int(v)) }
-	step := max(1, axisStep(slowest))
-	s := scale{text: func(v float64) string { return loc.Decimal(text(v)) }, axis: axis, step: func(float64) float64 { return step }}
+	step := max(1, chart.AxisStep(slowest))
+	s := chart.Scale{Text: func(v float64) string { return loc.Decimal(text(v)) }, Axis: axis, Step: func(float64) float64 { return step }}
 	note := loc.Text("Each step marks a new %s world record on its competition date, in %s. %s The CSV reports the record at each year-end.",
 		eventInSentence(loc, e), loc.Text(unit), loc.Text(direction))
 	if unfinished {
 		note += " " + loc.Text("%d data are year to date.", exportDate.Year())
 	}
-	c := stepChart("How far has the world record fallen?", note, "blue", years, localSeries(loc, all), s, analysisWidth)
-	top := axisTop(slowest, step)
+	c := chart.Steps("How far has the world record fallen?", note, "blue", years, chart.LocalSeries(loc, all), s, chart.WideWidth)
+	top := chart.AxisTop(slowest, step)
 	// The first record can be slower than any of the annual values.
 	c.Grid = nil
 	for v := 0.0; v <= top; v += step {
-		y := c.y(v, top)
-		c.Grid = append(c.Grid, gridLine{Y: y, TextY: y + 4, Text: axis(v), Zero: v == 0})
+		y := c.Y(v, top)
+		c.Grid = append(c.Grid, chart.GridLine{Y: y, TextY: y + 4, Text: axis(v), Zero: v == 0})
 	}
 	for j, changes := range paths {
 		var path strings.Builder
 		for i, m := range changes {
 			x := recordX(c, first, len(years), m.date)
-			y := c.y(m.value, top)
+			y := c.Y(m.value, top)
 			if i == 0 {
 				fmt.Fprintf(&path, "M%g %g", x, y)
 			} else {
@@ -123,8 +124,8 @@ func recordChart(e snapshot.Event, first int, years []string, all []series, path
 			end = recordX(c, first, len(years), uint32(y*10000+int(m)*100+d))
 		}
 		l := &c.Lines[j]
-		l.X, l.Y = end, c.y(changes[len(changes)-1].value, top)
-		l.LabelX, l.LabelY = end+lineLabelGap, l.Y
+		l.X, l.Y = end, c.Y(changes[len(changes)-1].value, top)
+		l.LabelX, l.LabelY = end+chart.LineLabelGap, l.Y
 		fmt.Fprintf(&path, "H%g", end)
 		l.Path = path.String()
 	}
@@ -136,22 +137,22 @@ func recordChart(e snapshot.Event, first int, years []string, all []series, path
 		}
 		for j := range b.Points {
 			p := &b.Points[j]
-			p.Y = c.y(all[p.Line].values[i], top)
+			p.Y = c.Y(all[p.Line].Values[i], top)
 		}
 	}
-	c.spreadLabels()
-	c.localizeWideYears(first, loc)
-	c.setSeriesRows(all, text)
+	c.SpreadLabels()
+	c.LocalizeWideYears(first, loc)
+	c.SetSeriesRows(all, text)
 	c.ID, c.Name = "record", "World record"
-	c.More = &moreLink{Path: "https://www.worldcubeassociation.org/results/records?event_id=" + e.ID, Text: "See official records"}
+	c.More = &chart.Link{Path: "https://www.worldcubeassociation.org/results/records?event_id=" + e.ID, Text: "See official records"}
 	return c
 }
 
-func recordX(c *chart, first, years int, date uint32) float64 {
+func recordX(c *chart.Chart, first, years int, date uint32) float64 {
 	y := int(date / 10000)
 	start := time.Date(y, time.January, 1, 0, 0, 0, 0, time.UTC)
 	end := start.AddDate(1, 0, 0)
 	day := time.Date(y, time.Month(date/100%100), int(date%100), 0, 0, 0, 0, time.UTC)
 	part := float64(day.Sub(start)) / float64(end.Sub(start))
-	return round(c.Left + (float64(y-first)+part)*(c.Right-c.Left)/float64(years))
+	return chart.Round(c.Left + (float64(y-first)+part)*(c.Right-c.Left)/float64(years))
 }

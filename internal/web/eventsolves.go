@@ -4,6 +4,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -13,7 +14,7 @@ const (
 	allSolveEvents = -1
 )
 
-func eventSolves(data *snapshot.Snapshot, event int) []*chart {
+func eventSolves(data *snapshot.Snapshot, event int) []*chart.Chart {
 	if len(data.ResultValidAttempts) == 0 {
 		return nil
 	}
@@ -52,7 +53,7 @@ func eventSolves(data *snapshot.Snapshot, event int) []*chart {
 	}
 	countryOrder, personOrder := largest(byCountry), largest(byPerson)
 	countryOrder, personOrder = countryOrder[:min(solveLeaders, len(countryOrder))], personOrder[:min(solveLeaders, len(personOrder))]
-	var countryLeaders, personLeaders []bar
+	var countryLeaders, personLeaders []chart.Bar
 	for _, i := range countryOrder {
 		b := solveShareBar((locale.Locale{Tag: "en"}), data.Countries[i].Name, byCountry[i], total, unit)
 		countryLeaders = append(countryLeaders, inCountry(data, i, b))
@@ -66,7 +67,7 @@ func eventSolves(data *snapshot.Snapshot, event int) []*chart {
 	if unit == "valid attempts" {
 		countLabel = "Valid attempts"
 	}
-	makeChart := func(l locale.Locale, title, note string, bars []bar, label, extra string) *chart {
+	makeChart := func(l locale.Locale, title, note string, bars []chart.Bar, label, extra string) *chart.Chart {
 		c := countChart(title, note, "", bars)
 		c.Head = l.Labels(label, countLabel, extra)
 		for i := range c.Rows {
@@ -74,8 +75,8 @@ func eventSolves(data *snapshot.Snapshot, event int) []*chart {
 		}
 		return c
 	}
-	countries := localizedChart(func(l locale.Locale) *chart {
-		var bars []bar
+	countries := chart.Localized(func(l locale.Locale) *chart.Chart {
+		var bars []chart.Bar
 		for _, b := range countryLeaders {
 			local := solveShareBar(l, l.Region(strings.ToUpper(b.Icon), b.Name), int(b.Value), total, unit)
 			local.Icon, local.Color = b.Icon, b.Color
@@ -87,8 +88,8 @@ func eventSolves(data *snapshot.Snapshot, event int) []*chart {
 		c.Observation = l.Text("%s recorded %s of the %s worldwide.", bars[0].Name, bars[0].Text, l.Count(total))
 		return c
 	})
-	people := localizedChart(func(l locale.Locale) *chart {
-		var bars []bar
+	people := chart.Localized(func(l locale.Locale) *chart.Chart {
+		var bars []chart.Bar
 		for _, b := range personLeaders {
 			b.Text, b.Tip = l.Count(int(b.Value)), []string{l.Text(unit)}
 			bars = append(bars, b)
@@ -100,7 +101,7 @@ func eventSolves(data *snapshot.Snapshot, event int) []*chart {
 		return c
 	})
 	if !global {
-		return []*chart{countries, people}
+		return []*chart.Chart{countries, people}
 	}
 
 	byContinent := make([]int, len(data.Continents))
@@ -108,8 +109,8 @@ func eventSolves(data *snapshot.Snapshot, event int) []*chart {
 		byContinent[data.Countries[i].Continent] += n
 	}
 	continentOrder := largest(byContinent)
-	continents := localizedChart(func(l locale.Locale) *chart {
-		var bars []bar
+	continents := chart.Localized(func(l locale.Locale) *chart.Chart {
+		var bars []chart.Bar
 		for _, i := range continentOrder {
 			bars = append(bars, solveShareBar(l, l.Text(data.Continents[i].Name), byContinent[i], total, unit))
 		}
@@ -122,10 +123,10 @@ func eventSolves(data *snapshot.Snapshot, event int) []*chart {
 		}
 		return c
 	})
-	return []*chart{countries, continents, people}
+	return []*chart.Chart{countries, continents, people}
 }
 
-func solveShareBar(l locale.Locale, name string, count, total int, unit string) bar {
+func solveShareBar(l locale.Locale, name string, count, total int, unit string) chart.Bar {
 	b := countBar(name, count, l.Text(unit))
 	b.Text = l.Count(count)
 	share := locale.Percent(100*float64(count)/float64(total), count)

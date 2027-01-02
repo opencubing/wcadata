@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -165,7 +166,7 @@ func TestCards(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, tt := range []struct {
-		c    *chart
+		c    *chart.Chart
 		want string
 	}{
 		{speed, "[[2020 9.00 10.09 10.75] [2021 none none none] [2022 none none none]]"},

@@ -7,6 +7,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/bryanlundberg/wcadata/internal/chart"
 )
 
 func TestChartDataDownload(t *testing.T) {
@@ -63,7 +65,7 @@ func TestChartDataDownload(t *testing.T) {
 }
 
 func TestChartCSVQuoting(t *testing.T) {
-	data, err := chartCSV(&chart{
+	data, err := chart.CSV(&chart.Chart{
 		Head: []string{"Person", "Change"},
 		Rows: [][]string{{`A, "B"`, "+1.2%"}, {"=Example", "-2.1%"}},
 	})

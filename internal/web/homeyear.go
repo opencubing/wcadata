@@ -4,6 +4,7 @@ import (
 	"slices"
 	"sort"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -66,14 +67,14 @@ func sampleBarriers(total int, at, countUnder func(int) int) barrierSample {
 	return s
 }
 
-func distributionChart(l locale.Locale, event snapshot.Event, kind snapshot.Kind, sample barrierSample) *chart {
-	var bars []bar
+func distributionChart(l locale.Locale, event snapshot.Event, kind snapshot.Kind, sample barrierSample) *chart.Chart {
+	var bars []chart.Bar
 	var labels []string
 	total := locale.FormatCount(sample.total)
 	for _, cut := range sample.cuts {
 		share := 100 * float64(cut.under) / float64(sample.total)
 		count := locale.FormatCount(cut.under)
-		bars = append(bars, bar{
+		bars = append(bars, chart.Bar{
 			Name: l.Text("Under %s", l.Decimal(limitTime(cut.limit))), Value: share, Text: l.Percentage(share, cut.under),
 			Tip: []string{l.Text("%s of %s competitors", l.Count(cut.under), l.Count(sample.total))}, Row: []string{count, total},
 		})
@@ -83,7 +84,7 @@ func distributionChart(l locale.Locale, event snapshot.Event, kind snapshot.Kind
 		l.Text(shortEvent(event)), l.Text(kindName(kind)))
 	c := percentChart("How many people are this fast?", note, "blue", bars)
 	c.ID, c.Head = "barriers", l.Labels("Threshold", "Share", "Under threshold", "Competitors")
-	horizontalColumns(c)
+	chart.HorizontalColumns(c)
 	for i, label := range labels {
 		c.Labels[i].Text = label
 		c.Rows[i][0] = l.Text("Under %s", limitTime(sample.cuts[i].limit))

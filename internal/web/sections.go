@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -14,8 +15,8 @@ type section struct {
 	Path, Name     string
 	Heading, Intro string
 	Pills          []link
-	Cards          []*chart
-	Charts         []*chart
+	Cards          []*chart.Chart
+	Charts         []*chart.Chart
 	Index          []group
 	More           *link
 	introduction   func(locale.Locale) (string, string)
@@ -63,7 +64,7 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 		return nil, err
 	}
 	if popular != nil && together != nil {
-		popular.More = &moreLink{Path: "#together", Text: "See which events go together"}
+		popular.More = &chart.Link{Path: "#together", Text: "See which events go together"}
 	}
 	events.add("together", "Events together", together)
 	if cube := slices.IndexFunc(data.Events, func(e snapshot.Event) bool { return e.ID == "333" }); cube >= 0 {
@@ -83,12 +84,12 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 	if lead != nil {
 		c := *lead.Chart
 		c.Title = "Which countries are the fastest?"
-		c.More = &moreLink{Path: lead.Path, Text: "See all events"}
+		c.More = &chart.Link{Path: lead.Path, Text: "See all events"}
 		countries.add("fastest", "Fastest countries", &c)
 		if lead.event.ID == "333" {
-			var target *scatterTarget
+			var target *chart.ScatterTarget
 			if lead.kind == snapshot.Average && lead.group == 100 {
-				target = &scatterTarget{5000, 8, "5,000+ competitors and a sub-8 s median"}
+				target = &chart.ScatterTarget{MinPeople: 5000, MaxSeconds: 8, Label: "5,000+ competitors and a sub-8 s median"}
 			}
 			size := countryScatter(data, lead, target)
 			if size != nil && lead.kind == snapshot.Average {
@@ -124,7 +125,7 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 		people.add("practice", "Practice", practiceChart)
 		people.add("debut-level", "After two years", debutProgress(data, cube))
 		if times != nil && practiceChart != nil {
-			times.More = &moreLink{Path: "#practice", Text: "Compare results across competition visits"}
+			times.More = &chart.Link{Path: "#practice", Text: "Compare results across competition visits"}
 		}
 		bests, err := personalBests(data, cube)
 		if err != nil {
@@ -158,14 +159,14 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 		Intro: "See how many WCA competitions are held each year, how many speedcubers are new or returning, and how far the sport has spread."}
 	competitors, staying := competitorStack(data), retention(data)
 	if competitors != nil && staying != nil {
-		competitors.More = &moreLink{Path: "#staying", Text: "See who keeps competing"}
+		competitors.More = &chart.Link{Path: "#staying", Text: "See who keeps competing"}
 	}
 	trends.add("competitors", "Competitors", competitors)
 	trends.add("experience", "Experience", fieldExperience(data))
 	trends.add("staying", "Who keeps competing", staying)
 	held, size, months, reach := competitionTrends(data, sizes)
 	if held != nil && size != nil {
-		held.More = &moreLink{Path: "#size", Text: "See how big competitions are"}
+		held.More = &chart.Link{Path: "#size", Text: "See how big competitions are"}
 	}
 	trends.add("held", "Competitions held", held)
 	trends.add("size", "Competition size", size)
@@ -191,11 +192,11 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 
 func (s *section) nameCharts() {
 	for _, c := range slices.Concat(s.Cards, s.Charts) {
-		c.Subject = subject{Icon: s.Icon, Name: s.Heading}
+		c.Subject = chart.Subject{Icon: s.Icon, Name: s.Heading}
 	}
 }
 
-func (s *section) add(id, name string, c *chart) {
+func (s *section) add(id, name string, c *chart.Chart) {
 	if c != nil {
 		c.ID, c.Name = id, name
 		s.Charts = append(s.Charts, c)
@@ -222,7 +223,7 @@ func yearsAgo(data *snapshot.Snapshot, years int) uint32 {
 	return uint32((y-years)*10000 + int(m)*100 + d)
 }
 
-func popularEvents(data *snapshot.Snapshot) (*chart, error) {
+func popularEvents(data *snapshot.Snapshot) (*chart.Chart, error) {
 	type eventPeople struct {
 		event  snapshot.Event
 		people int
@@ -241,8 +242,8 @@ func popularEvents(data *snapshot.Snapshot) (*chart, error) {
 		return nil, nil
 	}
 	slices.SortStableFunc(events, func(a, b eventPeople) int { return cmp.Compare(b.people, a.people) })
-	c := localizedChart(func(l locale.Locale) *chart {
-		var bars []bar
+	c := chart.Localized(func(l locale.Locale) *chart.Chart {
+		var bars []chart.Bar
 		for _, e := range events {
 			b := countBar(l.Text(e.event.Name), e.people, l.Text("people"))
 			b.Icon, b.Text = e.event.ID, l.Count(e.people)
@@ -293,19 +294,19 @@ func countAttendance(data *snapshot.Snapshot, byCompetition []uint32) (visits, s
 	return visits, sizes
 }
 
-func mostCompetitions(data *snapshot.Snapshot, competitions []int) *chart {
+func mostCompetitions(data *snapshot.Snapshot, competitions []int) *chart.Chart {
 	return careerLeaders(data, competitions, "Who has competed the most?",
 		"All-time totals from official results. Each competition counts once per person with a result entry, regardless of how many events or rounds they entered.",
 		"Competitions", "competitions", "%s has competed in %s different competitions.")
 }
 
-func careerLeaders(data *snapshot.Snapshot, counts []int, title, note, heading, unit, finding string) *chart {
+func careerLeaders(data *snapshot.Snapshot, counts []int, title, note, heading, unit, finding string) *chart.Chart {
 	people := largest(counts)
 	if len(people) == 0 {
 		return nil
 	}
 	type leader struct {
-		bar
+		chart.Bar
 		country snapshot.Country
 	}
 	var leaders []leader
@@ -318,10 +319,10 @@ func careerLeaders(data *snapshot.Snapshot, counts []int, title, note, heading, 
 		countries = append(countries, index)
 	}
 	legend := continentLegend(data, countries)
-	return localizedChart(func(l locale.Locale) *chart {
-		bars := make([]bar, len(leaders))
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
+		bars := make([]chart.Bar, len(leaders))
 		for i, person := range leaders {
-			b := person.bar
+			b := person.Bar
 			name := l.Region(person.country.ISO2, person.country.Name)
 			b.Text, b.Tip, b.Row = l.Count(int(b.Value)), []string{l.Text(unit), name}, []string{name}
 			bars[i] = b
@@ -356,7 +357,7 @@ func startsByCountry(data *snapshot.Snapshot, first, years int) [][]int {
 	return starts
 }
 
-func newcomerBars(data *snapshot.Snapshot, note, color string, first int, counts []int) *chart {
+func newcomerBars(data *snapshot.Snapshot, note, color string, first int, counts []int) *chart.Chart {
 	return annualCountChart(data, "How many people start each year?", note, color, yearNames(first, len(counts)), counts, "New people", "new people", false)
 }
 
@@ -399,7 +400,7 @@ func retainedPeople(data *snapshot.Snapshot) (world retained, countries []retain
 	return world, countries
 }
 
-func retention(data *snapshot.Snapshot) *chart {
+func retention(data *snapshot.Snapshot) *chart.Chart {
 	world, _ := retainedPeople(data)
 	if world.people[0] == 0 {
 		return nil
@@ -408,13 +409,13 @@ func retention(data *snapshot.Snapshot) *chart {
 }
 
 // With a world, each bar is compared with it.
-func retentionBars(r retained, color string, world *retained) *chart {
+func retentionBars(r retained, color string, world *retained) *chart.Chart {
 	enough := 1
 	if world != nil {
 		enough = minSample
 	}
-	return localizedChart(func(l locale.Locale) *chart {
-		var bars []bar
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
+		var bars []chart.Bar
 		var shares []string
 		for i, years := range retentionYears {
 			stayed, people := r.stayed[i], r.people[i]
@@ -426,7 +427,7 @@ func retentionBars(r retained, color string, world *retained) *chart {
 				name = l.Text("1 year later")
 			}
 			shares = append(shares, locale.Percent(r.share(i), stayed))
-			b := bar{Name: name, Value: r.share(i), Text: l.Percentage(r.share(i), stayed),
+			b := chart.Bar{Name: name, Value: r.share(i), Text: l.Percentage(r.share(i), stayed),
 				Tip: []string{l.Text("of people"), l.Text("%s of %s people", l.Count(stayed), l.Count(people))},
 				Row: []string{locale.FormatCount(stayed), locale.FormatCount(people)}}
 			if world != nil {
@@ -448,7 +449,7 @@ func retentionBars(r retained, color string, world *retained) *chart {
 	})
 }
 
-func levelShares(data *snapshot.Snapshot, cube int) (*chart, error) {
+func levelShares(data *snapshot.Snapshot, cube int) (*chart.Chart, error) {
 	kind, err := usualKind(data, cube)
 	if err != nil {
 		return nil, err
@@ -474,11 +475,11 @@ func levelShares(data *snapshot.Snapshot, cube int) (*chart, error) {
 		return nil, nil
 	}
 	event := data.Events[cube].Name
-	build := func(l locale.Locale) *chart {
-		var bars []bar
+	build := func(l locale.Locale) *chart.Chart {
+		var bars []chart.Bar
 		for i, n := range under {
 			share := 100 * float64(n) / float64(total)
-			bars = append(bars, bar{
+			bars = append(bars, chart.Bar{
 				Name: l.Text("Under %d", levelLimits[i]), Value: share, Text: l.Percentage(share, n),
 				Tip: []string{l.Text("of people"), l.Text("%s people", l.Count(n))},
 				Row: []string{locale.FormatCount(n)},
@@ -493,7 +494,7 @@ func levelShares(data *snapshot.Snapshot, cube int) (*chart, error) {
 		return c
 	}
 	c := build(locale.Locale{})
-	c.localized = build
+	c.Localized = build
 	return c, nil
 }
 
@@ -513,33 +514,33 @@ func profile(data *snapshot.Snapshot, person int) string {
 	return "https://www.worldcubeassociation.org/persons/" + string(data.PersonID[person][:])
 }
 
-func growthBar(name string, growth float64, before int, when string, after int, since string) bar {
+func growthBar(name string, growth float64, before int, when string, after int, since string) chart.Bar {
 	text := fmt.Sprintf("+%.0f%%", growth)
-	return bar{Name: name, Value: growth, Text: text,
+	return chart.Bar{Name: name, Value: growth, Text: text,
 		Tip: []string{locale.FormatCount(after) + " " + since, locale.FormatCount(before) + " " + when},
 		Row: []string{locale.FormatCount(before), locale.FormatCount(after)}}
 }
 
-func percentChart(title, note, color string, bars []bar) *chart {
+func percentChart(title, note, color string, bars []chart.Bar) *chart.Chart {
 	highest := 0.0
 	for _, b := range bars {
 		highest = max(highest, b.Value)
 	}
-	c := barChart(title, note, bars, max(1, axisStep(highest)))
+	c := chart.Bars(title, note, bars, max(1, chart.AxisStep(highest)))
 	c.Color = color
 	return c
 }
 
-func countBar(name string, n int, things string) bar {
-	return bar{Name: name, Value: float64(n), Text: locale.FormatCount(n), Tip: []string{things}}
+func countBar(name string, n int, things string) chart.Bar {
+	return chart.Bar{Name: name, Value: float64(n), Text: locale.FormatCount(n), Tip: []string{things}}
 }
 
-func countChart(title, note, color string, bars []bar) *chart {
+func countChart(title, note, color string, bars []chart.Bar) *chart.Chart {
 	highest := 0.0
 	for _, b := range bars {
 		highest = max(highest, b.Value)
 	}
-	c := barChart(title, note, bars, max(1, axisStep(highest)))
+	c := chart.Bars(title, note, bars, max(1, chart.AxisStep(highest)))
 	c.Color = color
 	return c
 }

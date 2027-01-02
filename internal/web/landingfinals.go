@@ -1,6 +1,7 @@
 package web
 
 import (
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -22,14 +23,14 @@ func (l *roundLeader) consider(person uint32, v int32) {
 	}
 }
 
-func landingFinals(data *snapshot.Snapshot, year int) []*chart {
+func landingFinals(data *snapshot.Snapshot, year int) []*chart.Chart {
 	type firstRound struct {
 		in              uint32
 		single, average int32
 	}
 	first := make([]firstRound, len(data.PersonID))
-	var swings []finalSpread
-	var failures, leaders []bar
+	var swings []chart.Spread
+	var failures, leaders []chart.Bar
 	for e, event := range data.Events {
 		if event.Format != "time" {
 			continue
@@ -81,7 +82,7 @@ func landingFinals(data *snapshot.Snapshot, year int) []*chart {
 		}
 		name := factEvent(event)
 		if len(changes) >= minSample {
-			swings = append(swings, summarizeFinals(shortEvent(event), event.ID, changes))
+			swings = append(swings, chart.Summarize(shortEvent(event), event.ID, changes))
 		}
 		if pairs >= minSample {
 			delta := 100 * float64(finalDNF-firstDNF) / float64(pairs)
@@ -98,7 +99,7 @@ func landingFinals(data *snapshot.Snapshot, year int) []*chart {
 	lead := localizedFacts("finals-leaders", "How often does the first-round leader win?",
 		"Share of competitions where the fastest valid first-round average and fastest valid final average came from the same competitor. One-round contests and ties for the lead in either round are excluded. At least 20 competitions per event.", "blue",
 		[]string{"Event", "Leader also won", "Leader wins", "Eligible competitions"}, leadingFacts(leaders), displayShare,
-		func(l locale.Locale, bars []bar) string {
+		func(l locale.Locale, bars []chart.Bar) string {
 			b := bars[0]
 			return l.Text("In %s, the first-round leader also won %s of %s eligible competitions (%s).", b.Name, l.GroupedCount(b.Row[0]), l.GroupedCount(b.Row[1]), b.Text)
 		})
@@ -106,7 +107,7 @@ func landingFinals(data *snapshot.Snapshot, year int) []*chart {
 	dnf := localizedFacts("finals-dnf", "Does a valid single get harder to record in finals?",
 		"Final-round share with no valid single minus the first-round share for the same finalists. Both rounds must have a valid single or a DNF; no results and DNS are excluded. Changes are in percentage points.", "green",
 		[]string{"Event", "Change in DNF share", "First-round DNFs", "Final-round DNFs", "Paired results"}, leadingFacts(failures), nil,
-		func(l locale.Locale, bars []bar) string {
+		func(l locale.Locale, bars []chart.Bar) string {
 			b := bars[0]
 			return l.Text("In %s, %s finalists had no valid single in the final versus %s of the same group in the first round. There were %s matched pairs.",
 				b.Name, l.GroupedCount(b.Row[1]), l.GroupedCount(b.Row[0]), l.GroupedCount(b.Row[2]))

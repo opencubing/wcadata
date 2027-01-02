@@ -4,13 +4,14 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-func stayingCountries(data *snapshot.Snapshot) *chart {
+func stayingCountries(data *snapshot.Snapshot) *chart.Chart {
 	_, countries := retainedPeople(data)
-	var bars []bar
+	var bars []chart.Bar
 	var indexes []int
 	for i, r := range countries {
 		if r.people[0] < minSample {
@@ -18,7 +19,7 @@ func stayingCountries(data *snapshot.Snapshot) *chart {
 		}
 		n := r.stayed[0]
 		share := r.share(0)
-		b := bar{Name: data.Countries[i].Name, Value: share, Text: locale.Percent(share, n),
+		b := chart.Bar{Name: data.Countries[i].Name, Value: share, Text: locale.Percent(share, n),
 			Row: []string{locale.FormatCount(n), locale.FormatCount(r.people[0])}}
 		bars = append(bars, inCountry(data, i, b))
 	}
@@ -28,12 +29,12 @@ func stayingCountries(data *snapshot.Snapshot) *chart {
 	sortBars(bars)
 	bars = bars[:min(len(bars), maxBars)]
 	for i, c := range data.Countries {
-		if slices.ContainsFunc(bars, func(b bar) bool { return b.Name == c.Name }) {
+		if slices.ContainsFunc(bars, func(b chart.Bar) bool { return b.Name == c.Name }) {
 			indexes = append(indexes, i)
 		}
 	}
 	legend := continentLegend(data, indexes)
-	return localizedChart(func(l locale.Locale) *chart {
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
 		local := slices.Clone(bars)
 		for i := range local {
 			b := &local[i]
@@ -52,7 +53,7 @@ func stayingCountries(data *snapshot.Snapshot) *chart {
 	})
 }
 
-func countryEventShares(data *snapshot.Snapshot, uses []eventUse, people []int, total int) ([]*chart, error) {
+func countryEventShares(data *snapshot.Snapshot, uses []eventUse, people []int, total int) ([]*chart.Chart, error) {
 	return eventShares(data, uses, people, total, func(person int) int { return int(data.PersonCountry[person]) },
 		"For each active event, the share of this country's competitors with a valid single. The worldwide share provides a reference for the same event.", "Country share",
 		func(i int) (string, func(locale.Locale) string) {
@@ -62,8 +63,8 @@ func countryEventShares(data *snapshot.Snapshot, uses []eventUse, people []int, 
 }
 
 func eventShares(data *snapshot.Snapshot, uses []eventUse, people []int, total int, groupOf func(person int) int, note, heading string,
-	identity func(group int) (color string, name func(locale.Locale) string)) ([]*chart, error) {
-	groups := make([][]dotRow, len(people))
+	identity func(group int) (color string, name func(locale.Locale) string)) ([]*chart.Chart, error) {
+	groups := make([][]chart.DotRow, len(people))
 	for i, e := range data.Events {
 		if uses[i].recent == 0 {
 			continue
@@ -88,37 +89,37 @@ func eventShares(data *snapshot.Snapshot, uses []eventUse, people []int, total i
 				continue
 			}
 			share := 100 * float64(n) / float64(people[c])
-			groups[c] = append(groups[c], dotRow{name: e.Name, icon: e.ID, from: world, to: share, text: locale.Percent(share, n), row: []string{locale.FormatCount(n), locale.Percent(world, worldwide)}})
+			groups[c] = append(groups[c], chart.DotRow{Name: e.Name, Icon: e.ID, From: world, To: share, Text: locale.Percent(share, n), Row: []string{locale.FormatCount(n), locale.Percent(world, worldwide)}})
 		}
 	}
-	charts := make([]*chart, len(people))
+	charts := make([]*chart.Chart, len(people))
 	for i, events := range groups {
 		if len(events) == 0 {
 			continue
 		}
-		slices.SortStableFunc(events, func(a, b dotRow) int { return descending(a.to, b.to) })
-		if events[0].to == 0 {
+		slices.SortStableFunc(events, func(a, b chart.DotRow) int { return descending(a.To, b.To) })
+		if events[0].To == 0 {
 			continue
 		}
 		events = events[:min(len(events), maxBars)]
 		highest := 0.0
 		for _, e := range events {
-			highest = max(highest, e.from, e.to)
+			highest = max(highest, e.From, e.To)
 		}
-		step := axisStep(highest)
+		step := chart.AxisStep(highest)
 		color, name := identity(i)
-		charts[i] = localizedChart(func(l locale.Locale) *chart {
+		charts[i] = chart.Localized(func(l locale.Locale) *chart.Chart {
 			rows := slices.Clone(events)
 			for i := range rows {
 				r := &rows[i]
-				r.name, r.text = l.Text(r.name), l.PercentText(r.text)
-				r.tip = []string{l.Text("%s people", l.GroupedCount(r.row[0])), l.Text("%s in the world", l.PercentText(r.row[1]))}
+				r.Name, r.Text = l.Text(r.Name), l.PercentText(r.Text)
+				r.Tip = []string{l.Text("%s people", l.GroupedCount(r.Row[0])), l.Text("%s in the world", l.PercentText(r.Row[1]))}
 			}
-			c := dotChart("What do people compete in?", l.Text(note), rows, 0, axisTop(highest, step), step,
-				func(v float64) string { return l.PercentText(fmt.Sprintf("%g%%", v)) }, []legend{{color, name(l)}, {"world", l.Text("World")}})
+			c := chart.DotRows("What do people compete in?", l.Text(note), rows, 0, chart.AxisTop(highest, step), step,
+				func(v float64) string { return l.PercentText(fmt.Sprintf("%g%%", v)) }, []chart.Legend{{Color: color, Name: name(l)}, {Color: "world", Name: l.Text("World")}})
 			c.ID, c.Name, c.Head = "events", "Events people compete in", l.Labels("Event", heading, "People", "World share")
 			for i, e := range events {
-				c.Rows[i][1] = e.text
+				c.Rows[i][1] = e.Text
 			}
 			return c
 		})
@@ -141,7 +142,7 @@ func competitionsByCountry(data *snapshot.Snapshot, first, years int, sizes []in
 	return counts
 }
 
-func hostedCompetitions(data *snapshot.Snapshot, first int, counts []int, color string) *chart {
+func hostedCompetitions(data *snapshot.Snapshot, first int, counts []int, color string) *chart.Chart {
 	start := slices.IndexFunc(counts, func(n int) bool { return n > 0 })
 	if start < 0 {
 		return nil

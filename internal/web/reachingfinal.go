@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -20,7 +21,7 @@ const (
 )
 
 // Competitions with a single round are left out, because everyone is in the final.
-func reachingFinal(data *snapshot.Snapshot, event int) *chart {
+func reachingFinal(data *snapshot.Snapshot, event int) *chart.Chart {
 	const steps = slowestFinalStep - fastestFinalStep + 1
 	var entered, reached [3][steps]int
 	var competitions [3]int
@@ -68,20 +69,20 @@ func reachingFinal(data *snapshot.Snapshot, event int) *chart {
 		}
 		return 100 * float64(reached[size][step]) / float64(entered[size][step])
 	}
-	all := make([]series, len(entered))
+	all := make([]chart.Series, len(entered))
 	for size := range all {
-		all[size] = newSeries("", steps)
+		all[size] = chart.NewSeries("", steps)
 		for step := range steps {
-			all[size].values[step] = share(size, step)
+			all[size].Values[step] = share(size, step)
 		}
-		if !slices.ContainsFunc(all[size].values, func(v float64) bool { return !math.IsNaN(v) }) {
+		if !slices.ContainsFunc(all[size].Values, func(v float64) bool { return !math.IsNaN(v) }) {
 			return nil
 		}
 	}
 	// The slowest second in which most people still get in.
 	even := func(size int) int {
 		last := -1
-		for step, v := range all[size].values {
+		for step, v := range all[size].Values {
 			if v < 50 {
 				break
 			}
@@ -91,32 +92,32 @@ func reachingFinal(data *snapshot.Snapshot, event int) *chart {
 		}
 		return last
 	}
-	return localizedChart(func(l locale.Locale) *chart {
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
 		names := make([]string, steps)
 		names[0] = l.Text("Under %s", strconv.Itoa(fastestFinalStep)+" s")
 		for i := 1; i < steps; i++ {
 			second := fastestFinalStep + i - 1
 			names[i] = l.Text("%s to %s", strconv.Itoa(second), strconv.Itoa(second+1)+" s")
 		}
-		lines := make([]series, len(all))
+		lines := make([]chart.Series, len(all))
 		for i, s := range all {
-			lines[i].values = s.values
+			lines[i].Values = s.Values
 		}
-		lines[0].name = l.Text("Up to %d people", fieldLimits[0])
-		lines[1].name = l.Text("%d to %d people", fieldLimits[0]+1, fieldLimits[1])
-		lines[2].name = l.Text("Over %d people", fieldLimits[1])
-		c := linesChart("What first-round average gets you into a 3x3 final?",
+		lines[0].Name = l.Text("Up to %d people", fieldLimits[0])
+		lines[1].Name = l.Text("%d to %d people", fieldLimits[0]+1, fieldLimits[1])
+		lines[2].Name = l.Text("Over %d people", fieldLimits[1])
+		c := chart.SizedLines("What first-round average gets you into a 3x3 final?",
 			l.Text("Share of people who reached the final, by their average in the first round, in seconds. Each line is a size of first round. Counts the competitions of the last two years with more than one round: %s small, %s medium and %s large. Points with fewer than %d averages are left out, and this describes past results, not anyone's chances.",
 				l.Count(competitions[0]), l.Count(competitions[1]), l.Count(competitions[2]), minSample),
-			"blue", names, lines, scale{
-				text: func(v float64) string { return l.PercentText(locale.Percent(v, int(math.Ceil(v)))) },
-				axis: func(v float64) string { return l.PercentText(fmt.Sprintf("%g%%", v)) },
-				step: func(float64) float64 { return 25 },
-			}, analysisWidth, wideHeight, false)
+			"blue", names, lines, chart.Scale{
+				Text: func(v float64) string { return l.PercentText(locale.Percent(v, int(math.Ceil(v)))) },
+				Axis: func(v float64) string { return l.PercentText(fmt.Sprintf("%g%%", v)) },
+				Step: func(float64) float64 { return 25 },
+			}, chart.WideWidth, chart.WideHeight, false)
 		c.Wide, c.XName = true, "First-round average, in seconds"
 		c.Head[0] = l.Text("First round")
 		for i := range lines {
-			c.Head = append(c.Head, lines[i].name+" ("+l.Text("averages")+")")
+			c.Head = append(c.Head, lines[i].Name+" ("+l.Text("averages")+")")
 		}
 		for step := range c.Rows {
 			for size := range all {
@@ -129,7 +130,7 @@ func reachingFinal(data *snapshot.Snapshot, event int) *chart {
 			}
 			if second := fastestFinalStep + step; second%5 == 0 {
 				b := c.Bands[step]
-				c.Labels = append(c.Labels, label{b.X + b.Width, c.Bottom + 16, strconv.Itoa(second)})
+				c.Labels = append(c.Labels, chart.Label{X: b.X + b.Width, Y: c.Bottom + 16, Text: strconv.Itoa(second)})
 			}
 		}
 		if small, large := even(0), even(2); small > 0 && large > 0 {

@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 )
 
@@ -30,7 +31,7 @@ func TestDuel(t *testing.T) {
 		t.Fatalf("missing charts: %+v", d)
 	}
 	for _, tc := range []struct {
-		chart *chart
+		chart *chart.Chart
 		want  [][]string
 	}{
 		{d.Progress, [][]string{{"2020", "10.00", "12.50"}, {"2021", "10.00", "11.00"}, {"2022", "9.00", "8.00"}}},

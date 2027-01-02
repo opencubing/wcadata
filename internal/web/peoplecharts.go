@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -25,14 +26,14 @@ var (
 	competitionLimits = []int{1, 2, 5, 10, 25, 50}
 )
 
-func careerCompetitions(competitions []int) *chart {
+func careerCompetitions(competitions []int) *chart.Chart {
 	return careerColumns("How many competitions do people go to?", func(l locale.Locale) string {
 		return l.Text("Competitors grouped by the number of distinct competitions in their careers. A competition counts even if none of their attempts produced a valid result.")
 	},
 		"Competitions", competitionGroups, competitionLimits, competitions)
 }
 
-func careerEvents(data *snapshot.Snapshot) *chart {
+func careerEvents(data *snapshot.Snapshot) *chart.Chart {
 	counts, last := make([]int, len(data.PersonID)), make([]int, len(data.PersonID))
 	for e := range data.Events {
 		from, to := data.EventResults(e)
@@ -59,7 +60,7 @@ func careerEvents(data *snapshot.Snapshot) *chart {
 		"Events", []string{"1", "2", "3", "4", "5", "6-10", "11+"}, []int{1, 2, 3, 4, 5, 10}, counts)
 }
 
-func careerColumns(title string, note func(locale.Locale) string, unit string, names []string, limits, counts []int) *chart {
+func careerColumns(title string, note func(locale.Locale) string, unit string, names []string, limits, counts []int) *chart.Chart {
 	groups := make([]int, len(names))
 	people := 0
 	for _, n := range counts {
@@ -76,14 +77,14 @@ func careerColumns(title string, note func(locale.Locale) string, unit string, n
 	if people == 0 {
 		return nil
 	}
-	return localizedChart(func(l locale.Locale) *chart {
-		var bars []bar
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
+		var bars []chart.Bar
 		for i, n := range groups {
-			bars = append(bars, bar{Name: names[i], Value: float64(n), Text: l.Count(n), Tip: []string{l.Text("people")}})
+			bars = append(bars, chart.Bar{Name: names[i], Value: float64(n), Text: l.Count(n), Tip: []string{l.Text("people")}})
 		}
 		c := countChart(title, note(l), "green", bars)
 		c.Head = l.Labels(unit, "People")
-		horizontalColumns(c)
+		chart.HorizontalColumns(c)
 		for i, n := range groups {
 			c.Bands[i].Text = l.Text("%s %s people", l.Text(unit), c.Bands[i].Text)
 			c.Rows[i][1] = locale.FormatCount(n)
@@ -92,12 +93,12 @@ func careerColumns(title string, note func(locale.Locale) string, unit string, n
 	})
 }
 
-func practice(data *snapshot.Snapshot, event int) *chart {
+func practice(data *snapshot.Snapshot, event int) *chart.Chart {
 	from, to := data.EventResults(event)
 	return practicePeriod(data, event, from, to, practiceVisits, 4)
 }
 
-func practicePeriod(data *snapshot.Snapshot, event, from, to int, places []int, minVisits int) *chart {
+func practicePeriod(data *snapshot.Snapshot, event, from, to int, places []int, minVisits int) *chart.Chart {
 	people := len(data.PersonID)
 	// Results are sorted by competition, so the rounds of one come together.
 	visit := func(fn func(person uint32, visits int, average int32)) {
@@ -151,30 +152,30 @@ func practicePeriod(data *snapshot.Snapshot, event, from, to int, places []int, 
 	slowest := slices.Max(medians)
 	s := scaleOf(data.Events[event], snapshot.Average, slowest)
 	e, sampleSize := data.Events[event], len(best[0])
-	return localizedChart(func(l locale.Locale) *chart {
-		var bars []bar
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
+		var bars []chart.Bar
 		for i, m := range medians {
 			place := places[i]
 			name := l.Text(ordinal(place))
-			bars = append(bars, bar{Name: name, Value: s.value(m), Text: l.Decimal(s.text(s.value(m))),
+			bars = append(bars, chart.Bar{Name: name, Value: s.Value(m), Text: l.Decimal(s.Text(s.Value(m))),
 				Tip: []string{l.Text("median average"), l.Text("at the %s competition", name)}})
 		}
-		c := barChart("How do results change with competition experience?",
+		c := chart.Bars("How do results change with competition experience?",
 			l.Text("Median of each person's best %s average at each visit, in %s. The same %s competitors completed a valid average at %d or more competitions. This group does not represent everyone who starts competing.",
-				eventInSentence(l, e), l.Text(s.name), l.Count(sampleSize), places[len(places)-1]),
-			bars, s.step(s.value(slowest)))
+				eventInSentence(l, e), l.Text(s.Name), l.Count(sampleSize), places[len(places)-1]),
+			bars, s.Step(s.Value(slowest)))
 		c.Color = "green"
 		c.Head = l.Labels("Competition", "Median average")
 		c.Observation = l.Text("For this group, the median average was %s at the first qualifying competition and %s at the %s, in %s. This measures competition experience, not time spent training.",
-			bars[0].Text, bars[len(bars)-1].Text, bars[len(bars)-1].Name, l.Text(s.name))
+			bars[0].Text, bars[len(bars)-1].Text, bars[len(bars)-1].Name, l.Text(s.Name))
 		for i, m := range medians {
-			c.Rows[i][1] = s.text(s.value(m))
+			c.Rows[i][1] = s.Text(s.Value(m))
 		}
 		return c
 	})
 }
 
-func worldRecords(data *snapshot.Snapshot) *chart {
+func worldRecords(data *snapshot.Snapshot) *chart.Chart {
 	records := make([]int, len(data.PersonID))
 	for i, f := range data.ResultFlags {
 		if f&snapshot.SingleRecord != 0 {
@@ -188,12 +189,12 @@ func worldRecords(data *snapshot.Snapshot) *chart {
 		"World-record results credited to each competitor across events, counting singles and averages separately.", "World records", "world records", "")
 }
 
-func slowerFinals(data *snapshot.Snapshot, event int) *chart {
+func slowerFinals(data *snapshot.Snapshot, event int) *chart.Chart {
 	from, to := data.EventResults(event)
 	return finalsPeriod(data, event, from, to)
 }
 
-func finalsPeriod(data *snapshot.Snapshot, event, from, to int) *chart {
+func finalsPeriod(data *snapshot.Snapshot, event, from, to int) *chart.Chart {
 	type pair struct{ first, final int32 }
 	var pairs []pair
 	first := make([]int32, len(data.PersonID))
@@ -242,23 +243,23 @@ func finalsPeriod(data *snapshot.Snapshot, event, from, to int) *chart {
 		}
 	}
 	s := scaleOf(data.Events[event], snapshot.Average, float64(limits[len(limits)-1]))
-	limit := func(i int) string { return s.axis(s.value(float64(limits[i]))) }
-	suffix := strings.Replace(s.suffix(), " seconds", " s", 1)
+	limit := func(i int) string { return s.Axis(s.Value(float64(limits[i]))) }
+	suffix := strings.Replace(s.Suffix(), " seconds", " s", 1)
 	title := "Is the final slower than the first round?"
 	e := data.Events[event]
 	if e.Format != "time" {
 		title = "Is the final worse than the first round?"
 	}
-	return localizedChart(func(l locale.Locale) *chart {
-		var bars []bar
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
+		var bars []chart.Bar
 		var shares []string
 		for i, n := range finals {
 			if n == 0 {
 				continue
 			}
 			unit := suffix
-			if s.name == "moves" {
-				unit = " " + l.Text(s.name)
+			if s.Name == "moves" {
+				unit = " " + l.Text(s.Name)
 			}
 			var name string
 			switch i {
@@ -271,7 +272,7 @@ func finalsPeriod(data *snapshot.Snapshot, event, from, to int) *chart {
 			}
 			share := 100 * float64(slower[i]) / float64(n)
 			shares = append(shares, locale.Percent(share, slower[i]))
-			bars = append(bars, bar{
+			bars = append(bars, chart.Bar{
 				Name: name, Value: share, Text: l.Percentage(share, slower[i]),
 				Tip: []string{l.Text("worse in the final"), l.Text("%s finals", l.Count(slower[i])), l.Text("of %s", l.Count(n))},
 				Row: []string{locale.FormatCount(slower[i]), locale.FormatCount(n)},

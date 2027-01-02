@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strconv"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -13,7 +14,7 @@ import (
 // Everyone gets the same years to try an event, or recent newcomers would look quicker.
 const entryYears = 5
 
-func eventEntry(data *snapshot.Snapshot, uses []eventUse) *chart {
+func eventEntry(data *snapshot.Snapshot, uses []eventUse) *chart.Chart {
 	until := yearsAgo(data, entryYears)
 	added := make([]uint32, len(data.Events)) // date of the first result
 	for e := range data.Events {
@@ -71,10 +72,10 @@ func eventEntry(data *snapshot.Snapshot, uses []eventUse) *chart {
 	slices.SortStableFunc(entries, func(a, b entry) int {
 		return cmp.Or(cmp.Compare(a.median, b.median), cmp.Compare(share(b), share(a)))
 	})
-	return localizedChart(func(l locale.Locale) *chart {
-		var bars []bar
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
+		var bars []chart.Bar
 		for _, e := range entries {
-			bars = append(bars, bar{
+			bars = append(bars, chart.Bar{
 				Name: l.Text(factEvent(e.event)), Icon: e.event.ID, Value: e.median, Text: l.Decimal(strconv.FormatFloat(e.median, 'f', -1, 64)),
 				Tip: []string{l.Text("median competition"), l.Text("%s of %s people at their first one", l.Count(e.debut), l.Count(e.people))},
 				Row: []string{locale.Percent(share(e), e.debut), locale.FormatCount(e.people)},
@@ -87,7 +88,7 @@ func eventEntry(data *snapshot.Snapshot, uses []eventUse) *chart {
 			c.Rows[i][1] = strconv.FormatFloat(e.median, 'f', -1, 64)
 		}
 		// Events that most people enter at debut say nothing about waiting.
-		waited := max(0, slices.IndexFunc(bars[:len(bars)-1], func(b bar) bool { return b.Value > 1 }))
+		waited := max(0, slices.IndexFunc(bars[:len(bars)-1], func(b chart.Bar) bool { return b.Value > 1 }))
 		first, last := bars[waited], bars[len(bars)-1]
 		c.Observation = l.Text("Half of the people who entered %s had done so by competition number %s. For %s, it took until number %s.", first.Name, first.Text, last.Name, last.Text)
 		return c

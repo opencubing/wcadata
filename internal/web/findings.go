@@ -3,6 +3,7 @@ package web
 import (
 	"slices"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -23,7 +24,7 @@ func addFindings(sections []*section, data *snapshot.Snapshot, byCompetition []u
 		{"/countries", "countries-elite-share", "elite-share", "3x3 elite by continent"},
 	} {
 		s := slices.IndexFunc(sections, func(s *section) bool { return s.Path == f.path })
-		c := slices.IndexFunc(charts, func(c *chart) bool { return c.ID == f.from })
+		c := slices.IndexFunc(charts, func(c *chart.Chart) bool { return c.ID == f.from })
 		if s >= 0 && c >= 0 {
 			sections[s].add(f.id, f.name, charts[c])
 		}

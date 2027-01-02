@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -63,7 +64,7 @@ func addSearchIndexes(mux *http.ServeMux, pages []page, events []snapshot.Event,
 
 func searchIndex(l locale.Locale, pages []page, events []snapshot.Event) []searchPage {
 	index := make([]searchPage, 0, len(pages))
-	listed := map[*chart]bool{}
+	listed := map[*chart.Chart]bool{}
 	// Equal matches keep this order.
 	pages = slices.SortedStableFunc(slices.Values(pages), func(a, b page) int { return cmp.Compare(a.searchOrder(), b.searchOrder()) })
 	for _, p := range pages {
@@ -71,7 +72,7 @@ func searchIndex(l locale.Locale, pages []page, events []snapshot.Event) []searc
 		if p.metadata != nil {
 			entry.Title, _ = p.metadata(l)
 		}
-		var charts []*chart
+		var charts []*chart.Chart
 		switch {
 		case p.Countries != nil:
 			entry.Kind, entry.Icon = "chart", p.Countries.event.ID
