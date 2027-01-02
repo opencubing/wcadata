@@ -194,7 +194,7 @@ func (h *home) addSectionCharts(sections []*section) {
 			c := *s.Charts[j]
 			c.ID, c.Subheading = feature.section+"-"+id, true
 			c.Bands = slices.Clone(c.Bands)
-			c.More = &link{Path: s.Path + "#" + id, Text: "See on the " + s.Name + " page"}
+			c.More = &moreLink{Path: s.Path + "#" + id, Text: "See on the " + s.Name + " page"}
 			charts = append(charts, &c)
 		}
 		if len(charts) == 0 {

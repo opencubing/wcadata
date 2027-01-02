@@ -86,7 +86,7 @@ func buildEventPages(data *snapshot.Snapshot, uses []eventUse, countries []*fast
 		if practiceChart != nil {
 			practiceChart.ID, practiceChart.Name = "practice", "Practice"
 			if barriersChart != nil {
-				barriersChart.More = &link{Path: "#practice", Text: "Compare results across competition visits"}
+				barriersChart.More = &moreLink{Path: "#practice", Text: "Compare results across competition visits"}
 			}
 		}
 		if finals != nil {

@@ -135,7 +135,7 @@ func landingSpeed(data *snapshot.Snapshot, year int) ([]*chart, error) {
 				})
 				thresholds.ID = "speed-thresholds"
 				thresholds.Title = "How rare is a sub-10 average?"
-				thresholds.More = &link{Path: "/events/333#barriers", Text: "Explore 3x3x3 time barriers"}
+				thresholds.More = &moreLink{Path: "/events/333#barriers", Text: "Explore 3x3x3 time barriers"}
 				if year != 0 {
 					thresholds.More.Path = fmt.Sprintf("/events/333#barriers-%d", year)
 				}

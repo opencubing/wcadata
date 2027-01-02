@@ -65,11 +65,14 @@ type chart struct {
 
 	Head []string
 	Rows [][]string
-	More *link
+	More *moreLink
 
 	localized func(locale.Locale) *chart
 	forget    func() // drops the rows that only the CSV has, once it is made
 }
+
+// moreLink leads to where the chart comes from or continues.
+type moreLink struct{ Path, Text string }
 
 // subject is what all the chart is about: a country, continent or event in Name,
 // or a competitor, whose name is never translated, and one of their events.

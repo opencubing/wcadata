@@ -63,7 +63,7 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 		return nil, err
 	}
 	if popular != nil && together != nil {
-		popular.More = &link{Path: "#together", Text: "See which events go together"}
+		popular.More = &moreLink{Path: "#together", Text: "See which events go together"}
 	}
 	events.add("together", "Events together", together)
 	if cube := slices.IndexFunc(data.Events, func(e snapshot.Event) bool { return e.ID == "333" }); cube >= 0 {
@@ -83,7 +83,7 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 	if lead != nil {
 		c := *lead.Chart
 		c.Title = "Which countries are the fastest?"
-		c.More = &link{Path: lead.Path, Text: "See all events"}
+		c.More = &moreLink{Path: lead.Path, Text: "See all events"}
 		countries.add("fastest", "Fastest countries", &c)
 		if lead.event.ID == "333" {
 			var target *scatterTarget
@@ -124,7 +124,7 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 		people.add("practice", "Practice", practiceChart)
 		people.add("debut-level", "After two years", debutProgress(data, cube))
 		if times != nil && practiceChart != nil {
-			times.More = &link{Path: "#practice", Text: "Compare results across competition visits"}
+			times.More = &moreLink{Path: "#practice", Text: "Compare results across competition visits"}
 		}
 		bests, err := personalBests(data, cube)
 		if err != nil {
@@ -158,14 +158,14 @@ func buildSections(data *snapshot.Snapshot, lead *fastest, uses []eventUse, comp
 		Intro: "See how many WCA competitions are held each year, how many speedcubers are new or returning, and how far the sport has spread."}
 	competitors, staying := competitorStack(data), retention(data)
 	if competitors != nil && staying != nil {
-		competitors.More = &link{Path: "#staying", Text: "See who keeps competing"}
+		competitors.More = &moreLink{Path: "#staying", Text: "See who keeps competing"}
 	}
 	trends.add("competitors", "Competitors", competitors)
 	trends.add("experience", "Experience", fieldExperience(data))
 	trends.add("staying", "Who keeps competing", staying)
 	held, size, months, reach := competitionTrends(data, sizes)
 	if held != nil && size != nil {
-		held.More = &link{Path: "#size", Text: "See how big competitions are"}
+		held.More = &moreLink{Path: "#size", Text: "See how big competitions are"}
 	}
 	trends.add("held", "Competitions held", held)
 	trends.add("size", "Competition size", size)

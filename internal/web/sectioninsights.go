@@ -200,7 +200,7 @@ func calendarBalance(data *snapshot.Snapshot, sizes []int) *chart {
 			l.Labels("Host country", "Share in busiest three months", "Competitions in busiest months", "Competitions"), bars)
 		c.IndexLabel = "Calendar balance"
 		c.Observation = l.Text("In %s, the three busiest months accounted for just %s of competitions. An exactly even calendar would put 25%% in those months.", bars[0].Name, bars[0].Text)
-		c.More = &link{Path: "/trends#months", Text: "See the global competition calendar"}
+		c.More = &moreLink{Path: "/trends#months", Text: "See the global competition calendar"}
 		for i, host := range hosts {
 			c.Rows[i][1] = locale.Percent(bars[i].Value, host.busiest)
 		}

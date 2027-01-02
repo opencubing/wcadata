@@ -79,7 +79,7 @@ func landingRecords(data *snapshot.Snapshot, year int) []*chart {
 			return l.Text("%s went from %s to %s, a reduction of %s.", b.Name, b.Tip[0], b.Tip[1], b.Text)
 		})
 	if improvement != nil {
-		improvement.More = &link{Path: "https://www.worldcubeassociation.org/results/records", Text: "See official world records"}
+		improvement.More = &moreLink{Path: "https://www.worldcubeassociation.org/results/records", Text: "See official world records"}
 	}
 	return present(frequency, drought, improvement)
 }

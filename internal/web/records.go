@@ -143,7 +143,7 @@ func recordChart(e snapshot.Event, first int, years []string, all []series, path
 	c.localizeWideYears(first, loc)
 	c.setSeriesRows(all, text)
 	c.ID, c.Name = "record", "World record"
-	c.More = &link{Path: "https://www.worldcubeassociation.org/results/records?event_id=" + e.ID, Text: "See official records"}
+	c.More = &moreLink{Path: "https://www.worldcubeassociation.org/results/records?event_id=" + e.ID, Text: "See official records"}
 	return c
 }
 

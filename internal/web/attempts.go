@@ -67,7 +67,7 @@ func careerDNFs(data *snapshot.Snapshot) *chart {
 		c.Legend = legend
 		c.Observation = l.Text("The export records %s DNF attempts across %s competitors.", l.Count(totalDNFs), l.Count(nPeople))
 		if hasValid {
-			c.More = &link{Path: "/events#solves-by-person", Text: "Compare valid attempts by competitor"}
+			c.More = &moreLink{Path: "/events#solves-by-person", Text: "Compare valid attempts by competitor"}
 		}
 		return c
 	})

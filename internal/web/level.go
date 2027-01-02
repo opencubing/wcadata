@@ -39,7 +39,7 @@ func moreLevelPages(data *snapshot.Snapshot, sections []*section, events []*even
 		tabs = append(tabs, link{Path: path, Text: cmp.Or(shortNames[event.event.ID], shortEvent(event.event)), Title: event.event.Name})
 		for _, c := range event.Cards {
 			if c.Title == "Level" {
-				c.More = &link{Path: path, Text: "Compare a result"}
+				c.More = &moreLink{Path: path, Text: "Compare a result"}
 			}
 		}
 	}

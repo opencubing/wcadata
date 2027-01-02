@@ -128,7 +128,7 @@ func (a landingVisits) hero() []*chart {
 			names := l.Labels(a.labels...)
 			c := localColumnChart(l, item.title, note, item.color, names, item.values, l.Text(item.title))
 			if item.id == "competitions" {
-				c.More = &link{Path: "/people#competitions", Text: "Who has competed the most, all time?"}
+				c.More = &moreLink{Path: "/people#competitions", Text: "Who has competed the most, all time?"}
 				for i := range c.Bands {
 					c.Bands[i].Focus = true
 					c.Bands[i].Text = names[i] + ": " + l.Text("%s competitions", l.Count(item.values[i]))
@@ -217,7 +217,7 @@ func landingCountries(data *snapshot.Snapshot, year int, a landingVisits) ([]*ch
 			return l.Text("The median was %s competitors in %s across %s competitions.", bars[0].Text, bars[0].Name, l.GroupedCount(bars[0].Row[0]))
 		})
 	if size != nil {
-		size.More = &link{Path: "/trends#size", Text: "Explore competition size over time"}
+		size.More = &moreLink{Path: "/trends#size", Text: "Explore competition size over time"}
 	}
 	return present(elite, travel, size), nil
 }
