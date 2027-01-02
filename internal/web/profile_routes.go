@@ -13,10 +13,15 @@ import (
 	"github.com/bryanlundberg/wcadata/internal/analysis"
 	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
+	"github.com/bryanlundberg/wcadata/internal/sharecard"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-func addProfileRoutes(mux *http.ServeMux, index *analysis.ProfileIndex, people *personSearch, render func(page) ([]byte, error), l locale.Locale, etag string, compare bool, exportDate string, sendImage sendChart) {
+func addProfileRoutes(mux *http.ServeMux, index *analysis.ProfileIndex, people *personSearch, rd *renderer, painter *sharecard.Painter, l locale.Locale, compare bool) {
+	etag, exportDate := localETag(l, rd.etag()), rd.exportDate()
+	sendImage := func(w http.ResponseWriter, r *http.Request, c *chart.Chart) {
+		serveShareImage(painter, w, r, c, l, etag, rd.date(l))
+	}
 	compressors := sync.Pool{New: func() any {
 		writer, _ := gzip.NewWriterLevel(io.Discard, gzip.BestSpeed) // only an unknown level fails
 		return writer
@@ -64,7 +69,7 @@ func addProfileRoutes(mux *http.ServeMux, index *analysis.ProfileIndex, people *
 		if view.Duel != nil {
 			title = l.Text("Comparison: %s", view.Duel.Title())
 		}
-		body, err := render(page{Title: title, Canonical: address, Section: analysis.ProfileName, Profile: view, NoIndex: noindex, Shared: shared})
+		body, err := rd.render(page{Title: title, Canonical: address, Section: analysis.ProfileName, Profile: view, NoIndex: noindex, Shared: shared}, l)
 		if err != nil {
 			log.Printf("render %s: %v", address, err)
 			http.Error(w, l.Text("Could not render profile"), http.StatusInternalServerError)
