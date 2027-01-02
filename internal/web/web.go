@@ -22,30 +22,6 @@ import (
 //go:embed templates/*.html
 var templates embed.FS
 
-// Browsers keep fonts for good: a changed file needs a new name.
-//
-//go:embed fonts/*.woff2
-var fonts embed.FS
-
-// Other sites keep a copy of the image: a changed file needs a new name.
-//
-//go:embed share-1.png share-2.png
-var shareImages embed.FS
-
-// Browsers keep the icons for good: a changed file needs a new name.
-//
-//go:embed icons/icons-7.svg
-var icons []byte
-
-//go:embed icons/brand-2.svg icons/brand-3.svg icons/icon-1.png icons/touch-1.png
-var brand embed.FS
-
-//go:embed icons/favicon.ico
-var favicon []byte
-
-//go:embed chart-tools-4.js chart-tools-5.js chart-tools-6.js chart-tools-7.js chart-tools-8.js chart-image-3.js chart-image-4.js chart-image-5.js chart-range-1.js chart-range-2.js menu-1.js menu-5.js menu-6.js profile-1.js profile-2.js profile-3.js search-2.js tips-1.js tips-2.js
-var scripts embed.FS
-
 type page struct {
 	Title       string
 	Description string
@@ -544,53 +520,8 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 		}
 		shared.serve(w, r, strings.TrimSuffix(etag, `"`)+"-"+id+`"`)
 	})
-	mux.HandleFunc("GET /fonts/{name}", func(w http.ResponseWriter, r *http.Request) {
-		body, err := fonts.ReadFile("fonts/" + r.PathValue("name"))
-		if err != nil {
-			send(w, http.StatusNotFound, missing)
-			return
-		}
-		sendFile(w, "font/woff2", body)
-	})
-	for _, name := range []string{"share-1.png", "share-2.png"} {
-		body, err := shareImages.ReadFile(name)
-		if err != nil {
-			return nil, err
-		}
-		mux.HandleFunc("GET /"+name, func(w http.ResponseWriter, r *http.Request) {
-			sendFile(w, "image/png", body)
-		})
-	}
-	for _, name := range []string{"brand-2.svg", "brand-3.svg", "icon-1.png", "touch-1.png"} {
-		body, err := brand.ReadFile("icons/" + name)
-		if err != nil {
-			return nil, err
-		}
-		kind := "image/svg+xml"
-		if path.Ext(name) == ".png" {
-			kind = "image/png"
-		}
-		mux.HandleFunc("GET /"+name, func(w http.ResponseWriter, r *http.Request) {
-			sendFile(w, kind, body)
-		})
-	}
-	mux.HandleFunc("GET /favicon.ico", func(w http.ResponseWriter, r *http.Request) {
-		// Browsers ask for this exact name, so a changed file cannot get a new one.
-		w.Header().Set("Cache-Control", "public, max-age=86400")
-		w.Header().Set("Content-Type", "image/x-icon")
-		w.Write(favicon)
-	})
-	mux.HandleFunc("GET /icons-7.svg", func(w http.ResponseWriter, r *http.Request) {
-		sendFile(w, "image/svg+xml", icons)
-	})
-	for _, name := range []string{"chart-tools-4.js", "chart-tools-5.js", "chart-tools-6.js", "chart-tools-7.js", "chart-tools-8.js", "chart-image-3.js", "chart-image-4.js", "chart-image-5.js", "chart-range-1.js", "chart-range-2.js", "menu-1.js", "menu-5.js", "menu-6.js", "profile-1.js", "profile-2.js", "profile-3.js", "search-2.js", "tips-1.js", "tips-2.js"} {
-		body, err := scripts.ReadFile(name)
-		if err != nil {
-			return nil, fmt.Errorf("read script: %w", err)
-		}
-		mux.HandleFunc("GET /"+name, func(w http.ResponseWriter, r *http.Request) {
-			sendFile(w, "text/javascript; charset=utf-8", body)
-		})
+	if err := addStaticRoutes(mux); err != nil {
+		return nil, err
 	}
 	// cmd/deploy compares this body with the version it has just installed.
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
@@ -645,13 +576,6 @@ func writeHTML(w http.ResponseWriter, status int, body []byte) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Content-Length", strconv.Itoa(len(body)))
 	w.WriteHeader(status)
-	w.Write(body)
-}
-
-func sendFile(w http.ResponseWriter, kind string, body []byte) {
-	w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-	w.Header().Set("Content-Type", kind)
-	w.Header().Set("Content-Length", strconv.Itoa(len(body)))
 	w.Write(body)
 }
 

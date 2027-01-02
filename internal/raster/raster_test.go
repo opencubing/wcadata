@@ -58,7 +58,7 @@ func TestOverlappingPiecesStaySolid(t *testing.T) {
 }
 
 func TestSiteIconsCanBeDrawn(t *testing.T) {
-	svg, err := os.ReadFile("../web/icons/icons-7.svg")
+	svg, err := os.ReadFile("../web/static/icons/icons-7.svg")
 	if err != nil {
 		t.Fatal(err)
 	}
