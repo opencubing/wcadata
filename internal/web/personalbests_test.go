@@ -36,7 +36,7 @@ func TestPersonalBests(t *testing.T) {
 			add(5, p, 700)
 		}
 	}
-	c, err := personalBests(sectionsSnapshot(people, dates, results), 0)
+	c, err := personalBests(buildSnapshot(people, dates, results), 0)
 	if err != nil {
 		t.Fatal(err)
 	}

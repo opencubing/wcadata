@@ -11,7 +11,7 @@ import (
 )
 
 func TestCompetitionTrends(t *testing.T) {
-	s := sectionsSnapshot(3, []uint32{20190101, 20190701, 20200101, 20210101, 20210201, 20220101}, []testResult{
+	s := buildSnapshot(3, []uint32{20190101, 20190701, 20200101, 20210101, 20210201, 20220101}, []testResult{
 		{0, 0, 0, 1000, 0, 0}, {0, 0, 1, -1, -1, 0}, {1, 0, 0, 500, 0, 0}, {0, 1, 0, 900, 0, 0},
 		{0, 2, 2, 900, 0, 0}, {0, 3, 1, 1100, 0, 0}, {0, 5, 2, 800, 0, 0},
 	})
@@ -26,7 +26,7 @@ func TestCompetitionTrends(t *testing.T) {
 	if got := fmt.Sprint(months.Rows[0], months.Rows[1], months.Rows[6]); got != "[January 1.0 3] [February 0.0 0] [July 0.3 1]" {
 		t.Errorf("monthly results: %s", got)
 	}
-	checkCharts(t, sectionsSnapshot(1, []uint32{20220101}, nil), map[string]string{
+	checkCharts(t, buildSnapshot(1, []uint32{20220101}, nil), map[string]string{
 		"How many people compete each year?":         "",
 		"How many competitions are there each year?": "",
 		"How big is a competition?":                  "",
@@ -36,7 +36,7 @@ func TestCompetitionTrends(t *testing.T) {
 }
 
 func TestRecordHistoryUsesCompetitionDates(t *testing.T) {
-	s := sectionsSnapshot(2, []uint32{20190101, 20190701, 20200101, 20220101}, []testResult{
+	s := buildSnapshot(2, []uint32{20190101, 20190701, 20200101, 20220101}, []testResult{
 		{0, 0, 0, 1200, 1450, 0}, {0, 1, 0, 1000, 1150, 0}, {0, 1, 1, 900, 1200, 0},
 		{0, 2, 0, -1, -1, 0}, {0, 3, 1, 850, 0, 0},
 	})
@@ -51,7 +51,7 @@ func TestRecordHistoryUsesCompetitionDates(t *testing.T) {
 		!strings.Contains(path, fmt.Sprintf("H%gV", recordX(c, 2019, 4, 20190701))) {
 		t.Errorf("expected one change on July 1 and one change in 2022: %s", path)
 	}
-	if one := sectionsSnapshot(1, []uint32{20220101}, []testResult{{0, 0, 0, 800, 0, 0}}); recordHistory(one, 0) != nil {
+	if one := buildSnapshot(1, []uint32{20220101}, []testResult{{0, 0, 0, 800, 0, 0}}); recordHistory(one, 0) != nil {
 		t.Error("a record chart needs more than one date")
 	}
 	s.Events[0].Format = "multi"
@@ -65,7 +65,7 @@ func TestEventComparisons(t *testing.T) {
 	for p := range 100 {
 		results = append(results, testResult{0, 0, p, 800, 1000, 0}, testResult{0, 1, p, 1000, 1250, 0})
 	}
-	s := sectionsSnapshot(100, []uint32{20110101, 20210101}, results)
+	s := buildSnapshot(100, []uint32{20110101, 20210101}, results)
 	faster, distance, gap, err := compareEvents(s)
 	if err != nil || faster == nil || distance == nil || gap == nil {
 		t.Fatalf("missing comparisons: %v", err)
@@ -75,7 +75,7 @@ func TestEventComparisons(t *testing.T) {
 			t.Errorf("%s: got %s, want %s", c.Title, got, want)
 		}
 	}
-	s = sectionsSnapshot(1, []uint32{20210101}, []testResult{{0, 0, 0, 900, 0, 0}})
+	s = buildSnapshot(1, []uint32{20210101}, []testResult{{0, 0, 0, 900, 0, 0}})
 	faster, distance, gap, err = compareEvents(s)
 	if err != nil || faster != nil || distance != nil || gap != nil {
 		t.Errorf("one time is not enough for the comparison charts: %v", err)
@@ -83,7 +83,7 @@ func TestEventComparisons(t *testing.T) {
 }
 
 func TestEventOverlapIsDirectional(t *testing.T) {
-	s := sectionsSnapshot(3, []uint32{20220101}, []testResult{
+	s := buildSnapshot(3, []uint32{20220101}, []testResult{
 		{0, 0, 0, 800, 0, 0}, {0, 0, 1, 900, 0, 0}, {0, 0, 2, 900, 0, 0},
 		{1, 0, 0, 500, 0, 0}, {1, 0, 1, 600, 0, 0}, {2, 0, 0, 1200, 0, 0}, {2, 0, 1, -1, -1, 0},
 	})
@@ -107,7 +107,7 @@ func TestTopHistoryUsesRepresentedCountry(t *testing.T) {
 	for p := range 100 {
 		results = append(results, testResult{0, 0, p, 800, 1000, 0}, testResult{0, 1, p, 850, 1100, 0})
 	}
-	s := sectionsSnapshot(100, []uint32{20200101, 20220101}, results)
+	s := buildSnapshot(100, []uint32{20200101, 20220101}, results)
 	for i, c := range s.ResultCompetition {
 		s.ResultCountry[i] = uint16(c)
 	}
@@ -118,7 +118,7 @@ func TestTopHistoryUsesRepresentedCountry(t *testing.T) {
 	if got := fmt.Sprint(c.Rows); got != "[[2020 100.0% 0.0% 100] [2021 none none none] [2022 0.0% 100.0% 100]]" {
 		t.Errorf("top 100: %s", got)
 	}
-	s = sectionsSnapshot(100, []uint32{20200101}, results[:1])
+	s = buildSnapshot(100, []uint32{20200101}, results[:1])
 	if c, err := topHistory(s, 0); err != nil || c != nil {
 		t.Errorf("one qualifying year is not enough: %v", err)
 	}
@@ -132,7 +132,7 @@ func TestCountrySharesAndStaying(t *testing.T) {
 			results = append(results, testResult{1, 1, p, 500, 0, 0})
 		}
 	}
-	s := sectionsSnapshot(201, []uint32{20100101, 20110101}, results)
+	s := buildSnapshot(201, []uint32{20100101, 20110101}, results)
 	s.ExportDate = time.Date(2019, 1, 2, 0, 0, 0, 0, time.UTC)
 	c := stayingCountries(s)
 	if c == nil || fmt.Sprint(c.Rows) != "[[Aland 50.0% 50 100] [Bland 0.0% 0 100]]" {
@@ -145,7 +145,7 @@ func TestCountrySharesAndStaying(t *testing.T) {
 	if got := fmt.Sprint(charts[0].Rows, charts[1].Rows); got != "[[Cube 100.0% 100 100.0%] [Small 50.0% 50 25.0%]] [[Cube 100.0% 100 100.0%] [Small 0.0% 0 25.0%]]" {
 		t.Errorf("country event shares: %s", got)
 	}
-	empty := sectionsSnapshot(1, []uint32{20200101}, nil)
+	empty := buildSnapshot(1, []uint32{20200101}, nil)
 	if c := stayingCountries(empty); c != nil {
 		t.Error("retention needs at least 100 people")
 	}
@@ -156,7 +156,7 @@ func TestCountrySharesAndStaying(t *testing.T) {
 }
 
 func TestLevelUsesSingleWhenNeeded(t *testing.T) {
-	s := sectionsSnapshot(3, []uint32{20220101}, []testResult{
+	s := buildSnapshot(3, []uint32{20220101}, []testResult{
 		{1, 0, 0, 900, 0, 0}, {1, 0, 1, 1000, 0, 0}, {1, 0, 2, 1200, 0, 0},
 	})
 	c, err := eventLevel(s, 1)
@@ -172,7 +172,7 @@ func TestLevelUsesSingleWhenNeeded(t *testing.T) {
 }
 
 func TestHostedCompetitionsUseVenue(t *testing.T) {
-	s := sectionsSnapshot(2, []uint32{20190101, 20200101, 20210101, 20220101}, []testResult{
+	s := buildSnapshot(2, []uint32{20190101, 20200101, 20210101, 20220101}, []testResult{
 		{0, 0, 0, 900, 0, 0}, {0, 0, 1, 800, 0, 0}, {1, 0, 0, 500, 0, 0}, {0, 3, 1, -1, 0, 0},
 	})
 	s.CompetitionCountry = []uint16{1, 0, 1, 1}
@@ -194,7 +194,7 @@ func TestHostedCompetitionsUseVenue(t *testing.T) {
 }
 
 func TestGenderTrendUsesWorldTotalsAndLeavesGaps(t *testing.T) {
-	s := sectionsSnapshot(1, []uint32{20190101, 20220101}, []testResult{{0, 0, 0, 900, 0, 0}, {0, 1, 0, 800, 0, 0}})
+	s := buildSnapshot(1, []uint32{20190101, 20220101}, []testResult{{0, 0, 0, 900, 0, 0}, {0, 1, 0, 800, 0, 0}})
 	s.GenderByYear = []snapshot.GenderYear{{Women: 15, Known: 100}, {Women: 4, Known: 90}, {Women: 24, Known: 200}, {}}
 	c := genderTrend(s)
 	if c == nil {

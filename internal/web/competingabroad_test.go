@@ -37,7 +37,7 @@ func TestCompetingAbroad(t *testing.T) {
 	hold(20210101, bland, 10, 15, 50)
 	hold(20210601, many, 1, 90, 90)
 	hold(20220101, cland, 1, 0, 50)
-	s := sectionsSnapshot(200, dates, results)
+	s := buildSnapshot(200, dates, results)
 	s.Countries = append(s.Countries, snapshot.Country{ISO2: "XA", Name: "Multiple Countries (Asia)"}, snapshot.Country{ISO2: "FR", Name: "Cland"})
 	copy(s.CompetitionCountry, hosts)
 	checkCharts(t, s, map[string]string{

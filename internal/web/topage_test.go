@@ -10,10 +10,10 @@ func TestTopAge(t *testing.T) {
 	for p := range 100 {
 		// The best result counts, and not the latest one.
 		results = append(results,
-			testResult{competition: 0, person: p, single: 800, average: 800}, testResult{competition: 1, person: p, single: 900, average: 900},
-			testResult{event: 1, competition: 0, person: p, single: 300, average: 300}, testResult{event: 1, competition: 1, person: p, single: 200, average: 200})
+			testResult{Competition: 0, Person: p, Single: 800, Average: 800}, testResult{Competition: 1, Person: p, Single: 900, Average: 900},
+			testResult{Event: 1, Competition: 0, Person: p, Single: 300, Average: 300}, testResult{Event: 1, Competition: 1, Person: p, Single: 200, Average: 200})
 	}
-	data := sectionsSnapshot(100, []uint32{20210301, 20220401}, results)
+	data := buildSnapshot(100, []uint32{20210301, 20220401}, results)
 	c, err := topAge(data, eventUses(data))
 	if err != nil || c == nil {
 		t.Fatalf("missing chart: %v", err)

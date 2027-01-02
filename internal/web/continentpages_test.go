@@ -3,46 +3,14 @@ package web
 import (
 	"fmt"
 	"net/http/httptest"
-	"slices"
 	"strings"
 	"testing"
 
-	"github.com/bryanlundberg/wcadata/internal/snapshot"
+	"github.com/bryanlundberg/wcadata/internal/snapshot/snapshottest"
 )
 
-// Asia has 120 people in three countries, and North America 120 in one.
-func continentSnapshot() *snapshot.Snapshot {
-	var results []testResult
-	for p := range 240 {
-		results = append(results, testResult{0, 0, p, 1000 + p, 1000 + p, 0})
-	}
-	results = append(results, testResult{0, 1, 0, -1, -1, 0}, testResult{1, 1, 1, 400, 500, 0}, testResult{1, 1, 2, 900, -1, 0}, testResult{1, 1, 4, 900, 1000, 0}, testResult{1, 1, 6, 900, 1000, 0})
-	s := sectionsSnapshot(240, []uint32{20210101, 20220101}, results)
-	s.Countries = append(s.Countries, snapshot.Country{ISO2: "JP", Name: "Cland"}, snapshot.Country{ISO2: "KR", Name: "Dland"})
-	move := func(person int) uint16 {
-		if country := s.PersonCountry[person]; country == 0 {
-			return []uint16{0, 2, 3}[person/2%3]
-		}
-		return 1
-	}
-	for r, p := range s.ResultPerson {
-		s.ResultCountry[r] = move(int(p))
-	}
-	for p := range s.PersonCountry {
-		s.PersonCountry[p] = move(p)
-	}
-	s.PersonCountry[0] = 1 // changed continent after setting the best result of Asia
-	var events []uint8
-	for e := range s.Events {
-		from, to := s.EventResults(e)
-		events = append(events, slices.Repeat([]uint8{uint8(e)}, to-from)...)
-	}
-	s.BuildRankings(events)
-	return s
-}
-
 func TestContinentPages(t *testing.T) {
-	s := continentSnapshot()
+	s := snapshottest.Continents()
 	visits, sizes := competitionAttendance(s)
 	pages, err := buildContinentPages(s, eventUses(s), visits, sizes)
 	if err != nil {
@@ -78,7 +46,7 @@ func TestContinentPages(t *testing.T) {
 }
 
 func TestContinentSelector(t *testing.T) {
-	h, err := New(continentSnapshot(), "v1", "https://example.com")
+	h, err := New(snapshottest.Continents(), "v1", "https://example.com")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -8,35 +8,11 @@ import (
 	"testing"
 
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
+	"github.com/bryanlundberg/wcadata/internal/snapshot/snapshottest"
 )
 
-func pagesSnapshot() *snapshot.Snapshot {
-	var results []testResult
-	for p := range 40 {
-		results = append(results,
-			testResult{0, 1, p, 1000 + 10*p, 1100 + 10*p, 0},
-			testResult{1, 1, p, 25 + p/10, 0, 0},
-			// From 10 points down to 7, in ten minutes.
-			testResult{2, 1, p, (89+p/10)*10_000_000 + 600*100, 0, 0},
-			testResult{3, 0, p, 100, 0, 0})
-	}
-	s := sectionsSnapshot(40, []uint32{20200101, 20220101}, results)
-	s.Events = []snapshot.Event{
-		{ID: "333", Name: "3x3x3 Cube", Format: "time"}, {ID: "333fm", Name: "3x3x3 Fewest Moves", Format: "number"},
-		{ID: "333mbf", Name: "3x3x3 Multi-Blind", Format: "multi"}, {ID: "magic", Name: "Magic", Format: "time"},
-	}
-	var events []uint8
-	for e := range uint8(4) {
-		for range 40 {
-			events = append(events, e)
-		}
-	}
-	s.BuildRankings(events)
-	return s
-}
-
 func TestEventPages(t *testing.T) {
-	s := pagesSnapshot()
+	s := snapshottest.Pages()
 	pages, err := buildEventPages(s, eventUses(s), nil)
 	if err != nil {
 		t.Fatal(err)
@@ -73,7 +49,7 @@ func TestEventPages(t *testing.T) {
 }
 
 func TestCompetitionLeadersOnPeople(t *testing.T) {
-	h, err := New(sectionsSnapshot(2, []uint32{20210101, 20220101}, []testResult{
+	h, err := New(buildSnapshot(2, []uint32{20210101, 20220101}, []testResult{
 		{0, 0, 0, 800, 900, snapshot.FirstRound},
 		{0, 0, 0, 850, 950, snapshot.FinalRound},
 		{1, 0, 0, 500, 550, 0},
@@ -116,7 +92,7 @@ func TestLevelChartOpenEnd(t *testing.T) {
 		}
 		results = append(results, testResult{0, 0, p, average, average, 0})
 	}
-	c, err := levelChart(sectionsSnapshot(100, []uint32{20200101}, results), 0)
+	c, err := levelChart(buildSnapshot(100, []uint32{20200101}, results), 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -129,7 +105,7 @@ func TestLevelChartOpenEnd(t *testing.T) {
 }
 
 func TestCountryPages(t *testing.T) {
-	s := pagesSnapshot()
+	s := snapshottest.Pages()
 	visits, sizes := competitionAttendance(s)
 	pages, err := buildCountryPages(s, eventUses(s), visits, sizes)
 	if err != nil {
@@ -185,7 +161,7 @@ func TestCountryPeopleOverTime(t *testing.T) {
 	}
 	dates := []uint32{20100501, 20120101, 20220101}
 	build := func(results []testResult) []*countryPage {
-		s := sectionsSnapshot(200, dates, slices.Clone(results))
+		s := buildSnapshot(200, dates, slices.Clone(results))
 		visits, sizes := competitionAttendance(s)
 		pages, err := buildCountryPages(s, eventUses(s), visits, sizes)
 		if err != nil || len(pages) != 2 {
@@ -219,7 +195,7 @@ func TestCountryID(t *testing.T) {
 }
 
 func TestMenuAndTabs(t *testing.T) {
-	h, err := New(pagesSnapshot(), "v1", "https://example.com")
+	h, err := New(snapshottest.Pages(), "v1", "https://example.com")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -250,7 +226,7 @@ func TestSpeedChartStart(t *testing.T) {
 		results = append(results, testResult{0, 1, p, 1000, 0, 0})
 	}
 	results = append(results, testResult{0, 2, 0, 800, 0, 0})
-	c, err := speedChart(sectionsSnapshot(10, []uint32{20190101, 20200101, 20210101}, results), 0)
+	c, err := speedChart(buildSnapshot(10, []uint32{20190101, 20200101, 20210101}, results), 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -260,7 +236,7 @@ func TestSpeedChartStart(t *testing.T) {
 }
 
 func TestBarLinks(t *testing.T) {
-	h, err := New(pagesSnapshot(), "v1", "https://example.com")
+	h, err := New(snapshottest.Pages(), "v1", "https://example.com")
 	if err != nil {
 		t.Fatal(err)
 	}

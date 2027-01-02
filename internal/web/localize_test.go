@@ -12,10 +12,11 @@ import (
 
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
+	"github.com/bryanlundberg/wcadata/internal/snapshot/snapshottest"
 )
 
 func TestLocalizedPages(t *testing.T) {
-	h, err := NewWithOperator(testSnapshot(), "v1", "https://example.com", Operator{
+	h, err := NewWithOperator(snapshottest.Small(), "v1", "https://example.com", Operator{
 		Name: "Example Operator", Country: "Mexico", PrivacyEmail: "privacy@example.com",
 	})
 	if err != nil {
@@ -113,7 +114,7 @@ func TestLocalizedSharedCopy(t *testing.T) {
 }
 
 func TestBrazilianPortuguese(t *testing.T) {
-	h, err := New(rangeSnapshot(), "v1", "https://example.com")
+	h, err := New(snapshottest.Ranges(), "v1", "https://example.com")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -153,7 +154,7 @@ func TestBrazilianPortuguese(t *testing.T) {
 }
 
 func TestBrazilianPortugueseProfile(t *testing.T) {
-	h, err := New(profileSnapshot(), "v1", "https://example.com")
+	h, err := New(snapshottest.Profiles(), "v1", "https://example.com")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -220,7 +221,7 @@ func TestCatalogCoverage(t *testing.T) {
 }
 
 func TestLocalizedPageEncoding(t *testing.T) {
-	h, err := New(testSnapshot(), "v1", "https://example.com")
+	h, err := New(snapshottest.Small(), "v1", "https://example.com")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -261,7 +262,7 @@ func TestLocalizedPageEncoding(t *testing.T) {
 }
 
 func BenchmarkLocalizedStaticPage(b *testing.B) {
-	h, err := New(rangeSnapshot(), "v1", "https://example.com")
+	h, err := New(snapshottest.Ranges(), "v1", "https://example.com")
 	if err != nil {
 		b.Fatal(err)
 	}
@@ -278,7 +279,7 @@ func BenchmarkLocalizedStaticPage(b *testing.B) {
 }
 
 func TestLocalizedComparison(t *testing.T) {
-	h, err := New(rangeSnapshot(), "v1", "https://example.com")
+	h, err := New(snapshottest.Ranges(), "v1", "https://example.com")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -305,7 +306,7 @@ func TestLocalizedComparison(t *testing.T) {
 }
 
 func TestLocalizedTrends(t *testing.T) {
-	data := rangeSnapshot()
+	data := snapshottest.Ranges()
 	data.GenderByYear = []snapshot.GenderYear{{Women: 15, Known: 100}, {Women: 24, Known: 200}, {Women: 4, Known: 90}}
 	h, err := New(data, "v1", "https://example.com")
 	if err != nil {
@@ -353,7 +354,7 @@ func TestLocalizedTrends(t *testing.T) {
 }
 
 func TestLocalizedEventOverview(t *testing.T) {
-	data := rangeSnapshot()
+	data := snapshottest.Ranges()
 	data.ResultValidAttempts = make([]uint8, len(data.ResultPerson))
 	data.ResultValidAttempts[0] = 1
 	data.Events[0].Name = "3x3x3 Cube"
@@ -379,7 +380,7 @@ func TestLocalizedEventOverview(t *testing.T) {
 }
 
 func TestLocalizedCountries(t *testing.T) {
-	data := rangeSnapshot()
+	data := snapshottest.Ranges()
 	data.Countries[0].Name, data.Countries[1].Name = "Spain", "Mexico"
 	data.CompetitionCountry = []uint16{0, 1, 1}
 	data.Events[0].Name = "3x3x3 Cube"
@@ -422,7 +423,7 @@ func TestLocalizedCountries(t *testing.T) {
 }
 
 func TestLocalizedHome(t *testing.T) {
-	data := rangeSnapshot()
+	data := snapshottest.Ranges()
 	data.Events[0].Name = "3x3x3 Cube"
 	h, err := New(data, "v1", "https://example.com")
 	if err != nil {
@@ -458,7 +459,7 @@ func TestLocalizedHome(t *testing.T) {
 }
 
 func TestLocalizedProfile(t *testing.T) {
-	data := profileSnapshot()
+	data := snapshottest.Profiles()
 	data.Countries[0].ISO2 = "DE"
 	data.Events[1].Name = "2x2x2 Cube"
 	h, err := New(data, "v1", "https://example.com")
@@ -520,7 +521,7 @@ func TestLocalizedProfile(t *testing.T) {
 }
 
 func BenchmarkLocalizedProfile(b *testing.B) {
-	h, err := New(profileSnapshot(), "v1", "https://example.com")
+	h, err := New(snapshottest.Profiles(), "v1", "https://example.com")
 	if err != nil {
 		b.Fatal(err)
 	}

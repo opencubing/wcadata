@@ -5,28 +5,12 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
-	"time"
 
-	"github.com/bryanlundberg/wcadata/internal/snapshot"
+	"github.com/bryanlundberg/wcadata/internal/snapshot/snapshottest"
 )
 
-func rangeSnapshot() *snapshot.Snapshot {
-	var results []testResult
-	for p := range 100 {
-		results = append(results, testResult{0, 0, p, 1000, 1000, 0})
-		if p < 80 {
-			results = append(results, testResult{0, 1, p, 900, 900, 0})
-		}
-		results = append(results, testResult{0, 1, 100 + p, 1200, 1200, 0})
-	}
-	results = append(results, testResult{0, 2, 0, 800, 800, 0}, testResult{0, 2, 200, 1600, 1600, 0}, testResult{0, 2, 201, -1, -2, 0})
-	s := sectionsSnapshot(202, []uint32{20240101, 20250101, 20260101}, results)
-	s.ExportDate = time.Date(2026, time.March, 1, 0, 0, 0, 0, time.UTC)
-	return s
-}
-
 func TestTimeDistributionRange(t *testing.T) {
-	h, err := New(rangeSnapshot(), "test-range", "https://example.com")
+	h, err := New(snapshottest.Ranges(), "test-range", "https://example.com")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -59,7 +43,7 @@ func TestTimeDistributionRange(t *testing.T) {
 }
 
 func TestLocalizedTimeDistributionFragment(t *testing.T) {
-	data := rangeSnapshot()
+	data := snapshottest.Ranges()
 	data.Events[0].Name = "3x3x3 Cube"
 	h, err := New(data, "test-range-es", "https://example.com")
 	if err != nil {
@@ -88,7 +72,7 @@ func TestLocalizedTimeDistributionFragment(t *testing.T) {
 }
 
 func BenchmarkTimeDistributionFragment(b *testing.B) {
-	h, err := New(rangeSnapshot(), "test-range", "https://example.com")
+	h, err := New(snapshottest.Ranges(), "test-range", "https://example.com")
 	if err != nil {
 		b.Fatal(err)
 	}

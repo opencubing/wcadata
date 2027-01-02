@@ -2,46 +2,18 @@ package web
 
 import (
 	"bytes"
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"slices"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/bryanlundberg/wcadata/internal/locale"
-	"github.com/bryanlundberg/wcadata/internal/snapshot"
+	"github.com/bryanlundberg/wcadata/internal/snapshot/snapshottest"
 )
 
-func profileSnapshot() *snapshot.Snapshot {
-	dates := []uint32{20200103, 20200116, 20220309}
-	results := []testResult{
-		{0, 0, 0, 950, 1200, 0},
-		{0, 0, 0, 960, 1250, 0},
-		{0, 0, 0, 900, -1, 0},
-		{1, 0, 0, 400, 500, 0},
-		{0, 1, 0, -2, 0, 0},
-		{0, 2, 0, 800, 1000, 0},
-		{0, 2, 1, 900, 1000, 0},
-		{0, 2, 2, 1100, 1400, 0},
-		{1, 0, 1, -1, 0, 0},
-		{1, 2, 1, 600, 700, 0},
-		{1, 0, 32, -1, 0, 0},
-	}
-	for p := 3; p < 32; p++ {
-		results = append(results, testResult{0, 2, p, 1200 + p*10, 1500 + p*10, 0})
-	}
-	s := sectionsSnapshot(34, dates, results)
-	for i := range s.PersonID {
-		s.PersonID[i] = snapshot.PersonID([]byte(fmt.Sprintf("2020TEST%02d", i+1)))
-	}
-	s.ExportDate = time.Date(2022, time.June, 1, 0, 0, 0, 0, time.UTC)
-	return s
-}
-
 func TestCubingProfile(t *testing.T) {
-	h, err := New(profileSnapshot(), "v1", "https://example.com")
+	h, err := New(snapshottest.Profiles(), "v1", "https://example.com")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -105,9 +77,9 @@ func TestYearlyStanding(t *testing.T) {
 		if p == 0 {
 			first, second = 1009, 901
 		}
-		results = append(results, testResult{competition: 0, person: p, single: first, average: first}, testResult{competition: 1, person: p, single: second, average: second})
+		results = append(results, testResult{Competition: 0, Person: p, Single: first, Average: first}, testResult{Competition: 1, Person: p, Single: second, Average: second})
 	}
-	data := sectionsSnapshot(200, []uint32{20200301, 20210301}, results)
+	data := buildSnapshot(200, []uint32{20200301, 20210301}, results)
 	index, err := newProfileIndex(data)
 	if err != nil {
 		t.Fatal(err)
@@ -123,7 +95,7 @@ func TestYearlyStanding(t *testing.T) {
 }
 
 func TestProfileChartsSayWhoTheyAreAbout(t *testing.T) {
-	h, err := New(profileSnapshot(), "v1", "https://example.com")
+	h, err := New(snapshottest.Profiles(), "v1", "https://example.com")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -139,7 +111,7 @@ func TestProfileChartsSayWhoTheyAreAbout(t *testing.T) {
 }
 
 func TestEnglishPagesAndProfilesAreCompressed(t *testing.T) {
-	h, err := New(profileSnapshot(), "v1", "https://example.com")
+	h, err := New(snapshottest.Profiles(), "v1", "https://example.com")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -168,7 +140,7 @@ func TestEnglishPagesAndProfilesAreCompressed(t *testing.T) {
 }
 
 func TestProfileSharedCompetitions(t *testing.T) {
-	h, err := New(profileSnapshot(), "v1", "https://example.com")
+	h, err := New(snapshottest.Profiles(), "v1", "https://example.com")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -209,7 +181,7 @@ func TestProfileSharedCompetitions(t *testing.T) {
 }
 
 func TestSharedCompetitorsDirectory(t *testing.T) {
-	h, err := New(profileSnapshot(), "v1", "https://example.com")
+	h, err := New(snapshottest.Profiles(), "v1", "https://example.com")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -266,7 +238,7 @@ func TestSharedCompetitorsDirectory(t *testing.T) {
 }
 
 func BenchmarkCubingProfile(b *testing.B) {
-	h, err := New(profileSnapshot(), "v1", "https://example.com")
+	h, err := New(snapshottest.Profiles(), "v1", "https://example.com")
 	if err != nil {
 		b.Fatal(err)
 	}

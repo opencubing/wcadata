@@ -22,14 +22,14 @@ func TestCountryFavorites(t *testing.T) {
 		}
 	}
 	// The first competition is on the last day outside the period.
-	s := sectionsSnapshot(1000, []uint32{20200615, 20200616, 20220101}, results)
+	s := buildSnapshot(1000, []uint32{20200615, 20200616, 20220101}, results)
 	checkCharts(t, s, map[string]string{
 		"Which event stands out in each country?": "[[Aland Small +30.0 60.0% 30.0% 500] [Bland Failed +10.0 20.0% 10.0% 500]]",
 	})
 	if c := countryFavorites(s); !strings.Contains(c.Observation, "Aland: 60.0% of its competitors entered Small, compared with 30.0% worldwide.") {
 		t.Errorf("observation: %s", c.Observation)
 	}
-	if c := countryFavorites(sectionsSnapshot(998, []uint32{20220101, 20220101, 20220101}, crowd(499, 2, []testResult{{0, 0, 0, 900, 0, 0}, {1, 0, 1, 900, 0, 0}}))); c != nil {
+	if c := countryFavorites(buildSnapshot(998, []uint32{20220101, 20220101, 20220101}, crowd(499, 2, []testResult{{0, 0, 0, 900, 0, 0}, {1, 0, 1, 900, 0, 0}}))); c != nil {
 		t.Error("a country with 499 competitors must not count")
 	}
 }

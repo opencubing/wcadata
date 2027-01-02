@@ -32,7 +32,7 @@ func TestFirstTimers(t *testing.T) {
 	hold(20220101, 10, 0)
 	hold(20220201, 10, 10)
 	dates = append(dates, 20220301) // announced, without results
-	s := sectionsSnapshot(newcomer, dates, results)
+	s := buildSnapshot(newcomer, dates, results)
 	checkCharts(t, s, map[string]string{
 		"How many people at a competition are there for the first time?": "[[2020 50.0% 45.0% 20] [2021 0.0% 75.0% 20] [2022 25.0% 50.0% 20]]",
 	})

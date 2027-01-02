@@ -9,10 +9,11 @@ import (
 	"testing"
 
 	"github.com/bryanlundberg/wcadata/internal/chart"
+	"github.com/bryanlundberg/wcadata/internal/snapshot/snapshottest"
 )
 
 func TestChartDataDownload(t *testing.T) {
-	data := pagesSnapshot()
+	data := snapshottest.Pages()
 	h, err := New(data, "v1", "https://example.com")
 	if err != nil {
 		t.Fatal(err)
@@ -83,7 +84,7 @@ func TestChartCSVQuoting(t *testing.T) {
 }
 
 func BenchmarkChartDataDownload(b *testing.B) {
-	h, err := New(pagesSnapshot(), "v1", "https://example.com")
+	h, err := New(snapshottest.Pages(), "v1", "https://example.com")
 	if err != nil {
 		b.Fatal(err)
 	}

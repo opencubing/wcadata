@@ -24,7 +24,7 @@ func TestContinents(t *testing.T) {
 			results = append(results, testResult{1, 1, p, 900, -1, 0})
 		}
 	}
-	s := sectionsSnapshot(240, []uint32{20210101, 20220101}, results)
+	s := buildSnapshot(240, []uint32{20210101, 20220101}, results)
 	checkCharts(t, s, map[string]string{
 		"How many people compete on each continent?":          "[[2021 120 120 240] [2022 120 110 230]]",
 		"Where are competitions held?":                        "",
@@ -48,7 +48,7 @@ func TestContinentsWithFewPeople(t *testing.T) {
 	for p := range 198 {
 		results = append(results, testResult{0, 0, p, 800, 900, 0}, testResult{0, 1, p, 800, 900, 0})
 	}
-	checkCharts(t, sectionsSnapshot(198, []uint32{20210101, 20220101}, results), map[string]string{
+	checkCharts(t, buildSnapshot(198, []uint32{20210101, 20220101}, results), map[string]string{
 		"Which continents are growing?":                       "",
 		"Which continent has the fastest top 100?":            "",
 		"How fast is a typical competitor on each continent?": "",

@@ -5,11 +5,13 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/bryanlundberg/wcadata/internal/snapshot/snapshottest"
 )
 
 func TestCareerDNFChartAndFullExport(t *testing.T) {
-	data := sectionsSnapshot(maxBars+2, []uint32{20210101}, []testResult{
-		{0, 0, 0, 900, -1, 0}, {1, 0, 0, 800, 0, 0}, {0, 0, 1, -1, -1, 0},
+	data := snapshottest.Build(maxBars+2, []uint32{20210101}, []snapshottest.Result{
+		{Event: 0, Competition: 0, Person: 0, Single: 900, Average: -1, Flags: 0}, {Event: 1, Competition: 0, Person: 0, Single: 800, Average: 0, Flags: 0}, {Event: 0, Competition: 0, Person: 1, Single: -1, Average: -1, Flags: 0},
 	})
 	data.ResultValidAttempts = []uint8{2, 0, 4}
 	data.PersonDNFs = make([]uint32, len(data.PersonID))

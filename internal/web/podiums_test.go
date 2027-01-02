@@ -32,7 +32,7 @@ func TestPodiumFinishers(t *testing.T) {
 		// Not a final.
 		add(0, 0, 7, 500, 600, snapshot.FirstRound)
 	}
-	s := sectionsSnapshot(copies*persons, dates, results)
+	s := buildSnapshot(copies*persons, dates, results)
 	s.Events[1].ID = "333bf"
 	competitions, _ := competitionAttendance(s)
 	c := podiumFinishers(s, competitions)

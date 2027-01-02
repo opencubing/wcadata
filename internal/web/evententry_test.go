@@ -28,7 +28,7 @@ func TestEventEntry(t *testing.T) {
 		add(1, 5, 3)
 		add(2, 4, 1) // an event without recent results
 	}
-	s := sectionsSnapshot(copies*persons, dates, results)
+	s := buildSnapshot(copies*persons, dates, results)
 	uses := eventUses(s)
 	uses[2].recent = 0
 	c := eventEntry(s, uses)

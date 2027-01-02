@@ -18,9 +18,9 @@ func TestReachingFinal(t *testing.T) {
 			if !advances {
 				average = 1250
 			}
-			results = append(results, testResult{competition: competition, person: p, single: average, average: average, flags: snapshot.FirstRound})
+			results = append(results, testResult{Competition: competition, Person: p, Single: average, Average: average, Flags: snapshot.FirstRound})
 			if advances {
-				results = append(results, testResult{competition: competition, person: p, single: 800, average: 800, flags: snapshot.FinalRound})
+				results = append(results, testResult{Competition: competition, Person: p, Single: 800, Average: 800, Flags: snapshot.FinalRound})
 			}
 		}
 	}
@@ -32,9 +32,9 @@ func TestReachingFinal(t *testing.T) {
 	// One round only: nobody had to get into the final.
 	dates = append(dates, 20220101)
 	for p := range 200 {
-		results = append(results, testResult{competition: len(dates) - 1, person: p, single: 1250, average: 1250, flags: snapshot.FinalRound})
+		results = append(results, testResult{Competition: len(dates) - 1, Person: p, Single: 1250, Average: 1250, Flags: snapshot.FinalRound})
 	}
-	c := reachingFinal(sectionsSnapshot(202, dates, results), 0)
+	c := reachingFinal(buildSnapshot(202, dates, results), 0)
 	if c == nil {
 		t.Fatal("missing chart")
 	}

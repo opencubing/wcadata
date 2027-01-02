@@ -13,18 +13,18 @@ func TestLevelInOtherEvents(t *testing.T) {
 		if p >= 100 {
 			cube, other = 1100, -1
 		}
-		results = append(results, testResult{person: p, single: cube, average: cube}, testResult{event: 1, person: p, single: 250, average: other})
+		results = append(results, testResult{Person: p, Single: cube, Average: cube}, testResult{Event: 1, Person: p, Single: 250, Average: other})
 	}
-	data := sectionsSnapshot(200, []uint32{20220101}, results)
+	data := buildSnapshot(200, []uint32{20220101}, results)
 	if c, err := levelInOtherEvents(data, 0, eventUses(data)); err != nil || c != nil {
 		t.Fatalf("one level alone compares nothing: %v, %v", c, err)
 	}
 	for i := range results {
-		if r := &results[i]; r.event == 1 && r.average < 0 {
-			r.average = 400 + 100*(r.person%2)
+		if r := &results[i]; r.Event == 1 && r.Average < 0 {
+			r.Average = 400 + 100*(r.Person%2)
 		}
 	}
-	data = sectionsSnapshot(200, []uint32{20220101}, results)
+	data = buildSnapshot(200, []uint32{20220101}, results)
 	c, err := levelInOtherEvents(data, 0, eventUses(data))
 	if err != nil || c == nil {
 		t.Fatalf("missing chart: %v", err)

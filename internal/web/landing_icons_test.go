@@ -13,7 +13,7 @@ func TestLandingIcons(t *testing.T) {
 		{0, 0, 0, 900, 1000, first}, {0, 0, 0, 800, 950, final | snapshot.SingleRecord},
 		{0, 0, 1, 950, 1100, first}, {0, 0, 1, 900, 1050, final},
 	})
-	data := sectionsSnapshot(200, []uint32{20200101}, results)
+	data := buildSnapshot(200, []uint32{20200101}, results)
 	charts := append(landingRecords(data, 0), landingFinals(data, 0)...)
 	speed, err := landingSpeed(data, 0)
 	if err != nil {

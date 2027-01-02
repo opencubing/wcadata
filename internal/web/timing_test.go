@@ -21,7 +21,7 @@ func TestReturnTimingUsesFirstLaterDate(t *testing.T) {
 		testResult{0, 4, 2, 900, 1100, 0},
 		testResult{0, 5, 3, 900, 1100, 0},
 	)
-	s := sectionsSnapshot(120, dates, results)
+	s := buildSnapshot(120, dates, results)
 	s.ExportDate = time.Date(2026, time.April, 1, 0, 0, 0, 0, time.UTC)
 	_, _, c := debutInsights(s, eventUses(s))
 	if c == nil {

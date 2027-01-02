@@ -28,7 +28,7 @@ func TestClosestFinals(t *testing.T) {
 	hold(20220104, 1, 20, 1000, 1050, 1200)
 	hold(20220105, 2, 19, 1000, 1010, 1200) // too few finals
 
-	c, err := closestFinals(sectionsSnapshot(6, dates, results))
+	c, err := closestFinals(buildSnapshot(6, dates, results))
 	if err != nil {
 		t.Fatal(err)
 	}

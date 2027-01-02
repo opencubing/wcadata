@@ -8,12 +8,12 @@ import (
 func TestFieldExperience(t *testing.T) {
 	var results []testResult
 	for p := range 100 {
-		results = append(results, testResult{competition: 0, person: p, single: 900}, testResult{competition: 1, person: p, single: 900}, testResult{competition: 2, person: p, single: 900})
+		results = append(results, testResult{Competition: 0, Person: p, Single: 900}, testResult{Competition: 1, Person: p, Single: 900}, testResult{Competition: 2, Person: p, Single: 900})
 	}
 	for p := 100; p < 200; p++ {
-		results = append(results, testResult{competition: 2, person: p, single: 900}, testResult{event: 1, competition: 2, person: p, single: 900})
+		results = append(results, testResult{Competition: 2, Person: p, Single: 900}, testResult{Event: 1, Competition: 2, Person: p, Single: 900})
 	}
-	c := fieldExperience(sectionsSnapshot(200, []uint32{20150101, 20170101, 20200101}, results))
+	c := fieldExperience(buildSnapshot(200, []uint32{20150101, 20170101, 20200101}, results))
 	if c == nil {
 		t.Fatal("missing chart")
 	}

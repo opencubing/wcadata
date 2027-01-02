@@ -6,10 +6,12 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/bryanlundberg/wcadata/internal/snapshot/snapshottest"
 )
 
 func TestSearchIndex(t *testing.T) {
-	h, err := New(rangeSnapshot(), "v1", "https://example.com")
+	h, err := New(snapshottest.Ranges(), "v1", "https://example.com")
 	if err != nil {
 		t.Fatal(err)
 	}

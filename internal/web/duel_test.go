@@ -9,10 +9,11 @@ import (
 
 	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
+	"github.com/bryanlundberg/wcadata/internal/snapshot/snapshottest"
 )
 
 func TestDuel(t *testing.T) {
-	index, err := newProfileIndex(sectionsSnapshot(3, []uint32{20200103, 20210116, 20220309}, []testResult{
+	index, err := newProfileIndex(buildSnapshot(3, []uint32{20200103, 20210116, 20220309}, []testResult{
 		{0, 0, 0, 900, 1000, 0},
 		{0, 0, 1, 1100, 1250, 0},
 		{0, 1, 0, 700, -1, 0},
@@ -62,7 +63,7 @@ func TestDuel(t *testing.T) {
 }
 
 func TestDuelRoutes(t *testing.T) {
-	h, err := New(profileSnapshot(), "v1", "https://example.com")
+	h, err := New(snapshottest.Profiles(), "v1", "https://example.com")
 	if err != nil {
 		t.Fatal(err)
 	}

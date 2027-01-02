@@ -7,7 +7,7 @@ import (
 )
 
 func TestMenuPeople(t *testing.T) {
-	data := sectionsSnapshot(3, []uint32{20200101}, []testResult{{0, 0, 0, 900, 900, 0}})
+	data := buildSnapshot(3, []uint32{20200101}, []testResult{{0, 0, 0, 900, 900, 0}})
 	copy(data.PersonID[0][:], "2012PARK03")
 	index, err := newProfileIndex(data)
 	if err != nil {

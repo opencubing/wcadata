@@ -8,7 +8,7 @@ import (
 func TestComebacks(t *testing.T) {
 	var results []testResult
 	add := func(competition, person, average int) {
-		results = append(results, testResult{competition: competition, person: person, single: average, average: average})
+		results = append(results, testResult{Competition: competition, Person: person, Single: average, Average: average})
 	}
 	for p := range 200 {
 		before, after := 900, 990
@@ -26,7 +26,7 @@ func TestComebacks(t *testing.T) {
 		add(2, p, 1100)
 		add(3, p, 1200)
 	}
-	c := comebacks(sectionsSnapshot(300, []uint32{20180101, 20190615, 20210615, 20211201}, results), 0)
+	c := comebacks(buildSnapshot(300, []uint32{20180101, 20190615, 20210615, 20211201}, results), 0)
 	if c == nil {
 		t.Fatal("missing chart")
 	}

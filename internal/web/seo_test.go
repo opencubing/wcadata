@@ -10,11 +10,13 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/bryanlundberg/wcadata/internal/snapshot/snapshottest"
 )
 
 func TestSearchDiscovery(t *testing.T) {
 	const site = "https://example.com"
-	h, err := New(rangeSnapshot(), "v1", site+"/")
+	h, err := New(snapshottest.Ranges(), "v1", site+"/")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -102,7 +104,7 @@ func TestSimilarCountries(t *testing.T) {
 
 func TestSearchMetadata(t *testing.T) {
 	const site = "https://example.com"
-	h, err := New(rangeSnapshot(), "v1", site)
+	h, err := New(snapshottest.Ranges(), "v1", site)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -36,7 +36,7 @@ func TestDebutProgress(t *testing.T) {
 		}
 	}
 	// The export is of 2022.
-	c := debutProgress(sectionsSnapshot(people, dates, results), 0)
+	c := debutProgress(buildSnapshot(people, dates, results), 0)
 	if c == nil {
 		t.Fatal("no chart")
 	}

@@ -9,10 +9,11 @@ import (
 
 	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
+	"github.com/bryanlundberg/wcadata/internal/snapshot/snapshottest"
 )
 
 func TestHomeSummary(t *testing.T) {
-	homes, err := buildHomes(testSnapshot(), nil, nil)
+	homes, err := buildHomes(snapshottest.Small(), nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -23,7 +24,7 @@ func TestHomeSummary(t *testing.T) {
 }
 
 func TestHomeSectionChartsKeepOriginalData(t *testing.T) {
-	var results []testResult
+	var results []snapshottest.Result
 	for p := range 120 {
 		for e := range 2 {
 			for c := range 3 {
@@ -32,11 +33,11 @@ func TestHomeSectionChartsKeepOriginalData(t *testing.T) {
 				if p == 0 && c == 2 {
 					flags = snapshot.SingleRecord
 				}
-				results = append(results, testResult{e, c, p, time, time + 50, flags})
+				results = append(results, snapshottest.Result{Event: e, Competition: c, Person: p, Single: time, Average: time + 50, Flags: flags})
 			}
 		}
 	}
-	s := sectionsSnapshot(120, []uint32{20150101, 20250101, 20260101}, results)
+	s := snapshottest.Build(120, []uint32{20150101, 20250101, 20260101}, results)
 	s.ExportDate = time.Date(2026, time.June, 1, 0, 0, 0, 0, time.UTC)
 	h, err := New(s, "v1", "https://example.com")
 	if err != nil {
@@ -78,20 +79,20 @@ func TestHomeSectionChartsKeepOriginalData(t *testing.T) {
 func TestLandingPeriods(t *testing.T) {
 	dates := []uint32{20240101, 20240201, 20250101, 20250201, 20260101, 20260201}
 	times := []int{800, 900, 1000, 1100, 700, 800}
-	var results []testResult
+	var results []snapshottest.Result
 	for e := range 3 {
 		for i, base := range times {
 			for p := range 120 {
 				v := base + p*4
-				final := testResult{e, i, p, v + 10, v + 110, snapshot.FinalRound}
+				final := snapshottest.Result{Event: e, Competition: i, Person: p, Single: v + 10, Average: v + 110, Flags: snapshot.FinalRound}
 				if e == 0 && i == 2 && p < 2 {
-					final.single, final.average = -1-p, -1-p
+					final.Single, final.Average = -1-p, -1-p
 				}
-				results = append(results, testResult{e, i, p, v, v + 100, snapshot.FirstRound}, final)
+				results = append(results, snapshottest.Result{Event: e, Competition: i, Person: p, Single: v, Average: v + 100, Flags: snapshot.FirstRound}, final)
 			}
 		}
 	}
-	s := sectionsSnapshot(120, dates, results)
+	s := snapshottest.Build(120, dates, results)
 	s.CompetitionCountry = []uint16{0, 1, 0, 1, 0, 1}
 	s.ExportDate = time.Date(2026, time.March, 1, 0, 0, 0, 0, time.UTC)
 	h, err := New(s, "v1", "https://example.com")
@@ -156,7 +157,7 @@ func TestLandingPeriods(t *testing.T) {
 }
 
 func TestCards(t *testing.T) {
-	s := testSnapshot()
+	s := snapshottest.Small()
 	speed, err := speedChart(s, 0)
 	if err != nil {
 		t.Fatal(err)

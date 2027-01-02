@@ -32,7 +32,7 @@ func TestWinningAverage(t *testing.T) {
 	hold(20220201, 21, 600, 650, 750)
 	hold(20220301, 19, 100, 100, 100)
 
-	s := sectionsSnapshot(6, dates, results)
+	s := buildSnapshot(6, dates, results)
 	s.Countries = append(s.Countries, snapshot.Country{ISO2: "FR", Name: "Cland"})
 	for c := range dates {
 		host := uint16(0)

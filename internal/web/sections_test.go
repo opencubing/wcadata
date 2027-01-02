@@ -1,53 +1,26 @@
 package web
 
 import (
-	"cmp"
 	"fmt"
-	"slices"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
+	"github.com/bryanlundberg/wcadata/internal/snapshot/snapshottest"
 )
 
+// testResult is a snapshottest.Result that the tables of this package can write without the names of its fields.
 type testResult struct {
-	event, competition, person, single, average int
-	flags                                       snapshot.Flags
+	Event, Competition, Person, Single, Average int
+	Flags                                       snapshot.Flags
 }
 
-// Persons with an even index are from Aland and the rest from Bland.
-func sectionsSnapshot(persons int, dates []uint32, results []testResult) *snapshot.Snapshot {
-	s := &snapshot.Snapshot{CompetitionDate: dates}
-	s.ExportDate = time.Date(2022, 6, 15, 0, 0, 0, 0, time.UTC)
-	s.Events = []snapshot.Event{{ID: "333", Name: "Cube", Format: "time"}, {ID: "222", Name: "Small", Format: "time"}, {ID: "444", Name: "Failed", Format: "time"}}
-	s.Continents = []snapshot.Continent{{Name: "Asia"}, {Name: "North America"}}
-	s.Countries = []snapshot.Country{{ISO2: "ES", Name: "Aland"}, {ISO2: "MX", Name: "Bland", Continent: 1}}
-	for i := range dates {
-		s.CompetitionID.Append(fmt.Sprint("C", i))
-		s.CompetitionName.Append("Some")
-		s.CompetitionCountry = append(s.CompetitionCountry, 0)
+func buildSnapshot(persons int, dates []uint32, results []testResult) *snapshot.Snapshot {
+	all := make([]snapshottest.Result, len(results))
+	for i, r := range results {
+		all[i] = snapshottest.Result(r)
 	}
-	for i := range persons {
-		s.PersonID = append(s.PersonID, snapshot.PersonID([]byte(fmt.Sprintf("2020TE%04d", i))))
-		s.PersonName.Append(fmt.Sprint("P", i))
-		s.PersonCountry = append(s.PersonCountry, uint16(i%2))
-	}
-	slices.SortStableFunc(results, func(a, b testResult) int {
-		return cmp.Or(cmp.Compare(a.event, b.event), cmp.Compare(a.competition, b.competition))
-	})
-	var events []uint8
-	for _, r := range results {
-		events = append(events, uint8(r.event))
-		s.ResultCompetition = append(s.ResultCompetition, uint32(r.competition))
-		s.ResultPerson = append(s.ResultPerson, uint32(r.person))
-		s.ResultCountry = append(s.ResultCountry, uint16(r.person%2))
-		s.ResultSingle = append(s.ResultSingle, int32(r.single))
-		s.ResultAverage = append(s.ResultAverage, int32(r.average))
-		s.ResultFlags = append(s.ResultFlags, r.flags)
-	}
-	s.BuildRankings(events)
-	return s
+	return snapshottest.Build(persons, dates, all)
 }
 
 // The number of persons must be even to keep their countries.
@@ -55,7 +28,7 @@ func crowd(copies, persons int, results []testResult) []testResult {
 	var all []testResult
 	for i := range copies {
 		for _, r := range results {
-			r.person += i * persons
+			r.Person += i * persons
 			all = append(all, r)
 		}
 	}
@@ -87,7 +60,7 @@ func checkCharts(t *testing.T, s *snapshot.Snapshot, want map[string]string) {
 }
 
 func TestSections(t *testing.T) {
-	s := sectionsSnapshot(3, []uint32{20200101, 20220101}, []testResult{
+	s := buildSnapshot(3, []uint32{20200101, 20220101}, []testResult{
 		{0, 0, 0, 599, 599, 0}, {0, 0, 1, 1200, 1200, 0}, {0, 1, 0, 600, 600, 0}, {1, 0, 0, 900, 900, 0}, {2, 0, 1, -1, -1, 0},
 	})
 	checkCharts(t, s, map[string]string{
@@ -114,7 +87,7 @@ func TestSections(t *testing.T) {
 }
 
 func TestPeopleCareerCharts(t *testing.T) {
-	s := sectionsSnapshot(3, []uint32{20200101, 20210101, 20220101}, []testResult{
+	s := buildSnapshot(3, []uint32{20200101, 20210101, 20220101}, []testResult{
 		{0, 0, 0, 900, 0, 0}, {0, 0, 0, 850, 0, 0}, {0, 1, 0, 810, 0, 0}, {1, 0, 0, 500, 0, 0},
 		{0, 0, 1, -1, -1, 0}, {1, 1, 1, -2, -2, 0}, {2, 2, 1, 0, 0, 0},
 		{0, 0, 2, 950, 0, 0}, {1, 0, 2, -1, -1, 0},
@@ -126,11 +99,11 @@ func TestPeopleCareerCharts(t *testing.T) {
 }
 
 func TestPeopleCareerChartsInsufficient(t *testing.T) {
-	checkCharts(t, sectionsSnapshot(1, nil, nil), map[string]string{
+	checkCharts(t, buildSnapshot(1, nil, nil), map[string]string{
 		"How many competitions do people go to?": "",
 		"How many events do people try?":         "",
 	})
-	s := sectionsSnapshot(1, []uint32{20200101}, []testResult{{0, 0, 0, -1, -1, 0}})
+	s := buildSnapshot(1, []uint32{20200101}, []testResult{{0, 0, 0, -1, -1, 0}})
 	checkCharts(t, s, map[string]string{
 		"How many competitions do people go to?": "[[1 1] [2 0] [3-5 0] [6-10 0] [11-25 0] [26-50 0] [51+ 0]]",
 		"How many events do people try?":         "",
@@ -146,10 +119,10 @@ func TestTopCountries(t *testing.T) {
 		}
 		results = append(results, testResult{0, 0, p, 900, average, 0})
 	}
-	checkCharts(t, sectionsSnapshot(120, []uint32{20200101}, results), map[string]string{
+	checkCharts(t, buildSnapshot(120, []uint32{20200101}, results), map[string]string{
 		"Who fills the world top 100?": "[[Aland 60] [Bland 40]]",
 	})
-	checkCharts(t, sectionsSnapshot(120, []uint32{20200101}, results[:99]), map[string]string{
+	checkCharts(t, buildSnapshot(120, []uint32{20200101}, results[:99]), map[string]string{
 		"Who fills the world top 100?": "",
 	})
 }
@@ -169,13 +142,13 @@ func TestGrowingCountries(t *testing.T) {
 	add(2, 14, 3)
 	add(2, 214, 150)
 	add(2, 215, 100)
-	checkCharts(t, sectionsSnapshot(520, dates, results), map[string]string{
+	checkCharts(t, buildSnapshot(520, dates, results), map[string]string{
 		"Where is cubing growing fastest?": "[[Aland +50% 100 150]]",
 	})
 }
 
 func TestEventCharts(t *testing.T) {
-	checkCharts(t, sectionsSnapshot(4, []uint32{20190301, 20191001, 20220101}, []testResult{
+	checkCharts(t, buildSnapshot(4, []uint32{20190301, 20191001, 20220101}, []testResult{
 		{0, 0, 0, 900, 0, 0}, {0, 1, 0, 900, 0, 0}, {0, 1, 1, -1, 0, 0},
 		{0, 2, 0, 900, 0, 0}, {0, 2, 1, 900, 0, 0}, {0, 2, 2, 900, 0, 0}, {0, 2, 3, -2, 0, 0},
 		{1, 0, 0, -1, 0, 0}, {1, 0, 1, 900, 0, 0}, {1, 1, 2, -1, 0, 0}, {1, 2, 0, 900, 0, 0},
@@ -201,14 +174,14 @@ func TestPractice(t *testing.T) {
 			results = append(results, testResult{0, c, 2, 900, 100, 0})
 		}
 	}
-	checkCharts(t, sectionsSnapshot(200, dates, crowd(50, 4, results)), map[string]string{
+	checkCharts(t, buildSnapshot(200, dates, crowd(50, 4, results)), map[string]string{
 		"How do results change with competition experience?": "[[1st 29.00] [2nd 28.50] [3rd 28.00] [5th 27.00] [10th 24.50] [15th 22.00] [20th 19.50] [30th 14.50]]",
 	})
 }
 
 func TestWorldRecords(t *testing.T) {
 	both := snapshot.SingleRecord | snapshot.AverageRecord
-	checkCharts(t, sectionsSnapshot(3, []uint32{20200101}, []testResult{
+	checkCharts(t, buildSnapshot(3, []uint32{20200101}, []testResult{
 		{0, 0, 0, 900, 900, snapshot.SingleRecord | snapshot.FinalRound}, {0, 0, 1, 800, 900, both}, {1, 0, 1, 800, 900, snapshot.AverageRecord}, {0, 0, 2, 900, 900, snapshot.FinalRound},
 	}), map[string]string{
 		"Who has broken the most world records?": "[[P1 3 Bland] [P0 1 Aland]]",
@@ -217,7 +190,7 @@ func TestWorldRecords(t *testing.T) {
 
 func TestSlowerFinals(t *testing.T) {
 	first, final := snapshot.FirstRound, snapshot.FinalRound
-	checkCharts(t, sectionsSnapshot(200, []uint32{20200101, 20200201}, crowd(50, 4, []testResult{
+	checkCharts(t, buildSnapshot(200, []uint32{20200101, 20200201}, crowd(50, 4, []testResult{
 		// The final may come first. An equal average is not slower.
 		{0, 0, 0, 600, 701, final}, {0, 0, 0, 600, 699, first},
 		{0, 0, 1, 600, 650, first}, {0, 0, 1, 600, 650, final},
@@ -232,7 +205,7 @@ func TestSlowerFinals(t *testing.T) {
 
 func TestRetention(t *testing.T) {
 	// The export is from June 15, 2022, so the start in 2020 only counts for the first two bars.
-	checkCharts(t, sectionsSnapshot(6, []uint32{20091231, 20100501, 20110501, 20141231, 20150101, 20200101, 20211231}, []testResult{
+	checkCharts(t, buildSnapshot(6, []uint32{20091231, 20100501, 20110501, 20141231, 20150101, 20200101, 20211231}, []testResult{
 		{0, 0, 0, 900, 0, 0}, {0, 6, 0, 900, 0, 0},
 		{0, 1, 1, 900, 0, 0}, {0, 2, 1, 900, 0, 0},
 		{0, 2, 2, 900, 0, 0},

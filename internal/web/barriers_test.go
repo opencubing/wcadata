@@ -14,7 +14,7 @@ func TestBarriers(t *testing.T) {
 			results = append(results, testResult{0, c, p, base + 10*p, base + 10*p, 0})
 		}
 	}
-	s := sectionsSnapshot(100, []uint32{20200101, 20210101, 20220101}, results)
+	s := buildSnapshot(100, []uint32{20200101, 20210101, 20220101}, results)
 	c, err := barriers(s, 0)
 	if err != nil {
 		t.Fatal(err)
@@ -57,7 +57,7 @@ func TestBarriersInsufficient(t *testing.T) {
 	for p := range 99 {
 		results = append(results, testResult{0, 0, p, 390 + 10*p, 390 + 10*p, 0})
 	}
-	s := sectionsSnapshot(99, []uint32{20210101}, results)
+	s := buildSnapshot(99, []uint32{20210101}, results)
 	if c, err := barriers(s, 0); err != nil || c != nil {
 		t.Errorf("chart %v, err %v", c, err)
 	}
@@ -68,7 +68,7 @@ func TestBarriersNoTimeEvents(t *testing.T) {
 	for p := range 100 {
 		results = append(results, testResult{1, 0, p, 390 + 10*p, 390 + 10*p, 0})
 	}
-	s := sectionsSnapshot(100, []uint32{20210101}, results)
+	s := buildSnapshot(100, []uint32{20210101}, results)
 	// Event 1 is a time event here, so the same people do draw it.
 	if c, err := barriers(s, 1); err != nil || c == nil {
 		t.Errorf("time event: chart %v, err %v", c, err)

@@ -28,7 +28,7 @@ func TestBestTiming(t *testing.T) {
 		add(0, 3, -1)
 		add(10, 2, -1)
 	}
-	c := bestTiming(sectionsSnapshot(copies*persons, dates, results), 0)
+	c := bestTiming(buildSnapshot(copies*persons, dates, results), 0)
 	want := map[int]string{2: "50.0%", 9: "50.0%"} // day 20 of 90 is in the third tenth
 	for i, row := range c.Rows {
 		share := want[i]

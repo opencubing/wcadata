@@ -24,7 +24,7 @@ func TestEventsPerCompetition(t *testing.T) {
 	hold(20210201, 10, 2)
 	hold(20220101, 20, 1)
 	dates = append(dates, 20220201) // announced, without results
-	s := sectionsSnapshot(2, dates, results)
+	s := buildSnapshot(2, dates, results)
 	checkCharts(t, s, map[string]string{
 		"How many events does a competition hold?": "[[2020 2.5 3 100.0% 20] [2021 1.5 1.5 100.0% 20] [2022 1.0 1 100.0% 20]]",
 	})

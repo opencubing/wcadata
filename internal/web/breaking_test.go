@@ -36,7 +36,7 @@ func TestBreakingBarriers(t *testing.T) {
 			add(5, p, 900)
 		}
 	}
-	c := breakingBarriers(sectionsSnapshot(people, dates, results), 0)
+	c := breakingBarriers(buildSnapshot(people, dates, results), 0)
 	if len(c.Rows) != 20 {
 		t.Fatalf("%d rows", len(c.Rows))
 	}
@@ -52,7 +52,7 @@ func TestBreakingBarriers(t *testing.T) {
 	if want := "Within five years, 35.0% broke 20 seconds, 7.5% broke 15 and 2.5% broke 10. Half of those who made it had done so by month 3, 4 and 60."; c.Observation != want {
 		t.Errorf("got %q, want %q", c.Observation, want)
 	}
-	if c := breakingBarriers(sectionsSnapshot(99, dates, crowd(0, 0, nil)), 0); c != nil {
+	if c := breakingBarriers(buildSnapshot(99, dates, crowd(0, 0, nil)), 0); c != nil {
 		t.Error("a chart without people")
 	}
 }
