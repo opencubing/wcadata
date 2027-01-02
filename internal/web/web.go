@@ -1,11 +1,9 @@
 package web
 
 import (
-	"bytes"
 	"compress/gzip"
 	"embed"
 	"fmt"
-	"html/template"
 	"io"
 	"log"
 	"net/http"
@@ -46,59 +44,15 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 			return nil, fmt.Errorf("set the operator name and a plain privacy email address together")
 		}
 	}
-	locales, err := locale.Load()
-	if err != nil {
-		return nil, err
-	}
-	renderers := make(map[string]*template.Template, len(locales))
-	for _, l := range locales {
-		if l.Tag != "en" {
-			for _, country := range data.Countries {
-				if name := l.Region(country.ISO2, country.Name); name != country.Name {
-					l.Messages[country.Name] = name
-				}
-			}
-		}
-		t, err := parseTemplates(l)
-		if err != nil {
-			return nil, fmt.Errorf("parse %s templates: %w", l.Tag, err)
-		}
-		renderers[l.Tag] = t
-	}
 	c, err := buildContent(data)
 	if err != nil {
 		return nil, err
 	}
-	exportDate := data.ExportDate.UTC().Format("2006-01-02")
-	// tagsOf needs the title and the address in the language of the page.
-	tagsOf := func(p page, l locale.Locale) shareTags {
-		tags := shareTags{Title: p.Title, Description: p.Description, URL: site + p.Canonical,
-			Image: site + "/share-2.png", Alt: l.Text("A chart made of cube stickers: how many people have each 3x3x3 average.")}
-		if p.Shared != nil {
-			return tags.pictured(l, site, p.Shared.CSVPath, exportDate, p.Shared).about(l, p.Shared)
-		}
-		if c := p.leadChart(); c != nil {
-			return tags.pictured(l, site, c.CSVPath, exportDate, c)
-		}
-		return tags
+	rd, err := newRenderer(data, c, version, site, operator)
+	if err != nil {
+		return nil, err
 	}
-	fillPage := func(p page, l locale.Locale) page {
-		p.Version, p.Site, p.Menu, p.Level, p.Footer = version, site, c.menu, c.level, c.footer
-		p.Language, p.Languages = l.Tag, languageLinks(locales, p.Canonical)
-		p.Parent = parentOf(p)
-		p.Canonical = href(l, p.Canonical)
-		p.Title, p.Description = l.Text(p.Title), l.Text(p.Description)
-		p.ExportDate = l.Date(data.ExportDate.UTC())
-		p.Operator = operator
-		p.Share = tagsOf(p, l)
-		return p
-	}
-	renderPage := func(p page, l locale.Locale) ([]byte, error) {
-		var buf bytes.Buffer
-		err := renderers[l.Tag].ExecuteTemplate(&buf, "page.html", fillPage(p, l))
-		return buf.Bytes(), err
-	}
-	render := func(p page) ([]byte, error) { return renderPage(p, locales[0]) }
+	locales, etag, exportDate := rd.locales, rd.etag(), rd.exportDate()
 	icons, err := static.ReadFile("static/icons/icons-7.svg")
 	if err != nil {
 		return nil, err
@@ -150,7 +104,7 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 			}
 			csvFiles[c.CSVPath] = body
 		}
-		body, err := render(p)
+		body, err := rd.render(p, locales[0])
 		if err != nil {
 			return nil, err
 		}
@@ -159,7 +113,7 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 		if err != nil {
 			return nil, fmt.Errorf("compress %s: %w", address, err)
 		}
-		english.hasData, english.address, english.share = hasData, address, fillPage(p, locales[0]).Share
+		english.hasData, english.address, english.share = hasData, address, rd.fill(p, locales[0]).Share
 		pages[address] = english
 		for _, l := range locales[1:] {
 			if l.Translated[address] {
@@ -193,7 +147,7 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 				if p.metadata != nil {
 					local.Title, local.Description = p.metadata(l)
 				}
-				body, err := renderPage(local, l)
+				body, err := rd.render(local, l)
 				if err != nil {
 					return nil, fmt.Errorf("render %s: %w", target, err)
 				}
@@ -201,12 +155,12 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 				if err != nil {
 					return nil, fmt.Errorf("compress %s: %w", target, err)
 				}
-				translated.hasData, translated.address, translated.share = hasData, address, fillPage(local, l).Share
+				translated.hasData, translated.address, translated.share = hasData, address, rd.fill(local, l).Share
 				pages[target] = translated
 			}
 		}
 	}
-	missing, err := render(page{Title: "Page not found"})
+	missing, err := rd.render(page{Title: "Page not found"}, locales[0])
 	if err != nil {
 		return nil, err
 	}
@@ -215,14 +169,12 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 		if len(l.Translated) == 0 {
 			continue
 		}
-		body, err := renderPage(page{Title: "Page not found"}, l)
+		body, err := rd.render(page{Title: "Page not found"}, l)
 		if err != nil {
 			return nil, err
 		}
 		missingByLocale[strings.ToLower(l.Tag)] = body
 	}
-	// A page depends only on its address, the release and the data.
-	etag := fmt.Sprintf(`"%s-%d"`, version, data.ExportDate.Unix())
 	if body, ok := csvFiles[analysis.ChartDataPrefix+"level/333/compare.csv"]; ok {
 		csvFiles[analysis.ChartDataPrefix+"level/compare.csv"] = body
 	}
@@ -249,15 +201,15 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 		return nil, err
 	}
 	charts := pageCharts(all)
-	addShareImages(mux, painter, charts, locales, etag, func(l locale.Locale) string { return l.Date(data.ExportDate.UTC()) })
+	addShareImages(mux, painter, charts, locales, etag, rd.date)
 	search := newPersonSearch(data, c.visits)
 	mux.Handle("POST "+searchPeoplePath, search)
 	for _, l := range locales {
 		if l.Tag == "en" || l.Translated[analysis.LevelPath] {
 			addProfileRoutes(mux, c.profiles, search, func(p page) ([]byte, error) {
-				return renderPage(p, l)
+				return rd.render(p, l)
 			}, l, localETag(l, etag), c.canCompare(), exportDate, func(w http.ResponseWriter, r *http.Request, c *chart.Chart) {
-				serveShareImage(painter, w, r, c, l, localETag(l, etag), l.Date(data.ExportDate.UTC()))
+				serveShareImage(painter, w, r, c, l, localETag(l, etag), rd.date(l))
 			})
 		}
 		if l.Tag == "en" || len(l.Translated) > 0 {
@@ -266,7 +218,7 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 			if l.Tag != "en" {
 				prefix += strings.ToLower(l.Tag) + "/"
 			}
-			mux.Handle("GET "+prefix+"{event}/{period}", serveTimeDistributions(renderers[l.Tag], distributions, localETag(l, etag), l))
+			mux.Handle("GET "+prefix+"{event}/{period}", serveTimeDistributions(rd.templates[l.Tag], distributions, localETag(l, etag), l))
 		}
 	}
 	for _, event := range c.events {
@@ -321,7 +273,7 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 			c = chart.Localize(l, c)
 		}
 		csvPath := analysis.CSVPath(l, path.Join(analysis.ChartDataPrefix, body.address, id+".csv"))
-		shared, err := body.withTags(renderers[l.Tag], body.share.pictured(l, site, csvPath, exportDate, c).about(l, c))
+		shared, err := body.withTags(rd.templates[l.Tag], rd.picture(body.share, l, csvPath, c).about(l, c))
 		if err != nil {
 			log.Printf("share %s: %v", r.URL.Path, err)
 			body.serve(w, r, etag)
