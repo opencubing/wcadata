@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"slices"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -13,7 +14,7 @@ const (
 	minHomeCompetitions = 10
 )
 
-func competingAbroad(data *snapshot.Snapshot, sizes []int) *chart {
+func competingAbroad(data *snapshot.Snapshot, sizes []int) *chart.Chart {
 	if len(data.CompetitionCountry) != len(sizes) {
 		return nil
 	}
@@ -61,11 +62,11 @@ func competingAbroad(data *snapshot.Snapshot, sizes []int) *chart {
 	slices.SortStableFunc(travelers, func(a, b int) int { return cmp.Compare(share(b), share(a)) })
 	travelers = travelers[:min(len(travelers), maxBars)]
 	legend := continentLegend(data, travelers)
-	return localizedChart(func(l locale.Locale) *chart {
-		var bars []bar
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
+		var bars []chart.Bar
 		for _, i := range travelers {
 			country := data.Countries[i]
-			bars = append(bars, inCountry(data, i, bar{
+			bars = append(bars, inCountry(data, i, chart.Bar{
 				Name: l.Region(country.ISO2, country.Name), Value: share(i), Text: l.Percentage(share(i), abroad[i]),
 				Tip: []string{l.Text("visits abroad"), l.Text("%s of %s", l.Count(abroad[i]), l.Count(visits[i]))},
 				Row: []string{locale.FormatCount(abroad[i]), locale.FormatCount(visits[i]), locale.FormatCount(hosted[i])},

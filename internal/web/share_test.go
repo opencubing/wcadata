@@ -9,6 +9,7 @@ import (
 	"testing"
 	"unicode"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -140,7 +141,7 @@ func BenchmarkShareImage(b *testing.B) {
 	if err != nil {
 		b.Fatal(err)
 	}
-	c := columnChart("Speed", "Note", "blue", []string{"2024", "2025", "2026"}, []int{10, 20, 15}, "People")
+	c := chart.Columns("Speed", "Note", "blue", []string{"2024", "2025", "2026"}, []int{10, 20, 15}, "People")
 	for b.Loop() {
 		if _, err := painter.draw(b.Context(), c, locale.Locale{Tag: "en"}, "March 4, 2022"); err != nil {
 			b.Fatal(err)

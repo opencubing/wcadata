@@ -6,11 +6,12 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-func podiumFinishers(data *snapshot.Snapshot, competitions []int) *chart {
+func podiumFinishers(data *snapshot.Snapshot, competitions []int) *chart.Chart {
 	type finalist struct {
 		person          uint32
 		average, single int32
@@ -79,8 +80,8 @@ func podiumFinishers(data *snapshot.Snapshot, competitions []int) *chart {
 		return nil
 	}
 	share := func(n, people int) string { return locale.Percent(100*float64(n)/float64(people), n) }
-	return localizedChart(func(l locale.Locale) *chart {
-		var bars []bar
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
+		var bars []chart.Bar
 		for _, g := range groups {
 			b := shareBar(g.name, g.reached, g.people)
 			b.Text = l.PercentText(b.Text)
@@ -92,7 +93,7 @@ func podiumFinishers(data *snapshot.Snapshot, competitions []int) *chart {
 			l.Text("Share of competitors who finished in the top three of a final at least once, in any event, by how many competitions they have attended. A place needs a valid result, and ties share it. Finals with three people or fewer count too, so a podium can be easier to reach in small events. Each group has at least %d people.", minSample),
 			"green", bars)
 		c.Head = l.Labels("Competitions", "Share with a podium", "People with a podium", "People", "Share with a 3x3 podium")
-		horizontalColumns(c)
+		chart.HorizontalColumns(c)
 		for i, g := range groups {
 			c.Rows[i][1] = share(g.reached, g.people)
 		}

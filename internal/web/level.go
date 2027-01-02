@@ -5,6 +5,7 @@ import (
 	"slices"
 	"sort"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -34,12 +35,12 @@ func moreLevelPages(data *snapshot.Snapshot, sections []*section, events []*even
 			}
 			heading, description := intro(locale.Locale{Tag: "en"})
 			pages = append(pages, &section{Path: path, Name: compareName, Icon: event.event.ID,
-				Heading: heading, Intro: description, Charts: []*chart{c}, introduction: intro})
+				Heading: heading, Intro: description, Charts: []*chart.Chart{c}, introduction: intro})
 		}
 		tabs = append(tabs, link{Path: path, Text: cmp.Or(shortNames[event.event.ID], shortEvent(event.event)), Title: event.event.Name})
 		for _, c := range event.Cards {
 			if c.Title == "Level" {
-				c.More = &link{Path: path, Text: "Compare a result"}
+				c.More = &chart.Link{Path: path, Text: "Compare a result"}
 			}
 		}
 	}
@@ -55,7 +56,7 @@ func moreLevelPages(data *snapshot.Snapshot, sections []*section, events []*even
 	return pages, nil
 }
 
-func eventLevel(data *snapshot.Snapshot, event int) (*chart, error) {
+func eventLevel(data *snapshot.Snapshot, event int) (*chart.Chart, error) {
 	kind, err := usualKind(data, event)
 	if err != nil {
 		return nil, err
@@ -72,7 +73,7 @@ func eventLevel(data *snapshot.Snapshot, event int) (*chart, error) {
 	s := scaleOf(e, kind, float64(results[len(results)-1]))
 	values := make([]float64, len(results))
 	for i, v := range results {
-		values[i] = s.value(float64(v))
+		values[i] = s.Value(float64(v))
 	}
 	higher := e.Format == "multi"
 	direction, label := "at or below", "At most %s"
@@ -103,25 +104,25 @@ func eventLevel(data *snapshot.Snapshot, event int) (*chart, error) {
 		})
 		thresholds = append(thresholds, threshold{cutoff, n})
 	}
-	build := func(l locale.Locale) *chart {
-		var bars []bar
+	build := func(l locale.Locale) *chart.Chart {
+		var bars []chart.Bar
 		for _, t := range thresholds {
 			share := 100 * float64(t.count) / float64(total)
-			bars = append(bars, bar{Name: l.Text(label, l.Decimal(s.text(t.cutoff))), Value: share, Text: l.Percentage(share, t.count),
+			bars = append(bars, chart.Bar{Name: l.Text(label, l.Decimal(s.Text(t.cutoff))), Value: share, Text: l.Percentage(share, t.count),
 				Tip: []string{l.Text("%s people", l.Count(t.count))}, Row: []string{locale.FormatCount(t.count)}})
 		}
 		note := l.Text("Of the %s competitors with a valid %s, the share whose all-time best is %s each threshold. Results are measured in %s.",
-			l.Count(total), l.Text(kindName(kind)), l.Text(direction), l.Text(s.name))
+			l.Count(total), l.Text(kindName(kind)), l.Text(direction), l.Text(s.Name))
 		c := percentChart("How you compare", note, "orange", bars)
 		c.ID, c.Name = "compare", "How you compare"
 		c.Head = []string{l.Text("Result"), l.Text("Share"), l.Text("People")}
-		horizontalColumns(c)
+		chart.HorizontalColumns(c)
 		for i, t := range thresholds {
-			c.Rows[i][0], c.Rows[i][1] = l.Text(label, s.text(t.cutoff)), locale.Percent(bars[i].Value, t.count)
+			c.Rows[i][0], c.Rows[i][1] = l.Text(label, s.Text(t.cutoff)), locale.Percent(bars[i].Value, t.count)
 		}
 		return c
 	}
 	c := build(locale.Locale{Tag: "en"})
-	c.localized = build
+	c.Localized = build
 	return c, nil
 }

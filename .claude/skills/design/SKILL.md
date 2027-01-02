@@ -76,7 +76,7 @@ The front page and the pages without charts show `internal/web/static/images/sha
 - Chart titles are text only. Keep decorative event icons out of headings. Toolbar icons stay, and every chart whose data are events or countries, on the front page too, shows their icons or flags next to the names, because they are recognized faster than text.
 - Display settings are local to the card. Offer label size and only the filters that apply to the plot. Hiding content keeps the original scale and CSV data, and an image reflects the visible plot.
 - Event time distributions use one card with a two-handle year range below the plot. Default to all time; year ranges change the underlying data and both exports, not just which bars are visible. Keep the default chart and its CSV available without scripting.
-- Use `barChart`, `columnChart` or `lineChart` before writing another kind. Their helpers round, label and place tooltips.
+- Use `chart.Bars`, `chart.Columns` or `chart.Lines` before writing another kind, in `internal/chart`. Their helpers round, label and place tooltips.
 - Bars start at zero. One vertical axis per chart.
 - Bars are in order of value, highest first, unless the horizontal axis has its own order, such as years. A chart of speed puts the fastest first.
 - The charts share two marks with the brand: the sticker, a small rounded square like those of a cube, and the black of the logo. The sticker marks the end of a line, the points under the pointer, and the keys of legends and tooltips. Zero is a black line; the other guides are thin, light and solid, so that the data stand out.

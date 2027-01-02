@@ -16,6 +16,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -39,7 +40,7 @@ type page struct {
 	Profile     *profileView
 	About       bool
 	Legal       string
-	Shared      *chart // the one that the link is about, if any
+	Shared      *chart.Chart // the one that the link is about, if any
 	Share       shareTags
 	Operator    Operator
 
@@ -204,7 +205,7 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 		{"/trends", "seasonality", "The competition calendar", "Find the busiest months in each continent."},
 	} {
 		for _, s := range sections {
-			if s.Path == feature.section && slices.ContainsFunc(s.Charts, func(c *chart) bool { return c.ID == feature.id }) {
+			if s.Path == feature.section && slices.ContainsFunc(s.Charts, func(c *chart.Chart) bool { return c.ID == feature.id }) {
 				highlights = append(highlights, highlight{s.Path + "#" + feature.id, feature.title, feature.description})
 			}
 		}
@@ -313,7 +314,7 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 		return nil, fmt.Errorf("initialize page compressor: %w", err)
 	}
 	csvFiles := make(map[string][]byte)
-	csvByChart := make(map[*chart][]byte)
+	csvByChart := make(map[*chart.Chart][]byte)
 	distributions := make(map[string]*timeDistributions)
 	for _, p := range eventPages {
 		if p.distributions != nil {
@@ -330,11 +331,11 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 	for _, p := range all {
 		address := p.Canonical
 		for _, c := range p.charts() {
-			c.linkBars(paths)
+			linkBars(c, paths)
 			c.CSVPath = path.Join(chartDataPrefix, address, c.ID+".csv")
 			body, ok := csvByChart[c]
 			if !ok {
-				body, err = chartCSV(c)
+				body, err = chart.CSV(c)
 				if err != nil {
 					return nil, fmt.Errorf("export chart %s: %w", c.CSVPath, err)
 				}
@@ -448,7 +449,7 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 		if l.Tag == "en" || l.Translated[levelPath] {
 			addProfileRoutes(mux, profiles, search, func(p page) ([]byte, error) {
 				return renderPage(p, l)
-			}, l, localETag(l, etag), compare, exportDate, func(w http.ResponseWriter, r *http.Request, c *chart) {
+			}, l, localETag(l, etag), compare, exportDate, func(w http.ResponseWriter, r *http.Request, c *chart.Chart) {
 				painter.serve(w, r, c, l, localETag(l, etag), l.Date(data.ExportDate.UTC()))
 			})
 		}
@@ -510,7 +511,7 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 		}
 		l := locales[slices.IndexFunc(locales, func(l locale.Locale) bool { return l.Tag == body.language })]
 		if l.Tag != "en" {
-			c = localizeChart(l, c)
+			c = chart.Localize(l, c)
 		}
 		csvPath := csvPath(l, path.Join(chartDataPrefix, body.address, id+".csv"))
 		shared, err := body.withTags(renderers[l.Tag], body.share.pictured(l, site, csvPath, exportDate, c).about(l, c))
@@ -540,7 +541,7 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 	}), nil
 }
 
-func (p page) charts() []*chart {
+func (p page) charts() []*chart.Chart {
 	switch {
 	case p.Home != nil:
 		charts := slices.Clone(p.Home.Cards)
@@ -556,7 +557,7 @@ func (p page) charts() []*chart {
 	return nil
 }
 
-func (c *chart) linkBars(paths map[string]string) {
+func linkBars(c *chart.Chart, paths map[string]string) {
 	for i := range c.Bands {
 		if b := &c.Bands[i]; b.Path == "" {
 			if key := cmp.Or(b.Icon, b.LinkIcon); key != "" {

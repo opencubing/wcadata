@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -103,9 +104,9 @@ func landingAttendance(data *snapshot.Snapshot, rows []uint32, year int) landing
 	return a
 }
 
-func (a landingVisits) hero() []*chart {
+func (a landingVisits) hero() []*chart.Chart {
 	a.visits, a.first, a.second = nil, nil, nil // the charts stay in memory and do not need the list of everyone
-	var cards []*chart
+	var cards []*chart.Chart
 	for _, item := range []struct {
 		id, title, note, color string
 		values                 []int
@@ -117,7 +118,7 @@ func (a landingVisits) hero() []*chart {
 		if !slices.ContainsFunc(item.values, func(n int) bool { return n > 0 }) {
 			continue
 		}
-		c := localizedChart(func(l locale.Locale) *chart {
+		c := chart.Localized(func(l locale.Locale) *chart.Chart {
 			note, unit := l.Text(item.note), "Year"
 			if a.year == 0 {
 				note += " " + l.Text("Modern WCA era, from 2003.") + localUnfinishedYear(l, a.data)
@@ -126,9 +127,9 @@ func (a landingVisits) hero() []*chart {
 				note += " " + l.Text("By month in %d.", a.year) + periodNote(l, a.data, a.year)
 			}
 			names := l.Labels(a.labels...)
-			c := localColumnChart(l, item.title, note, item.color, names, item.values, l.Text(item.title))
+			c := chart.LocalColumns(l, item.title, note, item.color, names, item.values, l.Text(item.title))
 			if item.id == "competitions" {
-				c.More = &link{Path: "/people#competitions", Text: "Who has competed the most, all time?"}
+				c.More = &chart.Link{Path: "/people#competitions", Text: "Who has competed the most, all time?"}
 				for i := range c.Bands {
 					c.Bands[i].Focus = true
 					c.Bands[i].Text = names[i] + ": " + l.Text("%s competitions", l.Count(item.values[i]))
@@ -136,10 +137,10 @@ func (a landingVisits) hero() []*chart {
 			}
 			c.ID, c.Head[0] = item.id, l.Text(unit)
 			if a.year == 0 {
-				labelYears(c, a.firstYear)
+				chart.LabelYears(c, a.firstYear)
 			} else {
 				for i := 0; i < len(a.labels); i += 2 {
-					c.Labels = append(c.Labels, label{c.Bands[i].Middle, c.Bottom + 16, l.ShortMonth(a.labels[i])})
+					c.Labels = append(c.Labels, chart.Label{X: c.Bands[i].Middle, Y: c.Bottom + 16, Text: l.ShortMonth(a.labels[i])})
 				}
 			}
 			if len(c.Columns) > 0 && (a.year == a.data.ExportDate.UTC().Year() || a.year == 0 && unfinishedYear(a.data) != "") {
@@ -152,8 +153,8 @@ func (a landingVisits) hero() []*chart {
 	return cards
 }
 
-func landingCountries(data *snapshot.Snapshot, year int, a landingVisits) ([]*chart, error) {
-	var international, typical, representation []bar
+func landingCountries(data *snapshot.Snapshot, year int, a landingVisits) ([]*chart.Chart, error) {
+	var international, typical, representation []chart.Bar
 	for i, total := range a.hostVisits {
 		if total >= minSample {
 			b := shareBar(data.Countries[i].Name, a.visitors[i], total)
@@ -165,7 +166,7 @@ func landingCountries(data *snapshot.Snapshot, year int, a landingVisits) ([]*ch
 		if len(sizes) >= 10 {
 			slices.Sort(sizes)
 			middle := (float64(sizes[(len(sizes)-1)/2]) + float64(sizes[len(sizes)/2])) / 2
-			typical = append(typical, bar{Name: data.Continents[i].Name, Value: middle, Text: fmt.Sprintf("%.1f", middle), Row: []string{locale.FormatCount(len(sizes))}})
+			typical = append(typical, chart.Bar{Name: data.Continents[i].Name, Value: middle, Text: fmt.Sprintf("%.1f", middle), Row: []string{locale.FormatCount(len(sizes))}})
 		}
 	}
 	if cube := slices.IndexFunc(data.Events, func(e snapshot.Event) bool { return e.ID == "333" }); cube >= 0 {
@@ -200,24 +201,24 @@ func landingCountries(data *snapshot.Snapshot, year int, a landingVisits) ([]*ch
 	elite := localizedFacts("countries-elite-share", "Where is the 3x3 elite more concentrated?",
 		"Each continent's share of the fastest 100 3x3x3 averages minus its share of all competitors with a valid average, in percentage points. Ties at the cutoff are included. Competitors count for the continent they represented at their best result.", "blue",
 		[]string{"Continent", "Difference", "Elite share", "All competitor share", "Elite competitors", "All competitors"}, leadingFacts(representation), nil,
-		func(l locale.Locale, bars []bar) string {
+		func(l locale.Locale, bars []chart.Bar) string {
 			b := bars[0]
 			return l.Text("%s accounts for %s of the fastest group and %s of all 3x3x3 competitors with a valid average.", b.Name, l.PercentText(b.Row[0]), l.PercentText(b.Row[1]))
 		})
 	travel := localizedFacts("countries-visitors", "Where are competitions most international?",
 		"Share of competitor visits where the result shows a country different from the host country. Each person counts once per competition. Multi-country designations are excluded. Hosts need at least 100 eligible visits.", "green",
 		[]string{"Host country", "Share representing another country", "Visiting entries", "Competitor visits"}, leadingFacts(international), displayShare,
-		func(l locale.Locale, bars []bar) string {
+		func(l locale.Locale, bars []chart.Bar) string {
 			return l.Text("%s: %s of competitor visits were by people representing another country.", bars[0].Name, bars[0].Text)
 		})
 	size := localizedFacts("countries-size", "Where are typical competitions largest?",
 		"Median number of competitors at a competition, grouped by the host continent. Each person counts once at that competition, including those without a valid result. At least 10 competitions per continent.", "orange",
 		[]string{"Continent", "Median competitors", "Competitions"}, leadingFacts(typical), nil,
-		func(l locale.Locale, bars []bar) string {
+		func(l locale.Locale, bars []chart.Bar) string {
 			return l.Text("The median was %s competitors in %s across %s competitions.", bars[0].Text, bars[0].Name, l.GroupedCount(bars[0].Row[0]))
 		})
 	if size != nil {
-		size.More = &link{Path: "/trends#size", Text: "Explore competition size over time"}
+		size.More = &chart.Link{Path: "/trends#size", Text: "Explore competition size over time"}
 	}
 	return present(elite, travel, size), nil
 }

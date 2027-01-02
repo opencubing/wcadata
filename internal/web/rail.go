@@ -3,11 +3,13 @@ package web
 import (
 	"slices"
 	"strings"
+
+	"github.com/bryanlundberg/wcadata/internal/chart"
 )
 
 type chartGroup struct {
 	Title  string
-	Charts []*chart
+	Charts []*chart.Chart
 }
 
 type chartCategory struct {
@@ -77,13 +79,13 @@ func (p *fastest) ChartGroups() []chartGroup {
 	return groupCharts(present(p.Chart, p.Scatter), "Country comparison")
 }
 
-func groupCharts(charts []*chart, remainder string, categories ...chartCategory) []chartGroup {
+func groupCharts(charts []*chart.Chart, remainder string, categories ...chartCategory) []chartGroup {
 	var groups []chartGroup
 	used := make(map[string]bool, len(charts))
 	for _, category := range categories {
 		g := chartGroup{Title: category.title}
 		for _, id := range category.ids {
-			if i := slices.IndexFunc(charts, func(c *chart) bool { return c.ID == id }); i >= 0 {
+			if i := slices.IndexFunc(charts, func(c *chart.Chart) bool { return c.ID == id }); i >= 0 {
 				g.Charts = append(g.Charts, charts[i])
 				used[id] = true
 			}

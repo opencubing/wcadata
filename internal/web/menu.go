@@ -3,6 +3,8 @@ package web
 import (
 	"slices"
 	"strings"
+
+	"github.com/bryanlundberg/wcadata/internal/chart"
 )
 
 type menuItem struct {
@@ -111,7 +113,7 @@ func withoutLocalName(name string) string {
 func menuCharts(s *section, links ...link) []link {
 	var found []link
 	for _, l := range links {
-		if slices.ContainsFunc(s.Charts, func(c *chart) bool { return c.ID == l.Path }) {
+		if slices.ContainsFunc(s.Charts, func(c *chart.Chart) bool { return c.ID == l.Path }) {
 			found = append(found, link{Path: s.Path + "#" + l.Path, Text: l.Text})
 		}
 	}

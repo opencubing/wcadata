@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -78,7 +79,7 @@ func buildCountryPages(data *snapshot.Snapshot, uses []eventUse, competitions, s
 		}
 		used[id] = true
 		color := slug(data.Continents[country.Continent].Name)
-		var growth, newcomers, staying *chart
+		var growth, newcomers, staying *chart.Chart
 		if from := slices.IndexFunc(byYear[c], func(n int) bool { return n > 0 }); from >= 0 {
 			growth = growthColumns(data, "Annual participation across all events. Each competitor counts once per year.", first+from, byYear[c][from:])
 			newcomers = newcomerBars(data, "Competitors from this country, grouped by the year of their first recorded WCA competition.", color, first+from, starts[c][from:])
@@ -132,8 +133,8 @@ func linkSimilarCountries(pages []*countryPage) {
 	}
 }
 
-func cubeCards(data *snapshot.Snapshot, first, years int) (speeds, levels []*chart, err error) {
-	speeds, levels = make([]*chart, len(data.Countries)), make([]*chart, len(data.Countries))
+func cubeCards(data *snapshot.Snapshot, first, years int) (speeds, levels []*chart.Chart, err error) {
+	speeds, levels = make([]*chart.Chart, len(data.Countries)), make([]*chart.Chart, len(data.Countries))
 	cube := slices.IndexFunc(data.Events, func(e snapshot.Event) bool { return e.ID == "333" })
 	if cube < 0 {
 		return speeds, levels, nil
@@ -158,8 +159,8 @@ func cubeCards(data *snapshot.Snapshot, first, years int) (speeds, levels []*cha
 	for c, averages := range resultsByCountry(data, ranking, snapshot.Average) {
 		speeds[c] = speedLines(data.Events[cube], first, singles[c])
 		if speeds[c] != nil {
-			build := speeds[c].localized
-			speeds[c] = localizedChart(func(l locale.Locale) *chart {
+			build := speeds[c].Localized
+			speeds[c] = chart.Localized(func(l locale.Locale) *chart.Chart {
 				chart := build(l)
 				chart.Note += localUnfinishedYear(l, data)
 				return chart
@@ -183,8 +184,8 @@ func resultsByCountry(data *snapshot.Snapshot, ranking snapshot.Ranking, kind sn
 	return results
 }
 
-func bestEvents(data *snapshot.Snapshot, uses []eventUse) ([]*chart, error) {
-	bars := make([][]bar, len(data.Countries))
+func bestEvents(data *snapshot.Snapshot, uses []eventUse) ([]*chart.Chart, error) {
+	bars := make([][]chart.Bar, len(data.Countries))
 	for i, e := range data.Events {
 		if uses[i].recent == 0 {
 			continue
@@ -216,19 +217,19 @@ func bestEvents(data *snapshot.Snapshot, uses []eventUse) ([]*chart, error) {
 			}
 			share := 100 * float64(top[c]) / float64(n)
 			text := locale.Percent(share, top[c])
-			bars[c] = append(bars[c], bar{
-				Name: e.Name, Value: share, Text: text, Icon: e.ID, Faint: round(share) < 10,
+			bars[c] = append(bars[c], chart.Bar{
+				Name: e.Name, Value: share, Text: text, Icon: e.ID, Faint: chart.Round(share) < 10,
 				Row: []string{locale.FormatCount(top[c]), locale.FormatCount(n)},
 			})
 		}
 	}
-	charts := make([]*chart, len(data.Countries))
+	charts := make([]*chart.Chart, len(data.Countries))
 	for c, b := range bars {
 		if len(b) == 0 {
 			continue
 		}
 		sortBars(b)
-		charts[c] = localizedChart(func(l locale.Locale) *chart {
+		charts[c] = chart.Localized(func(l locale.Locale) *chart.Chart {
 			bars := slices.Clone(b)
 			for i := range bars {
 				p := &bars[i]
@@ -247,8 +248,8 @@ func bestEvents(data *snapshot.Snapshot, uses []eventUse) ([]*chart, error) {
 	return charts, nil
 }
 
-func countryRegulars(rows []bar, color string) *chart {
-	return localizedChart(func(l locale.Locale) *chart {
+func countryRegulars(rows []chart.Bar, color string) *chart.Chart {
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
 		bars := slices.Clone(rows)
 		for i := range bars {
 			bars[i].Text = l.Count(int(bars[i].Value))
@@ -263,7 +264,7 @@ func countryRegulars(rows []bar, color string) *chart {
 	})
 }
 
-func regularsByCountry(data *snapshot.Snapshot, competitions []int) [][]bar {
+func regularsByCountry(data *snapshot.Snapshot, competitions []int) [][]chart.Bar {
 	var order []int
 	for p, n := range competitions {
 		if n > 0 {
@@ -271,7 +272,7 @@ func regularsByCountry(data *snapshot.Snapshot, competitions []int) [][]bar {
 		}
 	}
 	slices.SortStableFunc(order, func(a, b int) int { return descending(competitions[a], competitions[b]) })
-	bars := make([][]bar, len(data.Countries))
+	bars := make([][]chart.Bar, len(data.Countries))
 	for _, p := range order {
 		if c := data.PersonCountry[p]; len(bars[c]) < maxBars {
 			b := countBar(data.PersonName.At(p), competitions[p], "competitions")

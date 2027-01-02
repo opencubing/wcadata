@@ -4,9 +4,9 @@ import (
 	"math"
 	"math/bits"
 	"slices"
-	"strconv"
 	"strings"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -26,7 +26,7 @@ func eventYears(data *snapshot.Snapshot, event int) (first int, names []string) 
 
 const minYearPeople = 10
 
-func speedChart(data *snapshot.Snapshot, event int) (*chart, error) {
+func speedChart(data *snapshot.Snapshot, event int) (*chart.Chart, error) {
 	first, years, all, s, err := speedData(data, event)
 	if err != nil || len(all) == 0 {
 		return nil, err
@@ -35,7 +35,7 @@ func speedChart(data *snapshot.Snapshot, event int) (*chart, error) {
 	return speedCard(e, first, years, all, s, func(l locale.Locale) string { return localUnfinishedYear(l, data) }), nil
 }
 
-func speedData(data *snapshot.Snapshot, event int) (first int, years []string, all []series, s scale, err error) {
+func speedData(data *snapshot.Snapshot, event int) (first int, years []string, all []chart.Series, s chart.Scale, err error) {
 	first, years = eventYears(data, event)
 	results := make([][]int32, len(years))
 	for i := range years {
@@ -56,7 +56,7 @@ func speedTitle(e snapshot.Event) string {
 	return "Results"
 }
 
-func speedNote(l locale.Locale, e snapshot.Event, s scale) string {
+func speedNote(l locale.Locale, e snapshot.Event, s chart.Scale) string {
 	better := "Lower is better."
 	if e.Format == "time" {
 		better = "Lower is faster."
@@ -64,7 +64,7 @@ func speedNote(l locale.Locale, e snapshot.Event, s scale) string {
 		better = "Higher is better."
 	}
 	return l.Text("Compare the leading and median %s singles each year, in %s. Each competitor contributes their best single. %s",
-		eventInSentence(l, e), l.Text(s.name), l.Text(better))
+		eventInSentence(l, e), l.Text(s.Name), l.Text(better))
 }
 
 func worldResults(data *snapshot.Snapshot, ranking snapshot.Ranking, kind snapshot.Kind) []int32 {
@@ -78,42 +78,42 @@ func worldResults(data *snapshot.Snapshot, ranking snapshot.Ranking, kind snapsh
 }
 
 // results has the best single of each person in each year from first, in order.
-func speedSeries(e snapshot.Event, first int, results [][]int32) (int, []string, []series, scale) {
+func speedSeries(e snapshot.Event, first int, results [][]int32) (int, []string, []chart.Series, chart.Scale) {
 	most := 0
 	for _, r := range results {
 		most = max(most, len(r))
 	}
 	if most < minYearPeople {
-		return first, nil, nil, scale{}
+		return first, nil, nil, chart.Scale{}
 	}
 	// The first years of some events are the slow attempts of very few.
 	for len(results[0]) < minYearPeople {
 		first, results = first+1, results[1:]
 	}
 	years := yearNames(first, len(results))
-	best := newSeries("Best", len(years))
+	best := chart.NewSeries("Best", len(years))
 	if e.Format == "time" {
-		best.name = "Fastest"
+		best.Name = "Fastest"
 	}
-	median := newSeries("Median", len(years))
+	median := chart.NewSeries("Median", len(years))
 	slowest := 0.0
 	for i, r := range results {
 		if len(r) < minYearPeople {
 			continue
 		}
-		best.values[i], median.values[i] = float64(r[0]), float64(r[len(r)/2])
-		slowest = max(slowest, median.values[i])
+		best.Values[i], median.Values[i] = float64(r[0]), float64(r[len(r)/2])
+		slowest = max(slowest, median.Values[i])
 	}
-	all := []series{best}
+	all := []chart.Series{best}
 	for _, place := range []int{1000, 100, 10} {
 		if most < 2*place {
 			continue
 		}
-		s := newSeries(locale.FormatCount(place)+"th", len(years))
+		s := chart.NewSeries(locale.FormatCount(place)+"th", len(years))
 		for i, r := range results {
 			// With fewer people, this place says how many there were and not how fast.
 			if len(r) >= 2*place {
-				s.values[i] = float64(r[place-1])
+				s.Values[i] = float64(r[place-1])
 			}
 		}
 		all = append(all, s)
@@ -122,16 +122,16 @@ func speedSeries(e snapshot.Event, first int, results [][]int32) (int, []string,
 	all = append(all, median)
 	s := scaleOf(e, snapshot.Single, slowest)
 	for _, line := range all {
-		for i, v := range line.values {
+		for i, v := range line.Values {
 			if !math.IsNaN(v) {
-				line.values[i] = s.value(v)
+				line.Values[i] = s.Value(v)
 			}
 		}
 	}
 	return first, years, all, s
 }
 
-func speedLines(e snapshot.Event, first int, results [][]int32) *chart {
+func speedLines(e snapshot.Event, first int, results [][]int32) *chart.Chart {
 	first, years, all, s := speedSeries(e, first, results)
 	if len(all) == 0 {
 		return nil
@@ -139,22 +139,22 @@ func speedLines(e snapshot.Event, first int, results [][]int32) *chart {
 	return speedCard(e, first, years, all, s, nil)
 }
 
-func speedCard(e snapshot.Event, first int, years []string, all []series, s scale, lastYearNote func(locale.Locale) string) *chart {
-	return localizedChart(func(l locale.Locale) *chart {
+func speedCard(e snapshot.Event, first int, years []string, all []chart.Series, s chart.Scale, lastYearNote func(locale.Locale) string) *chart.Chart {
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
 		note := speedNote(l, e, s)
 		if lastYearNote != nil {
 			note += lastYearNote(l)
 		}
-		metrics := localSeries(l, all)
+		metrics := chart.LocalSeries(l, all)
 		if len(metrics) == 3 {
-			if place := l.Messages["Single position "+all[1].name]; place != "" {
-				metrics[1].name = place
+			if place := l.Messages["Single position "+all[1].Name]; place != "" {
+				metrics[1].Name = place
 			}
 		}
-		c := lineChart(speedTitle(e), note, "blue", years, metrics, localScale(l, s))
+		c := chart.Lines(speedTitle(e), note, "blue", years, metrics, chart.LocalScale(l, s))
 		c.ID, c.Kind, c.Head[0] = "speed", kindName(snapshot.Single), l.Text("Year")
-		labelYears(c, first)
-		c.setSeriesRows(all, s.text)
+		chart.LabelYears(c, first)
+		c.SetSeriesRows(all, s.Text)
 		return c
 	})
 }
@@ -162,7 +162,7 @@ func speedCard(e snapshot.Event, first int, years []string, all []series, s scal
 // Seconds for times, and moves or points for the rest.
 var levelWidths = []float64{1, 2, 5, 10, 15, 20, 30, 60, 120, 300, 600, 1200}
 
-func levelChart(data *snapshot.Snapshot, event int) (*chart, error) {
+func levelChart(data *snapshot.Snapshot, event int) (*chart.Chart, error) {
 	kind, err := usualKind(data, event)
 	if err != nil {
 		return nil, err
@@ -175,7 +175,7 @@ func levelChart(data *snapshot.Snapshot, event int) (*chart, error) {
 }
 
 // stored has the best result of each person, in order.
-func levelColumns(e snapshot.Event, kind snapshot.Kind, stored []int32) *chart {
+func levelColumns(e snapshot.Event, kind snapshot.Kind, stored []int32) *chart.Chart {
 	const last = 12
 	if len(stored) == 0 {
 		return nil
@@ -183,7 +183,7 @@ func levelColumns(e snapshot.Event, kind snapshot.Kind, stored []int32) *chart {
 	s := scaleOf(e, kind, float64(stored[len(stored)*4/5]))
 	results := make([]float64, len(stored))
 	for i, v := range stored {
-		results[i] = s.value(float64(v))
+		results[i] = s.Value(float64(v))
 	}
 	slices.Sort(results) // points go the other way
 
@@ -205,54 +205,54 @@ func levelColumns(e snapshot.Event, kind snapshot.Kind, stored []int32) *chart {
 	// Points and moves are whole numbers, so a group ends before the next one.
 	whole := e.Format == "multi" || e.Format == "number" && kind == snapshot.Single
 	open := start+float64(columns)*width <= highest
-	return localizedChart(func(l locale.Locale) *chart {
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
 		names, csvNames := make([]string, columns), make([]string, columns)
-		var labels []label
+		var labels []chart.Label
 		for i := range names {
 			from := start + float64(i)*width
 			to, x := from+width, float64(i)
 			if whole {
 				to, x = to-1, x+0.5
 			}
-			raw := s.axis(from)
+			raw := s.Axis(from)
 			text := l.Decimal(raw)
 			unit := ""
-			if !s.minutes {
-				unit = " " + l.Text(s.name)
+			if !s.Minutes {
+				unit = " " + l.Text(s.Name)
 			}
 			switch {
 			case open && i == columns-1:
 				names[i], csvNames[i] = l.Text("%s or more", text+unit), l.Text("%s or more", raw+unit)
 				text, x = text+"+", float64(i)+0.5
 			case from == to:
-				if from == 1 && !s.minutes {
-					unit = " " + l.Text(strings.TrimSuffix(s.name, "s"))
+				if from == 1 && !s.Minutes {
+					unit = " " + l.Text(strings.TrimSuffix(s.Name, "s"))
 				}
 				names[i], csvNames[i] = text+unit, raw+unit
 			default:
-				end := s.axis(to)
+				end := s.Axis(to)
 				names[i], csvNames[i] = l.Text("%s to %s", text, l.Decimal(end)+unit), l.Text("%s to %s", raw, end+unit)
 			}
 			if i%2 == 0 {
 				const axisCharWidth = 8
-				middle := columnInset + x*(chartWidth-2*columnInset)/float64(columns)
+				middle := chart.ColumnInset + x*(chart.CardWidth-2*chart.ColumnInset)/float64(columns)
 				halfWidth := float64(len(text)) * axisCharWidth / 2
-				middle = min(chartWidth-halfWidth, max(halfWidth, middle))
-				labels = append(labels, label{round(middle), chartHeight - 6, text})
+				middle = min(chart.CardWidth-halfWidth, max(halfWidth, middle))
+				labels = append(labels, chart.Label{X: chart.Round(middle), Y: chart.CardHeight - 6, Text: text})
 			}
 		}
 
-		groups := l.Text(", in %s", l.Text(s.name))
+		groups := l.Text(", in %s", l.Text(s.Name))
 		switch {
-		case s.minutes && width > 60:
+		case s.Minutes && width > 60:
 			groups = l.Text(", in groups of %g minutes", width/60)
-		case s.minutes:
+		case s.Minutes:
 			groups = l.Text(", in groups of %g seconds", width)
 		case width > 1:
-			groups = l.Text(", in groups of %g %s", width, l.Text(s.name))
+			groups = l.Text(", in groups of %g %s", width, l.Text(s.Name))
 		}
 		note := l.Text("Distribution of competitors by their all-time best %s %s%s. Each person is counted once.", eventInSentence(l, e), l.Text(kindName(kind)), groups)
-		c := localColumnChart(l, "Level", note, "orange", names, counts, l.Text("People"))
+		c := chart.LocalColumns(l, "Level", note, "orange", names, counts, l.Text("People"))
 		c.ID, c.Kind, c.Head[0], c.Labels = "level", kindName(kind), l.Text("Best "+kindName(kind)), labels
 		for i := range names {
 			c.Rows[i][0] = csvNames[i]
@@ -278,7 +278,7 @@ func addYears(counts []int, competed uint64) {
 	}
 }
 
-func growthChart(data *snapshot.Snapshot, event int) *chart {
+func growthChart(data *snapshot.Snapshot, event int) *chart.Chart {
 	first, years := eventYears(data, event)
 	if len(years) == 0 {
 		return nil
@@ -294,39 +294,28 @@ func growthChart(data *snapshot.Snapshot, event int) *chart {
 	}, first, counts)
 }
 
-func growthColumns(data *snapshot.Snapshot, note string, first int, counts []int) *chart {
+func growthColumns(data *snapshot.Snapshot, note string, first int, counts []int) *chart.Chart {
 	return growthCard(data, func(l locale.Locale) string { return l.Text(note) }, first, counts)
 }
 
-func growthCard(data *snapshot.Snapshot, note func(locale.Locale) string, first int, counts []int) *chart {
+func growthCard(data *snapshot.Snapshot, note func(locale.Locale) string, first int, counts []int) *chart.Chart {
 	return yearCard(data, "growth", "Growth", note, "green", first, counts, "People")
 }
 
-func yearCard(data *snapshot.Snapshot, id, title string, note func(locale.Locale) string, color string, first int, counts []int, unit string) *chart {
+func yearCard(data *snapshot.Snapshot, id, title string, note func(locale.Locale) string, color string, first int, counts []int, unit string) *chart.Chart {
 	names := yearNames(first, len(counts))
-	return localizedChart(func(l locale.Locale) *chart {
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
 		unfinished := localUnfinishedYear(l, data)
-		c := localColumnChart(l, title, note(l)+unfinished, color, names, counts, l.Text(unit))
+		c := chart.LocalColumns(l, title, note(l)+unfinished, color, names, counts, l.Text(unit))
 		c.ID, c.Head[0] = id, l.Text("Year")
 		c.Columns[len(c.Columns)-1].Faint = unfinished != ""
-		labelYears(c, first)
+		chart.LabelYears(c, first)
 		return c
 	})
 }
-func labelYears(c *chart, first int) {
-	every := 5
-	if len(c.Bands) <= 6 {
-		every = 1
-	}
-	for i, b := range c.Bands {
-		if y := first + i; y%every == 0 {
-			c.Labels = append(c.Labels, label{b.Middle, c.Bottom + 16, strconv.Itoa(y)})
-		}
-	}
-}
 
-func yearBars(data *snapshot.Snapshot, title, note, color string, years []string, counts []int, things string) *chart {
-	var bars []bar
+func yearBars(data *snapshot.Snapshot, title, note, color string, years []string, counts []int, things string) *chart.Chart {
+	var bars []chart.Bar
 	for i, n := range counts {
 		bars = append(bars, countBar(years[i], n, things))
 	}

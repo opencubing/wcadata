@@ -1,4 +1,4 @@
-package web
+package chart
 
 import (
 	"math"
@@ -32,7 +32,7 @@ func TestSquarify(t *testing.T) {
 }
 
 func TestBlockTextsFit(t *testing.T) {
-	c := blockChart("", "", []blockItem{{name: "Aland", text: "9,000", icon: "es", value: 9000}, {name: "Bland", text: "40", icon: "mx", value: 40}, {name: "Cland", text: "1", icon: "fr", value: 1}})
+	c := Blocks("", "", []BlockItem{{Name: "Aland", Text: "9,000", Icon: "es", Value: 9000}, {Name: "Bland", Text: "40", Icon: "mx", Value: 40}, {Name: "Cland", Text: "1", Icon: "fr", Value: 1}})
 	if big := c.Blocks[0]; big.Name != "Aland" || big.Value != "9,000" || big.Icon != "es" {
 		t.Errorf("the big block lacks its texts: %+v", big)
 	}

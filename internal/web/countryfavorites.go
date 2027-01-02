@@ -6,6 +6,7 @@ import (
 	"slices"
 	"unicode/utf8"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -15,7 +16,7 @@ const (
 	maxFavoriteLabelRunes = 7
 )
 
-func countryFavorites(data *snapshot.Snapshot) *chart {
+func countryFavorites(data *snapshot.Snapshot) *chart.Chart {
 	since := yearsAgo(data, 2)
 	type entrant struct {
 		person  uint32
@@ -77,8 +78,8 @@ func countryFavorites(data *snapshot.Snapshot) *chart {
 		shown[i] = f.country
 	}
 	legend := continentLegend(data, shown)
-	return localizedChart(func(l locale.Locale) *chart {
-		var bars []bar
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
+		var bars []chart.Bar
 		for _, f := range favorites {
 			country, event := data.Countries[f.country], data.Events[f.event]
 			label := l.Text(factEvent(event))
@@ -87,7 +88,7 @@ func countryFavorites(data *snapshot.Snapshot) *chart {
 			}
 			share, everywhere := locale.Percent(f.share, entries[f.event][f.country]), locale.Percent(f.world, world[f.event])
 			difference := fmt.Sprintf("+%.1f", f.difference)
-			bars = append(bars, inCountry(data, f.country, bar{
+			bars = append(bars, inCountry(data, f.country, chart.Bar{
 				Name: l.Region(country.ISO2, country.Name), Value: f.difference, Text: label,
 				Tip: []string{l.Text("%s of its competitors", l.PercentText(share)), l.Text("%s in the world", l.PercentText(everywhere)), l.Text("%s pp", l.Decimal(difference))},
 				Row: []string{difference, share, everywhere, locale.FormatCount(people[f.country])},

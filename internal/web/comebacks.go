@@ -4,6 +4,7 @@ import (
 	"math"
 	"slices"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -14,7 +15,7 @@ var comebackLimits = []int{10, 12, 15, 20, 30}
 const breakLength = 2 // years
 
 // Compared with the last competition and not with the best ever, which most visits are slower than anyway.
-func comebacks(data *snapshot.Snapshot, event int) *chart {
+func comebacks(data *snapshot.Snapshot, event int) *chart.Chart {
 	type career struct {
 		competition  uint32
 		last, before int32 // best averages of the last competition and of the one before the break
@@ -58,39 +59,39 @@ func comebacks(data *snapshot.Snapshot, event int) *chart {
 		}
 		people++
 	}
-	var groups []finalSpread
+	var groups []chart.Spread
 	var limits, slowerIn []int
 	low, high := 0.0, 0.0
 	for i, values := range changes {
 		if len(values) < minSample {
 			continue
 		}
-		g := summarizeFinals("", "", values)
+		g := chart.Summarize("", "", values)
 		groups, limits, slowerIn = append(groups, g), append(limits, i), append(slowerIn, slower[i])
-		low, high = min(low, g.low), max(high, g.high)
+		low, high = min(low, g.Low), max(high, g.High)
 	}
 	if len(groups) < 2 {
 		return nil
 	}
-	step := max(1, axisStep(high-low))
+	step := max(1, chart.AxisStep(high-low))
 	low, high = math.Floor(low/step)*step, math.Ceil(high/step)*step
-	return localizedChart(func(l locale.Locale) *chart {
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
 		named := slices.Clone(groups)
 		for i := range named {
-			named[i].name = secondsGroup(l, comebackLimits, limits[i])
+			named[i].Name = secondsGroup(l, comebackLimits, limits[i])
 		}
-		c := spreadChart(l, "Do people get rusty after two years away?",
+		c := chart.Spreads(l, "Do people get rusty after two years away?",
 			l.Text("Change in average between the last competition before a break and the first one after it, for the %s people who went at least two years without a 3x3 average and came back. Groups are by the average before the break. The dot is the median and the line covers the middle half; right of zero means slower. Only the first break of each person counts, and those who never returned are not here.", l.Count(people)),
 			"green", named, low, high, step, changeAxis(l), "%s people")
 		c.XName = "Change in average time"
 		c.Head = l.Labels("Average before the break", "25th percentile", "Median time change", "75th percentile", "People", "Came back slower")
-		share := func(i int) float64 { return 100 * float64(slowerIn[i]) / float64(groups[i].count) }
+		share := func(i int) float64 { return 100 * float64(slowerIn[i]) / float64(groups[i].Count) }
 		for i := range groups {
 			c.Rows[i] = append(c.Rows[i], locale.Percent(share(i), slowerIn[i]))
 		}
 		last := len(groups) - 1
 		c.Observation = l.Text("Came back slower: %s of the group \"%s\" and %s of the group \"%s\".",
-			l.Percentage(share(0), slowerIn[0]), named[0].name, l.Percentage(share(last), slowerIn[last]), named[last].name)
+			l.Percentage(share(0), slowerIn[0]), named[0].Name, l.Percentage(share(last), slowerIn[last]), named[last].Name)
 		return c
 	})
 }

@@ -4,6 +4,8 @@ import (
 	"slices"
 	"testing"
 	"time"
+
+	"github.com/bryanlundberg/wcadata/internal/chart"
 )
 
 func TestReturnTimingUsesFirstLaterDate(t *testing.T) {
@@ -38,11 +40,11 @@ func TestReturnTimingUsesFirstLaterDate(t *testing.T) {
 }
 
 func TestFinalSpreadInterpolatesPairedChanges(t *testing.T) {
-	e := summarizeFinals("Example", "333", []float64{20, -20, 10, -10})
-	if e.low != -12.5 || e.mid != 0 || e.high != 12.5 {
+	e := chart.Summarize("Example", "333", []float64{20, -20, 10, -10})
+	if e.Low != -12.5 || e.Mid != 0 || e.High != 12.5 {
 		t.Errorf("unexpected quartiles: %+v", e)
 	}
-	c := finalSpreadChart([]finalSpread{e})
+	c := finalSpreadChart([]chart.Spread{e})
 	if !slices.Equal(c.Rows[0], []string{"Example", "-12.5%", "0.0%", "+12.5%", "4"}) {
 		t.Errorf("unexpected interval row: %v", c.Rows[0])
 	}

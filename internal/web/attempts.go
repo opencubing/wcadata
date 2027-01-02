@@ -4,11 +4,12 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-func careerDNFs(data *snapshot.Snapshot) *chart {
+func careerDNFs(data *snapshot.Snapshot) *chart.Chart {
 	var people []int
 	for p, n := range data.PersonDNFs {
 		if n > 0 {
@@ -27,7 +28,7 @@ func careerDNFs(data *snapshot.Snapshot) *chart {
 		valid[data.ResultPerson[i]] += int(n)
 	}
 	type leader struct {
-		bar
+		chart.Bar
 		starts int
 		rate   string
 	}
@@ -52,10 +53,10 @@ func careerDNFs(data *snapshot.Snapshot) *chart {
 	}
 	nPeople, legend := len(people), continentLegend(data, countries)
 	hasValid := slices.ContainsFunc(valid, func(n int) bool { return n > 0 })
-	c := localizedChart(func(l locale.Locale) *chart {
-		bars := make([]bar, len(leaders))
+	c := chart.Localized(func(l locale.Locale) *chart.Chart {
+		bars := make([]chart.Bar, len(leaders))
 		for i, leader := range leaders {
-			b := leader.bar
+			b := leader.Bar
 			b.Text = l.Count(int(b.Value))
 			b.Tip = []string{l.Text("DNF attempts"), l.Text("%s of %s attempts started", l.PercentText(leader.rate), l.Count(leader.starts))}
 			bars[i] = b
@@ -67,11 +68,11 @@ func careerDNFs(data *snapshot.Snapshot) *chart {
 		c.Legend = legend
 		c.Observation = l.Text("The export records %s DNF attempts across %s competitors.", l.Count(totalDNFs), l.Count(nPeople))
 		if hasValid {
-			c.More = &link{Path: "/events#solves-by-person", Text: "Compare valid attempts by competitor"}
+			c.More = &chart.Link{Path: "/events#solves-by-person", Text: "Compare valid attempts by competitor"}
 		}
 		return c
 	})
-	c.forget = func() {
+	c.Forget = func() {
 		rows = slices.Clone(rows[:len(leaders)])
 		c.Rows = rows
 	}

@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -35,8 +36,8 @@ type profileView struct {
 	ID, Error, WCAURL                   string
 	Event, Kind, Best, Standing, Detail string
 	Events                              []link
-	Position, Progress, Recent, Years   *chart
-	Yearly, Grid                        *chart
+	Position, Progress, Recent, Years   *chart.Chart
+	Yearly, Grid                        *chart.Chart
 	Facts                               []profileFact
 	Standings                           []profileStanding
 	Encounters                          profileEncounters
@@ -185,7 +186,7 @@ func (p *profileIndex) build(person int, eventID string, l locale.Locale) (*prof
 	view.Grid = p.eventGrid(rows, l)
 	view.Standings = p.standings(card.ID, best, selected, l)
 	for _, c := range view.charts() {
-		c.Subject = subject{Icon: card.Flag(), Person: card.Name, Event: view.Event}
+		c.Subject = chart.Subject{Icon: card.Flag(), Person: card.Name, Event: view.Event}
 		if c == view.Years || c == view.Grid {
 			c.Subject.Event = ""
 		}
@@ -211,7 +212,7 @@ func (p *profileIndex) bests(rows []uint32) [][2]int32 {
 	return best
 }
 
-func (v *profileView) charts() []*chart {
+func (v *profileView) charts() []*chart.Chart {
 	return present(v.Position, v.Progress, v.Recent, v.Yearly, v.Grid, v.Years)
 }
 
@@ -260,7 +261,7 @@ func formatProfileResult(l locale.Locale, e snapshot.Event, kind snapshot.Kind, 
 		solved, missed, seconds := multiResult(v)
 		detail := fmt.Sprintf("%d/%d", solved, solved+missed)
 		if seconds < 99_999 {
-			detail = l.Text("%s in %s", detail, decimal(clock(float64(seconds))))
+			detail = l.Text("%s in %s", detail, decimal(chart.Clock(float64(seconds))))
 		}
 		return detail
 	}
@@ -268,7 +269,7 @@ func formatProfileResult(l locale.Locale, e snapshot.Event, kind snapshot.Kind, 
 		return decimal(fmt.Sprintf("%d:%02d.%02d", v/6000, v/100%60, v%100))
 	}
 	s := scaleOf(e, kind, float64(v))
-	return decimal(s.text(s.value(float64(v)))) + " " + l.Text(s.name)
+	return decimal(s.Text(s.Value(float64(v)))) + " " + l.Text(s.Name)
 }
 
 func multiResult(v int32) (solved, missed, seconds int32) {

@@ -7,12 +7,13 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-func topAge(data *snapshot.Snapshot, uses []eventUse) (*chart, error) {
-	var events []finalSpread
+func topAge(data *snapshot.Snapshot, uses []eventUse) (*chart.Chart, error) {
+	var events []chart.Spread
 	for i, e := range data.Events {
 		if uses[i].recent == 0 {
 			continue
@@ -33,33 +34,33 @@ func topAge(data *snapshot.Snapshot, uses []eventUse) (*chart, error) {
 		for _, entry := range entries {
 			dates = append(dates, yearFraction(factDate(data.CompetitionDate[data.ResultCompetition[entry.Result]])))
 		}
-		events = append(events, summarizeFinals(shortEvent(e), e.ID, dates))
+		events = append(events, chart.Summarize(shortEvent(e), e.ID, dates))
 	}
 	if len(events) < 2 {
 		return nil, nil
 	}
-	slices.SortStableFunc(events, func(a, b finalSpread) int { return cmp.Compare(b.mid, a.mid) })
-	low := events[0].low
+	slices.SortStableFunc(events, func(a, b chart.Spread) int { return cmp.Compare(b.Mid, a.Mid) })
+	low := events[0].Low
 	for _, e := range events {
-		low = min(low, e.low)
+		low = min(low, e.Low)
 	}
 	low = math.Floor(low)
 	high := math.Ceil(yearFraction(data.ExportDate.UTC()))
 	step := max(1, math.Ceil((high-low)/12))
 	high = low + math.Ceil((high-low)/step)*step
-	return localizedChart(func(l locale.Locale) *chart {
-		c := spreadChart(l, "How recent are the 100 best results of each event?",
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
+		c := chart.Spreads(l, "How recent are the 100 best results of each event?",
 			l.Text("When the 100 best people of each event set their best result: the average, or the single in events where few have an average. The dot is the median date and the line covers the middle half. The closer to today, the faster the top of that event is being renewed."),
-			"orange", events, low, high, step, spreadAxis{
-				axis: func(v float64) string { return strconv.Itoa(int(math.Round(v))) },
-				raw:  func(v float64) string { return dateInYear(v).Format("2006-01-02") },
-				text: func(v float64) string { return l.Date(dateInYear(v)) },
+			"orange", events, low, high, step, chart.SpreadAxis{
+				Axis: func(v float64) string { return strconv.Itoa(int(math.Round(v))) },
+				Raw:  func(v float64) string { return dateInYear(v).Format("2006-01-02") },
+				Text: func(v float64) string { return l.Date(dateInYear(v)) },
 			}, "%s people")
 		c.XName = "Date of the result"
 		c.Head = l.Labels("Event", "25th percentile", "Median date", "75th percentile", "People")
 		newest, oldest := events[0], events[len(events)-1]
 		c.Observation = l.Text("%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.",
-			l.Text(newest.name), l.Date(dateInYear(newest.mid)), l.Text(oldest.name), l.Date(dateInYear(oldest.mid)))
+			l.Text(newest.Name), l.Date(dateInYear(newest.Mid)), l.Text(oldest.Name), l.Date(dateInYear(oldest.Mid)))
 		return c
 	}), nil
 }

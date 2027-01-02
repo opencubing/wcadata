@@ -1,6 +1,7 @@
 package web
 
 import (
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -8,7 +9,7 @@ import (
 // The last competition of each group. The first one of a career has no earlier result to beat.
 var bestGroups = []int{2, 3, 4, 5, 10, 20, 30, 50, 100}
 
-func personalBests(data *snapshot.Snapshot, event int) (*chart, error) {
+func personalBests(data *snapshot.Snapshot, event int) (*chart.Chart, error) {
 	kind, err := usualKind(data, event)
 	if err != nil {
 		return nil, err
@@ -71,13 +72,13 @@ func personalBests(data *snapshot.Snapshot, event int) (*chart, error) {
 		return nil, nil
 	}
 	e := data.Events[event]
-	return localizedChart(func(l locale.Locale) *chart {
-		var bars []bar
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
+		var bars []chart.Bar
 		var shares []string
 		for g := range shown {
 			share := 100 * float64(improved[g]) / float64(visits[g])
 			shares = append(shares, locale.Percent(share, improved[g]))
-			bars = append(bars, bar{
+			bars = append(bars, chart.Bar{
 				Name: bestGroupName(g, l), Value: share, Text: l.Percentage(share, improved[g]),
 				Tip: []string{l.Text("set a new best"), l.Text("%s of %s competitions", l.Count(improved[g]), l.Count(visits[g]))},
 				Row: []string{locale.FormatCount(improved[g]), locale.FormatCount(visits[g]), locale.FormatCount(people[g])},

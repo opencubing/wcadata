@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -69,7 +70,7 @@ func TestEventComparisons(t *testing.T) {
 	if err != nil || faster == nil || distance == nil || gap == nil {
 		t.Fatalf("missing comparisons: %v", err)
 	}
-	for c, want := range map[*chart]string{faster: "[[Cube -25.0% 10.00 12.50 average]]", distance: "[[Cube 1.0 times 10.00 10.00 average]]", gap: "[[Cube 20.0% 100]]"} {
+	for c, want := range map[*chart.Chart]string{faster: "[[Cube -25.0% 10.00 12.50 average]]", distance: "[[Cube 1.0 times 10.00 10.00 average]]", gap: "[[Cube 20.0% 100]]"} {
 		if got := fmt.Sprint(c.Rows); got != want {
 			t.Errorf("%s: got %s, want %s", c.Title, got, want)
 		}

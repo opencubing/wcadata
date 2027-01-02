@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -57,8 +58,8 @@ func TestContinentsWithFewPeople(t *testing.T) {
 }
 
 func TestContinentLineColors(t *testing.T) {
-	c := linesChart("", "", "mixed", yearNames(2020, 2), []series{{"Asia", []float64{1, 2}}, {"Europe", []float64{2, 3}}}, percentLines, analysisWidth, wideHeight, false)
-	c.colorLines([]legend{{"asia", "Asia"}, {"europe", "Europe"}})
+	c := chart.SizedLines("", "", "mixed", yearNames(2020, 2), []chart.Series{{Name: "Asia", Values: []float64{1, 2}}, {Name: "Europe", Values: []float64{2, 3}}}, chart.PercentScale, chart.WideWidth, chart.WideHeight, false)
+	c.ColorLines([]chart.Legend{{Color: "asia", Name: "Asia"}, {Color: "europe", Name: "Europe"}})
 	if got := c.Lines[1].Color + " " + c.Bands[0].Points[1].Color + " " + strings.Join(c.Bands[0].TipGroups, ","); got != "europe europe ,asia,europe" {
 		t.Errorf("got %s", got)
 	}

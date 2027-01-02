@@ -6,49 +6,27 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-type scale struct {
-	name    string
-	minutes bool
-	value   func(float64) float64 // takes a result as the export stores it
-	text    func(float64) string  // takes what value returns, like the others
-	axis    func(float64) string
-	step    func(float64) float64
-}
-
 // The slowest result is in the units of the export.
-func scaleOf(e snapshot.Event, kind snapshot.Kind, slowest float64) scale {
+func scaleOf(e snapshot.Event, kind snapshot.Kind, slowest float64) chart.Scale {
 	whole := func(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) }
 	hundredth := func(v float64) float64 { return v / 100 }
-	wholeStep := func(highest float64) float64 { return max(1, axisStep(highest)) }
+	wholeStep := func(highest float64) float64 { return max(1, chart.AxisStep(highest)) }
 	switch {
 	case e.Format == "multi":
 		// The first two digits are 99 minus the points.
-		return scale{"points", false, func(v float64) float64 { return 99 - math.Floor(v/1e7) }, whole, whole, wholeStep}
+		return chart.Scale{Name: "points", Minutes: false, Value: func(v float64) float64 { return 99 - math.Floor(v/1e7) }, Text: whole, Axis: whole, Step: wholeStep}
 	case e.Format == "number" && kind == snapshot.Single:
-		return scale{"moves", false, func(v float64) float64 { return v }, whole, whole, wholeStep}
+		return chart.Scale{Name: "moves", Minutes: false, Value: func(v float64) float64 { return v }, Text: whole, Axis: whole, Step: wholeStep}
 	case e.Format == "number":
-		return scale{"moves", false, hundredth, func(v float64) string { return fmt.Sprintf("%.2f", v) }, whole, wholeStep}
+		return chart.Scale{Name: "moves", Minutes: false, Value: hundredth, Text: func(v float64) string { return fmt.Sprintf("%.2f", v) }, Axis: whole, Step: wholeStep}
 	case slowest < 60_00:
-		return scale{"seconds", false, hundredth, timeText, whole, wholeStep}
+		return chart.Scale{Name: "seconds", Minutes: false, Value: hundredth, Text: chart.TimeText, Axis: whole, Step: wholeStep}
 	}
-	return scale{"minutes and seconds", true, hundredth, timeText, clock, clockStep}
-}
-
-func (s scale) suffix() string {
-	if s.minutes {
-		return ""
-	}
-	return " " + s.name
-}
-
-func timeText(seconds float64) string {
-	if text := fmt.Sprintf("%.2f", math.Round(seconds*100)/100); seconds < 60 && text != "60.00" {
-		return text
-	}
-	return clock(seconds)
+	return chart.Scale{Name: "minutes and seconds", Minutes: true, Value: hundredth, Text: chart.TimeText, Axis: chart.Clock, Step: chart.ClockStep}
 }
 
 // Few people have an average in the long events, and none in multi-blind.

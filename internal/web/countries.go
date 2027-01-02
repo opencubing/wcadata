@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -32,8 +33,8 @@ type fastest struct {
 	Event   string
 	Events  []link
 	Kinds   []link
-	Chart   *chart
-	Scatter *chart
+	Chart   *chart.Chart
+	Scatter *chart.Chart
 
 	event     snapshot.Event
 	kind      snapshot.Kind
@@ -147,19 +148,19 @@ func kindName(kind snapshot.Kind) string {
 	return "single"
 }
 
-func (p *fastest) draw(data *snapshot.Snapshot) *chart {
-	return localizedChart(func(l locale.Locale) *chart { return p.localizedBars(data, l) })
+func (p *fastest) draw(data *snapshot.Snapshot) *chart.Chart {
+	return chart.Localized(func(l locale.Locale) *chart.Chart { return p.localizedBars(data, l) })
 }
 
-func (p *fastest) localizedBars(data *snapshot.Snapshot, l locale.Locale) *chart {
+func (p *fastest) localizedBars(data *snapshot.Snapshot, l locale.Locale) *chart.Chart {
 	countries := p.countries[:min(len(p.countries), maxBars)]
 	unit := valueUnit(p.event, p.kind, countries[len(countries)-1].median)
-	var bars []bar
+	var bars []chart.Bar
 	var indexes []int
 	for _, c := range countries {
 		country := data.Countries[c.country]
 		indexes = append(indexes, c.country)
-		bars = append(bars, inCountry(data, c.country, bar{
+		bars = append(bars, inCountry(data, c.country, chart.Bar{
 			Name:  l.Region(country.ISO2, country.Name),
 			Value: c.median * unit.scale,
 			Text:  l.Decimal(unit.format(c.median)),
@@ -173,7 +174,7 @@ func (p *fastest) localizedBars(data *snapshot.Snapshot, l locale.Locale) *chart
 		}))
 	}
 	highest := bars[len(bars)-1].Value
-	c := barChart("Fastest countries",
+	c := chart.Bars("Fastest countries",
 		l.Text("Compare the median %s result among each country's top %d competitors in %s. Results are in %s; lower is better.",
 			l.Text(kindName(p.kind)), p.group, eventInSentence(l, p.event), l.Text(unit.name)),
 		bars, unit.step(highest))
@@ -199,29 +200,15 @@ func valueUnit(e snapshot.Event, kind snapshot.Kind, highest float64) unit {
 	whole := func(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) }
 	switch {
 	case e.Format == "number" && kind == snapshot.Average: // moves times 100
-		return unit{"moves", 0.01, func(v float64) string { return fmt.Sprintf("%.2f", math.Round(v)/100) }, whole, axisStep}
+		return unit{"moves", 0.01, func(v float64) string { return fmt.Sprintf("%.2f", math.Round(v)/100) }, whole, chart.AxisStep}
 	case e.Format == "number":
-		return unit{"moves", 1, whole, whole, axisStep}
+		return unit{"moves", 1, whole, whole, chart.AxisStep}
 	case highest < 60_00: // centiseconds
-		return unit{"seconds", 0.01, func(v float64) string { return fmt.Sprintf("%.2f", math.Round(v)/100) }, whole, axisStep}
+		return unit{"seconds", 0.01, func(v float64) string { return fmt.Sprintf("%.2f", math.Round(v)/100) }, whole, chart.AxisStep}
 	}
 	return unit{"minutes and seconds", 0.01,
-		func(v float64) string { return clock(v / 100) }, clock,
-		clockStep}
-}
-
-func clockStep(highest float64) float64 {
-	for _, step := range []float64{15, 30, 60, 120, 300, 600, 1200} {
-		if highest <= 5*step {
-			return step
-		}
-	}
-	return 3600
-}
-
-func clock(seconds float64) string {
-	s := int(math.Round(seconds))
-	return fmt.Sprintf("%d:%02d", s/60, s%60)
+		func(v float64) string { return chart.Clock(v / 100) }, chart.Clock,
+		chart.ClockStep}
 }
 
 func slug(name string) string { return strings.ReplaceAll(strings.ToLower(name), " ", "-") }

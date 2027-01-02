@@ -5,11 +5,12 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-func closestFinals(data *snapshot.Snapshot) (*chart, error) {
+func closestFinals(data *snapshot.Snapshot) (*chart.Chart, error) {
 	type closeness struct {
 		event, finals int
 		gap           float64
@@ -38,11 +39,11 @@ func closestFinals(data *snapshot.Snapshot) (*chart, error) {
 		return nil, nil
 	}
 	slices.SortStableFunc(events, func(a, b closeness) int { return cmp.Compare(a.gap, b.gap) })
-	return localizedChart(func(l locale.Locale) *chart {
-		var bars []bar
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
+		var bars []chart.Bar
 		for _, c := range events {
 			e := data.Events[c.event]
-			bars = append(bars, bar{Name: l.Text(e.Name), Icon: e.ID, Value: c.gap, Text: l.PercentText(fmt.Sprintf("%.1f%%", c.gap)),
+			bars = append(bars, chart.Bar{Name: l.Text(e.Name), Icon: e.ID, Value: c.gap, Text: l.PercentText(fmt.Sprintf("%.1f%%", c.gap)),
 				Tip: []string{l.Text("median gap"), l.Text("%s finals", l.Count(c.finals))}, Row: []string{locale.FormatCount(c.finals)}})
 		}
 		c := percentChart("Which events have the closest finals?",

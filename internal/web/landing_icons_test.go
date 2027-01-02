@@ -3,6 +3,7 @@ package web
 import (
 	"testing"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -20,7 +21,7 @@ func TestLandingIcons(t *testing.T) {
 	}
 	seen := map[string]bool{}
 	for _, c := range append(charts, speed...) {
-		c.linkBars(map[string]string{"333": "/events/333"})
+		linkBars(c, map[string]string{"333": "/events/333"})
 		for i, b := range c.Bands {
 			if c.ID == "speed-thresholds" {
 				continue
@@ -44,8 +45,8 @@ func TestLandingIcons(t *testing.T) {
 }
 
 func TestBarWithoutPageKeepsFocus(t *testing.T) {
-	c := factBars("x", "Title", "", "blue", []string{"Event", "Value"}, []bar{{Name: "Magic", Icon: "magic", Value: 1, Text: "1"}})
-	c.linkBars(map[string]string{"333": "/events/333"})
+	c := factBars("x", "Title", "", "blue", []string{"Event", "Value"}, []chart.Bar{{Name: "Magic", Icon: "magic", Value: 1, Text: "1"}})
+	linkBars(c, map[string]string{"333": "/events/333"})
 	if !c.Bands[0].Focus {
 		t.Error("a bar without a page cannot take the focus")
 	}

@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strconv"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -37,14 +38,14 @@ func (p *profileIndex) standings(id string, best [][2]int32, selected int, l loc
 		all = append(all, profileStanding{
 			Path: profilePath + id + "/" + e.ID + "#event-view", Icon: e.ID, Name: e.Name, Kind: kindName(kind),
 			Best: profileResult(l, e, kind, b[kind]), Share: l.PercentText(profileShare(n, len(results))),
-			Beaten: round(100 - share), Current: i == selected, share: share,
+			Beaten: chart.Round(100 - share), Current: i == selected, share: share,
 		})
 	}
 	slices.SortStableFunc(all, func(a, b profileStanding) int { return cmp.Compare(a.share, b.share) })
 	return all
 }
 
-func (p *profileIndex) career(rows []uint32, best [][2]int32, l locale.Locale) ([]profileFact, *chart) {
+func (p *profileIndex) career(rows []uint32, best [][2]int32, l locale.Locale) ([]profileFact, *chart.Chart) {
 	if len(rows) == 0 {
 		return nil, nil
 	}
@@ -80,7 +81,7 @@ func (p *profileIndex) career(rows []uint32, best [][2]int32, l locale.Locale) (
 		return facts, nil
 	}
 	busiest := 0
-	var bars []bar
+	var bars []chart.Bar
 	for i, n := range counts {
 		if n > counts[busiest] {
 			busiest = i

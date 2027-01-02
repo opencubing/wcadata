@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
@@ -11,7 +12,7 @@ import (
 // Seconds, for 3x3x3.
 var levelMapLimits = []int{8, 10, 12, 15, 20, 25, 30, 40}
 
-func levelInOtherEvents(data *snapshot.Snapshot, cube int, uses []eventUse) (*chart, error) {
+func levelInOtherEvents(data *snapshot.Snapshot, cube int, uses []eventUse) (*chart.Chart, error) {
 	best := func(event int) (map[uint32]int32, error) {
 		ranking, err := data.Ranking(event, snapshot.Average, 0)
 		if err != nil {
@@ -79,30 +80,30 @@ func levelInOtherEvents(data *snapshot.Snapshot, cube int, uses []eventUse) (*ch
 	if len(bands) < 2 {
 		return nil, nil
 	}
-	return localizedChart(func(l locale.Locale) *chart {
-		c := &chart{Title: "What is your 3x3 level worth in other events?", Color: "orange", Wide: true,
+	return chart.Localized(func(l locale.Locale) *chart.Chart {
+		c := &chart.Chart{Title: "What is your 3x3 level worth in other events?", Color: "orange", Wide: true,
 			Note: l.Text("Find your best 3x3 average on the left and read across: each cell is the median best average of the people at that level, in seconds or minutes. The darker the cell, the more of them have an average in that event, so a pale one describes a few specialists. Cells with fewer than %d people are empty.", minSample),
 			Head: l.Labels("Best 3x3 average")}
 		for _, col := range columns {
 			name := l.Text(shortEvent(col.event))
 			c.Head = append(c.Head, name, name+" ("+l.Text("people")+")")
-			c.HeatHeaders = append(c.HeatHeaders, heatHeading{name, col.event.ID})
+			c.HeatHeaders = append(c.HeatHeaders, chart.HeatHeading{Name: name, Icon: col.event.ID})
 		}
 		c.Head = append(c.Head, l.Text("People in row"))
 		for _, i := range bands {
 			row := []string{secondsGroup(l, levelMapLimits, i)}
-			var cells []heatCell
+			var cells []chart.HeatCell
 			for _, col := range columns {
 				in := col.cells[i]
 				if in.median == 0 {
 					row = append(row, "none", locale.FormatCount(in.people))
-					cells = append(cells, heatCell{Detail: l.Text("Not enough data"), Tone: noTone})
+					cells = append(cells, chart.HeatCell{Detail: l.Text("Not enough data"), Tone: chart.NoTone})
 					continue
 				}
 				share := 100 * float64(in.people) / float64(people[i])
-				row = append(row, timeText(in.median), locale.FormatCount(in.people))
-				cells = append(cells, heatCell{l.Decimal(timeText(in.median)),
-					l.Text("%s of %s people", l.Count(in.people), l.Count(people[i])) + " (" + l.Percentage(share, in.people) + ")", min(4, int(share/20))})
+				row = append(row, chart.TimeText(in.median), locale.FormatCount(in.people))
+				cells = append(cells, chart.HeatCell{Text: l.Decimal(chart.TimeText(in.median)),
+					Detail: l.Text("%s of %s people", l.Count(in.people), l.Count(people[i])) + " (" + l.Percentage(share, in.people) + ")", Tone: min(4, int(share/20))})
 			}
 			c.Heat = append(c.Heat, cells)
 			c.Rows = append(c.Rows, append(row, locale.FormatCount(people[i])))

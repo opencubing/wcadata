@@ -1,4 +1,4 @@
-package web
+package chart
 
 import (
 	"fmt"
@@ -24,7 +24,7 @@ const (
 	barNameHeight = 5.4 // of each character, once turned
 )
 
-type bar struct {
+type Bar struct {
 	Name  string
 	Value float64
 	Text  string
@@ -36,22 +36,22 @@ type bar struct {
 	Faint bool
 }
 
-func barChart(title, note string, bars []bar, step float64) *chart {
+func Bars(title, note string, bars []Bar, step float64) *Chart {
 	highest, lowest, longest := 0.0, 0.0, 0
 	for _, b := range bars {
 		highest = max(highest, b.Value)
 		lowest = min(lowest, b.Value)
 		longest = max(longest, len([]rune(shorten(b.Name))))
 	}
-	top := axisTop(highest, step)
-	bottom := -axisTop(-lowest, step)
+	top := AxisTop(highest, step)
+	bottom := -AxisTop(-lowest, step)
 	if lowest == 0 {
 		bottom = 0
 	} else if highest == 0 {
 		top = 0
 	}
 	nameTop := barNameTop
-	if slices.ContainsFunc(bars, func(b bar) bool { return b.Icon != "" }) {
+	if slices.ContainsFunc(bars, func(b Bar) bool { return b.Icon != "" }) {
 		nameTop += barIcon + 4
 	}
 	slot := max(barMinSlot, barMinPlot/float64(len(bars)))
@@ -61,23 +61,23 @@ func barChart(title, note string, bars []bar, step float64) *chart {
 		left = max(left, math.Ceil(nameWidth-(float64(i)+.5)*slot)+6)
 	}
 	width := int(left+slot*float64(len(bars))) + 6
-	c := &chart{
+	c := &Chart{
 		Title: title, Note: note, Wide: true, TipMain: 2,
 		Width: width, Height: barPlotBottom + nameTop + 18 + int(barNameHeight*float64(longest)),
 		Left: left, Right: float64(width - 4), Top: barPlotTop, Bottom: barPlotBottom,
 	}
-	yAt := func(v float64) float64 { return c.y(v-bottom, top-bottom) }
+	yAt := func(v float64) float64 { return c.Y(v-bottom, top-bottom) }
 	zero := yAt(0)
 	c.barGuides(zero)
 	for i, b := range bars {
 		x := c.Left + float64(i)*slot
-		c.Bands = append(c.Bands, band{
-			X: round(x), Width: round(slot), Middle: round(x + slot/2),
-			Icon: b.Icon, IconX: round(x + slot/2 - barIcon/2), Color: b.Color, Path: b.Path, Text: b.Name + ": " + b.Text,
+		c.Bands = append(c.Bands, Band{
+			X: Round(x), Width: Round(slot), Middle: Round(x + slot/2),
+			Icon: b.Icon, IconX: Round(x + slot/2 - barIcon/2), Color: b.Color, Path: b.Path, Text: b.Name + ": " + b.Text,
 		})
 		middle, y := c.Bands[i].Middle, yAt(b.Value)
 		columnWidth := min(slot*0.68, barMaxWidth)
-		c.Columns = append(c.Columns, column{columnPath(middle, columnWidth, min(y, zero), max(y, zero)), b.Color, b.Faint})
+		c.Columns = append(c.Columns, Column{columnPath(middle, columnWidth, min(y, zero), max(y, zero)), b.Color, b.Faint})
 		text := b.Text
 		if ratio, ok := strings.CutSuffix(text, " times"); ok {
 			text = ratio + "\u00d7"
@@ -85,14 +85,14 @@ func barChart(title, note string, bars []bar, step float64) *chart {
 			text = c.barCountText(n, barLabelSlots*slot)
 		}
 		c.addBarValue(i, y, zero, text)
-		c.Names = append(c.Names, label{middle + 5, c.Bottom + float64(nameTop), shorten(b.Name)})
-		c.setTip(i, y-6, columnWidth/2, append([]string{b.Name, b.Text}, b.Tip...)...)
+		c.Names = append(c.Names, Label{middle + 5, c.Bottom + float64(nameTop), shorten(b.Name)})
+		c.SetTip(i, y-6, columnWidth/2, append([]string{b.Name, b.Text}, b.Tip...)...)
 		c.Rows = append(c.Rows, append([]string{b.Name, b.Text}, b.Row...))
 	}
 	return c
 }
 
-func (c *chart) barGuides(zero float64) {
+func (c *Chart) barGuides(zero float64) {
 	const intervals = 3
 	above := intervals
 	switch zero {
@@ -104,16 +104,16 @@ func (c *chart) barGuides(zero float64) {
 	}
 	for i := 0; i < above; i++ {
 		y := c.Top + (zero-c.Top)*float64(i)/float64(above)
-		c.Grid = append(c.Grid, gridLine{Y: round(y)})
+		c.Grid = append(c.Grid, GridLine{Y: Round(y)})
 	}
-	c.Grid = append(c.Grid, gridLine{Y: zero, Zero: true})
+	c.Grid = append(c.Grid, GridLine{Y: zero, Zero: true})
 	for i := 1; i <= intervals-above; i++ {
 		y := zero + (c.Bottom-zero)*float64(i)/float64(intervals-above)
-		c.Grid = append(c.Grid, gridLine{Y: round(y)})
+		c.Grid = append(c.Grid, GridLine{Y: Round(y)})
 	}
 }
 
-func (c *chart) barLabelWidth(text string) float64 {
+func (c *Chart) barLabelWidth(text string) float64 {
 	width := 5.8
 	if c.Wide {
 		width = 7
@@ -121,7 +121,7 @@ func (c *chart) barLabelWidth(text string) float64 {
 	return width * float64(utf8.RuneCountInString(text))
 }
 
-func (c *chart) barCountText(n int, width float64) string {
+func (c *Chart) barCountText(n int, width float64) string {
 	text := locale.FormatCount(n)
 	if n < 1000 || c.barLabelWidth(text) <= width {
 		return text
@@ -143,13 +143,13 @@ const (
 	barLabelSlots  = 1.3 // a label can be this much wider than the slot of its bar, if it touches no other
 )
 
-func (c *chart) addBarValue(slot int, end, zero float64, text string) {
+func (c *Chart) addBarValue(slot int, end, zero float64, text string) {
 	b := c.Bands[slot]
 	textWidth := c.barLabelWidth(text)
 	if c.Wide && textWidth > barLabelSlots*b.Width {
 		return
 	}
-	x := round(max(textWidth/2, min(b.Middle, float64(c.Width)-textWidth/2)))
+	x := Round(max(textWidth/2, min(b.Middle, float64(c.Width)-textWidth/2)))
 	y := end - 6
 	if end > zero {
 		y = end + barLabelHeight + 2
@@ -159,7 +159,7 @@ func (c *chart) addBarValue(slot int, end, zero float64, text string) {
 			return
 		}
 	}
-	c.Values = append(c.Values, barValue{label: label{x, y, text}, Color: b.Color, Slot: slot})
+	c.Values = append(c.Values, BarValue{Label: Label{x, y, text}, Color: b.Color, Slot: slot})
 }
 
 func shorten(name string) string { return shortenTo(name, barNameLength) }
