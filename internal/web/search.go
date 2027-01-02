@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -34,16 +35,16 @@ type searchChart struct {
 	Words string `json:"w,omitempty"`
 }
 
-func (l locale) searchPath() string { return searchPrefix + strings.ToLower(l.Tag) + ".json" }
+func searchPath(l locale.Locale) string { return searchPrefix + strings.ToLower(l.Tag) + ".json" }
 
-func addSearchIndexes(mux *http.ServeMux, pages []page, events []snapshot.Event, locales []locale, etag string) error {
+func addSearchIndexes(mux *http.ServeMux, pages []page, events []snapshot.Event, locales []locale.Locale, etag string) error {
 	var buf bytes.Buffer
 	writer, err := gzip.NewWriterLevel(&buf, gzip.BestCompression)
 	if err != nil {
 		return err
 	}
 	for _, l := range locales {
-		body, err := json.Marshal(l.searchIndex(pages, events))
+		body, err := json.Marshal(searchIndex(l, pages, events))
 		if err != nil {
 			return fmt.Errorf("build %s search index: %w", l.Tag, err)
 		}
@@ -52,7 +53,7 @@ func addSearchIndexes(mux *http.ServeMux, pages []page, events []snapshot.Event,
 			return fmt.Errorf("compress %s search index: %w", l.Tag, err)
 		}
 		index.kind = "application/json"
-		mux.HandleFunc("GET "+l.searchPath(), func(w http.ResponseWriter, r *http.Request) {
+		mux.HandleFunc("GET "+searchPath(l), func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("X-Robots-Tag", "noindex")
 			index.serve(w, r, etag)
 		})
@@ -60,13 +61,13 @@ func addSearchIndexes(mux *http.ServeMux, pages []page, events []snapshot.Event,
 	return nil
 }
 
-func (l locale) searchIndex(pages []page, events []snapshot.Event) []searchPage {
+func searchIndex(l locale.Locale, pages []page, events []snapshot.Event) []searchPage {
 	index := make([]searchPage, 0, len(pages))
 	listed := map[*chart]bool{}
 	// Equal matches keep this order.
 	pages = slices.SortedStableFunc(slices.Values(pages), func(a, b page) int { return cmp.Compare(a.searchOrder(), b.searchOrder()) })
 	for _, p := range pages {
-		entry := searchPage{Kind: "page", Path: l.href(p.Canonical), Title: l.text(p.Title)}
+		entry := searchPage{Kind: "page", Path: href(l, p.Canonical), Title: l.Text(p.Title)}
 		if p.metadata != nil {
 			entry.Title, _ = p.metadata(l)
 		}
@@ -84,7 +85,7 @@ func (l locale) searchIndex(pages []page, events []snapshot.Event) []searchPage 
 			if s.introduction != nil {
 				entry.Title, _ = s.introduction(l)
 			}
-			entry.Words, charts = l.text(s.Name), p.charts()
+			entry.Words, charts = l.Text(s.Name), p.charts()
 			switch {
 			case s.Name == compareName:
 				entry.Kind, entry.Icon, charts = "chart", path.Base(s.Path), nil
@@ -96,12 +97,12 @@ func (l locale) searchIndex(pages []page, events []snapshot.Event) []searchPage 
 			}
 		}
 		if i := slices.IndexFunc(events, func(e snapshot.Event) bool { return e.ID == entry.Icon }); i >= 0 {
-			entry.Words = strings.Join([]string{l.text(events[i].Name), events[i].Name, shortNames[entry.Icon], entry.Icon}, " ")
+			entry.Words = strings.Join([]string{l.Text(events[i].Name), events[i].Name, shortNames[entry.Icon], entry.Icon}, " ")
 		}
 		for _, c := range charts {
 			if !listed[c] {
 				listed[c] = true
-				entry.Charts = append(entry.Charts, searchChart{c.ID, l.text(c.Title), l.text(c.Name)})
+				entry.Charts = append(entry.Charts, searchChart{c.ID, l.Text(c.Title), l.Text(c.Name)})
 			}
 		}
 		index = append(index, entry)

@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -57,18 +58,18 @@ func profileDate(d uint32, layout string) string {
 	return factDate(d).Format(layout)
 }
 
-func (l locale) profileDate(d uint32, layout string) string {
+func localProfileDate(l locale.Locale, d uint32, layout string) string {
 	if l.Tag == "en" {
 		return profileDate(d, layout)
 	}
 	t := factDate(d)
 	switch layout {
 	case "Jan 2006":
-		return l.text("%s %d", l.text(t.Month().String()), t.Year())
+		return l.Text("%s %d", l.Text(t.Month().String()), t.Year())
 	case "Jan 2 '06":
-		return l.text("%s %d '%02d", l.shortMonth(t.Month().String()), t.Day(), t.Year()%100)
+		return l.Text("%s %d '%02d", l.ShortMonth(t.Month().String()), t.Day(), t.Year()%100)
 	default:
-		return l.date(t)
+		return l.Date(t)
 	}
 }
 
@@ -132,7 +133,7 @@ func (p *profileIndex) examples() []profileCard {
 	return cards
 }
 
-func (p *profileIndex) build(person int, eventID string, l locale) (*profileView, bool) {
+func (p *profileIndex) build(person int, eventID string, l locale.Locale) (*profileView, bool) {
 	data := p.data
 	card := p.person(person)
 	view := &profileView{Person: &card, ID: card.ID, WCAURL: profile(data, person)}
@@ -164,9 +165,9 @@ func (p *profileIndex) build(person int, eventID string, l locale) (*profileView
 			kind = snapshot.Single
 		}
 		value := best[selected][kind]
-		view.Event, view.Kind, view.Best = shortEvent(e), kindName(kind), l.profileResult(e, kind, value)
+		view.Event, view.Kind, view.Best = shortEvent(e), kindName(kind), profileResult(l, e, kind, value)
 		if e.Format == "time" {
-			view.Best = strings.ReplaceAll(view.Best, " "+l.text("seconds"), " s")
+			view.Best = strings.ReplaceAll(view.Best, " "+l.Text("seconds"), " s")
 		}
 		visits := p.visits(rows, selected, kind)
 		view.Position, view.Standing, view.Detail = profilePosition(e, kind, value, p.world[selected][kind], card.Name, l)
@@ -188,7 +189,7 @@ func (p *profileIndex) build(person int, eventID string, l locale) (*profileView
 		if c == view.Years || c == view.Grid {
 			c.Subject.Event = ""
 		}
-		c.CSVPath = l.csvPath("/chart-data" + profilePath + card.ID + "/" + c.Name + ".csv")
+		c.CSVPath = csvPath(l, "/chart-data"+profilePath+card.ID+"/"+c.Name+".csv")
 	}
 	return view, true
 }
@@ -243,15 +244,15 @@ func bestResult(current, v int32) int32 {
 	return current
 }
 
-func (l locale) profileCSVResult(e snapshot.Event, kind snapshot.Kind, v int32) string {
-	return l.formatProfileResult(e, kind, v, func(s string) string { return s })
+func profileCSVResult(l locale.Locale, e snapshot.Event, kind snapshot.Kind, v int32) string {
+	return formatProfileResult(l, e, kind, v, func(s string) string { return s })
 }
 
-func (l locale) profileResult(e snapshot.Event, kind snapshot.Kind, v int32) string {
-	return l.formatProfileResult(e, kind, v, l.decimal)
+func profileResult(l locale.Locale, e snapshot.Event, kind snapshot.Kind, v int32) string {
+	return formatProfileResult(l, e, kind, v, l.Decimal)
 }
 
-func (l locale) formatProfileResult(e snapshot.Event, kind snapshot.Kind, v int32, decimal func(string) string) string {
+func formatProfileResult(l locale.Locale, e snapshot.Event, kind snapshot.Kind, v int32, decimal func(string) string) string {
 	if v == 0 {
 		return "-"
 	}
@@ -259,7 +260,7 @@ func (l locale) formatProfileResult(e snapshot.Event, kind snapshot.Kind, v int3
 		solved, missed, seconds := multiResult(v)
 		detail := fmt.Sprintf("%d/%d", solved, solved+missed)
 		if seconds < 99_999 {
-			detail = l.text("%s in %s", detail, decimal(clock(float64(seconds))))
+			detail = l.Text("%s in %s", detail, decimal(clock(float64(seconds))))
 		}
 		return detail
 	}
@@ -267,7 +268,7 @@ func (l locale) formatProfileResult(e snapshot.Event, kind snapshot.Kind, v int3
 		return decimal(fmt.Sprintf("%d:%02d.%02d", v/6000, v/100%60, v%100))
 	}
 	s := scaleOf(e, kind, float64(v))
-	return decimal(s.text(s.value(float64(v)))) + " " + l.text(s.name)
+	return decimal(s.text(s.value(float64(v)))) + " " + l.Text(s.name)
 }
 
 func multiResult(v int32) (solved, missed, seconds int32) {

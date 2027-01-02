@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -49,26 +50,26 @@ func firstTimers(data *snapshot.Snapshot, sizes []int) *chart {
 		return nil
 	}
 	median := func(y yearShare) string { return fmt.Sprintf("%.1f%%", y.median) }
-	without := func(y yearShare) string { return percent(100*float64(y.none)/float64(y.competitions), y.none) }
+	without := func(y yearShare) string { return locale.Percent(100*float64(y.none)/float64(y.competitions), y.none) }
 	last, peak := years[len(years)-1], years[highest]
-	return localizedChart(func(l locale) *chart {
+	return localizedChart(func(l locale.Locale) *chart {
 		var bars []bar
 		for _, y := range years {
-			bars = append(bars, bar{Name: strconv.Itoa(y.year), Value: y.median, Text: l.percentText(median(y)),
-				Tip: []string{l.text("at their first competition"), l.text("%s of competitions had nobody new", l.percentText(without(y))), l.text("%s competitions", l.count(y.competitions))},
-				Row: []string{without(y), formatCount(y.competitions)}})
+			bars = append(bars, bar{Name: strconv.Itoa(y.year), Value: y.median, Text: l.PercentText(median(y)),
+				Tip: []string{l.Text("at their first competition"), l.Text("%s of competitions had nobody new", l.PercentText(without(y))), l.Text("%s competitions", l.Count(y.competitions))},
+				Row: []string{without(y), locale.FormatCount(y.competitions)}})
 		}
-		note := l.text("Share of competitors at each competition who had never competed before. The bar is the median across the competitions of the year, so a large one counts as much as a small one. Each year needs at least %d competitions.", minYearCompetitions)
+		note := l.Text("Share of competitors at each competition who had never competed before. The bar is the median across the competitions of the year, so a large one counts as much as a small one. Each year needs at least %d competitions.", minYearCompetitions)
 		if last.year == data.LastYear {
-			unfinished := l.unfinishedYear(data)
+			unfinished := localUnfinishedYear(l, data)
 			note += unfinished
 			bars[len(bars)-1].Faint = unfinished != ""
 		}
 		c := percentChart("How many people at a competition are there for the first time?", note, "orange", bars)
-		c.Head = l.labels("Year", "Median share of first-timers", "Competitions without first-timers", "Competitions")
+		c.Head = l.Labels("Year", "Median share of first-timers", "Competitions without first-timers", "Competitions")
 		horizontalColumns(c)
-		c.Observation = l.text("In %d, first-timers were %s of a typical competition, and %s of competitions had none. The highest share was %s, in %d.",
-			last.year, l.percentText(median(last)), l.percentText(without(last)), l.percentText(median(peak)), peak.year)
+		c.Observation = l.Text("In %d, first-timers were %s of a typical competition, and %s of competitions had none. The highest share was %s, in %d.",
+			last.year, l.PercentText(median(last)), l.PercentText(without(last)), l.PercentText(median(peak)), peak.year)
 		for i, y := range years {
 			c.Rows[i][1] = median(y)
 		}

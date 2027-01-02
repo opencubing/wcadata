@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"slices"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -60,26 +61,26 @@ func competingAbroad(data *snapshot.Snapshot, sizes []int) *chart {
 	slices.SortStableFunc(travelers, func(a, b int) int { return cmp.Compare(share(b), share(a)) })
 	travelers = travelers[:min(len(travelers), maxBars)]
 	legend := continentLegend(data, travelers)
-	return localizedChart(func(l locale) *chart {
+	return localizedChart(func(l locale.Locale) *chart {
 		var bars []bar
 		for _, i := range travelers {
 			country := data.Countries[i]
 			bars = append(bars, inCountry(data, i, bar{
-				Name: l.region(country.ISO2, country.Name), Value: share(i), Text: l.percentage(share(i), abroad[i]),
-				Tip: []string{l.text("visits abroad"), l.text("%s of %s", l.count(abroad[i]), l.count(visits[i]))},
-				Row: []string{formatCount(abroad[i]), formatCount(visits[i]), formatCount(hosted[i])},
+				Name: l.Region(country.ISO2, country.Name), Value: share(i), Text: l.Percentage(share(i), abroad[i]),
+				Tip: []string{l.Text("visits abroad"), l.Text("%s of %s", l.Count(abroad[i]), l.Count(visits[i]))},
+				Row: []string{locale.FormatCount(abroad[i]), locale.FormatCount(visits[i]), locale.FormatCount(hosted[i])},
 			}))
 		}
 		c := percentChart("Whose competitors travel abroad the most?",
-			l.text("Share of competition visits made outside the country a competitor represented, over the last 24 months. Each person counts once per competition, and multi-country competitions are excluded. Only countries that hosted at least %d competitions and whose competitors made at least %d visits are shown, up to %d.", minHomeCompetitions, minAbroadVisits, maxBars),
+			l.Text("Share of competition visits made outside the country a competitor represented, over the last 24 months. Each person counts once per competition, and multi-country competitions are excluded. Only countries that hosted at least %d competitions and whose competitors made at least %d visits are shown, up to %d.", minHomeCompetitions, minAbroadVisits, maxBars),
 			"", bars)
-		c.Head = l.labels("Country", "Share abroad", "Visits abroad", "Competitor visits", "Competitions at home")
+		c.Head = l.Labels("Country", "Share abroad", "Visits abroad", "Competitor visits", "Competitions at home")
 		c.Legend = legend
 		for i, country := range travelers {
-			c.Rows[i][1] = percent(share(country), abroad[country])
+			c.Rows[i][1] = locale.Percent(share(country), abroad[country])
 		}
-		c.Observation = l.text("%s: %s of its competitors' visits were outside the country, compared with %s across all countries.",
-			bars[0].Name, bars[0].Text, l.percentage(100*float64(allAbroad)/float64(allVisits), allAbroad))
+		c.Observation = l.Text("%s: %s of its competitors' visits were outside the country, compared with %s across all countries.",
+			bars[0].Name, bars[0].Text, l.Percentage(100*float64(allAbroad)/float64(allVisits), allAbroad))
 		return c
 	})
 }

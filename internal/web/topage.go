@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -46,19 +47,19 @@ func topAge(data *snapshot.Snapshot, uses []eventUse) (*chart, error) {
 	high := math.Ceil(yearFraction(data.ExportDate.UTC()))
 	step := max(1, math.Ceil((high-low)/12))
 	high = low + math.Ceil((high-low)/step)*step
-	return localizedChart(func(l locale) *chart {
-		c := l.spreadChart("How recent are the 100 best results of each event?",
-			l.text("When the 100 best people of each event set their best result: the average, or the single in events where few have an average. The dot is the median date and the line covers the middle half. The closer to today, the faster the top of that event is being renewed."),
+	return localizedChart(func(l locale.Locale) *chart {
+		c := spreadChart(l, "How recent are the 100 best results of each event?",
+			l.Text("When the 100 best people of each event set their best result: the average, or the single in events where few have an average. The dot is the median date and the line covers the middle half. The closer to today, the faster the top of that event is being renewed."),
 			"orange", events, low, high, step, spreadAxis{
 				axis: func(v float64) string { return strconv.Itoa(int(math.Round(v))) },
 				raw:  func(v float64) string { return dateInYear(v).Format("2006-01-02") },
-				text: func(v float64) string { return l.date(dateInYear(v)) },
+				text: func(v float64) string { return l.Date(dateInYear(v)) },
 			}, "%s people")
 		c.XName = "Date of the result"
-		c.Head = l.labels("Event", "25th percentile", "Median date", "75th percentile", "People")
+		c.Head = l.Labels("Event", "25th percentile", "Median date", "75th percentile", "People")
 		newest, oldest := events[0], events[len(events)-1]
-		c.Observation = l.text("%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.",
-			l.text(newest.name), l.date(dateInYear(newest.mid)), l.text(oldest.name), l.date(dateInYear(oldest.mid)))
+		c.Observation = l.Text("%s has the newest top 100, with a median date of %s. The oldest is %s, with %s.",
+			l.Text(newest.name), l.Date(dateInYear(newest.mid)), l.Text(oldest.name), l.Date(dateInYear(oldest.mid)))
 		return c
 	}), nil
 }

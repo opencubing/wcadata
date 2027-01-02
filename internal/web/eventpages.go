@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"slices"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -73,7 +74,7 @@ func buildEventPages(data *snapshot.Snapshot, uses []eventUse, countries []*fast
 			}
 			if distributions != nil {
 				bounds := distributions.bounds
-				distribution = localizedChart(func(l locale) *chart { return distributions.chart(bounds, l) })
+				distribution = localizedChart(func(l locale.Locale) *chart { return distributions.chart(bounds, l) })
 				distribution.Range = &rangeControl{yearSpan: bounds, Event: e.ID}
 				for _, year := range landingYears {
 					if year >= bounds.First && year <= bounds.Last {
@@ -106,10 +107,10 @@ func buildEventPages(data *snapshot.Snapshot, uses []eventUse, countries []*fast
 			bests.ID, bests.Name = "personal-bests", "Personal bests"
 		}
 		recent := uses[i].recent
-		intro := func(l locale) (string, string) {
-			return l.text(e.Name), l.text("%s people have an official result, and %s competed in the last 12 months.", l.count(people), l.count(recent))
+		intro := func(l locale.Locale) (string, string) {
+			return l.Text(e.Name), l.Text("%s people have an official result, and %s competed in the last 12 months.", l.Count(people), l.Count(recent))
 		}
-		heading, description := intro(locale{Tag: "en"})
+		heading, description := intro(locale.Locale{Tag: "en"})
 		pages = append(pages, &eventPage{event: e, distributions: distributions, section: section{
 			Path: "/events/" + e.ID, Name: "Events", Icon: e.ID,
 			Heading: heading, Intro: description, introduction: intro,

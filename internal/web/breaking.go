@@ -5,6 +5,7 @@ import (
 	"math"
 	"strconv"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -82,28 +83,30 @@ func breakingBarriers(data *snapshot.Snapshot, event int) *chart {
 		}
 		all = append(all, s)
 	}
-	raw := func(i, m int) string { return percent(100*float64(reached[i][m])/float64(eligible[i]), reached[i][m]) }
-	return localizedChart(func(l locale) *chart {
+	raw := func(i, m int) string {
+		return locale.Percent(100*float64(reached[i][m])/float64(eligible[i]), reached[i][m])
+	}
+	return localizedChart(func(l locale.Locale) *chart {
 		names := make([]string, months/breakStep)
 		for j := range names {
-			names[j] = l.text("%d months", (j+1)*breakStep)
+			names[j] = l.Text("%d months", (j+1)*breakStep)
 		}
 		lines := make([]series, len(all))
 		for i, limit := range breakLimits {
-			lines[i] = series{l.text("Under %s", strconv.Itoa(limit)+" s"), all[i].values}
+			lines[i] = series{l.Text("Under %s", strconv.Itoa(limit)+" s"), all[i].values}
 		}
 		c := linesChart("How long does it take to break 20, 15 and 10 seconds?",
-			l.text("Share of people with a 3x3 average under each barrier, by months since their first valid average. Each line counts only people who started above that barrier at least five years ago: %s, %s and %s people. Those who stopped competing stay in the total.",
-				l.count(eligible[0]), l.count(eligible[1]), l.count(eligible[2])),
+			l.Text("Share of people with a 3x3 average under each barrier, by months since their first valid average. Each line counts only people who started above that barrier at least five years ago: %s, %s and %s people. Those who stopped competing stay in the total.",
+				l.Count(eligible[0]), l.Count(eligible[1]), l.Count(eligible[2])),
 			"blue", names, lines, scale{
-				text: func(v float64) string { return l.percentText(percent(v, int(math.Ceil(v)))) },
-				axis: func(v float64) string { return l.percentText(fmt.Sprintf("%g%%", v)) },
+				text: func(v float64) string { return l.PercentText(locale.Percent(v, int(math.Ceil(v)))) },
+				axis: func(v float64) string { return l.PercentText(fmt.Sprintf("%g%%", v)) },
 				step: axisStep,
 			}, analysisWidth, wideHeight, false)
 		c.Wide, c.XName = true, "Months since first average"
-		c.Head[0] = l.text(c.XName)
+		c.Head[0] = l.Text(c.XName)
 		for i := range lines {
-			c.Head = append(c.Head, lines[i].name+" ("+l.text("people")+")")
+			c.Head = append(c.Head, lines[i].name+" ("+l.Text("people")+")")
 		}
 		for j := range c.Rows {
 			m := (j + 1) * breakStep
@@ -112,14 +115,14 @@ func breakingBarriers(data *snapshot.Snapshot, event int) *chart {
 				c.Rows[j] = append(c.Rows[j], raw(i, m))
 			}
 			for i := range lines {
-				c.Rows[j] = append(c.Rows[j], formatCount(reached[i][m]))
+				c.Rows[j] = append(c.Rows[j], locale.FormatCount(reached[i][m]))
 			}
 			if m%12 == 0 {
 				c.Labels = append(c.Labels, label{c.Bands[j].Middle, c.Bottom + 16, strconv.Itoa(m)})
 			}
 		}
-		end := func(i int) string { return l.percentText(raw(i, months)) }
-		c.Observation = l.text("Within five years, %s broke 20 seconds, %s broke 15 and %s broke 10. Half of those who made it had done so by month %d, %d and %d.",
+		end := func(i int) string { return l.PercentText(raw(i, months)) }
+		c.Observation = l.Text("Within five years, %s broke 20 seconds, %s broke 15 and %s broke 10. Half of those who made it had done so by month %d, %d and %d.",
 			end(0), end(1), end(2), half[0], half[1], half[2])
 		return c
 	})

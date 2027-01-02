@@ -16,6 +16,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -48,7 +49,7 @@ type page struct {
 	Level   *link
 	Footer  []group
 
-	metadata func(locale) (string, string)
+	metadata func(locale.Locale) (string, string)
 }
 
 const aboutPath = "/about"
@@ -74,7 +75,7 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 			return nil, fmt.Errorf("set the operator name and a plain privacy email address together")
 		}
 	}
-	locales, err := loadLocales()
+	locales, err := locale.Load()
 	if err != nil {
 		return nil, err
 	}
@@ -82,12 +83,12 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 	for _, l := range locales {
 		if l.Tag != "en" {
 			for _, country := range data.Countries {
-				if name := l.region(country.ISO2, country.Name); name != country.Name {
+				if name := l.Region(country.ISO2, country.Name); name != country.Name {
 					l.Messages[country.Name] = name
 				}
 			}
 		}
-		t, err := l.templates()
+		t, err := parseTemplates(l)
 		if err != nil {
 			return nil, fmt.Errorf("parse %s templates: %w", l.Tag, err)
 		}
@@ -162,9 +163,9 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 	compare := slices.ContainsFunc(sections, func(s *section) bool { return s.Path == comparePath })
 	exportDate := data.ExportDate.UTC().Format("2006-01-02")
 	// tagsOf needs the title and the address in the language of the page.
-	tagsOf := func(p page, l locale) shareTags {
+	tagsOf := func(p page, l locale.Locale) shareTags {
 		tags := shareTags{Title: p.Title, Description: p.Description, URL: site + p.Canonical,
-			Image: site + "/share-2.png", Alt: l.text("A chart made of cube stickers: how many people have each 3x3x3 average.")}
+			Image: site + "/share-2.png", Alt: l.Text("A chart made of cube stickers: how many people have each 3x3x3 average.")}
 		if p.Shared != nil {
 			return tags.pictured(l, site, p.Shared.CSVPath, exportDate, p.Shared).about(l, p.Shared)
 		}
@@ -173,18 +174,18 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 		}
 		return tags
 	}
-	fillPage := func(p page, l locale) page {
+	fillPage := func(p page, l locale.Locale) page {
 		p.Version, p.Site, p.Menu, p.Level, p.Footer = version, site, menu, level, footer
 		p.Language, p.Languages = l.Tag, languageLinks(locales, p.Canonical)
 		p.Parent = parentOf(p)
-		p.Canonical = l.href(p.Canonical)
-		p.Title, p.Description = l.text(p.Title), l.text(p.Description)
-		p.ExportDate = l.date(data.ExportDate.UTC())
+		p.Canonical = href(l, p.Canonical)
+		p.Title, p.Description = l.Text(p.Title), l.Text(p.Description)
+		p.ExportDate = l.Date(data.ExportDate.UTC())
 		p.Operator = operator
 		p.Share = tagsOf(p, l)
 		return p
 	}
-	renderPage := func(p page, l locale) ([]byte, error) {
+	renderPage := func(p page, l locale.Locale) ([]byte, error) {
 		var buf bytes.Buffer
 		err := renderers[l.Tag].ExecuteTemplate(&buf, "page.html", fillPage(p, l))
 		return buf.Bytes(), err
@@ -221,21 +222,21 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 	}
 	homes["/"].addSectionCharts(sections)
 	for address, h := range homes {
-		metadata := func(l locale) (string, string) {
+		metadata := func(l locale.Locale) (string, string) {
 			if h.Year != 0 {
-				return l.text("%d speedcubing statistics", h.Year), h.summary(l)
+				return l.Text("%d speedcubing statistics", h.Year), h.summary(l)
 			}
-			return l.text("Speedcubing statistics and charts"), h.summary(l)
+			return l.Text("Speedcubing statistics and charts"), h.summary(l)
 		}
 		title, description := metadata(locales[0])
 		all = append(all, page{Title: title, Description: description, Canonical: address, Home: h, metadata: metadata})
 	}
 	for _, p := range countries {
 		p.Scatter = countryScatter(data, p, nil)
-		metadata := func(l locale) (string, string) {
-			name, kind := l.eventInSentence(p.event), l.text(kindName(p.kind))
-			return l.text("Fastest countries in %s, by %s", name, kind),
-				l.text("Compare countries in %s using the median of their top %d competitors' best %s results, not just the fastest person.", name, p.group, kind)
+		metadata := func(l locale.Locale) (string, string) {
+			name, kind := eventInSentence(l, p.event), l.Text(kindName(p.kind))
+			return l.Text("Fastest countries in %s, by %s", name, kind),
+				l.Text("Compare countries in %s using the median of their top %d competitors' best %s results, not just the fastest person.", name, p.group, kind)
 		}
 		title, description := metadata(locales[0])
 		all = append(all, page{Title: title, Description: description, Canonical: p.Path, Section: "Countries", Countries: p, metadata: metadata})
@@ -255,47 +256,47 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 		all = append(all, page{Title: s.Heading, Description: s.Intro, Canonical: s.Path, Section: s.Name, Charts: s})
 	}
 	for _, p := range eventPages {
-		metadata := func(l locale) (string, string) {
+		metadata := func(l locale.Locale) (string, string) {
 			if p.event.ID == "333" && p.distributions != nil && p.distributions.kind == snapshot.Average {
-				return l.text("3x3 speedcubing statistics: times and percentiles"),
-					l.text("See how 3x3 speedcubing times are distributed in official WCA competitions, how rare a sub-10 average is, and how participation has changed.")
+				return l.Text("3x3 speedcubing statistics: times and percentiles"),
+					l.Text("See how 3x3 speedcubing times are distributed in official WCA competitions, how rare a sub-10 average is, and how participation has changed.")
 			}
-			name := l.text(p.event.Name)
-			return l.text("%s statistics", name),
-				l.text("Explore %s competition results, participation and valid attempt counts from the official WCA export.", name)
+			name := l.Text(p.event.Name)
+			return l.Text("%s statistics", name),
+				l.Text("Explore %s competition results, participation and valid attempt counts from the official WCA export.", name)
 		}
 		title, description := metadata(locales[0])
 		all = append(all, page{Title: title, Description: description, Canonical: p.Path, Section: p.Name, Charts: &p.section, metadata: metadata})
 	}
 	for _, p := range countryPages {
-		metadata := func(l locale) (string, string) {
-			name := l.region(p.Icon, p.Heading)
-			return l.text("%s speedcubing statistics", name),
-				l.text("Explore speedcubing in %s: see who competes, which events they enter and how participation changes, using official WCA results.", name)
+		metadata := func(l locale.Locale) (string, string) {
+			name := l.Region(p.Icon, p.Heading)
+			return l.Text("%s speedcubing statistics", name),
+				l.Text("Explore speedcubing in %s: see who competes, which events they enter and how participation changes, using official WCA results.", name)
 		}
 		title, description := metadata(locales[0])
 		all = append(all, page{Title: title, Description: description, Canonical: p.Path, Section: p.Name, Charts: &p.section, metadata: metadata})
 	}
 	for _, p := range continentPages {
-		metadata := func(l locale) (string, string) {
-			name := l.text(p.Heading)
-			return l.text("%s speedcubing statistics", name),
-				l.text("%s: the fastest speedcubers, the competitors of each country and the best result in every event, from official WCA results.", name)
+		metadata := func(l locale.Locale) (string, string) {
+			name := l.Text(p.Heading)
+			return l.Text("%s speedcubing statistics", name),
+				l.Text("%s: the fastest speedcubers, the competitors of each country and the best result in every event, from official WCA results.", name)
 		}
 		title, description := metadata(locales[0])
 		all = append(all, page{Title: title, Description: description, Canonical: p.Path, Section: p.Name, Charts: &p.section, metadata: metadata})
 	}
 	for _, l := range locales[1:] {
-		if l.pages["/countries/*"] {
+		if l.Translated["/countries/*"] {
 			for _, p := range all {
 				if strings.HasPrefix(p.Canonical, "/countries/") {
-					l.pages[p.Canonical] = true
+					l.Translated[p.Canonical] = true
 				}
 			}
 		}
-		for address := range l.pages {
+		for address := range l.Translated {
 			if !slices.ContainsFunc(all, func(p page) bool { return p.Canonical == address }) {
-				delete(l.pages, address)
+				delete(l.Translated, address)
 			}
 		}
 	}
@@ -318,7 +319,7 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 		if p.distributions != nil {
 			distributions[p.event.ID] = p.distributions
 			for _, l := range locales {
-				if l.Tag == "en" || l.pages[p.Path] {
+				if l.Tag == "en" || l.Translated[p.Path] {
 					if err := p.distributions.addCSV(csvFiles, l); err != nil {
 						return nil, fmt.Errorf("export %s time distributions for %s: %w", l.Tag, p.event.ID, err)
 					}
@@ -353,16 +354,16 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 		english.hasData, english.address, english.share = hasData, address, fillPage(p, locales[0]).Share
 		pages[address] = english
 		for _, l := range locales[1:] {
-			if l.pages[address] {
-				target := l.href(address)
+			if l.Translated[address] {
+				target := href(l, address)
 				local := p
 				if p.Home != nil {
-					if local.Home, err = l.localizeHome(p.Home, paths, csvFiles); err != nil {
+					if local.Home, err = localizeHome(l, p.Home, paths, csvFiles); err != nil {
 						return nil, fmt.Errorf("localize %s: %w", target, err)
 					}
 				}
 				if p.Charts != nil {
-					if local.Charts, err = l.localizeSection(p.Charts, paths, csvFiles); err != nil {
+					if local.Charts, err = localizeSection(l, p.Charts, paths, csvFiles); err != nil {
 						return nil, fmt.Errorf("localize %s: %w", target, err)
 					}
 					if p.Charts.introduction != nil {
@@ -370,7 +371,7 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 					}
 				}
 				if p.Countries != nil {
-					charts, err := l.localizeCharts(p.charts(), paths, csvFiles)
+					charts, err := localizeCharts(l, p.charts(), paths, csvFiles)
 					if err != nil {
 						return nil, fmt.Errorf("localize %s: %w", target, err)
 					}
@@ -403,7 +404,7 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 	}
 	missingByLocale := make(map[string][]byte)
 	for _, l := range locales[1:] {
-		if len(l.pages) == 0 {
+		if len(l.Translated) == 0 {
 			continue
 		}
 		body, err := renderPage(page{Title: "Page not found"}, l)
@@ -440,24 +441,24 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 		return nil, err
 	}
 	charts := pageCharts(all)
-	addShareImages(mux, painter, charts, locales, etag, func(l locale) string { return l.date(data.ExportDate.UTC()) })
+	addShareImages(mux, painter, charts, locales, etag, func(l locale.Locale) string { return l.Date(data.ExportDate.UTC()) })
 	search := newPersonSearch(data, competitions)
 	mux.Handle("POST "+searchPeoplePath, search)
 	for _, l := range locales {
-		if l.Tag == "en" || l.pages[levelPath] {
+		if l.Tag == "en" || l.Translated[levelPath] {
 			addProfileRoutes(mux, profiles, search, func(p page) ([]byte, error) {
 				return renderPage(p, l)
-			}, l, l.etag(etag), compare, exportDate, func(w http.ResponseWriter, r *http.Request, c *chart) {
-				painter.serve(w, r, c, l, l.etag(etag), l.date(data.ExportDate.UTC()))
+			}, l, localETag(l, etag), compare, exportDate, func(w http.ResponseWriter, r *http.Request, c *chart) {
+				painter.serve(w, r, c, l, localETag(l, etag), l.Date(data.ExportDate.UTC()))
 			})
 		}
-		if l.Tag == "en" || len(l.pages) > 0 {
-			mux.Handle("GET "+l.csvPath(chartDataPrefix), chartData(compressedCSV, l.etag(etag), exportDate, l))
+		if l.Tag == "en" || len(l.Translated) > 0 {
+			mux.Handle("GET "+csvPath(l, chartDataPrefix), chartData(compressedCSV, localETag(l, etag), exportDate, l))
 			prefix := chartRangePrefix
 			if l.Tag != "en" {
 				prefix += strings.ToLower(l.Tag) + "/"
 			}
-			mux.Handle("GET "+prefix+"{event}/{period}", serveTimeDistributions(renderers[l.Tag], distributions, l.etag(etag), l))
+			mux.Handle("GET "+prefix+"{event}/{period}", serveTimeDistributions(renderers[l.Tag], distributions, localETag(l, etag), l))
 		}
 	}
 	for _, event := range eventPages {
@@ -507,11 +508,11 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 			http.Redirect(w, r, r.URL.Path, http.StatusFound)
 			return
 		}
-		l := locales[slices.IndexFunc(locales, func(l locale) bool { return l.Tag == body.language })]
+		l := locales[slices.IndexFunc(locales, func(l locale.Locale) bool { return l.Tag == body.language })]
 		if l.Tag != "en" {
-			c = l.localizeChart(c)
+			c = localizeChart(l, c)
 		}
-		csvPath := l.csvPath(path.Join(chartDataPrefix, body.address, id+".csv"))
+		csvPath := csvPath(l, path.Join(chartDataPrefix, body.address, id+".csv"))
 		shared, err := body.withTags(renderers[l.Tag], body.share.pictured(l, site, csvPath, exportDate, c).about(l, c))
 		if err != nil {
 			log.Printf("share %s: %v", r.URL.Path, err)

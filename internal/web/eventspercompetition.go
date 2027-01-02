@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -59,26 +60,26 @@ func eventsPerCompetition(data *snapshot.Snapshot) *chart {
 		return nil
 	}
 	mean := func(y yearEvents) string { return fmt.Sprintf("%.1f", y.mean) }
-	few := func(y yearEvents) string { return percent(100*float64(y.few)/float64(y.competitions), y.few) }
+	few := func(y yearEvents) string { return locale.Percent(100*float64(y.few)/float64(y.competitions), y.few) }
 	last, peak := years[len(years)-1], years[highest]
-	return localizedChart(func(l locale) *chart {
+	return localizedChart(func(l locale.Locale) *chart {
 		var bars []bar
 		for _, y := range years {
-			bars = append(bars, bar{Name: strconv.Itoa(y.year), Value: y.mean, Text: l.decimal(mean(y)),
-				Tip: []string{l.text("events on average"), l.text("%s with four events or fewer", l.percentText(few(y))), l.text("%s competitions", l.count(y.competitions))},
-				Row: []string{strconv.FormatFloat(y.median, 'f', -1, 64), few(y), formatCount(y.competitions)}})
+			bars = append(bars, bar{Name: strconv.Itoa(y.year), Value: y.mean, Text: l.Decimal(mean(y)),
+				Tip: []string{l.Text("events on average"), l.Text("%s with four events or fewer", l.PercentText(few(y))), l.Text("%s competitions", l.Count(y.competitions))},
+				Row: []string{strconv.FormatFloat(y.median, 'f', -1, 64), few(y), locale.FormatCount(y.competitions)}})
 		}
-		note := l.text("Average number of different events with results at each competition, by year. Events that no longer exist count in the years when they were held. Each year needs at least %d competitions.", minYearCompetitions)
+		note := l.Text("Average number of different events with results at each competition, by year. Events that no longer exist count in the years when they were held. Each year needs at least %d competitions.", minYearCompetitions)
 		if last.year == data.LastYear {
-			unfinished := l.unfinishedYear(data)
+			unfinished := localUnfinishedYear(l, data)
 			note += unfinished
 			bars[len(bars)-1].Faint = unfinished != ""
 		}
 		c := barChart("How many events does a competition hold?", note, bars, axisStep(peak.mean))
-		c.Color, c.Head = "blue", l.labels("Year", "Average events", "Median events", "Share with four events or fewer", "Competitions")
+		c.Color, c.Head = "blue", l.Labels("Year", "Average events", "Median events", "Share with four events or fewer", "Competitions")
 		horizontalColumns(c)
-		c.Observation = l.text("In %d, competitions averaged %s events, and %s of them held four or fewer. The highest average was %s, in %d.",
-			last.year, l.decimal(mean(last)), l.percentText(few(last)), l.decimal(mean(peak)), peak.year)
+		c.Observation = l.Text("In %d, competitions averaged %s events, and %s of them held four or fewer. The highest average was %s, in %d.",
+			last.year, l.Decimal(mean(last)), l.PercentText(few(last)), l.Decimal(mean(peak)), peak.year)
 		for i, y := range years {
 			c.Rows[i][1] = mean(y)
 		}

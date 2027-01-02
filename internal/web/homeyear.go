@@ -4,6 +4,7 @@ import (
 	"slices"
 	"sort"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -20,9 +21,9 @@ func yearResultRange(data *snapshot.Snapshot, event, year int) (int, int) {
 	return startOf(year), startOf(year + 1)
 }
 
-func (l locale) periodNote(data *snapshot.Snapshot, year int) string {
+func periodNote(l locale.Locale, data *snapshot.Snapshot, year int) string {
 	if year == data.LastYear {
-		return l.unfinishedYear(data)
+		return localUnfinishedYear(l, data)
 	}
 	return ""
 }
@@ -47,9 +48,9 @@ type barrierCut struct{ limit, under int }
 
 const tenSeconds = 1000 // centiseconds
 
-func (l locale) subTenObservation(n, total int) string {
-	return l.text("%s of %s competitors (%s) averaged under 10 seconds.",
-		l.count(n), l.count(total), l.percentage(100*float64(n)/float64(total), n))
+func subTenObservation(l locale.Locale, n, total int) string {
+	return l.Text("%s of %s competitors (%s) averaged under 10 seconds.",
+		l.Count(n), l.Count(total), l.Percentage(100*float64(n)/float64(total), n))
 }
 
 func sampleBarriers(total int, at, countUnder func(int) int) barrierSample {
@@ -65,28 +66,28 @@ func sampleBarriers(total int, at, countUnder func(int) int) barrierSample {
 	return s
 }
 
-func (l locale) distributionChart(event snapshot.Event, kind snapshot.Kind, sample barrierSample) *chart {
+func distributionChart(l locale.Locale, event snapshot.Event, kind snapshot.Kind, sample barrierSample) *chart {
 	var bars []bar
 	var labels []string
-	total := formatCount(sample.total)
+	total := locale.FormatCount(sample.total)
 	for _, cut := range sample.cuts {
 		share := 100 * float64(cut.under) / float64(sample.total)
-		count := formatCount(cut.under)
+		count := locale.FormatCount(cut.under)
 		bars = append(bars, bar{
-			Name: l.text("Under %s", l.decimal(limitTime(cut.limit))), Value: share, Text: l.percentage(share, cut.under),
-			Tip: []string{l.text("%s of %s competitors", l.count(cut.under), l.count(sample.total))}, Row: []string{count, total},
+			Name: l.Text("Under %s", l.Decimal(limitTime(cut.limit))), Value: share, Text: l.Percentage(share, cut.under),
+			Tip: []string{l.Text("%s of %s competitors", l.Count(cut.under), l.Count(sample.total))}, Row: []string{count, total},
 		})
-		labels = append(labels, "<"+l.decimal(limitTime(cut.limit)))
+		labels = append(labels, "<"+l.Decimal(limitTime(cut.limit)))
 	}
-	note := l.text("Share of competitors whose best %s %s was strictly faster than each cutoff. The bars are cumulative, with closer cutoffs for faster times.",
-		l.text(shortEvent(event)), l.text(kindName(kind)))
+	note := l.Text("Share of competitors whose best %s %s was strictly faster than each cutoff. The bars are cumulative, with closer cutoffs for faster times.",
+		l.Text(shortEvent(event)), l.Text(kindName(kind)))
 	c := percentChart("How many people are this fast?", note, "blue", bars)
-	c.ID, c.Head = "barriers", l.labels("Threshold", "Share", "Under threshold", "Competitors")
+	c.ID, c.Head = "barriers", l.Labels("Threshold", "Share", "Under threshold", "Competitors")
 	horizontalColumns(c)
 	for i, label := range labels {
 		c.Labels[i].Text = label
-		c.Rows[i][0] = l.text("Under %s", limitTime(sample.cuts[i].limit))
-		c.Rows[i][1] = percent(bars[i].Value, sample.cuts[i].under)
+		c.Rows[i][0] = l.Text("Under %s", limitTime(sample.cuts[i].limit))
+		c.Rows[i][1] = locale.Percent(bars[i].Value, sample.cuts[i].under)
 	}
 	return c
 }

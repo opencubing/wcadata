@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -47,13 +48,13 @@ func competitionTrends(data *snapshot.Snapshot, sizes []int) (held, size, months
 	}
 	held = trendYearBars(data, "How many competitions are there each year?", "Annual count of WCA competitions with published results. Each competition counts once, regardless of its events or attendance.", years, counts, "Competitions", "competitions")
 	if samples >= 2 {
-		size = localizedChart(func(l locale) *chart {
+		size = localizedChart(func(l locale.Locale) *chart {
 			format := func(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) }
-			people := scale{text: func(v float64) string { return l.decimal(format(v)) },
-				axis: func(v float64) string { return l.compactCount(int(v)) }, step: func(v float64) float64 { return max(1, axisStep(v)) }}
+			people := scale{text: func(v float64) string { return l.Decimal(format(v)) },
+				axis: func(v float64) string { return l.CompactCount(int(v)) }, step: func(v float64) float64 { return max(1, axisStep(v)) }}
 			c := linesChart("How big is a competition?",
-				l.text("Distinct competitors per competition. The median describes a typical competition; the 90th percentile is the size at or below which 90% of competitions fall.")+l.unfinishedYear(data),
-				"blue", years, []series{{l.text(middle.name), middle.values}, {l.text(high.name), high.values}}, people, analysisWidth, wideHeight, false)
+				l.Text("Distinct competitors per competition. The median describes a typical competition; the 90th percentile is the size at or below which 90% of competitions fall.")+localUnfinishedYear(l, data),
+				"blue", years, []series{{l.Text(middle.name), middle.values}, {l.Text(high.name), high.values}}, people, analysisWidth, wideHeight, false)
 			c.localizeWideYears(first, l)
 			for i, values := range [2][]float64{middle.values, high.values} {
 				for j, v := range values {
@@ -66,22 +67,22 @@ func competitionTrends(data *snapshot.Snapshot, sizes []int) (held, size, months
 		})
 	}
 	if last-2 >= first && data.LastYear >= last && slices.Max(byMonth[:]) > 0 {
-		months = localizedChart(func(l locale) *chart {
+		months = localizedChart(func(l locale.Locale) *chart {
 			var bars []bar
 			for m, n := range byMonth {
-				name, mean := l.text(time.Month(m+1).String()), float64(n)/3
-				bars = append(bars, bar{Name: name, Value: mean, Text: l.decimal(fmt.Sprintf("%.1f", mean)),
-					Tip: []string{l.text("%s competitions in three years", l.count(n))}, Row: []string{formatCount(n)}})
+				name, mean := l.Text(time.Month(m+1).String()), float64(n)/3
+				bars = append(bars, bar{Name: name, Value: mean, Text: l.Decimal(fmt.Sprintf("%.1f", mean)),
+					Tip: []string{l.Text("%s competitions in three years", l.Count(n))}, Row: []string{locale.FormatCount(n)}})
 			}
 			c := barChart("When do people compete?",
-				l.text("Average number of competitions by calendar month, based on the three complete years from %d to %d.", last-2, last),
+				l.Text("Average number of competitions by calendar month, based on the three complete years from %d to %d.", last-2, last),
 				bars, axisStep(float64(slices.Max(byMonth[:]))/3))
-			c.Color, c.Head = "blue", l.labels("Month", "Average competitions", "Total competitions")
+			c.Color, c.Head = "blue", l.Labels("Month", "Average competitions", "Total competitions")
 			horizontalColumns(c)
 			for i, b := range bars {
 				c.Rows[i][1] = fmt.Sprintf("%.1f", b.Value)
 				if l.Tag != "en" {
-					c.Labels[i].Text = l.shortMonth(time.Month(i + 1).String())
+					c.Labels[i].Text = l.ShortMonth(time.Month(i + 1).String())
 				}
 			}
 			return c
@@ -111,20 +112,20 @@ func trendYearBars(data *snapshot.Snapshot, title, note string, years []string, 
 }
 
 func annualCountChart(data *snapshot.Snapshot, title, note, color string, years []string, counts []int, heading, unit string, horizontal bool) *chart {
-	return localizedChart(func(l locale) *chart {
+	return localizedChart(func(l locale.Locale) *chart {
 		bars := make([]bar, len(counts))
 		for i, n := range counts {
-			bars[i] = bar{Name: years[i], Value: float64(n), Text: l.count(n), Tip: []string{l.text(unit)}}
+			bars[i] = bar{Name: years[i], Value: float64(n), Text: l.Count(n), Tip: []string{l.Text(unit)}}
 		}
-		unfinished := l.unfinishedYear(data)
+		unfinished := localUnfinishedYear(l, data)
 		bars[len(bars)-1].Faint = unfinished != ""
-		c := countChart(title, l.text(note)+unfinished, color, bars)
-		c.Head = l.labels("Year", heading)
+		c := countChart(title, l.Text(note)+unfinished, color, bars)
+		c.Head = l.Labels("Year", heading)
 		if horizontal {
 			horizontalColumns(c)
 		}
 		for i, n := range counts {
-			c.Rows[i][1] = formatCount(n)
+			c.Rows[i][1] = locale.FormatCount(n)
 		}
 		return c
 	})
@@ -152,21 +153,21 @@ func genderTrend(data *snapshot.Snapshot) *chart {
 	if valid < 2 {
 		return nil
 	}
-	return localizedChart(func(l locale) *chart {
-		note := l.text("Worldwide share of women among competitors with a recorded gender, counted once per person per year. Years with fewer than %d competitors with a recorded gender are omitted.", minSample)
+	return localizedChart(func(l locale.Locale) *chart {
+		note := l.Text("Worldwide share of women among competitors with a recorded gender, counted once per person per year. Years with fewer than %d competitors with a recorded gender are omitted.", minSample)
 		pct := percentLines
-		pct.text = func(v float64) string { return l.percentText(percentLines.text(v)) }
-		pct.axis = func(v float64) string { return l.percentText(percentLines.axis(v)) }
-		c := linesChart("What share of competitors are women?", note+l.unfinishedYear(data), "blue", years, []series{{l.text(women.name), women.values}}, pct, analysisWidth, wideHeight, false)
-		c.Head = l.labels("Year", "Share of women", "Women", "People with recorded gender")
+		pct.text = func(v float64) string { return l.PercentText(percentLines.text(v)) }
+		pct.axis = func(v float64) string { return l.PercentText(percentLines.axis(v)) }
+		c := linesChart("What share of competitors are women?", note+localUnfinishedYear(l, data), "blue", years, []series{{l.Text(women.name), women.values}}, pct, analysisWidth, wideHeight, false)
+		c.Head = l.Labels("Year", "Share of women", "Women", "People with recorded gender")
 		for i, n := range counts {
-			tip := []string{years[i], l.text("Not enough data")}
+			tip := []string{years[i], l.Text("Not enough data")}
 			c.Rows[i] = []string{years[i], "none", "none", "none"}
 			if n.Known >= minSample {
-				share := percent(women.values[i], int(n.Women))
+				share := locale.Percent(women.values[i], int(n.Women))
 				w, known := int(n.Women), int(n.Known)
-				c.Rows[i] = []string{years[i], share, formatCount(w), formatCount(known)}
-				tip = []string{years[i], l.text("%s women", l.percentText(share)), l.text("%s of %s people with recorded gender", l.count(w), l.count(known))}
+				c.Rows[i] = []string{years[i], share, locale.FormatCount(w), locale.FormatCount(known)}
+				tip = []string{years[i], l.Text("%s women", l.PercentText(share)), l.Text("%s of %s people with recorded gender", l.Count(w), l.Count(known))}
 			}
 			c.setTip(i, c.Top, 0, tip...)
 		}
@@ -199,9 +200,9 @@ func setWideYears(c *chart, first int) {
 	}
 }
 
-func (c *chart) localizeWideYears(first int, l locale) {
+func (c *chart) localizeWideYears(first int, l locale.Locale) {
 	setWideYears(c, first)
-	c.Head[0] = l.text("Year")
+	c.Head[0] = l.Text("Year")
 	if l.Tag != "en" {
 		for i := range c.Bands {
 			c.Bands[i].Text = ""

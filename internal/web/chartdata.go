@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/bryanlundberg/wcadata/internal/locale"
 )
 
 const (
@@ -57,7 +59,7 @@ func csvCell(value string) string {
 
 // chartData serves the CSV files built at startup. They are stored gzipped,
 // like the localized pages, and sent that way to clients that accept it.
-func chartData(compressed map[string][]byte, etag, exportDate string, l locale) http.HandlerFunc {
+func chartData(compressed map[string][]byte, etag, exportDate string, l locale.Locale) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		body, ok := compressed[r.URL.Path]
 		if !ok {
@@ -65,7 +67,7 @@ func chartData(compressed map[string][]byte, etag, exportDate string, l locale) 
 				http.NotFound(w, r)
 			} else {
 				w.Header().Set("Content-Language", l.Tag)
-				http.Error(w, l.text("Page not found"), http.StatusNotFound)
+				http.Error(w, l.Text("Page not found"), http.StatusNotFound)
 			}
 			return
 		}
@@ -78,14 +80,14 @@ func chartData(compressed map[string][]byte, etag, exportDate string, l locale) 
 		}
 		body, err := decompress(body)
 		if err != nil {
-			http.Error(w, l.text("Could not export chart"), http.StatusInternalServerError)
+			http.Error(w, l.Text("Could not export chart"), http.StatusInternalServerError)
 			return
 		}
 		serveCSV(w, r, body, etag, exportDate, l)
 	}
 }
 
-func serveCSV(w http.ResponseWriter, r *http.Request, body []byte, etag, exportDate string, l locale) {
+func serveCSV(w http.ResponseWriter, r *http.Request, body []byte, etag, exportDate string, l locale.Locale) {
 	name := "wca-analysis-" + strings.ReplaceAll(strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, chartDataPrefix), ".csv"), "/", "-") + "-" + exportDate + ".csv"
 	setCache(w.Header())
 	w.Header().Set("ETag", etag)
@@ -93,6 +95,6 @@ func serveCSV(w http.ResponseWriter, r *http.Request, body []byte, etag, exportD
 	w.Header().Set("Content-Language", l.Tag)
 	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
 	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", name))
-	w.Header().Set("Link", fmt.Sprintf(`<%s>; rel="describedby", <https://worldcubeassociation.org/results>; rel="via"`, l.href("/data-sources")))
+	w.Header().Set("Link", fmt.Sprintf(`<%s>; rel="describedby", <https://worldcubeassociation.org/results>; rel="via"`, href(l, "/data-sources")))
 	http.ServeContent(w, r, name, time.Time{}, bytes.NewReader(body))
 }

@@ -5,6 +5,7 @@ import (
 	"slices"
 	"sort"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -26,12 +27,12 @@ func moreLevelPages(data *snapshot.Snapshot, sections []*section, events []*even
 			if c == nil {
 				continue
 			}
-			intro := func(l locale) (string, string) {
-				name := l.text(shortEvent(event.event))
-				return l.text("How good is your %s result?", name),
-					l.text("Compare your %s result with the distribution of competitors' best official WCA results.", name)
+			intro := func(l locale.Locale) (string, string) {
+				name := l.Text(shortEvent(event.event))
+				return l.Text("How good is your %s result?", name),
+					l.Text("Compare your %s result with the distribution of competitors' best official WCA results.", name)
 			}
-			heading, description := intro(locale{Tag: "en"})
+			heading, description := intro(locale.Locale{Tag: "en"})
 			pages = append(pages, &section{Path: path, Name: compareName, Icon: event.event.ID,
 				Heading: heading, Intro: description, Charts: []*chart{c}, introduction: intro})
 		}
@@ -102,25 +103,25 @@ func eventLevel(data *snapshot.Snapshot, event int) (*chart, error) {
 		})
 		thresholds = append(thresholds, threshold{cutoff, n})
 	}
-	build := func(l locale) *chart {
+	build := func(l locale.Locale) *chart {
 		var bars []bar
 		for _, t := range thresholds {
 			share := 100 * float64(t.count) / float64(total)
-			bars = append(bars, bar{Name: l.text(label, l.decimal(s.text(t.cutoff))), Value: share, Text: l.percentage(share, t.count),
-				Tip: []string{l.text("%s people", l.count(t.count))}, Row: []string{formatCount(t.count)}})
+			bars = append(bars, bar{Name: l.Text(label, l.Decimal(s.text(t.cutoff))), Value: share, Text: l.Percentage(share, t.count),
+				Tip: []string{l.Text("%s people", l.Count(t.count))}, Row: []string{locale.FormatCount(t.count)}})
 		}
-		note := l.text("Of the %s competitors with a valid %s, the share whose all-time best is %s each threshold. Results are measured in %s.",
-			l.count(total), l.text(kindName(kind)), l.text(direction), l.text(s.name))
+		note := l.Text("Of the %s competitors with a valid %s, the share whose all-time best is %s each threshold. Results are measured in %s.",
+			l.Count(total), l.Text(kindName(kind)), l.Text(direction), l.Text(s.name))
 		c := percentChart("How you compare", note, "orange", bars)
 		c.ID, c.Name = "compare", "How you compare"
-		c.Head = []string{l.text("Result"), l.text("Share"), l.text("People")}
+		c.Head = []string{l.Text("Result"), l.Text("Share"), l.Text("People")}
 		horizontalColumns(c)
 		for i, t := range thresholds {
-			c.Rows[i][0], c.Rows[i][1] = l.text(label, s.text(t.cutoff)), percent(bars[i].Value, t.count)
+			c.Rows[i][0], c.Rows[i][1] = l.Text(label, s.text(t.cutoff)), locale.Percent(bars[i].Value, t.count)
 		}
 		return c
 	}
-	c := build(locale{Tag: "en"})
+	c := build(locale.Locale{Tag: "en"})
 	c.localized = build
 	return c, nil
 }

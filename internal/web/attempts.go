@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -38,7 +39,7 @@ func careerDNFs(data *snapshot.Snapshot) *chart {
 		n := int(data.PersonDNFs[p])
 		totalDNFs += n
 		starts := n + valid[p]
-		rate := percent(100*float64(n)/float64(starts), starts)
+		rate := locale.Percent(100*float64(n)/float64(starts), starts)
 		name := data.PersonName.At(p)
 		rows = append(rows, []string{name, string(data.PersonID[p][:]), strconv.Itoa(n), strconv.Itoa(valid[p]), rate})
 		if len(leaders) < maxBars {
@@ -51,20 +52,20 @@ func careerDNFs(data *snapshot.Snapshot) *chart {
 	}
 	nPeople, legend := len(people), continentLegend(data, countries)
 	hasValid := slices.ContainsFunc(valid, func(n int) bool { return n > 0 })
-	c := localizedChart(func(l locale) *chart {
+	c := localizedChart(func(l locale.Locale) *chart {
 		bars := make([]bar, len(leaders))
 		for i, leader := range leaders {
 			b := leader.bar
-			b.Text = l.count(int(b.Value))
-			b.Tip = []string{l.text("DNF attempts"), l.text("%s of %s attempts started", l.percentText(leader.rate), l.count(leader.starts))}
+			b.Text = l.Count(int(b.Value))
+			b.Tip = []string{l.Text("DNF attempts"), l.Text("%s of %s attempts started", l.PercentText(leader.rate), l.Count(leader.starts))}
 			bars[i] = b
 		}
 		c := countChart("Who recorded the most DNF attempts?",
-			l.text("All-time totals of individual attempts marked Did Not Finish across all exported events, including retired events. DNSs and missing attempts are excluded. The DNF rate uses only valid attempts and DNFs. A high count can reflect more attempts, not a higher rate."), "green", bars)
-		c.Head = l.labels("Competitor", "WCA ID", "DNF attempts", "Valid attempts", "DNF rate")
+			l.Text("All-time totals of individual attempts marked Did Not Finish across all exported events, including retired events. DNSs and missing attempts are excluded. The DNF rate uses only valid attempts and DNFs. A high count can reflect more attempts, not a higher rate."), "green", bars)
+		c.Head = l.Labels("Competitor", "WCA ID", "DNF attempts", "Valid attempts", "DNF rate")
 		c.Rows = rows
 		c.Legend = legend
-		c.Observation = l.text("The export records %s DNF attempts across %s competitors.", l.count(totalDNFs), l.count(nPeople))
+		c.Observation = l.Text("The export records %s DNF attempts across %s competitors.", l.Count(totalDNFs), l.Count(nPeople))
 		if hasValid {
 			c.More = &link{Path: "/events#solves-by-person", Text: "Compare valid attempts by competitor"}
 		}

@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -32,21 +33,21 @@ func topCountries(data *snapshot.Snapshot, event int) (*chart, error) {
 	}
 	countries := largest(people)
 	legend, e := continentLegend(data, countries), data.Events[event]
-	return localizedChart(func(l locale) *chart {
+	return localizedChart(func(l locale.Locale) *chart {
 		var bars []bar
 		for _, i := range countries {
 			country := data.Countries[i]
-			b := countBar(l.region(country.ISO2, country.Name), people[i], l.text("people"))
-			b.Text = l.count(people[i])
+			b := countBar(l.Region(country.ISO2, country.Name), people[i], l.Text("people"))
+			b.Text = l.Count(people[i])
 			bars = append(bars, inCountry(data, i, b))
 		}
 		c := countChart("Who fills the world top 100?",
-			l.text("Country representation among the top %d competitors by %s %s, using one best result per person.",
-				topPeople, l.eventInSentence(e), l.text(kindName(kind))), "", bars)
-		c.Head = l.labels("Country", "People")
+			l.Text("Country representation among the top %d competitors by %s %s, using one best result per person.",
+				topPeople, eventInSentence(l, e), l.Text(kindName(kind))), "", bars)
+		c.Head = l.Labels("Country", "People")
 		c.Legend = legend
 		for i, country := range countries {
-			c.Rows[i][1] = formatCount(people[country])
+			c.Rows[i][1] = locale.FormatCount(people[country])
 		}
 		return c
 	}), nil
@@ -82,18 +83,18 @@ func growingCountries(data *snapshot.Snapshot) *chart {
 	slices.SortStableFunc(countries, func(a, b int) int { return descending(growth[a], growth[b]) })
 	countries = countries[:min(len(countries), maxBars)]
 	legend := continentLegend(data, countries)
-	return localizedChart(func(l locale) *chart {
+	return localizedChart(func(l locale.Locale) *chart {
 		var bars []bar
 		for _, c := range countries {
 			country := data.Countries[c]
-			b := growthBar(l.region(country.ISO2, country.Name), growth[c], earlier[c], "started the year before", recent[c], "in the last 12 months")
-			b.Text = l.percentText(b.Text)
-			b.Tip = []string{l.text("%s in the last 12 months", l.count(recent[c])), l.text("%s started the year before", l.count(earlier[c]))}
+			b := growthBar(l.Region(country.ISO2, country.Name), growth[c], earlier[c], "started the year before", recent[c], "in the last 12 months")
+			b.Text = l.PercentText(b.Text)
+			b.Tip = []string{l.Text("%s in the last 12 months", l.Count(recent[c])), l.Text("%s started the year before", l.Count(earlier[c]))}
 			bars = append(bars, inCountry(data, c, b))
 		}
 		c := percentChart("Where is cubing growing fastest?",
-			l.text("Increase in first-time competitors in the latest 12 months compared with the previous 12. Only countries that grew from at least %d newcomers are shown.", minNewcomers), "", bars)
-		c.Head = l.labels("Country", "Growth", "Year before", "Last 12 months")
+			l.Text("Increase in first-time competitors in the latest 12 months compared with the previous 12. Only countries that grew from at least %d newcomers are shown.", minNewcomers), "", bars)
+		c.Head = l.Labels("Country", "Growth", "Year before", "Last 12 months")
 		c.Legend = legend
 		for i, b := range bars {
 			c.Rows[i][1] = fmt.Sprintf("+%.0f%%", b.Value)

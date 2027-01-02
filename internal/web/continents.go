@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -86,8 +87,8 @@ func continentStack(data *snapshot.Snapshot, title, note, total string, first in
 	if len(parts) < 2 {
 		return nil
 	}
-	return localizedChart(func(l locale) *chart {
-		return stackYears(data, title, l.text(note), "mixed", first, years, groups, parts, false, total, l)
+	return localizedChart(func(l locale.Locale) *chart {
+		return stackYears(data, title, l.Text(note), "mixed", first, years, groups, parts, false, total, l)
 	})
 }
 
@@ -123,17 +124,17 @@ func growingContinents(data *snapshot.Snapshot) *chart {
 	}
 	growth := func(i int) float64 { return 100 * float64(counts[1][i]-counts[0][i]) / float64(counts[0][i]) }
 	slices.SortStableFunc(continents, func(a, b int) int { return descending(growth(a), growth(b)) })
-	return localizedChart(func(l locale) *chart {
+	return localizedChart(func(l locale.Locale) *chart {
 		var bars []bar
 		for _, i := range continents {
-			b := signedBar(l.text(data.Continents[i].Name), growth(i), "%", formatCount(counts[0][i]), formatCount(counts[1][i]))
-			b.Color, b.Text = slug(data.Continents[i].Name), l.percentText(b.Text)
-			b.Tip = []string{l.text("%s in the last 12 months", l.count(counts[1][i])), l.text("%s the year before", l.count(counts[0][i]))}
+			b := signedBar(l.Text(data.Continents[i].Name), growth(i), "%", locale.FormatCount(counts[0][i]), locale.FormatCount(counts[1][i]))
+			b.Color, b.Text = slug(data.Continents[i].Name), l.PercentText(b.Text)
+			b.Tip = []string{l.Text("%s in the last 12 months", l.Count(counts[1][i])), l.Text("%s the year before", l.Count(counts[0][i]))}
 			bars = append(bars, b)
 		}
 		c := factBars("growing", "Which continents are growing?",
-			l.text("Change in the number of competitors in the latest 12 months compared with the previous 12. Everyone with a result counts once in each period, and both periods need at least %d competitors.", minSample),
-			"mixed", l.labels("Continent", "Change", "Year before", "Last 12 months"), bars)
+			l.Text("Change in the number of competitors in the latest 12 months compared with the previous 12. Everyone with a result counts once in each period, and both periods need at least %d competitors.", minSample),
+			"mixed", l.Labels("Continent", "Change", "Year before", "Last 12 months"), bars)
 		nameContinents(c)
 		for i, b := range bars {
 			c.Rows[i][1] = fmt.Sprintf("%+.1f%%", b.Value)
@@ -192,10 +193,10 @@ func continentSpeed(data *snapshot.Snapshot, event int) (*chart, error) {
 			line.values[i] = s.value(v)
 		}
 	}
-	return localizedChart(func(l locale) *chart {
+	return localizedChart(func(l locale.Locale) *chart {
 		c := linesChart("Which continent has the fastest top 100?",
-			l.text("Median 3x3 average of the 100 fastest competitors of each continent, each year, in seconds. People count for the country they represented in that result. A line needs 100 people with a valid average, so it starts or breaks where there are fewer.")+l.unfinishedYear(data),
-			"mixed", years, l.series(lines), l.scale(s), analysisWidth, wideHeight, false)
+			l.Text("Median 3x3 average of the 100 fastest competitors of each continent, each year, in seconds. People count for the country they represented in that result. A line needs 100 people with a valid average, so it starts or breaks where there are fewer.")+localUnfinishedYear(l, data),
+			"mixed", years, localSeries(l, lines), localScale(l, s), analysisWidth, wideHeight, false)
 		c.colorLines(parts)
 		c.localizeWideYears(first, l)
 		c.setSeriesRows(lines, s.text)
@@ -240,18 +241,18 @@ func continentLevel(data *snapshot.Snapshot, event int) (*chart, error) {
 	}
 	slices.SortStableFunc(levels, func(a, b level) int { return cmp.Compare(a.median, b.median) })
 	s := scaleOf(data.Events[event], snapshot.Average, slowest)
-	return localizedChart(func(l locale) *chart {
+	return localizedChart(func(l locale.Locale) *chart {
 		var bars []bar
 		for _, c := range levels {
-			share := percent(100*float64(c.fast)/float64(c.people), c.fast)
+			share := locale.Percent(100*float64(c.fast)/float64(c.people), c.fast)
 			value := s.value(c.median)
-			bars = append(bars, bar{Name: l.text(c.name), Color: slug(c.name), Value: value, Text: l.decimal(s.text(value)),
-				Tip: []string{l.text("median best average"), l.text("%s people", l.count(c.people)), l.text("%s under 10 seconds", l.percentText(share))},
-				Row: []string{formatCount(c.people), share}})
+			bars = append(bars, bar{Name: l.Text(c.name), Color: slug(c.name), Value: value, Text: l.Decimal(s.text(value)),
+				Tip: []string{l.Text("median best average"), l.Text("%s people", l.Count(c.people)), l.Text("%s under 10 seconds", l.PercentText(share))},
+				Row: []string{locale.FormatCount(c.people), share}})
 		}
 		c := factBars("level", "How fast is a typical competitor on each continent?",
-			l.text("Median of everyone's all-time best 3x3 average, in seconds. The fastest continent comes first."),
-			"mixed", append(l.labels("Continent", "Median best average", "People"), l.text("Under %d", fast)), bars)
+			l.Text("Median of everyone's all-time best 3x3 average, in seconds. The fastest continent comes first."),
+			"mixed", append(l.Labels("Continent", "Median best average", "People"), l.Text("Under %d", fast)), bars)
 		nameContinents(c)
 		for i, b := range bars {
 			c.Rows[i][1] = s.text(b.Value)
@@ -311,31 +312,31 @@ func continentEvents(data *snapshot.Snapshot, uses []eventUse) (*chart, error) {
 			widest, low, high, gap = e, from, to, difference
 		}
 	}
-	return localizedChart(func(l locale) *chart {
+	return localizedChart(func(l locale.Locale) *chart {
 		c := &chart{Title: "Which events do people enter on each continent?", Color: "orange", Wide: true,
-			Note: l.text("Share of each continent's competitors with a valid single in each active event. Darker cells mean a larger share."),
-			Head: l.labels("Continent")}
+			Note: l.Text("Share of each continent's competitors with a valid single in each active event. Darker cells mean a larger share."),
+			Head: l.Labels("Continent")}
 		for _, e := range events {
-			name := l.text(shortEvent(e.event))
+			name := l.Text(shortEvent(e.event))
 			c.Head = append(c.Head, name)
 			c.HeatHeaders = append(c.HeatHeaders, heatHeading{name, e.event.ID})
 		}
-		c.Head = append(c.Head, l.text("People"))
+		c.Head = append(c.Head, l.Text("People"))
 		for _, i := range continents {
-			row := []string{l.text(data.Continents[i].Name)}
+			row := []string{l.Text(data.Continents[i].Name)}
 			var cells []heatCell
 			for _, e := range events {
-				raw := percent(share(e, i), e.people[i])
-				row = append(row, fmt.Sprintf("%s (%s)", raw, formatCount(e.people[i])))
-				cells = append(cells, heatCell{l.percentText(raw), l.text("%s of %s people", l.count(e.people[i]), l.count(people[i])), min(4, int(share(e, i)/12))})
+				raw := locale.Percent(share(e, i), e.people[i])
+				row = append(row, fmt.Sprintf("%s (%s)", raw, locale.FormatCount(e.people[i])))
+				cells = append(cells, heatCell{l.PercentText(raw), l.Text("%s of %s people", l.Count(e.people[i]), l.Count(people[i])), min(4, int(share(e, i)/12))})
 			}
 			c.Heat = append(c.Heat, cells)
-			c.Rows = append(c.Rows, append(row, formatCount(people[i])))
+			c.Rows = append(c.Rows, append(row, locale.FormatCount(people[i])))
 		}
 		if gap > 0 {
-			c.Observation = l.text("The widest gap is in %s: %s of competitors in %s have a valid single, compared with %s in %s.", l.text(shortEvent(widest.event)),
-				l.percentage(share(widest, high), widest.people[high]), l.text(data.Continents[high].Name),
-				l.percentage(share(widest, low), widest.people[low]), l.text(data.Continents[low].Name))
+			c.Observation = l.Text("The widest gap is in %s: %s of competitors in %s have a valid single, compared with %s in %s.", l.Text(shortEvent(widest.event)),
+				l.Percentage(share(widest, high), widest.people[high]), l.Text(data.Continents[high].Name),
+				l.Percentage(share(widest, low), widest.people[low]), l.Text(data.Continents[low].Name))
 		}
 		return c
 	}), nil
@@ -361,16 +362,16 @@ func stayingContinents(data *snapshot.Snapshot) *chart {
 		return nil
 	}
 	sortBars(rows)
-	return localizedChart(func(l locale) *chart {
+	return localizedChart(func(l locale.Locale) *chart {
 		bars := slices.Clone(rows)
 		for i := range bars {
 			b := &bars[i]
-			b.Name, b.Text = l.text(b.Name), l.percentText(b.Text)
-			b.Tip = []string{l.text("of people"), l.text("%s of %s people", l.groupedCount(b.Row[0]), l.groupedCount(b.Row[1]))}
+			b.Name, b.Text = l.Text(b.Name), l.PercentText(b.Text)
+			b.Tip = []string{l.Text("of people"), l.Text("%s of %s people", l.GroupedCount(b.Row[0]), l.GroupedCount(b.Row[1]))}
 		}
 		c := factBars("staying", "Which continent keeps its competitors?",
-			l.text("Among everyone who made their debut at least one year ago, the share who competed again a year or more after it."),
-			"mixed", l.labels("Continent", "Share", "Competed again", "Started"), bars)
+			l.Text("Among everyone who made their debut at least one year ago, the share who competed again a year or more after it."),
+			"mixed", l.Labels("Continent", "Share", "Competed again", "Started"), bars)
 		nameContinents(c)
 		for i, row := range rows {
 			c.Rows[i][1] = row.Text

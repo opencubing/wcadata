@@ -4,6 +4,7 @@ import (
 	"math"
 	"slices"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -73,23 +74,23 @@ func comebacks(data *snapshot.Snapshot, event int) *chart {
 	}
 	step := max(1, axisStep(high-low))
 	low, high = math.Floor(low/step)*step, math.Ceil(high/step)*step
-	return localizedChart(func(l locale) *chart {
+	return localizedChart(func(l locale.Locale) *chart {
 		named := slices.Clone(groups)
 		for i := range named {
-			named[i].name = l.secondsGroup(comebackLimits, limits[i])
+			named[i].name = secondsGroup(l, comebackLimits, limits[i])
 		}
-		c := l.spreadChart("Do people get rusty after two years away?",
-			l.text("Change in average between the last competition before a break and the first one after it, for the %s people who went at least two years without a 3x3 average and came back. Groups are by the average before the break. The dot is the median and the line covers the middle half; right of zero means slower. Only the first break of each person counts, and those who never returned are not here.", l.count(people)),
-			"green", named, low, high, step, l.changeAxis(), "%s people")
+		c := spreadChart(l, "Do people get rusty after two years away?",
+			l.Text("Change in average between the last competition before a break and the first one after it, for the %s people who went at least two years without a 3x3 average and came back. Groups are by the average before the break. The dot is the median and the line covers the middle half; right of zero means slower. Only the first break of each person counts, and those who never returned are not here.", l.Count(people)),
+			"green", named, low, high, step, changeAxis(l), "%s people")
 		c.XName = "Change in average time"
-		c.Head = l.labels("Average before the break", "25th percentile", "Median time change", "75th percentile", "People", "Came back slower")
+		c.Head = l.Labels("Average before the break", "25th percentile", "Median time change", "75th percentile", "People", "Came back slower")
 		share := func(i int) float64 { return 100 * float64(slowerIn[i]) / float64(groups[i].count) }
 		for i := range groups {
-			c.Rows[i] = append(c.Rows[i], percent(share(i), slowerIn[i]))
+			c.Rows[i] = append(c.Rows[i], locale.Percent(share(i), slowerIn[i]))
 		}
 		last := len(groups) - 1
-		c.Observation = l.text("Came back slower: %s of the group \"%s\" and %s of the group \"%s\".",
-			l.percentage(share(0), slowerIn[0]), named[0].name, l.percentage(share(last), slowerIn[last]), named[last].name)
+		c.Observation = l.Text("Came back slower: %s of the group \"%s\" and %s of the group \"%s\".",
+			l.Percentage(share(0), slowerIn[0]), named[0].name, l.Percentage(share(last), slowerIn[last]), named[last].name)
 		return c
 	})
 }

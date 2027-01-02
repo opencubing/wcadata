@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -90,41 +91,41 @@ func reachingFinal(data *snapshot.Snapshot, event int) *chart {
 		}
 		return last
 	}
-	return localizedChart(func(l locale) *chart {
+	return localizedChart(func(l locale.Locale) *chart {
 		names := make([]string, steps)
-		names[0] = l.text("Under %s", strconv.Itoa(fastestFinalStep)+" s")
+		names[0] = l.Text("Under %s", strconv.Itoa(fastestFinalStep)+" s")
 		for i := 1; i < steps; i++ {
 			second := fastestFinalStep + i - 1
-			names[i] = l.text("%s to %s", strconv.Itoa(second), strconv.Itoa(second+1)+" s")
+			names[i] = l.Text("%s to %s", strconv.Itoa(second), strconv.Itoa(second+1)+" s")
 		}
 		lines := make([]series, len(all))
 		for i, s := range all {
 			lines[i].values = s.values
 		}
-		lines[0].name = l.text("Up to %d people", fieldLimits[0])
-		lines[1].name = l.text("%d to %d people", fieldLimits[0]+1, fieldLimits[1])
-		lines[2].name = l.text("Over %d people", fieldLimits[1])
+		lines[0].name = l.Text("Up to %d people", fieldLimits[0])
+		lines[1].name = l.Text("%d to %d people", fieldLimits[0]+1, fieldLimits[1])
+		lines[2].name = l.Text("Over %d people", fieldLimits[1])
 		c := linesChart("What first-round average gets you into a 3x3 final?",
-			l.text("Share of people who reached the final, by their average in the first round, in seconds. Each line is a size of first round. Counts the competitions of the last two years with more than one round: %s small, %s medium and %s large. Points with fewer than %d averages are left out, and this describes past results, not anyone's chances.",
-				l.count(competitions[0]), l.count(competitions[1]), l.count(competitions[2]), minSample),
+			l.Text("Share of people who reached the final, by their average in the first round, in seconds. Each line is a size of first round. Counts the competitions of the last two years with more than one round: %s small, %s medium and %s large. Points with fewer than %d averages are left out, and this describes past results, not anyone's chances.",
+				l.Count(competitions[0]), l.Count(competitions[1]), l.Count(competitions[2]), minSample),
 			"blue", names, lines, scale{
-				text: func(v float64) string { return l.percentText(percent(v, int(math.Ceil(v)))) },
-				axis: func(v float64) string { return l.percentText(fmt.Sprintf("%g%%", v)) },
+				text: func(v float64) string { return l.PercentText(locale.Percent(v, int(math.Ceil(v)))) },
+				axis: func(v float64) string { return l.PercentText(fmt.Sprintf("%g%%", v)) },
 				step: func(float64) float64 { return 25 },
 			}, analysisWidth, wideHeight, false)
 		c.Wide, c.XName = true, "First-round average, in seconds"
-		c.Head[0] = l.text("First round")
+		c.Head[0] = l.Text("First round")
 		for i := range lines {
-			c.Head = append(c.Head, lines[i].name+" ("+l.text("averages")+")")
+			c.Head = append(c.Head, lines[i].name+" ("+l.Text("averages")+")")
 		}
 		for step := range c.Rows {
 			for size := range all {
 				raw := "none"
 				if v := share(size, step); !math.IsNaN(v) {
-					raw = percent(v, reached[size][step])
+					raw = locale.Percent(v, reached[size][step])
 				}
 				c.Rows[step][size+1] = raw
-				c.Rows[step] = append(c.Rows[step], formatCount(entered[size][step]))
+				c.Rows[step] = append(c.Rows[step], locale.FormatCount(entered[size][step]))
 			}
 			if second := fastestFinalStep + step; second%5 == 0 {
 				b := c.Bands[step]
@@ -132,7 +133,7 @@ func reachingFinal(data *snapshot.Snapshot, event int) *chart {
 			}
 		}
 		if small, large := even(0), even(2); small > 0 && large > 0 {
-			c.Observation = l.text("With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.",
+			c.Observation = l.Text("With up to %d people in the first round, at least half of those who averaged up to %s reached the final. With more than %d, it took up to %s.",
 				fieldLimits[0], strconv.Itoa(fastestFinalStep+small)+" s", fieldLimits[1], strconv.Itoa(fastestFinalStep+large)+" s")
 		}
 		return c

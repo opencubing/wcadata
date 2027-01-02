@@ -6,6 +6,7 @@ import (
 	"slices"
 	"unicode/utf8"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -76,33 +77,33 @@ func countryFavorites(data *snapshot.Snapshot) *chart {
 		shown[i] = f.country
 	}
 	legend := continentLegend(data, shown)
-	return localizedChart(func(l locale) *chart {
+	return localizedChart(func(l locale.Locale) *chart {
 		var bars []bar
 		for _, f := range favorites {
 			country, event := data.Countries[f.country], data.Events[f.event]
-			label := l.text(factEvent(event))
+			label := l.Text(factEvent(event))
 			if utf8.RuneCountInString(label) > maxFavoriteLabelRunes {
 				label = factEvent(event)
 			}
-			share, everywhere := percent(f.share, entries[f.event][f.country]), percent(f.world, world[f.event])
+			share, everywhere := locale.Percent(f.share, entries[f.event][f.country]), locale.Percent(f.world, world[f.event])
 			difference := fmt.Sprintf("+%.1f", f.difference)
 			bars = append(bars, inCountry(data, f.country, bar{
-				Name: l.region(country.ISO2, country.Name), Value: f.difference, Text: label,
-				Tip: []string{l.text("%s of its competitors", l.percentText(share)), l.text("%s in the world", l.percentText(everywhere)), l.text("%s pp", l.decimal(difference))},
-				Row: []string{difference, share, everywhere, formatCount(people[f.country])},
+				Name: l.Region(country.ISO2, country.Name), Value: f.difference, Text: label,
+				Tip: []string{l.Text("%s of its competitors", l.PercentText(share)), l.Text("%s in the world", l.PercentText(everywhere)), l.Text("%s pp", l.Decimal(difference))},
+				Row: []string{difference, share, everywhere, locale.FormatCount(people[f.country])},
 			}))
 		}
 		c := percentChart("Which event stands out in each country?",
-			l.text("The event whose share of competitors is furthest above the worldwide share, in percentage points, among people who competed in the last 24 months. Entering an event counts, even without a valid result. Countries need at least %d competitors; the %d with the largest differences are shown.", minActiveCompetitors, maxBars),
+			l.Text("The event whose share of competitors is furthest above the worldwide share, in percentage points, among people who competed in the last 24 months. Entering an event counts, even without a valid result. Countries need at least %d competitors; the %d with the largest differences are shown.", minActiveCompetitors, maxBars),
 			"", bars)
-		c.Head = l.labels("Country", "Event", "Difference in percentage points", "Country share", "World share", "Competitors")
+		c.Head = l.Labels("Country", "Event", "Difference in percentage points", "Country share", "World share", "Competitors")
 		c.Legend = legend
 		for i, f := range favorites {
-			c.Rows[i][1] = l.text(data.Events[f.event].Name)
+			c.Rows[i][1] = l.Text(data.Events[f.event].Name)
 		}
 		top := favorites[0]
-		c.Observation = l.text("%s: %s of its competitors entered %s, compared with %s worldwide.",
-			bars[0].Name, l.percentage(top.share, entries[top.event][top.country]), l.eventInSentence(data.Events[top.event]), l.percentage(top.world, world[top.event]))
+		c.Observation = l.Text("%s: %s of its competitors entered %s, compared with %s worldwide.",
+			bars[0].Name, l.Percentage(top.share, entries[top.event][top.country]), eventInSentence(l, data.Events[top.event]), l.Percentage(top.world, world[top.event]))
 		return c
 	})
 }

@@ -6,6 +6,8 @@ import (
 	"math"
 	"slices"
 	"strings"
+
+	"github.com/bryanlundberg/wcadata/internal/locale"
 )
 
 const intervalIcon = 16
@@ -67,19 +69,19 @@ func finalSpreadChart(events []finalSpread) *chart {
 	if low == high {
 		low, high = -step, step
 	}
-	return localizedChart(func(l locale) *chart {
-		return l.finalSpread(events, widest, low, high, step)
+	return localizedChart(func(l locale.Locale) *chart {
+		return localFinalSpread(l, events, widest, low, high, step)
 	})
 }
 
-func (l locale) finalSpread(events []finalSpread, widest finalSpread, low, high, step float64) *chart {
-	c := l.spreadChart("How much can a finalist's pace change?",
-		l.text("The dot is the median change in average time from first round to final; the line covers the middle half of matched results. Left of zero means faster. Only valid averages by the same person at the same competition count. Shows up to eight events with the most pairs, at least 100 each."),
-		"orange", events, low, high, step, l.changeAxis(), "%s pairs")
+func localFinalSpread(l locale.Locale, events []finalSpread, widest finalSpread, low, high, step float64) *chart {
+	c := spreadChart(l, "How much can a finalist's pace change?",
+		l.Text("The dot is the median change in average time from first round to final; the line covers the middle half of matched results. Left of zero means faster. Only valid averages by the same person at the same competition count. Shows up to eight events with the most pairs, at least 100 each."),
+		"orange", events, low, high, step, changeAxis(l), "%s pairs")
 	c.ID, c.XName = "finals-pace", "Change in average time"
-	c.Head = l.labels("Event", "25th percentile", "Median time change", "75th percentile", "Paired results")
-	c.Observation = l.text("%s had the widest middle half among the events shown: %s to %s, around a median of %s (%s pairs). This describes results, not the effect of pressure.",
-		l.text(widest.name), l.percentText(changeText(widest.low)), l.percentText(changeText(widest.high)), l.percentText(changeText(widest.mid)), l.count(widest.count))
+	c.Head = l.Labels("Event", "25th percentile", "Median time change", "75th percentile", "Paired results")
+	c.Observation = l.Text("%s had the widest middle half among the events shown: %s to %s, around a median of %s (%s pairs). This describes results, not the effect of pressure.",
+		l.Text(widest.name), l.PercentText(changeText(widest.low)), l.PercentText(changeText(widest.high)), l.PercentText(changeText(widest.mid)), l.Count(widest.count))
 	return c
 }
 
@@ -88,11 +90,11 @@ type spreadAxis struct {
 	raw, text func(float64) string // for the CSV and for people
 }
 
-func (l locale) changeAxis() spreadAxis {
+func changeAxis(l locale.Locale) spreadAxis {
 	return spreadAxis{
-		axis: func(v float64) string { return l.percentText(fmt.Sprintf("%g%%", v)) },
+		axis: func(v float64) string { return l.PercentText(fmt.Sprintf("%g%%", v)) },
 		raw:  changeText,
-		text: func(v float64) string { return l.percentText(changeText(v)) },
+		text: func(v float64) string { return l.PercentText(changeText(v)) },
 	}
 }
 
@@ -104,10 +106,10 @@ func changeText(v float64) string {
 }
 
 // spreadChart draws the middle half and the median of each group, one under another.
-func (l locale) spreadChart(title, note, color string, groups []finalSpread, low, high, step float64, axis spreadAxis, counted string) *chart {
+func spreadChart(l locale.Locale, title, note, color string, groups []finalSpread, low, high, step float64, axis spreadAxis, counted string) *chart {
 	left := 165.0
 	for _, g := range groups {
-		left = max(left, textWidth(l.text(g.name))+intervalIcon+18)
+		left = max(left, textWidth(l.Text(g.name))+intervalIcon+18)
 	}
 	c := newSizedChart(title, note, color, 740, 82+25*len(groups), left, 718, 18, float64(34+25*len(groups)), 0, 0, len(groups), nil)
 	c.Wide, c.PlainTips = true, true
@@ -118,10 +120,10 @@ func (l locale) spreadChart(title, note, color string, groups []finalSpread, low
 	for i, g := range groups {
 		y := float64(34 + 25*i)
 		start, end, mid := xAt(g.low), xAt(g.high), xAt(g.mid)
-		name := l.text(g.name)
+		name := l.Text(g.name)
 		c.Intervals = append(c.Intervals, interval{Name: name, Icon: g.event, Low: start, Mid: mid, High: end, Y: y, LabelX: c.AxisX()})
-		c.Rows = append(c.Rows, []string{name, axis.raw(g.low), axis.raw(g.mid), axis.raw(g.high), formatCount(g.count)})
-		tip := []string{name, l.text("Median: %s", axis.text(g.mid)), l.text("Middle half: %s to %s", axis.text(g.low), axis.text(g.high)), l.text(counted, l.count(g.count))}
+		c.Rows = append(c.Rows, []string{name, axis.raw(g.low), axis.raw(g.mid), axis.raw(g.high), locale.FormatCount(g.count)})
+		tip := []string{name, l.Text("Median: %s", axis.text(g.mid)), l.Text("Middle half: %s to %s", axis.text(g.low), axis.text(g.high)), l.Text(counted, l.Count(g.count))}
 		c.Bands[i] = band{X: start - 7, Width: end - start + 14, Middle: mid, HitY: y - 8, HitHeight: 16, LinkIcon: g.event, Text: strings.Join(tip, ", ")}
 		c.setTip(i, y-10, 4, tip...)
 	}

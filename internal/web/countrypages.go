@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -99,11 +100,11 @@ func buildCountryPages(data *snapshot.Snapshot, uses []eventUse, competitions, s
 		}
 		n := people[c]
 		share := 100 * float64(n) / float64(total)
-		intro := func(l locale) (string, string) {
-			return l.region(country.ISO2, country.Name), l.text("%s people have competed, %s of the world. It is number %d of all countries by people.",
-				l.count(n), l.percentage(share, n), place+1)
+		intro := func(l locale.Locale) (string, string) {
+			return l.Region(country.ISO2, country.Name), l.Text("%s people have competed, %s of the world. It is number %d of all countries by people.",
+				l.Count(n), l.Percentage(share, n), place+1)
 		}
-		heading, description := intro(locale{Tag: "en"})
+		heading, description := intro(locale.Locale{Tag: "en"})
 		pages = append(pages, &countryPage{continent: country.Continent, section: section{
 			Path: "/countries/" + id, Name: "Countries", Heading: heading, Icon: strings.ToLower(country.ISO2),
 			Intro: description, introduction: intro,
@@ -158,9 +159,9 @@ func cubeCards(data *snapshot.Snapshot, first, years int) (speeds, levels []*cha
 		speeds[c] = speedLines(data.Events[cube], first, singles[c])
 		if speeds[c] != nil {
 			build := speeds[c].localized
-			speeds[c] = localizedChart(func(l locale) *chart {
+			speeds[c] = localizedChart(func(l locale.Locale) *chart {
 				chart := build(l)
-				chart.Note += l.unfinishedYear(data)
+				chart.Note += localUnfinishedYear(l, data)
 				return chart
 			})
 		}
@@ -214,10 +215,10 @@ func bestEvents(data *snapshot.Snapshot, uses []eventUse) ([]*chart, error) {
 				continue
 			}
 			share := 100 * float64(top[c]) / float64(n)
-			text := percent(share, top[c])
+			text := locale.Percent(share, top[c])
 			bars[c] = append(bars[c], bar{
 				Name: e.Name, Value: share, Text: text, Icon: e.ID, Faint: round(share) < 10,
-				Row: []string{formatCount(top[c]), formatCount(n)},
+				Row: []string{locale.FormatCount(top[c]), locale.FormatCount(n)},
 			})
 		}
 	}
@@ -227,16 +228,16 @@ func bestEvents(data *snapshot.Snapshot, uses []eventUse) ([]*chart, error) {
 			continue
 		}
 		sortBars(b)
-		charts[c] = localizedChart(func(l locale) *chart {
+		charts[c] = localizedChart(func(l locale.Locale) *chart {
 			bars := slices.Clone(b)
 			for i := range bars {
 				p := &bars[i]
-				p.Name, p.Text = l.text(p.Name), l.percentText(p.Text)
-				p.Tip = []string{l.text("in the best 10% of the world"), l.text("%s of %s people", l.groupedCount(p.Row[0]), l.groupedCount(p.Row[1]))}
+				p.Name, p.Text = l.Text(p.Name), l.PercentText(p.Text)
+				p.Tip = []string{l.Text("in the best 10% of the world"), l.Text("%s of %s people", l.GroupedCount(p.Row[0]), l.GroupedCount(p.Row[1]))}
 			}
 			chart := percentChart("Which events are its best?",
-				l.text("Share of this country's competitors in the global top 10% for each event. Pale bars mark shares below the 10% worldwide benchmark."), "", bars)
-			chart.Head = l.labels("Event", "Share", "In the best 10%", "People")
+				l.Text("Share of this country's competitors in the global top 10% for each event. Pale bars mark shares below the 10% worldwide benchmark."), "", bars)
+			chart.Head = l.Labels("Event", "Share", "In the best 10%", "People")
 			for i, row := range b {
 				chart.Rows[i][1] = row.Text
 			}
@@ -247,14 +248,14 @@ func bestEvents(data *snapshot.Snapshot, uses []eventUse) ([]*chart, error) {
 }
 
 func countryRegulars(rows []bar, color string) *chart {
-	return localizedChart(func(l locale) *chart {
+	return localizedChart(func(l locale.Locale) *chart {
 		bars := slices.Clone(rows)
 		for i := range bars {
-			bars[i].Text = l.count(int(bars[i].Value))
-			bars[i].Tip = l.labels("competitions")
+			bars[i].Text = l.Count(int(bars[i].Value))
+			bars[i].Tip = l.Labels("competitions")
 		}
-		c := countChart("Who has competed the most?", l.text("Each competition counts once per person, regardless of the number of events or rounds entered."), color, bars)
-		c.Head = l.labels("Person", "Competitions")
+		c := countChart("Who has competed the most?", l.Text("Each competition counts once per person, regardless of the number of events or rounds entered."), color, bars)
+		c.Head = l.Labels("Person", "Competitions")
 		for i, row := range rows {
 			c.Rows[i][1] = row.Text
 		}

@@ -3,6 +3,7 @@ package web
 import (
 	"slices"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -79,31 +80,31 @@ func debutProgress(data *snapshot.Snapshot, event int) *chart {
 	}
 	s := scaleOf(data.Events[event], snapshot.Average, slowest)
 	limit := func(i int) string { return s.axis(s.value(float64(debutLimits[i]))) }
-	return localizedChart(func(l locale) *chart {
+	return localizedChart(func(l locale.Locale) *chart {
 		var bars []bar
 		for _, g := range groups {
 			var name string
 			switch g.index {
 			case 0:
-				name = l.text("Under %s", limit(0)+" s")
+				name = l.Text("Under %s", limit(0)+" s")
 			case len(debutLimits):
-				name = l.text("%s or more", limit(g.index-1)+" s")
+				name = l.Text("%s or more", limit(g.index-1)+" s")
 			default:
-				name = l.text("%s to %s", limit(g.index-1), limit(g.index)+" s")
+				name = l.Text("%s to %s", limit(g.index-1), limit(g.index)+" s")
 			}
 			value := s.value(g.median)
-			bars = append(bars, bar{Name: name, Value: value, Text: l.decimal(s.text(value)),
-				Tip: []string{l.text("median best average"), l.text("%s of %s still competing", l.count(len(g.best)), l.count(g.people))},
-				Row: []string{formatCount(len(g.best)), formatCount(g.people)}})
+			bars = append(bars, bar{Name: name, Value: value, Text: l.Decimal(s.text(value)),
+				Tip: []string{l.Text("median best average"), l.Text("%s of %s still competing", l.Count(len(g.best)), l.Count(g.people))},
+				Row: []string{locale.FormatCount(len(g.best)), locale.FormatCount(g.people)}})
 		}
 		c := barChart("How far do people get in two years?",
-			l.text("Median best 3x3 average two years after a person's first one, in seconds. People are grouped by their best average at that first competition, and only those with a valid average during the second year count. Many stop before then, so this does not predict what a newcomer will reach. Each group has at least %d people.", minSample),
+			l.Text("Median best 3x3 average two years after a person's first one, in seconds. People are grouped by their best average at that first competition, and only those with a valid average during the second year count. Many stop before then, so this does not predict what a newcomer will reach. Each group has at least %d people.", minSample),
 			bars, s.step(s.value(slowest)))
 		c.Color = "green"
-		c.Head = l.labels("First average", "Median best average", "Still competing", "Group size")
+		c.Head = l.Labels("First average", "Median best average", "Still competing", "Group size")
 		g, b := groups[largest], bars[largest]
-		c.Observation = l.text("First average %s: the median best after two years was %s, among the %s of %s people still competing in the second year.",
-			b.Name, b.Text, l.count(len(g.best)), l.count(g.people))
+		c.Observation = l.Text("First average %s: the median best after two years was %s, among the %s of %s people still competing in the second year.",
+			b.Name, b.Text, l.Count(len(g.best)), l.Count(g.people))
 		for i, g := range groups {
 			c.Rows[i][1] = s.text(s.value(g.median))
 		}

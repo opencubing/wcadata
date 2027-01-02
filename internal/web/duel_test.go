@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/bryanlundberg/wcadata/internal/locale"
 )
 
 func TestDuel(t *testing.T) {
@@ -23,7 +25,7 @@ func TestDuel(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	d, ok := index.duel([2]int{0, 1}, "", locale{Tag: "en"})
+	d, ok := index.duel([2]int{0, 1}, "", locale.Locale{Tag: "en"})
 	if !ok || d.Progress == nil || d.Meetings == nil || d.Gaps == nil {
 		t.Fatalf("missing charts: %+v", d)
 	}
@@ -50,10 +52,10 @@ func TestDuel(t *testing.T) {
 			t.Errorf("%s: header %v", tc.chart.Name, tc.chart.Head)
 		}
 	}
-	if d, ok := index.duel([2]int{0, 2}, "333", locale{Tag: "en"}); !ok || d.Gaps != nil || d.Meetings == nil {
+	if d, ok := index.duel([2]int{0, 2}, "333", locale.Locale{Tag: "en"}); !ok || d.Gaps != nil || d.Meetings == nil {
 		t.Errorf("one event in common: %+v", d)
 	}
-	if _, ok := index.duel([2]int{0, 2}, "222", locale{Tag: "en"}); ok {
+	if _, ok := index.duel([2]int{0, 2}, "222", locale.Locale{Tag: "en"}); ok {
 		t.Error("compared an event that only one of them has")
 	}
 }

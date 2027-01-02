@@ -3,6 +3,8 @@ package web
 import (
 	"slices"
 	"testing"
+
+	"github.com/bryanlundberg/wcadata/internal/locale"
 )
 
 func TestScatterReferenceCuts(t *testing.T) {
@@ -12,7 +14,7 @@ func TestScatterReferenceCuts(t *testing.T) {
 		{name: "Too slow", x: 6000, y: 9},
 		{name: "On cutoffs", x: 5000, y: 8},
 	}
-	scale := func(v float64) string { return compact(int(v)) }
+	scale := func(v float64) string { return locale.Compact(int(v)) }
 	regular := logScatterChart("Regular", "", "", "People", scale, data, nil)
 	c := logScatterChart("Quadrant", "", "", "People", scale, data, &scatterTarget{5000, 8, "Reference"})
 	if c.Quadrant == nil || regular.Quadrant != nil {

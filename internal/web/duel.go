@@ -6,6 +6,7 @@ import (
 	"math"
 	"slices"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -67,7 +68,7 @@ func (p *profileIndex) personRows(person int) []uint32 {
 	return p.rows[p.start[person]:p.start[person+1]]
 }
 
-func (p *profileIndex) duel(people [2]int, eventID string, l locale) (*duel, bool) {
+func (p *profileIndex) duel(people [2]int, eventID string, l locale.Locale) (*duel, bool) {
 	data := p.data
 	var rows [2][]uint32
 	var best [2][][2]int32
@@ -121,7 +122,7 @@ func (p *profileIndex) duel(people [2]int, eventID string, l locale) (*duel, boo
 		if c == d.Gaps {
 			c.Subject.Event = ""
 		}
-		c.CSVPath = l.csvPath("/chart-data" + path + "/" + c.Name + ".csv")
+		c.CSVPath = csvPath(l, "/chart-data"+path+"/"+c.Name+".csv")
 	}
 	return d, true
 }
@@ -140,7 +141,7 @@ func rivalLegend(names [2]string) []legend {
 	return []legend{{rivalColors[0], names[0]}, {rivalColors[1], names[1]}}
 }
 
-func duelProgress(e snapshot.Event, kind snapshot.Kind, visits [2][]profileVisit, names [2]string, l locale) *chart {
+func duelProgress(e snapshot.Event, kind snapshot.Kind, visits [2][]profileVisit, names [2]string, l locale.Locale) *chart {
 	first, last, slowest := math.MaxInt, 0, int32(0)
 	for _, all := range visits {
 		first, last = min(first, int(all[0].date/10000)), max(last, int(all[len(all)-1].date/10000))
@@ -165,17 +166,17 @@ func duelProgress(e snapshot.Event, kind snapshot.Kind, visits [2][]profileVisit
 	}
 	years := yearNames(first, last-first+1)
 	c := linesChart("How did their bests move?",
-		l.text("The best %s of each one at the end of each year, in %s. Lower is better. Each line ends in the year of the last valid result.", l.text(kindName(kind)), l.text(raw.name)),
-		"", years, all, l.scale(raw), analysisWidth, wideHeight, true)
+		l.Text("The best %s of each one at the end of each year, in %s. Lower is better. Each line ends in the year of the last valid result.", l.Text(kindName(kind)), l.Text(raw.name)),
+		"", years, all, localScale(l, raw), analysisWidth, wideHeight, true)
 	c.setSeriesRows(all, raw.text)
 	c.colorLines(rivalLegend(names))
 	c.yearLabels(first)
 	c.Wide, c.ID, c.Name = true, "progress", "progress-"+e.ID
-	c.Head[0] = l.text("Year")
+	c.Head[0] = l.Text("Year")
 	return c
 }
 
-func duelMeetings(data *snapshot.Snapshot, e snapshot.Event, kind snapshot.Kind, visits [2][]profileVisit, names [2]string, l locale) *chart {
+func duelMeetings(data *snapshot.Snapshot, e snapshot.Event, kind snapshot.Kind, visits [2][]profileVisit, names [2]string, l locale.Locale) *chart {
 	other := make(map[uint32]int32, len(visits[1]))
 	for _, v := range visits[1] {
 		other[v.competition] = v.result
@@ -219,24 +220,24 @@ func duelMeetings(data *snapshot.Snapshot, e snapshot.Event, kind snapshot.Kind,
 	for i, m := range meetings {
 		a, b := s.value(float64(m.result)), s.value(float64(m.other))
 		date := profileVisit{date: m.date}
-		rows[i] = dotRow{name: data.CompetitionName.At(int(m.competition)), from: b, to: a, text: l.decimal(s.text(math.Abs(a - b))),
-			tip: []string{names[0] + ": " + l.profileResult(e, kind, m.result), names[1] + ": " + l.profileResult(e, kind, m.other), l.profileDate(m.date, "Jan 2, 2006")},
-			row: []string{date.dateText("2006-01-02"), l.profileCSVResult(e, kind, m.result), l.profileCSVResult(e, kind, m.other)}}
+		rows[i] = dotRow{name: data.CompetitionName.At(int(m.competition)), from: b, to: a, text: l.Decimal(s.text(math.Abs(a - b))),
+			tip: []string{names[0] + ": " + profileResult(l, e, kind, m.result), names[1] + ": " + profileResult(l, e, kind, m.other), localProfileDate(l, m.date, "Jan 2, 2006")},
+			row: []string{date.dateText("2006-01-02"), profileCSVResult(l, e, kind, m.result), profileCSVResult(l, e, kind, m.other)}}
 	}
 	c := dotChart("Who did better when they met?",
-		l.text("The best %s of each one at the last competitions where both have a valid result in this event, up to %d, latest first, in %s. The number is the difference. Lower is better.", l.text(kindName(kind)), maxMeetings, l.text(s.name)),
-		rows, low, high, step, func(v float64) string { return l.decimal(s.axis(v)) }, rivalLegend(names))
-	c.Observation = l.text("Competitions with a result from both: %s. %s did better at %s, %s at %s.",
-		l.count(total), names[0], l.count(wins[0]), names[1], l.count(wins[1]))
+		l.Text("The best %s of each one at the last competitions where both have a valid result in this event, up to %d, latest first, in %s. The number is the difference. Lower is better.", l.Text(kindName(kind)), maxMeetings, l.Text(s.name)),
+		rows, low, high, step, func(v float64) string { return l.Decimal(s.axis(v)) }, rivalLegend(names))
+	c.Observation = l.Text("Competitions with a result from both: %s. %s did better at %s, %s at %s.",
+		l.Count(total), names[0], l.Count(wins[0]), names[1], l.Count(wins[1]))
 	c.ID, c.Name = "meetings", "meetings-"+e.ID
-	c.Head = append(l.labels("Competition", "Difference", "Competition start"), names[0], names[1])
+	c.Head = append(l.Labels("Competition", "Difference", "Competition start"), names[0], names[1])
 	for i, r := range rows {
 		c.Rows[i][1] = s.text(math.Abs(r.to - r.from))
 	}
 	return c
 }
 
-func duelGaps(data *snapshot.Snapshot, events []int, kinds []snapshot.Kind, best [2][][2]int32, names [2]string, l locale) *chart {
+func duelGaps(data *snapshot.Snapshot, events []int, kinds []snapshot.Kind, best [2][][2]int32, names [2]string, l locale.Locale) *chart {
 	if len(events) < 2 {
 		return nil
 	}
@@ -249,7 +250,7 @@ func duelGaps(data *snapshot.Snapshot, events []int, kinds []snapshot.Kind, best
 		gap := 100 * (1 - float64(min(a, b))/float64(max(a, b)))
 		highest = max(highest, gap)
 		text := fmt.Sprintf("%.1f%%", gap)
-		r := dotRow{name: l.text(shortEvent(e)), icon: e.ID, to: gap, text: l.percentText(text)}
+		r := dotRow{name: l.Text(shortEvent(e)), icon: e.ID, to: gap, text: l.PercentText(text)}
 		csvWinner := ""
 		switch {
 		case a < b:
@@ -259,24 +260,24 @@ func duelGaps(data *snapshot.Snapshot, events []int, kinds []snapshot.Kind, best
 			winners[i], csvWinner = rivalColors[1], names[1]
 			wins[1]++
 		}
-		r.tip = []string{names[0] + ": " + l.profileResult(e, kind, a), names[1] + ": " + l.profileResult(e, kind, b), l.text("Best %s", l.text(kindName(kind)))}
-		r.row = []string{text, csvWinner, l.text(kindName(kind)), l.profileCSVResult(e, kind, a), l.profileCSVResult(e, kind, b)}
+		r.tip = []string{names[0] + ": " + profileResult(l, e, kind, a), names[1] + ": " + profileResult(l, e, kind, b), l.Text("Best %s", l.Text(kindName(kind)))}
+		r.row = []string{text, csvWinner, l.Text(kindName(kind)), profileCSVResult(l, e, kind, a), profileCSVResult(l, e, kind, b)}
 		rows[i] = r
 	}
 	step := axisStep(highest)
 	top := axisTop(highest*1.25, step) // room for the numbers on the left
 	c := dotChart("Who is ahead in each event?",
-		l.text("How much lower the best average of the one ahead is, as a percentage of the other's, or the best single if either has no average. %s is ahead to the left of zero and %s to the right. Multi-Blind is left out, because its results are not times.", names[0], names[1]),
-		rows, -top, top, step, func(v float64) string { return l.percentText(fmt.Sprintf("%g%%", round(math.Abs(v)))) }, rivalLegend(names))
+		l.Text("How much lower the best average of the one ahead is, as a percentage of the other's, or the best single if either has no average. %s is ahead to the left of zero and %s to the right. Multi-Blind is left out, because its results are not times.", names[0], names[1]),
+		rows, -top, top, step, func(v float64) string { return l.PercentText(fmt.Sprintf("%g%%", round(math.Abs(v)))) }, rivalLegend(names))
 	for i := range c.Intervals {
 		c.Intervals[i].StartColor, c.Intervals[i].Color = "", winners[i]
 	}
 	for i := range c.Rows {
 		c.Rows[i] = slices.Delete(c.Rows[i], 1, 2)
 	}
-	c.Observation = l.text("Events with a result from both: %s. %s is ahead in %s and %s in %s.",
-		l.count(len(events)), names[0], l.count(wins[0]), names[1], l.count(wins[1]))
+	c.Observation = l.Text("Events with a result from both: %s. %s is ahead in %s and %s in %s.",
+		l.Count(len(events)), names[0], l.Count(wins[0]), names[1], l.Count(wins[1]))
 	c.ID, c.Name = "events", "events"
-	c.Head = append(l.labels("Event", "Difference", "Ahead", "Result type"), names[0], names[1])
+	c.Head = append(l.Labels("Event", "Difference", "Ahead", "Result type"), names[0], names[1])
 	return c
 }

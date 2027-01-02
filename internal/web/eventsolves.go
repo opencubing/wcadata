@@ -4,6 +4,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -40,12 +41,12 @@ func eventSolves(data *snapshot.Snapshot, event int) []*chart {
 	if total == 0 {
 		return nil
 	}
-	note := func(l locale) string {
-		text := l.text("All-time official competition totals. DNFs, DNSs and missing attempts do not count.")
+	note := func(l locale.Locale) string {
+		text := l.Text("All-time official competition totals. DNFs, DNSs and missing attempts do not count.")
 		if global {
-			text += " " + l.text("Includes all events in the export, including retired events. Each valid Multi-Blind attempt counts once, not once per cube.")
+			text += " " + l.Text("Includes all events in the export, including retired events. Each valid Multi-Blind attempt counts once, not once per cube.")
 		} else if multi {
-			text += " " + l.text("A Multi-Blind attempt counts once, not once per cube.")
+			text += " " + l.Text("A Multi-Blind attempt counts once, not once per cube.")
 		}
 		return text
 	}
@@ -53,7 +54,7 @@ func eventSolves(data *snapshot.Snapshot, event int) []*chart {
 	countryOrder, personOrder = countryOrder[:min(solveLeaders, len(countryOrder))], personOrder[:min(solveLeaders, len(personOrder))]
 	var countryLeaders, personLeaders []bar
 	for _, i := range countryOrder {
-		b := (locale{Tag: "en"}).solveShareBar(data.Countries[i].Name, byCountry[i], total, unit)
+		b := solveShareBar((locale.Locale{Tag: "en"}), data.Countries[i].Name, byCountry[i], total, unit)
 		countryLeaders = append(countryLeaders, inCountry(data, i, b))
 	}
 	for _, i := range personOrder {
@@ -65,37 +66,37 @@ func eventSolves(data *snapshot.Snapshot, event int) []*chart {
 	if unit == "valid attempts" {
 		countLabel = "Valid attempts"
 	}
-	makeChart := func(l locale, title, note string, bars []bar, label, extra string) *chart {
+	makeChart := func(l locale.Locale, title, note string, bars []bar, label, extra string) *chart {
 		c := countChart(title, note, "", bars)
-		c.Head = l.labels(label, countLabel, extra)
+		c.Head = l.Labels(label, countLabel, extra)
 		for i := range c.Rows {
 			c.Rows[i][1] = strconv.Itoa(int(bars[i].Value))
 		}
 		return c
 	}
-	countries := localizedChart(func(l locale) *chart {
+	countries := localizedChart(func(l locale.Locale) *chart {
 		var bars []bar
 		for _, b := range countryLeaders {
-			local := l.solveShareBar(l.region(strings.ToUpper(b.Icon), b.Name), int(b.Value), total, unit)
+			local := solveShareBar(l, l.Region(strings.ToUpper(b.Icon), b.Name), int(b.Value), total, unit)
 			local.Icon, local.Color = b.Icon, b.Color
 			bars = append(bars, local)
 		}
 		c := makeChart(l, "Which countries recorded the most "+unit+"?",
-			note(l)+" "+l.text("Each attempt counts for the country represented in that result, not the host country."), bars, "Country", "World share")
+			note(l)+" "+l.Text("Each attempt counts for the country represented in that result, not the host country."), bars, "Country", "World share")
 		c.ID, c.Name = "solves-by-country", "Countries by volume"
-		c.Observation = l.text("%s recorded %s of the %s worldwide.", bars[0].Name, bars[0].Text, l.count(total))
+		c.Observation = l.Text("%s recorded %s of the %s worldwide.", bars[0].Name, bars[0].Text, l.Count(total))
 		return c
 	})
-	people := localizedChart(func(l locale) *chart {
+	people := localizedChart(func(l locale.Locale) *chart {
 		var bars []bar
 		for _, b := range personLeaders {
-			b.Text, b.Tip = l.count(int(b.Value)), []string{l.text(unit)}
+			b.Text, b.Tip = l.Count(int(b.Value)), []string{l.Text(unit)}
 			bars = append(bars, b)
 		}
 		c := makeChart(l, "Who recorded the most "+unit+"?",
-			note(l)+" "+l.text("Each WCA ID keeps its total across rounds and changes of country."), bars, "Competitor", "WCA ID")
+			note(l)+" "+l.Text("Each WCA ID keeps its total across rounds and changes of country."), bars, "Competitor", "WCA ID")
 		c.ID, c.Name = "solves-by-person", "Competitors by volume"
-		c.Observation = l.text("%s recorded %s %s.", bars[0].Name, bars[0].Text, l.text(unit))
+		c.Observation = l.Text("%s recorded %s %s.", bars[0].Name, bars[0].Text, l.Text(unit))
 		return c
 	})
 	if !global {
@@ -107,15 +108,15 @@ func eventSolves(data *snapshot.Snapshot, event int) []*chart {
 		byContinent[data.Countries[i].Continent] += n
 	}
 	continentOrder := largest(byContinent)
-	continents := localizedChart(func(l locale) *chart {
+	continents := localizedChart(func(l locale.Locale) *chart {
 		var bars []bar
 		for _, i := range continentOrder {
-			bars = append(bars, l.solveShareBar(l.text(data.Continents[i].Name), byContinent[i], total, unit))
+			bars = append(bars, solveShareBar(l, l.Text(data.Continents[i].Name), byContinent[i], total, unit))
 		}
 		c := makeChart(l, "How are valid attempts distributed across continents?",
-			note(l)+" "+l.text("Continents follow the WCA grouping of the represented country."), bars, "Continent", "World share")
+			note(l)+" "+l.Text("Continents follow the WCA grouping of the represented country."), bars, "Continent", "World share")
 		c.ID, c.Name, c.Color = "solves-by-continent", "Continents by volume", "blue"
-		c.Observation = l.text("%s accounts for %s of valid attempts worldwide.", bars[0].Name, l.percentText(bars[0].Row[0]))
+		c.Observation = l.Text("%s accounts for %s of valid attempts worldwide.", bars[0].Name, l.PercentText(bars[0].Row[0]))
 		for i := range c.Bands {
 			c.Bands[i].Focus = true
 		}
@@ -124,11 +125,11 @@ func eventSolves(data *snapshot.Snapshot, event int) []*chart {
 	return []*chart{countries, continents, people}
 }
 
-func (l locale) solveShareBar(name string, count, total int, unit string) bar {
-	b := countBar(name, count, l.text(unit))
-	b.Text = l.count(count)
-	share := percent(100*float64(count)/float64(total), count)
-	b.Tip = append(b.Tip, l.text("%s of the worldwide total", l.percentText(share)))
+func solveShareBar(l locale.Locale, name string, count, total int, unit string) bar {
+	b := countBar(name, count, l.Text(unit))
+	b.Text = l.Count(count)
+	share := locale.Percent(100*float64(count)/float64(total), count)
+	b.Tip = append(b.Tip, l.Text("%s of the worldwide total", l.PercentText(share)))
 	b.Row = []string{share}
 	return b
 }
