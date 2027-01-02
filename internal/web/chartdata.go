@@ -13,6 +13,22 @@ import (
 
 // chartData serves the CSV files built at startup. They are stored gzipped,
 // like the localized pages, and sent that way to clients that accept it.
+// addChartData serves the files of the charts, and the event charts of any range of years.
+func addChartData(mux *http.ServeMux, rd *renderer, compressedCSV map[string][]byte, distributions map[string]*analysis.TimeDistributions) {
+	for _, l := range rd.locales {
+		if l.Tag != "en" && len(l.Translated) == 0 {
+			continue
+		}
+		etag := localETag(l, rd.etag())
+		mux.Handle("GET "+analysis.CSVPath(l, analysis.ChartDataPrefix), chartData(compressedCSV, etag, rd.exportDate(), l))
+		prefix := analysis.ChartRangePrefix
+		if l.Tag != "en" {
+			prefix += strings.ToLower(l.Tag) + "/"
+		}
+		mux.Handle("GET "+prefix+"{event}/{period}", serveTimeDistributions(rd.templates[l.Tag], distributions, etag, l))
+	}
+}
+
 func chartData(compressed map[string][]byte, etag, exportDate string, l locale.Locale) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		body, ok := compressed[r.URL.Path]

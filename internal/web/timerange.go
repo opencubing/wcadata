@@ -9,6 +9,16 @@ import (
 	"github.com/bryanlundberg/wcadata/internal/locale"
 )
 
+func distributionsOf(events []*analysis.EventPage) map[string]*analysis.TimeDistributions {
+	distributions := make(map[string]*analysis.TimeDistributions)
+	for _, p := range events {
+		if p.Distributions != nil {
+			distributions[p.Event.ID] = p.Distributions
+		}
+	}
+	return distributions
+}
+
 func serveTimeDistributions(t *template.Template, distributions map[string]*analysis.TimeDistributions, etag string, l locale.Locale) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		event := r.PathValue("event")
