@@ -74,11 +74,15 @@ type sharePainter struct {
 }
 
 func newSharePainter(site string) (*sharePainter, error) {
+	icons, err := static.ReadFile("static/icons/icons-7.svg")
+	if err != nil {
+		return nil, err
+	}
 	symbols, err := raster.ParseSymbols(icons)
 	if err != nil {
 		return nil, fmt.Errorf("read icons: %w", err)
 	}
-	logo, err := brand.ReadFile("icons/brand-2.svg")
+	logo, err := static.ReadFile("static/icons/brand-2.svg")
 	if err != nil {
 		return nil, err
 	}

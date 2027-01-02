@@ -98,7 +98,7 @@ func TestLocalizedSharedCopy(t *testing.T) {
 			files = append(files, "countries.html")
 		}
 		for _, file := range files {
-			body, err := templates.ReadFile(file)
+			body, err := templates.ReadFile("templates/" + file)
 			if err != nil {
 				t.Fatal(err)
 			}

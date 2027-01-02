@@ -270,7 +270,7 @@ func (l locale) templates() (*template.Template, error) {
 			}
 			return strings.ToLower(l.Tag) + "/" + event
 		},
-	}).ParseFS(templates, "*.html")
+	}).ParseFS(templates, "templates/*.html")
 }
 
 func languageLinks(locales []locale, address string) []languageLink {

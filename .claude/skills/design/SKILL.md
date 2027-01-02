@@ -5,7 +5,7 @@ description: How the site looks and behaves - color, type, logo, layout, phones,
 
 # Design
 
-Calm and editorial: white page, black text, thin serif titles, and color only in the data. The styles live in `internal/web/page.html` and the chart template in `internal/web/home.html`. They are the truth for exact values; this file explains the choices.
+Calm and editorial: white page, black text, thin serif titles, and color only in the data. The styles live in `internal/web/templates/page.html` and the chart template in `internal/web/templates/home.html`. They are the truth for exact values; this file explains the choices.
 
 ## Rules
 
@@ -27,7 +27,7 @@ Calm and editorial: white page, black text, thin serif titles, and color only in
 
 ## Type
 
-- Newsreader for titles, never bold. Inter for everything else, up to weight 600. Chart titles are larger than their muted gray notes, which still meet AA contrast on white. The files are ours, in `internal/web/fonts`, with their licenses.
+- Newsreader for titles, never bold. Inter for everything else, up to weight 600. Chart titles are larger than their muted gray notes, which still meet AA contrast on white. The files are ours, in `internal/web/static/fonts`, with their licenses.
 - Numbers use tabular figures, so columns line up.
 - The logo has its own file, `logo-*.woff2`: Newsreader drawn for small sizes, with only the letters of "WCA Analysis". The large cut looks weak there. If the name changes, the file must be made again.
 - Browsers keep a font for a year. Give a changed file a new name, or people will keep seeing the old one.
@@ -36,7 +36,7 @@ Calm and editorial: white page, black text, thin serif titles, and color only in
 
 ## Logo
 
-The logo is the cubing sequence R U / R' U' in a two-by-two grid. The stepped counters of the R letters and unequal stems of the U letters recall charts. Keep the mark in one color: white in the black header pill and on the crimson footer and favicon. The favicon lives in `internal/web/icons/brand-3.svg`. Google Search does not list SVG among its favicon formats, so the same drawing is also in `icon-1.png`, in `favicon.ico` and, with square corners because iOS rounds them, in `touch-1.png`: change them together. Give a changed icon a new asset name so browsers do not keep the old one, except `favicon.ico`, which has a fixed name and a one-day cache.
+The logo is the cubing sequence R U / R' U' in a two-by-two grid. The stepped counters of the R letters and unequal stems of the U letters recall charts. Keep the mark in one color: white in the black header pill and on the crimson footer and favicon. The favicon lives in `internal/web/static/icons/brand-3.svg`. Google Search does not list SVG among its favicon formats, so the same drawing is also in `icon-1.png`, in `favicon.ico` and, with square corners because iOS rounds them, in `touch-1.png`: change them together. Give a changed icon a new asset name so browsers do not keep the old one, except `favicon.ico`, which has a fixed name and a one-day cache.
 
 ## Footer
 
@@ -46,7 +46,7 @@ The same on every page: the symbol and the name, large and in one color, a link 
 
 A link to a chart shows that chart, and a link to a page shows its first one. `sharecard.go` draws them at 1200 by 630 px: who or what it is about, the title, the plot, and a crimson band with the logo, the address, the source and the date. They are seen small in a chat, so they carry fewer marks than the page and larger text: ten bars when they have icons, eight rows, no tooltips. The colors repeat those of `page.html`: change both together. The images need their own typefaces in `internal/web/sharefonts`, with Cyrillic, Chinese, Japanese and Korean, because the server has no system fonts to fall back to.
 
-The front page and the pages without charts show `internal/web/share-2.png` instead. Other sites keep it, so a new image needs a new name. Keep the previous URL working for old links. The README has its own image, `.github/hero.png`: competitors per year as cube stickers in the colors of their continents, on white.
+The front page and the pages without charts show `internal/web/static/images/share-2.png` instead. Other sites keep it, so a new image needs a new name. Keep the previous URL working for old links. The README has its own image, `.github/hero.png`: competitors per year as cube stickers in the colors of their continents, on white.
 
 ## Layout
 
@@ -82,7 +82,7 @@ The front page and the pages without charts show `internal/web/share-2.png` inst
 - The charts share two marks with the brand: the sticker, a small rounded square like those of a cube, and the black of the logo. The sticker marks the end of a line, the points under the pointer, and the keys of legends and tooltips. Zero is a black line; the other guides are thin, light and solid, so that the data stand out.
 - Single-series bars and columns use four guides, including zero, without Y-axis numbers. Put the value in black semibold text just beyond the end of each bar, never inside: it reads the same on every color. A label never runs over a taller neighbor. Dense charts can shorten or omit labels; the tooltip and CSV keep the exact values.
 - The end of a line has its value in semibold and, when there are several lines, its name. The chart leaves the room that this text needs. A single line needs no name, because the title says it.
-- A bar of a country or a person has its flag under it, and a bar of an event its icon. The event icons are our own drawings, in the colors of the puzzles: never take them from an icon package. They are in `internal/web/icons`, one file for all pages with a new name after each change.
+- A bar of a country or a person has its flag under it, and a bar of an event its icon. The event icons are our own drawings, in the colors of the puzzles: never take them from an icon package. They are in `internal/web/static/icons`, one file for all pages with a new name after each change.
 - The bar under the pointer or with keyboard focus keeps its color while the others fade; without JavaScript it gets a light gray band. The tooltip is black like the logo, with the main value in Newsreader, large, and the rest in small Inter. Draw tooltips above the flags and event icons, without taking away the icon's link. Size the box to its own lines. A bar leads to the page of its country or event, and that of a person to their WCA profile.
 - Every bar or point has a tooltip. Nothing is only in the tooltip: the CSV has it too.
 - A tooltip follows the mouse without leaving the visible plot. With the keyboard or without JavaScript it keeps its server-rendered position.
