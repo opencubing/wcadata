@@ -287,7 +287,7 @@ func displayName(f *raster.Font, name string) string {
 	if f.Has(name) {
 		return name
 	}
-	return withoutLocalName(name)
+	return locale.WithoutLocalName(name)
 }
 
 func (s *shareCard) centered(f *raster.Font, middle, y float64, ink color.Color, text string) {
@@ -354,7 +354,7 @@ func (s *shareCard) columns() {
 		lines := 0
 		names := make([][]string, shown)
 		for i := range names {
-			names[i] = s.small.Wrap(withoutLocalName(c.Rows[i][0]), slot-8, 3)
+			names[i] = s.small.Wrap(locale.WithoutLocalName(c.Rows[i][0]), slot-8, 3)
 			lines = max(lines, len(names[i]))
 		}
 		s.bottom -= 23 * float64(lines)

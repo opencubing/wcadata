@@ -109,7 +109,7 @@ func (p *profileIndex) duel(people [2]int, eventID string, l locale.Locale) (*du
 		e := data.Events[i]
 		d.Events = append(d.Events, link{Path: path + "/" + e.ID + "#event-view", Text: cmp.Or(shortNames[e.ID], shortEvent(e)), Title: e.Name, Current: i == selected})
 	}
-	names := [2]string{withoutLocalName(d.People[0].Name), withoutLocalName(d.People[1].Name)}
+	names := [2]string{locale.WithoutLocalName(d.People[0].Name), locale.WithoutLocalName(d.People[1].Name)}
 	if selected >= 0 {
 		e, kind := data.Events[selected], kinds[selected]
 		visits := [2][]profileVisit{p.visits(rows[0], selected, kind), p.visits(rows[1], selected, kind)}
