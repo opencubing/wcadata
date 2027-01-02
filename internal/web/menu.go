@@ -2,9 +2,9 @@ package web
 
 import (
 	"slices"
-	"strings"
 
 	"github.com/bryanlundberg/wcadata/internal/chart"
+	"github.com/bryanlundberg/wcadata/internal/locale"
 )
 
 type menuItem struct {
@@ -99,15 +99,10 @@ func (p *profileIndex) menuPeople() group {
 	} {
 		if i, ok := p.find(id); ok {
 			c := p.person(i)
-			people.Links = append(people.Links, link{Path: profilePath + c.ID, Text: withoutLocalName(c.Name), Icon: c.Flag()})
+			people.Links = append(people.Links, link{Path: profilePath + c.ID, Text: locale.WithoutLocalName(c.Name), Icon: c.Flag()})
 		}
 	}
 	return people
-}
-
-func withoutLocalName(name string) string {
-	name, _, _ = strings.Cut(name, " (")
-	return name
 }
 
 func menuCharts(s *section, links ...link) []link {

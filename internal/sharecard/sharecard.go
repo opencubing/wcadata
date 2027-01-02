@@ -1,4 +1,5 @@
-package web
+// Package sharecard draws a chart as the image that other sites show beside a link.
+package sharecard
 
 import (
 	"bytes"
@@ -23,20 +24,20 @@ import (
 )
 
 const (
-	shareWidth   = 1200
-	shareHeight  = 630
-	shareMargin  = 56
-	shareFooter  = 60
-	shareIcon    = 40
-	shareBars    = 10 // bars with a flag or an icon under them: more would be too small in a chat
-	shareRows    = 8
-	shareText    = 21
-	shareSmall   = 18
-	shareNumbers = 22
+	Width        = 1200
+	Height       = 630
+	margin       = 56
+	footerHeight = 60
+	iconSize     = 40
+	maxBars      = 10 // bars with a flag or an icon under them: more would be too small in a chat
+	maxRows      = 8
+	textSize     = 21
+	smallSize    = 18
+	numberSize   = 22
 )
 
-//go:embed sharefonts/*.ttf.gz
-var shareFonts embed.FS
+//go:embed fonts/*.ttf.gz
+var fonts embed.FS
 
 var (
 	inkText    = raster.MustHex("#000")
@@ -48,8 +49,8 @@ var (
 	inkDefault = raster.MustHex("#2467d6")
 )
 
-// The same colors as the classes of page.html.
-var shareColors = map[string]color.RGBA{
+// The same colors as the classes of internal/web/templates/page.html.
+var colors = map[string]color.RGBA{
 	"blue": inkDefault, "orange": raster.MustHex("#e2601c"), "green": raster.MustHex("#0a9358"),
 	"asia": raster.MustHex("#e0a400"), "europe": inkDefault, "north-america": raster.MustHex("#d6263f"),
 	"oceania": raster.MustHex("#12946b"), "south-america": raster.MustHex("#f080a8"), "africa": raster.MustHex("#222"), "world": raster.MustHex("#8a8a8a"),
@@ -60,12 +61,12 @@ var shareColors = map[string]color.RGBA{
 }
 
 var (
-	shareHeat     = [5]color.RGBA{raster.MustHex("#fff5ec"), raster.MustHex("#ffdfc6"), raster.MustHex("#ffbf91"), raster.MustHex("#f99e64"), raster.MustHex("#e98042")}
-	shareBlueHeat = [5]color.RGBA{raster.MustHex("#eff5fc"), raster.MustHex("#d9e8f9"), raster.MustHex("#b8d5f5"), raster.MustHex("#8eb9e9"), raster.MustHex("#659ddb")}
+	heat     = [5]color.RGBA{raster.MustHex("#fff5ec"), raster.MustHex("#ffdfc6"), raster.MustHex("#ffbf91"), raster.MustHex("#f99e64"), raster.MustHex("#e98042")}
+	blueHeat = [5]color.RGBA{raster.MustHex("#eff5fc"), raster.MustHex("#d9e8f9"), raster.MustHex("#b8d5f5"), raster.MustHex("#8eb9e9"), raster.MustHex("#659ddb")}
 )
 
-// sharePainter draws charts as the images that other sites show beside a link.
-type sharePainter struct {
+// Painter keeps the icons and typefaces that all images share.
+type Painter struct {
 	icons    map[string]*raster.Symbol
 	mark     raster.Path
 	families map[string]raster.Family
@@ -74,18 +75,11 @@ type sharePainter struct {
 	turn chan struct{} // one image at a time, so that they never slow the pages down
 }
 
-func newSharePainter(site string) (*sharePainter, error) {
-	icons, err := static.ReadFile("static/icons/icons-7.svg")
-	if err != nil {
-		return nil, err
-	}
+// New takes the files of the icons and the logo that the pages use.
+func New(site string, icons, logo []byte) (*Painter, error) {
 	symbols, err := raster.ParseSymbols(icons)
 	if err != nil {
 		return nil, fmt.Errorf("read icons: %w", err)
-	}
-	logo, err := static.ReadFile("static/icons/brand-2.svg")
-	if err != nil {
-		return nil, err
 	}
 	_, rest, _ := strings.Cut(string(logo), ` d="`)
 	d, _, _ := strings.Cut(rest, `"`)
@@ -93,11 +87,11 @@ func newSharePainter(site string) (*sharePainter, error) {
 	if err != nil {
 		return nil, fmt.Errorf("read logo: %w", err)
 	}
-	p := &sharePainter{icons: symbols, mark: mark, families: make(map[string]raster.Family), turn: make(chan struct{}, 1)}
+	p := &Painter{icons: symbols, mark: mark, families: make(map[string]raster.Family), turn: make(chan struct{}, 1)}
 	_, p.site, _ = strings.Cut(site, "://")
 	for _, name := range []string{"inter-400", "inter-600", "newsreader-400", "noto-sans-sc", "noto-sans-tc", "noto-sans-jp", "noto-sans-kr"} {
 		p.families[name] = sync.OnceValues(func() (*sfnt.Font, error) {
-			compressed, err := shareFonts.ReadFile("sharefonts/" + name + ".ttf.gz")
+			compressed, err := fonts.ReadFile("fonts/" + name + ".ttf.gz")
 			if err != nil {
 				return nil, err
 			}
@@ -116,7 +110,7 @@ func newSharePainter(site string) (*sharePainter, error) {
 }
 
 // font falls back to the Asian typefaces, first to the one whose letters have the shapes of the language.
-func (p *sharePainter) font(l locale.Locale, name string, size float64) *raster.Font {
+func (p *Painter) font(l locale.Locale, name string, size float64) *raster.Font {
 	asian := []string{"noto-sans-sc", "noto-sans-jp", "noto-sans-kr", "noto-sans-tc"}
 	first := map[string]string{"ja": "noto-sans-jp", "ko": "noto-sans-kr", "zh-TW": "noto-sans-tc"}[l.Tag]
 	slices.SortStableFunc(asian, func(a, b string) int {
@@ -135,10 +129,10 @@ func (p *sharePainter) font(l locale.Locale, name string, size float64) *raster.
 	return raster.NewFont(size, families...)
 }
 
-// shareCard is one image while it is drawn.
-type shareCard struct {
+// card is one image while it is drawn.
+type card struct {
 	*raster.Canvas
-	painter *sharePainter
+	painter *Painter
 	chart   *chart.Chart
 	locale  locale.Locale
 
@@ -147,18 +141,18 @@ type shareCard struct {
 	left, right, top, bottom float64 // the area of the plot and its labels
 }
 
-func (p *sharePainter) draw(ctx context.Context, c *chart.Chart, l locale.Locale, exportDate string) ([]byte, error) {
+func (p *Painter) Draw(ctx context.Context, c *chart.Chart, l locale.Locale, exportDate string) ([]byte, error) {
 	select {
 	case p.turn <- struct{}{}:
 		defer func() { <-p.turn }()
 	case <-ctx.Done():
 		return nil, ctx.Err()
 	}
-	card := &shareCard{
-		Canvas: raster.NewCanvas(shareWidth, shareHeight, inkPaper), painter: p, chart: c, locale: l,
-		text: p.font(l, "inter-400", shareText), small: p.font(l, "inter-400", shareSmall),
-		strong: p.font(l, "inter-600", shareText), numbers: p.font(l, "inter-600", shareNumbers),
-		left: shareMargin, right: shareWidth - shareMargin, bottom: shareHeight - shareFooter - 26,
+	card := &card{
+		Canvas: raster.NewCanvas(Width, Height, inkPaper), painter: p, chart: c, locale: l,
+		text: p.font(l, "inter-400", textSize), small: p.font(l, "inter-400", smallSize),
+		strong: p.font(l, "inter-600", textSize), numbers: p.font(l, "inter-600", numberSize),
+		left: margin, right: Width - margin, bottom: Height - footerHeight - 26,
 	}
 	card.header()
 	card.footer(exportDate)
@@ -185,7 +179,7 @@ func (p *sharePainter) draw(ctx context.Context, c *chart.Chart, l locale.Locale
 	return buf.Bytes(), err
 }
 
-func (s *shareCard) header() {
+func (s *card) header() {
 	y := 44.0
 	name := s.chart.Subject.Person
 	if name == "" && s.chart.Subject.Name != "" {
@@ -196,12 +190,12 @@ func (s *shareCard) header() {
 	}
 	if name != "" {
 		x := s.left
-		if s.icon(s.chart.Subject.Icon, x, y, shareIcon) {
-			x += shareIcon + 14
+		if s.icon(s.chart.Subject.Icon, x, y, iconSize) {
+			x += iconSize + 14
 		}
 		subject := s.painter.font(s.locale, "inter-600", 27)
 		s.Text(subject, x, y+30, inkText, subject.Cut(displayName(subject, name), s.right-x))
-		y += shareIcon + 14
+		y += iconSize + 14
 	}
 	title := s.locale.Text(s.chart.Title)
 	if s.chart.Kind != "" {
@@ -244,12 +238,12 @@ func (s *shareCard) header() {
 	s.top = y
 }
 
-func (s *shareCard) footer(exportDate string) {
-	top := float64(shareHeight - shareFooter)
-	s.Fill(raster.Rect(0, top, shareWidth, shareFooter, 0), inkBrand)
-	s.Fill(s.painter.mark.Transform(raster.Scale(.125, .125).Then(raster.Translate(shareMargin, top+14))), inkPaper)
+func (s *card) footer(exportDate string) {
+	top := float64(Height - footerHeight)
+	s.Fill(raster.Rect(0, top, Width, footerHeight, 0), inkBrand)
+	s.Fill(s.painter.mark.Transform(raster.Scale(.125, .125).Then(raster.Translate(margin, top+14))), inkPaper)
 	name := s.painter.font(s.locale, "newsreader-400", 29)
-	x := s.Text(name, shareMargin+44, top+39, inkPaper, "WCA Analysis")
+	x := s.Text(name, margin+44, top+39, inkPaper, "WCA Analysis")
 	x = s.Text(s.small, x+20, top+37, inkPaper, s.painter.site) + 30
 	source := "World Cube Association · " + exportDate
 	if width := s.small.Width(source); s.right-width > x {
@@ -257,11 +251,11 @@ func (s *shareCard) footer(exportDate string) {
 	}
 }
 
-func (s *shareCard) color(class string) color.RGBA {
-	if ink, ok := shareColors[class]; ok {
+func (s *card) color(class string) color.RGBA {
+	if ink, ok := colors[class]; ok {
 		return ink
 	}
-	if ink, ok := shareColors[s.chart.Color]; ok {
+	if ink, ok := colors[s.chart.Color]; ok {
 		return ink
 	}
 	return inkDefault
@@ -273,7 +267,7 @@ func pale(ink color.RGBA, share float64) color.RGBA {
 	return color.RGBA{mix(ink.R), mix(ink.G), mix(ink.B), 255}
 }
 
-func (s *shareCard) icon(id string, x, y, size float64) bool {
+func (s *card) icon(id string, x, y, size float64) bool {
 	symbol := s.painter.icons[id]
 	if symbol == nil {
 		return false
@@ -287,15 +281,15 @@ func displayName(f *raster.Font, name string) string {
 	if f.Has(name) {
 		return name
 	}
-	return withoutLocalName(name)
+	return locale.WithoutLocalName(name)
 }
 
-func (s *shareCard) centered(f *raster.Font, middle, y float64, ink color.Color, text string) {
+func (s *card) centered(f *raster.Font, middle, y float64, ink color.Color, text string) {
 	width := f.Width(text)
-	s.Text(f, max(4, min(middle-width/2, shareWidth-4-width)), y, ink, text)
+	s.Text(f, max(4, min(middle-width/2, Width-4-width)), y, ink, text)
 }
 
-func (s *shareCard) grid(y float64, zero bool) {
+func (s *card) grid(y float64, zero bool) {
 	ink := inkGrid
 	if zero {
 		ink = inkText
@@ -304,7 +298,7 @@ func (s *shareCard) grid(y float64, zero bool) {
 }
 
 // axisLabels writes the labels of the horizontal axis that fit without touching each other.
-func (s *shareCard) axisLabels(at func(float64) float64, y float64) {
+func (s *card) axisLabels(at func(float64) float64, y float64) {
 	write := func(f *raster.Font, ink color.Color) (complete bool) {
 		end, complete := math.Inf(-1), true
 		for _, item := range s.chart.Labels {
@@ -330,19 +324,19 @@ func (s *shareCard) axisLabels(at func(float64) float64, y float64) {
 	write(f, inkDim)
 }
 
-func (s *shareCard) axisName() {
+func (s *card) axisName() {
 	if s.chart.XName != "" {
 		s.centered(s.small, (s.left+s.right)/2, s.bottom, inkDim, s.locale.Text(s.chart.XName))
 		s.bottom -= 28
 	}
 }
 
-func (s *shareCard) columns() {
+func (s *card) columns() {
 	c := s.chart
 	shown := len(c.Bands)
 	pictures := slices.ContainsFunc(c.Bands, func(b chart.Band) bool { return b.Icon != "" })
 	if pictures {
-		shown = min(shown, shareBars)
+		shown = min(shown, maxBars)
 	}
 	slot := (s.right - s.left) / float64(shown)
 	from := c.Bands[0].X
@@ -354,7 +348,7 @@ func (s *shareCard) columns() {
 		lines := 0
 		names := make([][]string, shown)
 		for i := range names {
-			names[i] = s.small.Wrap(withoutLocalName(c.Rows[i][0]), slot-8, 3)
+			names[i] = s.small.Wrap(locale.WithoutLocalName(c.Rows[i][0]), slot-8, 3)
 			lines = max(lines, len(names[i]))
 		}
 		s.bottom -= 23 * float64(lines)
@@ -369,7 +363,7 @@ func (s *shareCard) columns() {
 		s.bottom -= 26
 	}
 	if pictures {
-		size := min(shareIcon, slot*.8)
+		size := min(iconSize, slot*.8)
 		s.bottom -= size + 8
 		for _, b := range c.Bands[:shown] {
 			s.icon(b.Icon, at(b.Middle)-size/2, s.bottom+8, size)
@@ -460,7 +454,7 @@ func (s *shareCard) columns() {
 }
 
 // plot draws lines and dots, which keep their two scales.
-func (s *shareCard) plot() {
+func (s *card) plot() {
 	c := s.chart
 	s.axisName()
 	bottom, top := s.bottom-30, s.top+22
@@ -541,12 +535,12 @@ func (s *shareCard) plot() {
 	}
 }
 
-func (s *shareCard) lineColor(i int) color.RGBA {
+func (s *card) lineColor(i int) color.RGBA {
 	return s.color(cmp.Or(s.chart.Lines[i].Color, fmt.Sprintf("line%d", i)))
 }
 
 // lineEnds writes the last value of each line beside it, with enough room between them.
-func (s *shareCard) lineEnds(labels []string, xAt, yAt func(float64) float64, bottom float64) {
+func (s *card) lineEnds(labels []string, xAt, yAt func(float64) float64, bottom float64) {
 	const height = 28
 	order := make([]int, 0, len(labels))
 	for i, line := range s.chart.Lines {
@@ -572,14 +566,14 @@ func (s *shareCard) lineEnds(labels []string, xAt, yAt func(float64) float64, bo
 		x, y := xAt(line.X), yAt(line.Y)
 		s.Fill(raster.Rect(x-10, y-10, 20, 20, 5), inkPaper)
 		s.Fill(raster.Rect(x-8, y-8, 16, 16, 4), s.lineColor(i))
-		s.Text(s.strong, x+20, heights[n]+7, inkText, s.strong.Cut(labels[i], shareWidth-8-x-20))
+		s.Text(s.strong, x+20, heights[n]+7, inkText, s.strong.Cut(labels[i], Width-8-x-20))
 	}
 }
 
-func (s *shareCard) intervals() {
+func (s *card) intervals() {
 	c := s.chart
 	s.axisName()
-	rows := c.Intervals[:min(len(c.Intervals), shareRows)]
+	rows := c.Intervals[:min(len(c.Intervals), maxRows)]
 	names, values, hasIcon := 0.0, 0.0, false
 	for _, row := range rows {
 		names, values = max(names, s.text.Width(displayName(s.text, row.Name))), max(values, s.numbers.Width(row.Value))
@@ -633,7 +627,7 @@ func (s *shareCard) intervals() {
 	}
 }
 
-func (s *shareCard) blocks() {
+func (s *card) blocks() {
 	c := s.chart
 	xScale, yScale := (s.right-s.left)/float64(c.Width), (s.bottom-s.top)/float64(c.Height)
 	for _, b := range c.Blocks {
@@ -658,7 +652,7 @@ func (s *shareCard) blocks() {
 	}
 }
 
-func (s *shareCard) blockValue(b chart.Block) string {
+func (s *card) blockValue(b chart.Block) string {
 	for i := range s.chart.Blocks {
 		if s.chart.Blocks[i].Label == b.Label && len(s.chart.Bands[i].Tip) > 1 {
 			return s.chart.Bands[i].Tip[1].Text
@@ -667,9 +661,9 @@ func (s *shareCard) blockValue(b chart.Block) string {
 	return ""
 }
 
-func (s *shareCard) heat() {
+func (s *card) heat() {
 	c := s.chart
-	rows, columns := min(len(c.Heat), shareRows), min(len(c.HeatHeaders), 9)
+	rows, columns := min(len(c.Heat), maxRows), min(len(c.HeatHeaders), 9)
 	names := s.text.Width(s.locale.Text(c.Head[0]))
 	for _, row := range c.Rows[:rows] {
 		names = max(names, s.text.Width(row[0]))
@@ -700,9 +694,9 @@ func (s *shareCard) heat() {
 			s.centered(s.small, middle, s.top+head-10-22*float64(len(heads[i])-1-j), inkDim, line)
 		}
 	}
-	tones := shareHeat
+	tones := heat
 	if c.Color == "blue" {
-		tones = shareBlueHeat
+		tones = blueHeat
 	}
 	height := (s.bottom - s.top - head) / float64(rows)
 	for i, row := range c.Heat[:rows] {

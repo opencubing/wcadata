@@ -44,7 +44,7 @@ The same on every page: the symbol and the name, large and in one color, a link 
 
 ## Shared links
 
-A link to a chart shows that chart, and a link to a page shows its first one. `sharecard.go` draws them at 1200 by 630 px: who or what it is about, the title, the plot, and a crimson band with the logo, the address, the source and the date. They are seen small in a chat, so they carry fewer marks than the page and larger text: ten bars when they have icons, eight rows, no tooltips. The colors repeat those of `page.html`: change both together. The images need their own typefaces in `internal/web/sharefonts`, with Cyrillic, Chinese, Japanese and Korean, because the server has no system fonts to fall back to.
+A link to a chart shows that chart, and a link to a page shows its first one. `internal/sharecard` draws them at 1200 by 630 px: who or what it is about, the title, the plot, and a crimson band with the logo, the address, the source and the date. They are seen small in a chat, so they carry fewer marks than the page and larger text: ten bars when they have icons, eight rows, no tooltips. The colors repeat those of `page.html`: change both together. The images need their own typefaces in `internal/web/sharefonts`, with Cyrillic, Chinese, Japanese and Korean, because the server has no system fonts to fall back to.
 
 The front page and the pages without charts show `internal/web/static/images/share-2.png` instead. Other sites keep it, so a new image needs a new name. Keep the previous URL working for old links. The README has its own image, `.github/hero.png`: competitors per year as cube stickers in the colors of their continents, on white.
 

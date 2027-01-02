@@ -16,6 +16,7 @@ import (
 
 	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
+	"github.com/bryanlundberg/wcadata/internal/sharecard"
 )
 
 const (
@@ -115,7 +116,7 @@ func (p staticPage) withTags(t *template.Template, tags shareTags) (staticPage, 
 	return changed, err
 }
 
-func (s *sharePainter) serve(w http.ResponseWriter, r *http.Request, c *chart.Chart, l locale.Locale, etag, exportDate string) {
+func serveShareImage(s *sharecard.Painter, w http.ResponseWriter, r *http.Request, c *chart.Chart, l locale.Locale, etag, exportDate string) {
 	w.Header().Set("Cache-Control", "public, max-age=86400")
 	w.Header().Set("ETag", etag)
 	w.Header().Set("Content-Type", "image/png")
@@ -125,7 +126,7 @@ func (s *sharePainter) serve(w http.ResponseWriter, r *http.Request, c *chart.Ch
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), shareWait)
 	defer cancel()
-	body, err := s.draw(ctx, c, l, exportDate)
+	body, err := s.Draw(ctx, c, l, exportDate)
 	if err != nil {
 		if !errors.Is(err, context.Canceled) {
 			log.Printf("draw %s: %v", r.URL.Path, err)
@@ -154,7 +155,7 @@ func pageCharts(pages []page) map[string]*chart.Chart {
 
 // addShareImages serves the charts of the pages that are the same for everyone. They are drawn
 // when somebody asks, because there are tens of thousands and few are ever shared.
-func addShareImages(mux *http.ServeMux, painter *sharePainter, charts map[string]*chart.Chart, locales []locale.Locale, etag string, date func(locale.Locale) string) {
+func addShareImages(mux *http.ServeMux, painter *sharecard.Painter, charts map[string]*chart.Chart, locales []locale.Locale, etag string, date func(locale.Locale) string) {
 	for _, l := range locales {
 		if l.Tag != "en" && len(l.Translated) == 0 {
 			continue
@@ -170,7 +171,7 @@ func addShareImages(mux *http.ServeMux, painter *sharePainter, charts map[string
 			if l.Tag != "en" {
 				c = chart.Localize(l, c)
 			}
-			painter.serve(w, r, c, l, localETag(l, etag), date(l))
+			serveShareImage(painter, w, r, c, l, localETag(l, etag), date(l))
 		})
 	}
 }

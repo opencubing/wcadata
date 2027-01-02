@@ -167,7 +167,7 @@ func fastestPeople(data *snapshot.Snapshot, event int, ranking snapshot.Ranking,
 		for _, e := range entries {
 			person, country := data.ResultPerson[e.Result], data.Countries[data.ResultCountry[e.Result]]
 			value, name := s.Value(float64(data.ResultAverage[e.Result])), l.Region(country.ISO2, country.Name)
-			rows = append(rows, chart.DotRow{Name: withoutLocalName(data.PersonName.At(int(person))), Icon: strings.ToLower(country.ISO2), Path: profilePath + string(data.PersonID[person][:]),
+			rows = append(rows, chart.DotRow{Name: locale.WithoutLocalName(data.PersonName.At(int(person))), Icon: strings.ToLower(country.ISO2), Path: profilePath + string(data.PersonID[person][:]),
 				From: fastest, To: value, Text: l.Decimal(s.Text(value)), Tip: []string{l.Text("average"), name}, Row: []string{name}})
 		}
 		c := chart.DotRows("Who are its fastest people?",
@@ -298,7 +298,7 @@ func continentBestsChart(l locale.Locale, data *snapshot.Snapshot, rows []contin
 		var people, countries []string
 		for _, r := range b.results {
 			country := data.Countries[data.ResultCountry[r]]
-			people = append(people, withoutLocalName(data.PersonName.At(int(data.ResultPerson[r]))))
+			people = append(people, locale.WithoutLocalName(data.PersonName.At(int(data.ResultPerson[r]))))
 			countries = append(countries, l.Region(country.ISO2, country.Name))
 		}
 		holders, kind := strings.Join(people, ", "), l.Text(kindName(b.kind))

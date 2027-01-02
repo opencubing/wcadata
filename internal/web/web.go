@@ -18,6 +18,7 @@ import (
 
 	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
+	"github.com/bryanlundberg/wcadata/internal/sharecard"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -192,7 +193,15 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 		return buf.Bytes(), err
 	}
 	render := func(p page) ([]byte, error) { return renderPage(p, locales[0]) }
-	painter, err := newSharePainter(site)
+	icons, err := static.ReadFile("static/icons/icons-7.svg")
+	if err != nil {
+		return nil, err
+	}
+	logo, err := static.ReadFile("static/icons/brand-2.svg")
+	if err != nil {
+		return nil, err
+	}
+	painter, err := sharecard.New(site, icons, logo)
 	if err != nil {
 		return nil, fmt.Errorf("prepare chart images: %w", err)
 	}
@@ -450,7 +459,7 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 			addProfileRoutes(mux, profiles, search, func(p page) ([]byte, error) {
 				return renderPage(p, l)
 			}, l, localETag(l, etag), compare, exportDate, func(w http.ResponseWriter, r *http.Request, c *chart.Chart) {
-				painter.serve(w, r, c, l, localETag(l, etag), l.Date(data.ExportDate.UTC()))
+				serveShareImage(painter, w, r, c, l, localETag(l, etag), l.Date(data.ExportDate.UTC()))
 			})
 		}
 		if l.Tag == "en" || len(l.Translated) > 0 {
