@@ -1,4 +1,3 @@
-// Package analysis works out what each page shows: its charts, its findings and the facts about a person.
 package analysis
 
 import (
