@@ -41,7 +41,7 @@ Each active event, each country with enough people and each continent has its ow
 - Use the note to identify who or what counts, the result type, unit and period, and the denominator for a share. Call out exclusions, sample limits and incomplete periods when they change how to read the chart.
 - Offer an observation when it helps the reader interpret a result. Tie it to a value, cohort or period the chart can verify. Distinguish association from causation: competition experience is not a measure of practice hours, and a finalist's result is not evidence of pressure.
 - Use one language per page, including tooltips, controls and image credits. Write source messages in English. Translate whole sentences and edit them for the way cubers speak in the target language. Format dates, numbers and percentages for the active locale. Keep official event names and competition terms consistent, and do not translate competitor names, WCA IDs or competition names.
-- A new way of measuring gets an entry under Methodology in `internal/web/about.html`.
+- A new way of measuring gets an entry under Methodology in `internal/web/templates/about.html`.
 
 ## Decisions
 
