@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/bryanlundberg/wcadata/internal/analysis"
 	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
@@ -75,7 +76,7 @@ func searchIndex(l locale.Locale, pages []page, events []snapshot.Event) []searc
 		var charts []*chart.Chart
 		switch {
 		case p.Countries != nil:
-			entry.Kind, entry.Icon = "chart", p.Countries.event.ID
+			entry.Kind, entry.Icon = "chart", p.Countries.WCAEvent.ID
 		case p.Home != nil && p.Home.Year == 0:
 			// The other charts of the front page live in the sections.
 			charts = p.Home.Cards
@@ -83,12 +84,12 @@ func searchIndex(l locale.Locale, pages []page, events []snapshot.Event) []searc
 			charts = p.charts()
 		case p.Charts != nil:
 			s := p.Charts
-			if s.introduction != nil {
-				entry.Title, _ = s.introduction(l)
+			if s.Introduction != nil {
+				entry.Title, _ = s.Introduction(l)
 			}
 			entry.Words, charts = l.Text(s.Name), p.charts()
 			switch {
-			case s.Name == compareName:
+			case s.Name == analysis.CompareName:
 				entry.Kind, entry.Icon, charts = "chart", path.Base(s.Path), nil
 			case strings.HasPrefix(s.Path, "/events/"):
 				entry.Kind, entry.Icon = "event", s.Icon
@@ -98,7 +99,7 @@ func searchIndex(l locale.Locale, pages []page, events []snapshot.Event) []searc
 			}
 		}
 		if i := slices.IndexFunc(events, func(e snapshot.Event) bool { return e.ID == entry.Icon }); i >= 0 {
-			entry.Words = strings.Join([]string{l.Text(events[i].Name), events[i].Name, shortNames[entry.Icon], entry.Icon}, " ")
+			entry.Words = strings.Join([]string{l.Text(events[i].Name), events[i].Name, analysis.ShortNames[entry.Icon], entry.Icon}, " ")
 		}
 		for _, c := range charts {
 			if !listed[c] {
@@ -115,7 +116,7 @@ func (p page) searchOrder() int {
 	switch {
 	case p.Home != nil && p.Home.Year != 0:
 		return 10_000 - p.Home.Year
-	case p.Countries != nil, p.Charts != nil && p.Charts.Name == compareName:
+	case p.Countries != nil, p.Charts != nil && p.Charts.Name == analysis.CompareName:
 		return 1
 	}
 	return 0

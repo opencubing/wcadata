@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/bryanlundberg/wcadata/internal/analysis"
 	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/sharecard"
@@ -34,7 +35,7 @@ type shareTags struct {
 
 // imagePath gives the picture of the chart whose data is at csvPath.
 func imagePath(csvPath string) string {
-	return chartImagePrefix + strings.TrimSuffix(strings.TrimPrefix(csvPath, chartDataPrefix), ".csv") + ".png"
+	return chartImagePrefix + strings.TrimSuffix(strings.TrimPrefix(csvPath, analysis.ChartDataPrefix), ".csv") + ".png"
 }
 
 // pictured puts a chart in the tags of its page. Other sites keep an image by its address,
@@ -63,18 +64,18 @@ func (p page) leadChart() *chart.Chart {
 	case p.Charts != nil && len(p.Charts.Cards) > 0:
 		return p.Charts.Cards[0]
 	case p.Profile != nil:
-		if charts := p.Profile.shareable(); len(charts) > 0 {
+		if charts := shareable(p.Profile); len(charts) > 0 {
 			return charts[0]
 		}
 	}
 	return nil
 }
 
-func (v *profileView) shareable() []*chart.Chart {
+func shareable(v *analysis.ProfileView) []*chart.Chart {
 	if v.Duel != nil {
-		return v.Duel.charts()
+		return v.Duel.Charts()
 	}
-	return v.charts()
+	return v.Charts()
 }
 
 func findChart(charts []*chart.Chart, id string) *chart.Chart {
@@ -144,7 +145,7 @@ func pageCharts(pages []page) map[string]*chart.Chart {
 	charts := make(map[string]*chart.Chart)
 	for _, p := range pages {
 		for _, c := range p.charts() {
-			charts[path.Join(chartDataPrefix, p.Canonical, c.ID+".csv")] = c
+			charts[path.Join(analysis.ChartDataPrefix, p.Canonical, c.ID+".csv")] = c
 			if c.Forget != nil {
 				c.Forget()
 			}
@@ -160,10 +161,10 @@ func addShareImages(mux *http.ServeMux, painter *sharecard.Painter, charts map[s
 		if l.Tag != "en" && len(l.Translated) == 0 {
 			continue
 		}
-		prefix := chartImagePrefix + strings.TrimPrefix(csvPath(l, chartDataPrefix), chartDataPrefix)
+		prefix := chartImagePrefix + strings.TrimPrefix(analysis.CSVPath(l, analysis.ChartDataPrefix), analysis.ChartDataPrefix)
 		mux.HandleFunc("GET "+prefix, func(w http.ResponseWriter, r *http.Request) {
 			name, isImage := strings.CutSuffix(strings.TrimPrefix(r.URL.Path, prefix), ".png")
-			c := charts[chartDataPrefix+name+".csv"]
+			c := charts[analysis.ChartDataPrefix+name+".csv"]
 			if c == nil || !isImage {
 				http.NotFound(w, r)
 				return

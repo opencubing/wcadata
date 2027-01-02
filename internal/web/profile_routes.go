@@ -10,30 +10,31 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/bryanlundberg/wcadata/internal/analysis"
 	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-func addProfileRoutes(mux *http.ServeMux, index *profileIndex, people *personSearch, render func(page) ([]byte, error), l locale.Locale, etag string, compare bool, exportDate string, sendImage sendChart) {
+func addProfileRoutes(mux *http.ServeMux, index *analysis.ProfileIndex, people *personSearch, render func(page) ([]byte, error), l locale.Locale, etag string, compare bool, exportDate string, sendImage sendChart) {
 	compressors := sync.Pool{New: func() any {
 		writer, _ := gzip.NewWriterLevel(io.Discard, gzip.BestSpeed) // only an unknown level fails
 		return writer
 	}}
-	landing := profileView{Examples: index.examples(), Compare: compare}
-	search := href(l, levelPath+"/search")
-	localProfilePath := href(l, profilePath)
+	landing := analysis.ProfileView{Examples: index.Examples(), Compare: compare}
+	search := href(l, analysis.LevelPath+"/search")
+	localProfilePath := href(l, analysis.ProfilePath)
 	notFound := func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("X-Robots-Tag", "noindex")
 		w.Header().Set("Content-Language", l.Tag)
 		http.Error(w, l.Text("Page not found"), http.StatusNotFound)
 	}
-	sendProfile := func(w http.ResponseWriter, r *http.Request, address string, status int, view *profileView) {
+	sendProfile := func(w http.ResponseWriter, r *http.Request, address string, status int, view *analysis.ProfileView) {
 		lookup := r.URL.Path == search || r.Method == http.MethodPost
 		noindex := lookup || view.Person != nil || view.Duel != nil || status != http.StatusOK
 		w.Header().Set("Content-Language", l.Tag)
 		w.Header().Add("Vary", "Accept-Encoding")
-		shared := findChart(view.shareable(), r.URL.Query().Get(chartParameter))
+		shared := findChart(shareable(view), r.URL.Query().Get(chartParameter))
 		etag := etag
 		if shared != nil {
 			etag = strings.TrimSuffix(etag, `"`) + "-" + shared.ID + `"`
@@ -53,7 +54,7 @@ func addProfileRoutes(mux *http.ServeMux, index *profileIndex, people *personSea
 			w.WriteHeader(http.StatusNotModified)
 			return
 		}
-		title := l.Text(profileName)
+		title := l.Text(analysis.ProfileName)
 		if view.Person != nil {
 			title = view.Person.Name + " - " + title
 		}
@@ -61,9 +62,9 @@ func addProfileRoutes(mux *http.ServeMux, index *profileIndex, people *personSea
 			title = l.Text("Competitions in common - %s", title)
 		}
 		if view.Duel != nil {
-			title = l.Text("Comparison: %s", view.Duel.title())
+			title = l.Text("Comparison: %s", view.Duel.Title())
 		}
-		body, err := render(page{Title: title, Canonical: address, Section: profileName, Profile: view, NoIndex: noindex, Shared: shared})
+		body, err := render(page{Title: title, Canonical: address, Section: analysis.ProfileName, Profile: view, NoIndex: noindex, Shared: shared})
 		if err != nil {
 			log.Printf("render %s: %v", address, err)
 			http.Error(w, l.Text("Could not render profile"), http.StatusInternalServerError)
@@ -90,10 +91,10 @@ func addProfileRoutes(mux *http.ServeMux, index *profileIndex, people *personSea
 		w.Header().Set("Cache-Control", "no-store")
 		query := r.URL.Query()
 		if !query.Has("page") {
-			sendProfile(w, r, levelPath, http.StatusOK, &landing)
+			sendProfile(w, r, analysis.LevelPath, http.StatusOK, &landing)
 			return
 		}
-		id := cleanWCAID(query.Get("page"))
+		id := analysis.CleanWCAID(query.Get("page"))
 		if id == "" {
 			view := landing
 			view.Error = "Enter a WCA ID such as 2012PARK03: four digits, four letters and two digits."
@@ -104,10 +105,10 @@ func addProfileRoutes(mux *http.ServeMux, index *profileIndex, people *personSea
 	})
 	person := func(w http.ResponseWriter, r *http.Request) {
 		raw, event := r.PathValue("id"), r.PathValue("event")
-		id := cleanWCAID(raw)
+		id := analysis.CleanWCAID(raw)
 		if id != "" && raw != id {
-			address := profilePath + id
-			if event != "" && slices.ContainsFunc(index.data.Events, func(e snapshot.Event) bool { return e.ID == event }) {
+			address := analysis.ProfilePath + id
+			if event != "" && slices.ContainsFunc(index.Data.Events, func(e snapshot.Event) bool { return e.ID == event }) {
 				address += "/" + event
 			}
 			http.Redirect(w, r, href(l, address), http.StatusMovedPermanently)
@@ -116,10 +117,10 @@ func addProfileRoutes(mux *http.ServeMux, index *profileIndex, people *personSea
 		view := landing
 		view.ID, view.Error = id, "This WCA ID is not in the current results export. Check the ID, or try one of the profiles below."
 		if id != "" {
-			if n, ok := index.find(id); ok {
-				if p, ok := index.build(n, event, l); ok {
-					p.Encounters = index.encounters(n, l)
-					sendProfile(w, r, profilePath+strings.TrimPrefix(r.URL.Path, localProfilePath), http.StatusOK, p)
+			if n, ok := index.Find(id); ok {
+				if p, ok := index.Build(n, event, l); ok {
+					p.Encounters = index.Encounters(n, l)
+					sendProfile(w, r, analysis.ProfilePath+strings.TrimPrefix(r.URL.Path, localProfilePath), http.StatusOK, p)
 					return
 				}
 				view.Error = "There is no valid result in that event for this profile."
@@ -131,12 +132,12 @@ func addProfileRoutes(mux *http.ServeMux, index *profileIndex, people *personSea
 	mux.HandleFunc("GET "+localProfilePath+"{id}/{event}", person)
 	mux.HandleFunc("GET "+localProfilePath+"{id}/shared", func(w http.ResponseWriter, r *http.Request) {
 		raw := r.PathValue("id")
-		id := cleanWCAID(raw)
+		id := analysis.CleanWCAID(raw)
 		if id == "" {
 			notFound(w, r)
 			return
 		}
-		person, ok := index.find(id)
+		person, ok := index.Find(id)
 		if !ok {
 			notFound(w, r)
 			return
@@ -146,37 +147,37 @@ func addProfileRoutes(mux *http.ServeMux, index *profileIndex, people *personSea
 		if query.Has("page") {
 			var err error
 			page, err = strconv.Atoi(query.Get("page"))
-			if err != nil || page < 1 || page > (len(index.data.PersonID)+sharedPageSize-1)/sharedPageSize {
+			if err != nil || page < 1 || page > (len(index.Data.PersonID)+analysis.SharedPageSize-1)/analysis.SharedPageSize {
 				notFound(w, r)
 				return
 			}
 		}
-		address := sharedPath(id, page)
+		address := analysis.SharedPath(id, page)
 		if raw != id || query.Has("page") && (page == 1 || query.Get("page") != strconv.Itoa(page)) {
 			http.Redirect(w, r, href(l, address), http.StatusMovedPermanently)
 			return
 		}
-		peers, ok := index.sharedPage(person, page, l)
+		peers, ok := index.SharedPage(person, page, l)
 		if !ok {
 			notFound(w, r)
 			return
 		}
-		card := index.person(person)
-		sendProfile(w, r, address, http.StatusOK, &profileView{Person: &card, Directory: peers})
+		card := index.Person(person)
+		sendProfile(w, r, address, http.StatusOK, &analysis.ProfileView{Person: &card, Directory: peers})
 	})
 	addDuelRoutes(mux, index, people, sendProfile, notFound, l, etag, exportDate, sendImage)
-	serveCharts(mux, csvPath(l, "/chart-data"+profilePath)+"{id}/{file}", func(r *http.Request, name string) []*chart.Chart {
+	serveCharts(mux, analysis.CSVPath(l, "/chart-data"+analysis.ProfilePath)+"{id}/{file}", func(r *http.Request, name string) []*chart.Chart {
 		id := r.PathValue("id")
-		if cleanWCAID(id) != id || id == "" {
+		if analysis.CleanWCAID(id) != id || id == "" {
 			return nil
 		}
 		chartType, event, ok := strings.Cut(name, "-")
 		if name != "years" && name != "events" && (!ok || event == "" || !slices.Contains([]string{"position", "progress", "recent", "yearly"}, chartType)) {
 			return nil
 		}
-		if n, ok := index.find(id); ok {
-			if p, ok := index.build(n, event, l); ok {
-				return p.charts()
+		if n, ok := index.Find(id); ok {
+			if p, ok := index.Build(n, event, l); ok {
+				return p.Charts()
 			}
 		}
 		return nil
@@ -210,7 +211,7 @@ func serveCharts(mux *http.ServeMux, pattern string, build func(r *http.Request,
 		}
 		serveCSV(w, r, body, etag, exportDate, l)
 	})
-	mux.HandleFunc("GET "+chartImagePrefix+strings.TrimPrefix(pattern, chartDataPrefix), func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("GET "+chartImagePrefix+strings.TrimPrefix(pattern, analysis.ChartDataPrefix), func(w http.ResponseWriter, r *http.Request) {
 		c := find(r, ".png")
 		if c == nil {
 			notFound(w, r)

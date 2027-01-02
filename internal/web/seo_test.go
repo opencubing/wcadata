@@ -3,7 +3,6 @@ package web
 import (
 	"encoding/json"
 	"encoding/xml"
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
@@ -82,24 +81,6 @@ func englishPath(path string) string {
 		return "/" + parts[2]
 	}
 	return path
-}
-
-func TestSimilarCountries(t *testing.T) {
-	var pages []*countryPage
-	for i := range 10 {
-		pages = append(pages, &countryPage{section: section{Path: fmt.Sprint("/countries/", i)}})
-	}
-	linkSimilarCountries(pages)
-	for i, want := range map[int]string{0: "123456", 5: "234678", 9: "345678"} {
-		got := ""
-		for _, l := range pages[i].Index[0].Links {
-			got += strings.TrimPrefix(l.Path, "/countries/")
-		}
-		if got != want {
-			t.Errorf("country %d links to %s, want %s", i, got, want)
-		}
-	}
-	linkSimilarCountries(pages[:1])
 }
 
 func TestSearchMetadata(t *testing.T) {

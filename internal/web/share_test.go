@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/bryanlundberg/wcadata/internal/analysis"
 	"github.com/bryanlundberg/wcadata/internal/sharecard"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 	"github.com/bryanlundberg/wcadata/internal/snapshot/snapshottest"
@@ -79,7 +80,7 @@ func TestLinkToProfileChart(t *testing.T) {
 		h.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
 		return w
 	}
-	address := profilePath + string(data.PersonID[0][:])
+	address := analysis.ProfilePath + string(data.PersonID[0][:])
 	page := get(address).Body.String()
 	checkImage(t, get, metaTag(t, page, "og:image"))
 	shared := get(address + "?chart=progress").Body.String()

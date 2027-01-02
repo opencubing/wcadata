@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/bryanlundberg/wcadata/internal/analysis"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 	"github.com/bryanlundberg/wcadata/internal/snapshot/snapshottest"
@@ -90,10 +91,10 @@ func TestLocalizedSharedCopy(t *testing.T) {
 	call := regexp.MustCompile(`\btr "([^"]+)"`)
 	for _, l := range locales[1:] {
 		files := []string{"page.html", "header.html", "legal.html", "home.html", "chart-tools.html", "section.html", "search.html"}
-		if l.Translated[aboutPath] {
+		if l.Translated[analysis.AboutPath] {
 			files = append(files, "about.html")
 		}
-		if l.Translated[levelPath] {
+		if l.Translated[analysis.LevelPath] {
 			files = append(files, "profile.html")
 		}
 		if l.Translated["/countries/*"] {

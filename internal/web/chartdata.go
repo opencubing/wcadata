@@ -7,12 +7,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/bryanlundberg/wcadata/internal/analysis"
 	"github.com/bryanlundberg/wcadata/internal/locale"
-)
-
-const (
-	chartDataPrefix  = "/chart-data/"
-	chartRangePrefix = "/chart-range/"
 )
 
 // chartData serves the CSV files built at startup. They are stored gzipped,
@@ -46,7 +42,7 @@ func chartData(compressed map[string][]byte, etag, exportDate string, l locale.L
 }
 
 func serveCSV(w http.ResponseWriter, r *http.Request, body []byte, etag, exportDate string, l locale.Locale) {
-	name := "wca-analysis-" + strings.ReplaceAll(strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, chartDataPrefix), ".csv"), "/", "-") + "-" + exportDate + ".csv"
+	name := "wca-analysis-" + strings.ReplaceAll(strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, analysis.ChartDataPrefix), ".csv"), "/", "-") + "-" + exportDate + ".csv"
 	setCache(w.Header())
 	w.Header().Set("ETag", etag)
 	w.Header().Set("X-Robots-Tag", "noindex")

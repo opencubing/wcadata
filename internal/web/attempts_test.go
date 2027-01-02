@@ -6,16 +6,17 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/bryanlundberg/wcadata/internal/analysis"
 	"github.com/bryanlundberg/wcadata/internal/snapshot/snapshottest"
 )
 
 func TestCareerDNFChartAndFullExport(t *testing.T) {
-	data := snapshottest.Build(maxBars+2, []uint32{20210101}, []snapshottest.Result{
+	data := snapshottest.Build(analysis.MaxBars+2, []uint32{20210101}, []snapshottest.Result{
 		{Event: 0, Competition: 0, Person: 0, Single: 900, Average: -1, Flags: 0}, {Event: 1, Competition: 0, Person: 0, Single: 800, Average: 0, Flags: 0}, {Event: 0, Competition: 0, Person: 1, Single: -1, Average: -1, Flags: 0},
 	})
 	data.ResultValidAttempts = []uint8{2, 0, 4}
 	data.PersonDNFs = make([]uint32, len(data.PersonID))
-	for p := range data.PersonDNFs[:maxBars+1] {
+	for p := range data.PersonDNFs[:analysis.MaxBars+1] {
 		data.PersonDNFs[p] = 1
 	}
 	data.PersonDNFs[0] = 4
@@ -36,7 +37,7 @@ func TestCareerDNFChartAndFullExport(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if w.Code != 200 || len(rows) != maxBars+2 {
+	if w.Code != 200 || len(rows) != analysis.MaxBars+2 {
 		t.Fatalf("CSV should include everyone with at least one DNF, even beyond the bars: HTTP %d, %d rows", w.Code, len(rows))
 	}
 	if got := strings.Join(rows[1], ","); got != "P0,2020TE0000,4,6,40.0%" {

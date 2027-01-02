@@ -5,18 +5,19 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/bryanlundberg/wcadata/internal/analysis"
 	"github.com/bryanlundberg/wcadata/internal/chart"
 	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-type sendProfile func(w http.ResponseWriter, r *http.Request, address string, status int, view *profileView)
+type sendProfile func(w http.ResponseWriter, r *http.Request, address string, status int, view *analysis.ProfileView)
 
-func addDuelRoutes(mux *http.ServeMux, index *profileIndex, people *personSearch, send sendProfile, notFound http.HandlerFunc, l locale.Locale, etag, exportDate string, sendImage sendChart) {
-	local := href(l, duelPrefix)
+func addDuelRoutes(mux *http.ServeMux, index *analysis.ProfileIndex, people *personSearch, send sendProfile, notFound http.HandlerFunc, l locale.Locale, etag, exportDate string, sendImage sendChart) {
+	local := href(l, analysis.DuelPrefix)
 	person := func(r *http.Request, name string) (id string, person int, ok bool) {
-		if id = cleanWCAID(r.PathValue(name)); id != "" {
-			person, ok = index.find(id)
+		if id = analysis.CleanWCAID(r.PathValue(name)); id != "" {
+			person, ok = index.Find(id)
 		}
 		return id, person, ok
 	}
@@ -27,10 +28,10 @@ func addDuelRoutes(mux *http.ServeMux, index *profileIndex, people *personSearch
 			return
 		}
 		if id != r.PathValue("first") {
-			http.Redirect(w, r, href(l, duelPrefix+id), http.StatusMovedPermanently)
+			http.Redirect(w, r, href(l, analysis.DuelPrefix+id), http.StatusMovedPermanently)
 			return
 		}
-		send(w, r, duelPrefix+id, http.StatusOK, &profileView{Duel: index.duelStart(first)})
+		send(w, r, analysis.DuelPrefix+id, http.StatusOK, &analysis.ProfileView{Duel: index.DuelStart(first)})
 	})
 	// What people type goes in the body, because addresses end up in the logs of the services in between.
 	mux.HandleFunc("POST "+local+"{first}", func(w http.ResponseWriter, r *http.Request) {
@@ -46,23 +47,23 @@ func addDuelRoutes(mux *http.ServeMux, index *profileIndex, people *personSearch
 			return
 		}
 		typed := strings.ToValidUTF8(strings.TrimSpace(r.PostForm.Get("person")), "")
-		if other := cleanWCAID(typed); other != "" && other != id {
-			if _, ok := index.find(other); ok {
-				http.Redirect(w, r, href(l, duelPath(id, other)), http.StatusSeeOther)
+		if other := analysis.CleanWCAID(typed); other != "" && other != id {
+			if _, ok := index.Find(other); ok {
+				http.Redirect(w, r, href(l, analysis.DuelPath(id, other)), http.StatusSeeOther)
 				return
 			}
 		}
-		d := &duel{People: []profileCard{index.person(first)}, Query: typed, Searched: true}
+		d := &analysis.Duel{People: []analysis.ProfileCard{index.Person(first)}, Query: typed, Searched: true}
 		found, _ := people.find(typed)
 		for _, match := range found {
-			if other, ok := index.find(match.ID); ok && other != first {
-				d.Choices = append(d.Choices, index.duelChoice(first, other))
+			if other, ok := index.Find(match.ID); ok && other != first {
+				d.Choices = append(d.Choices, index.DuelChoice(first, other))
 			}
 		}
 		if len(d.Choices) == 0 {
 			d.Error = "Nobody else matches. Type a WCA ID, or at least three letters of a name."
 		}
-		send(w, r, "", http.StatusOK, &profileView{Duel: d})
+		send(w, r, "", http.StatusOK, &analysis.ProfileView{Duel: d})
 	})
 	pair := func(w http.ResponseWriter, r *http.Request) {
 		first, a, okA := person(r, "first")
@@ -72,9 +73,9 @@ func addDuelRoutes(mux *http.ServeMux, index *profileIndex, people *personSearch
 			return
 		}
 		event := r.PathValue("event")
-		address := duelPath(first, second)
+		address := analysis.DuelPath(first, second)
 		if event != "" {
-			if !slices.ContainsFunc(index.data.Events, func(e snapshot.Event) bool { return e.ID == event }) {
+			if !slices.ContainsFunc(index.Data.Events, func(e snapshot.Event) bool { return e.ID == event }) {
 				notFound(w, r)
 				return
 			}
@@ -84,24 +85,24 @@ func addDuelRoutes(mux *http.ServeMux, index *profileIndex, people *personSearch
 			http.Redirect(w, r, href(l, address), http.StatusMovedPermanently)
 			return
 		}
-		d, ok := index.duel([2]int{a, b}, event, l)
+		d, ok := index.Duel([2]int{a, b}, event, l)
 		if !ok {
 			notFound(w, r)
 			return
 		}
-		send(w, r, address, http.StatusOK, &profileView{Duel: d})
+		send(w, r, address, http.StatusOK, &analysis.ProfileView{Duel: d})
 	}
 	mux.HandleFunc("GET "+local+"{first}/{second}", pair)
 	mux.HandleFunc("GET "+local+"{first}/{second}/{event}", pair)
-	serveCharts(mux, csvPath(l, "/chart-data"+duelPrefix)+"{first}/{second}/{file}", func(r *http.Request, name string) []*chart.Chart {
+	serveCharts(mux, analysis.CSVPath(l, "/chart-data"+analysis.DuelPrefix)+"{first}/{second}/{file}", func(r *http.Request, name string) []*chart.Chart {
 		first, a, okA := person(r, "first")
 		second, b, okB := person(r, "second")
 		if !okA || !okB || a == b || first != r.PathValue("first") || second != r.PathValue("second") {
 			return nil
 		}
 		_, event, _ := strings.Cut(name, "-")
-		if d, ok := index.duel([2]int{a, b}, event, l); ok {
-			return d.charts()
+		if d, ok := index.Duel([2]int{a, b}, event, l); ok {
+			return d.Charts()
 		}
 		return nil
 	}, notFound, l, etag, exportDate, sendImage)
