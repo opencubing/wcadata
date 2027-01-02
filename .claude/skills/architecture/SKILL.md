@@ -120,4 +120,4 @@ Each release runs as its own instance of the `wcadata@` systemd unit, so a deplo
 | No spending alert | Maintainer's choice | The maintainer asks |
 | No CDN cache for pages | Maintainer's choice: visitors always get what the server serves | The server's load becomes a problem |
 
-When a decision changes, edit its row in the same change as the code.
+When a decision changes, edit its row in the same change as the code. The longer stories are in [docs/decisions](../../../docs/decisions/README.md); add a record there when a choice is hard to reverse.

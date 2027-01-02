@@ -26,5 +26,5 @@ This is an independent site, not an official one, based on [competition results]
 
 - [What the site is for and what it leaves out](.claude/skills/product/SKILL.md)
 - [How it looks](.claude/skills/design/SKILL.md) and [how it works](.claude/skills/architecture/SKILL.md)
-- [How to contribute](CONTRIBUTING.md) and the [working rules](AGENTS.md)
-- [Infrastructure](infra/README.md), [search and languages](docs/search-and-languages.md) and [operating checklist](COMPLIANCE.md)
+- [How to contribute](CONTRIBUTING.md), the [working rules](AGENTS.md) and how to [report a security problem](SECURITY.md)
+- [Infrastructure](infra/README.md), [search and languages](docs/search-and-languages.md), [decisions](docs/decisions/README.md) and [operating checklist](COMPLIANCE.md)

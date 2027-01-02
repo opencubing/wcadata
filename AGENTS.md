@@ -13,6 +13,8 @@ The standards live in skills. Read the one that applies before starting:
 | [design](.claude/skills/design/SKILL.md) | Changing HTML, CSS, charts, fonts or the logo |
 | [architecture](.claude/skills/architecture/SKILL.md) | Changing how data flows, how pages are cached, what runs in AWS, or anything that affects speed |
 
+[internal/web](internal/web/AGENTS.md) and [internal/chart](internal/chart/AGENTS.md) have short guides of their own: read them before working there.
+
 Keep them current: when the maintainer decides something that changes a standard, update its skill in the same change as the code. Write the rule and its reason, not the story, and remove what no longer holds. Each rule lives in one place: this file has those that apply to every task.
 
 ## Commands
