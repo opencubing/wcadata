@@ -19,7 +19,7 @@ import (
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-//go:embed page.html header.html home.html countries.html section.html about.html legal.html chart-tools.html profile.html search.html
+//go:embed templates/*.html
 var templates embed.FS
 
 // Browsers keep fonts for good: a changed file needs a new name.
