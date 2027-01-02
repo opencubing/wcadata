@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -111,7 +112,7 @@ func TestYearlyStanding(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	view, ok := index.build(0, "333", locale{Tag: "en"})
+	view, ok := index.build(0, "333", locale.Locale{Tag: "en"})
 	if !ok || view.Yearly == nil {
 		t.Fatal("missing chart")
 	}

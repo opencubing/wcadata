@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -81,20 +82,20 @@ func TestLocalizedPages(t *testing.T) {
 }
 
 func TestLocalizedSharedCopy(t *testing.T) {
-	locales, err := loadLocales()
+	locales, err := locale.Load()
 	if err != nil {
 		t.Fatal(err)
 	}
 	call := regexp.MustCompile(`\btr "([^"]+)"`)
 	for _, l := range locales[1:] {
 		files := []string{"page.html", "header.html", "legal.html", "home.html", "chart-tools.html", "section.html", "search.html"}
-		if l.pages[aboutPath] {
+		if l.Translated[aboutPath] {
 			files = append(files, "about.html")
 		}
-		if l.pages[levelPath] {
+		if l.Translated[levelPath] {
 			files = append(files, "profile.html")
 		}
-		if l.pages["/countries/*"] {
+		if l.Translated["/countries/*"] {
 			files = append(files, "countries.html")
 		}
 		for _, file := range files {
@@ -174,11 +175,11 @@ func TestBrazilianPortugueseProfile(t *testing.T) {
 // TestCatalogCoverage checks every translation against the Spanish catalog,
 // the most complete one, and checks that each message keeps its verbs.
 func TestCatalogCoverage(t *testing.T) {
-	locales, err := loadLocales()
+	locales, err := locale.Load()
 	if err != nil {
 		t.Fatal(err)
 	}
-	var es locale
+	var es locale.Locale
 	for _, l := range locales {
 		if l.Tag == "es" {
 			es = l
@@ -210,8 +211,8 @@ func TestCatalogCoverage(t *testing.T) {
 				t.Errorf("%s catalog missing region %s", l.Tag, key)
 			}
 		}
-		for page := range es.pages {
-			if !l.pages[page] {
+		for page := range es.Translated {
+			if !l.Translated[page] {
 				t.Errorf("%s catalog missing route %s", l.Tag, page)
 			}
 		}
@@ -530,24 +531,5 @@ func BenchmarkLocalizedProfile(b *testing.B) {
 				h.ServeHTTP(httptest.NewRecorder(), r)
 			}
 		})
-	}
-}
-
-func TestLocalizedPercent(t *testing.T) {
-	var turkish, french locale
-	turkish.Number.Decimal, turkish.Number.PercentFirst = ",", true
-	french.Number.Decimal, french.Number.PercentSpace = ",", "\u202f"
-	for _, c := range []struct {
-		l          locale
-		text, want string
-	}{
-		{turkish, "12.5%", "%12,5"},
-		{turkish, "+1.2% to 30%", "+%1,2 to %30"},
-		{french, "12.5%", "12,5\u202f%"},
-		{locale{}, "12.5%", "12.5%"},
-	} {
-		if got := c.l.percentText(c.text); got != c.want {
-			t.Errorf("percentText(%q) = %q, want %q", c.text, got, c.want)
-		}
 	}
 }

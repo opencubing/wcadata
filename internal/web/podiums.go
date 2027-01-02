@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -77,26 +78,26 @@ func podiumFinishers(data *snapshot.Snapshot, competitions []int) *chart {
 	if len(groups) < 2 || total.reached == 0 {
 		return nil
 	}
-	share := func(n, people int) string { return percent(100*float64(n)/float64(people), n) }
-	return localizedChart(func(l locale) *chart {
+	share := func(n, people int) string { return locale.Percent(100*float64(n)/float64(people), n) }
+	return localizedChart(func(l locale.Locale) *chart {
 		var bars []bar
 		for _, g := range groups {
 			b := shareBar(g.name, g.reached, g.people)
-			b.Text = l.percentText(b.Text)
-			b.Tip = []string{l.text("%s of %s people", l.count(g.reached), l.count(g.people)), l.text("%s in 3x3", l.percentText(share(g.inCube, g.people)))}
+			b.Text = l.PercentText(b.Text)
+			b.Tip = []string{l.Text("%s of %s people", l.Count(g.reached), l.Count(g.people)), l.Text("%s in 3x3", l.PercentText(share(g.inCube, g.people)))}
 			b.Row = append(b.Row, share(g.inCube, g.people))
 			bars = append(bars, b)
 		}
 		c := percentChart("How many people ever reach a podium?",
-			l.text("Share of competitors who finished in the top three of a final at least once, in any event, by how many competitions they have attended. A place needs a valid result, and ties share it. Finals with three people or fewer count too, so a podium can be easier to reach in small events. Each group has at least %d people.", minSample),
+			l.Text("Share of competitors who finished in the top three of a final at least once, in any event, by how many competitions they have attended. A place needs a valid result, and ties share it. Finals with three people or fewer count too, so a podium can be easier to reach in small events. Each group has at least %d people.", minSample),
 			"green", bars)
-		c.Head = l.labels("Competitions", "Share with a podium", "People with a podium", "People", "Share with a 3x3 podium")
+		c.Head = l.Labels("Competitions", "Share with a podium", "People with a podium", "People", "Share with a 3x3 podium")
 		horizontalColumns(c)
 		for i, g := range groups {
 			c.Rows[i][1] = share(g.reached, g.people)
 		}
-		c.Observation = l.text("Overall, %s of %s competitors have reached a podium (%s). In 3x3 alone, it is %s.",
-			l.count(total.reached), l.count(total.people), l.percentText(share(total.reached, total.people)), l.percentText(share(total.inCube, total.people)))
+		c.Observation = l.Text("Overall, %s of %s competitors have reached a podium (%s). In 3x3 alone, it is %s.",
+			l.Count(total.reached), l.Count(total.people), l.PercentText(share(total.reached, total.people)), l.PercentText(share(total.inCube, total.people)))
 		return c
 	})
 }

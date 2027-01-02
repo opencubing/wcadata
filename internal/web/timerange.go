@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -128,37 +129,37 @@ func buildTimeDistributions(data *snapshot.Snapshot, event int, kind snapshot.Ki
 	return d, nil
 }
 
-func (d *timeDistributions) chart(span yearSpan, l locale) *chart {
+func (d *timeDistributions) chart(span yearSpan, l locale.Locale) *chart {
 	sample, ok := d.samples[span]
 	if !ok {
 		return nil
 	}
-	c := l.distributionChart(d.event, d.kind, sample)
+	c := distributionChart(l, d.event, d.kind, sample)
 	c.ID, c.Name, c.Title = timeDistributionID, "Time distribution", "How fast are competitors?"
 	c.Subject = subject{Icon: d.event.ID, Name: d.event.Name}
 	if d.event.ID == "333" && d.kind == snapshot.Average {
-		c.Observation = l.subTenObservation(sample.subTen, sample.total)
+		c.Observation = subTenObservation(l, sample.subTen, sample.total)
 	}
 	c.CSVPath = chartDataPrefix + "events/" + d.event.ID + "/" + c.ID
 	switch {
 	case span == d.bounds:
-		c.Note += " " + l.text("All time (%d to %d).", span.First, span.Last)
+		c.Note += " " + l.Text("All time (%d to %d).", span.First, span.Last)
 	case span.First == span.Last:
-		c.Note += " " + l.text("Period: %d.", span.First)
+		c.Note += " " + l.Text("Period: %d.", span.First)
 		c.CSVPath += "-" + span.key()
 	default:
-		c.Note += " " + l.text("Period: %d to %d.", span.First, span.Last)
+		c.Note += " " + l.Text("Period: %d to %d.", span.First, span.Last)
 		c.CSVPath += "-" + span.key()
 	}
-	c.Note += " " + l.text("Each competitor counts once, with their best result in this period.")
+	c.Note += " " + l.Text("Each competitor counts once, with their best result in this period.")
 	if span.Last == d.lastYear && d.unfinished {
-		c.Note += " " + l.text("%d data are year to date.", d.lastYear)
+		c.Note += " " + l.Text("%d data are year to date.", d.lastYear)
 	}
-	c.CSVPath = l.csvPath(c.CSVPath + ".csv")
+	c.CSVPath = csvPath(l, c.CSVPath+".csv")
 	return c
 }
 
-func (d *timeDistributions) addCSV(files map[string][]byte, l locale) error {
+func (d *timeDistributions) addCSV(files map[string][]byte, l locale.Locale) error {
 	for span := range d.samples {
 		c := d.chart(span, l)
 		body, err := chartCSV(c)
@@ -168,7 +169,7 @@ func (d *timeDistributions) addCSV(files map[string][]byte, l locale) error {
 		files[c.CSVPath] = body
 		if span.First == span.Last && slices.Contains(landingYears, span.First) {
 			legacy := fmt.Sprintf("%sevents/%s/barriers-%d.csv", chartDataPrefix, d.event.ID, span.First)
-			files[l.csvPath(legacy)] = body
+			files[csvPath(l, legacy)] = body
 		}
 	}
 	return nil
@@ -189,7 +190,7 @@ func (d *timeDistributions) parsePeriod(key string) (yearSpan, bool) {
 		start >= d.bounds.First && start <= end && end <= d.bounds.Last
 }
 
-func serveTimeDistributions(t *template.Template, distributions map[string]*timeDistributions, etag string, l locale) http.HandlerFunc {
+func serveTimeDistributions(t *template.Template, distributions map[string]*timeDistributions, etag string, l locale.Locale) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		event := r.PathValue("event")
 		d := distributions[event]
@@ -198,10 +199,10 @@ func serveTimeDistributions(t *template.Template, distributions map[string]*time
 			if l.Tag == "en" {
 				http.NotFound(w, r)
 			} else {
-				http.Error(w, l.text("Page not found"), http.StatusNotFound)
+				http.Error(w, l.Text("Page not found"), http.StatusNotFound)
 			}
 		}
-		if d == nil || l.Tag != "en" && !l.pages["/events/"+event] {
+		if d == nil || l.Tag != "en" && !l.Translated["/events/"+event] {
 			notFound()
 			return
 		}
@@ -219,7 +220,7 @@ func serveTimeDistributions(t *template.Template, distributions map[string]*time
 		}
 		var buf bytes.Buffer
 		if err := t.ExecuteTemplate(&buf, "distribution-content", d.chart(span, l)); err != nil {
-			http.Error(w, l.text("Could not render the time distribution"), http.StatusInternalServerError)
+			http.Error(w, l.Text("Could not render the time distribution"), http.StatusInternalServerError)
 			return
 		}
 		send(w, http.StatusOK, buf.Bytes())

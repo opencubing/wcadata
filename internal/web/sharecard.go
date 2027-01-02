@@ -15,10 +15,10 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
+	"github.com/bryanlundberg/wcadata/internal/raster"
 	"golang.org/x/image/font/opentype"
 	"golang.org/x/image/font/sfnt"
-
-	"github.com/bryanlundberg/wcadata/internal/raster"
 )
 
 const (
@@ -115,7 +115,7 @@ func newSharePainter(site string) (*sharePainter, error) {
 }
 
 // font falls back to the Asian typefaces, first to the one whose letters have the shapes of the language.
-func (p *sharePainter) font(l locale, name string, size float64) *raster.Font {
+func (p *sharePainter) font(l locale.Locale, name string, size float64) *raster.Font {
 	asian := []string{"noto-sans-sc", "noto-sans-jp", "noto-sans-kr", "noto-sans-tc"}
 	first := map[string]string{"ja": "noto-sans-jp", "ko": "noto-sans-kr", "zh-TW": "noto-sans-tc"}[l.Tag]
 	slices.SortStableFunc(asian, func(a, b string) int {
@@ -139,14 +139,14 @@ type shareCard struct {
 	*raster.Canvas
 	painter *sharePainter
 	chart   *chart
-	locale  locale
+	locale  locale.Locale
 
 	text, small, strong, numbers *raster.Font
 
 	left, right, top, bottom float64 // the area of the plot and its labels
 }
 
-func (p *sharePainter) draw(ctx context.Context, c *chart, l locale, exportDate string) ([]byte, error) {
+func (p *sharePainter) draw(ctx context.Context, c *chart, l locale.Locale, exportDate string) ([]byte, error) {
 	select {
 	case p.turn <- struct{}{}:
 		defer func() { <-p.turn }()
@@ -188,10 +188,10 @@ func (s *shareCard) header() {
 	y := 44.0
 	name := s.chart.Subject.Person
 	if name == "" && s.chart.Subject.Name != "" {
-		name = s.locale.region(s.chart.Subject.Icon, s.chart.Subject.Name)
+		name = s.locale.Region(s.chart.Subject.Icon, s.chart.Subject.Name)
 	}
 	if event := s.chart.Subject.Event; event != "" && name != "" {
-		name += " · " + s.locale.text(event)
+		name += " · " + s.locale.Text(event)
 	}
 	if name != "" {
 		x := s.left
@@ -202,9 +202,9 @@ func (s *shareCard) header() {
 		s.Text(subject, x, y+30, inkText, subject.Cut(displayName(subject, name), s.right-x))
 		y += shareIcon + 14
 	}
-	title := s.locale.text(s.chart.Title)
+	title := s.locale.Text(s.chart.Title)
 	if s.chart.Kind != "" {
-		title += " · " + s.locale.text(s.chart.Kind)
+		title += " · " + s.locale.Text(s.chart.Kind)
 	}
 	face := "newsreader-400"
 	// Newsreader has neither Cyrillic nor all the Vietnamese letters.
@@ -225,13 +225,13 @@ func (s *shareCard) header() {
 	// The titles of the small cards are too short to stand alone.
 	if s.chart.Width == chartWidth {
 		y += 26
-		s.Text(s.text, s.left, y-4, inkDim, s.text.Cut(s.locale.text(s.chart.Note), s.right-s.left))
+		s.Text(s.text, s.left, y-4, inkDim, s.text.Cut(s.locale.Text(s.chart.Note), s.right-s.left))
 	}
 	y += 14
 	if len(s.chart.Legend) > 0 {
 		x := s.left
 		for _, item := range s.chart.Legend {
-			name := s.locale.text(item.Name)
+			name := s.locale.Text(item.Name)
 			if x+26+s.small.Width(name) > s.right {
 				break
 			}
@@ -331,7 +331,7 @@ func (s *shareCard) axisLabels(at func(float64) float64, y float64) {
 
 func (s *shareCard) axisName() {
 	if s.chart.XName != "" {
-		s.centered(s.small, (s.left+s.right)/2, s.bottom, inkDim, s.locale.text(s.chart.XName))
+		s.centered(s.small, (s.left+s.right)/2, s.bottom, inkDim, s.locale.Text(s.chart.XName))
 		s.bottom -= 28
 	}
 }
@@ -502,7 +502,7 @@ func (s *shareCard) plot() {
 	}
 	s.axisLabels(xAt, s.bottom)
 	if q := c.Quadrant; q != nil {
-		label := s.locale.text(q.Label)
+		label := s.locale.Text(q.Label)
 		s.Text(s.small, max(s.left, xAt(c.Right)-s.small.Width(label)-10), top+24, raster.MustHex("#245641"), label)
 	}
 	for i, line := range c.Lines {
@@ -669,7 +669,7 @@ func (s *shareCard) blockValue(b block) string {
 func (s *shareCard) heat() {
 	c := s.chart
 	rows, columns := min(len(c.Heat), shareRows), min(len(c.HeatHeaders), 9)
-	names := s.text.Width(s.locale.text(c.Head[0]))
+	names := s.text.Width(s.locale.Text(c.Head[0]))
 	for _, row := range c.Rows[:rows] {
 		names = max(names, s.text.Width(row[0]))
 	}
@@ -683,7 +683,7 @@ func (s *shareCard) heat() {
 	}
 	heads, lines := make([][]string, columns), 0
 	for i, h := range headers {
-		heads[i] = s.small.Wrap(s.locale.text(h.Name), width-6, 2)
+		heads[i] = s.small.Wrap(s.locale.Text(h.Name), width-6, 2)
 		lines = max(lines, len(heads[i]))
 	}
 	head := 12 + 22*float64(lines)

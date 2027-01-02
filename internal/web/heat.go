@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -79,30 +80,30 @@ func eventTogether(data *snapshot.Snapshot, uses []eventUse) (*chart, error) {
 		}
 		rows = append(rows, row)
 	}
-	c := localizedChart(func(l locale) *chart {
+	c := localizedChart(func(l locale.Locale) *chart {
 		c := &chart{Title: "Which events go together?", Color: "orange", Wide: true,
-			Note: l.text("Read across a row: among competitors with a valid single in that event, each cell shows the share with a valid single in the column event. The shares can differ when you reverse the two events."),
-			Head: l.labels("Event")}
+			Note: l.Text("Read across a row: among competitors with a valid single in that event, each cell shows the share with a valid single in the column event. The shares can differ when you reverse the two events."),
+			Head: l.Labels("Event")}
 		if has333 {
-			c.Note += " " + l.text("3x3x3 is kept as a row but omitted as a column.")
+			c.Note += " " + l.Text("3x3x3 is kept as a row but omitted as a column.")
 		}
 		for _, e := range columns {
-			name := l.text(shortEvent(e))
+			name := l.Text(shortEvent(e))
 			c.Head = append(c.Head, name)
 			c.HeatHeaders = append(c.HeatHeaders, heatHeading{name, e.ID})
 		}
-		c.Head = append(c.Head, l.text("People in row"))
+		c.Head = append(c.Head, l.Text("People in row"))
 		for _, pair := range rows {
-			row := []string{l.text(shortEvent(pair.event))}
+			row := []string{l.Text(shortEvent(pair.event))}
 			var cells []heatCell
 			for _, n := range pair.count {
 				share := 100 * float64(n) / float64(pair.total)
-				raw := percent(share, n)
-				row = append(row, fmt.Sprintf("%s (%s)", raw, formatCount(n)))
-				cells = append(cells, heatCell{l.percentText(raw), l.text("%s of %s people", l.count(n), l.count(pair.total)), min(4, int(share/20))})
+				raw := locale.Percent(share, n)
+				row = append(row, fmt.Sprintf("%s (%s)", raw, locale.FormatCount(n)))
+				cells = append(cells, heatCell{l.PercentText(raw), l.Text("%s of %s people", l.Count(n), l.Count(pair.total)), min(4, int(share/20))})
 			}
 			c.Heat = append(c.Heat, cells)
-			c.Rows = append(c.Rows, append(row, formatCount(pair.total)))
+			c.Rows = append(c.Rows, append(row, locale.FormatCount(pair.total)))
 		}
 		return c
 	})

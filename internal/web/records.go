@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -78,26 +79,26 @@ func recordHistory(data *snapshot.Snapshot, event int) *chart {
 		paths, all = append(paths, changes), append(all, s)
 	}
 	unfinished, exportDate := unfinishedYear(data) != "", data.ExportDate.UTC()
-	return localizedChart(func(l locale) *chart {
+	return localizedChart(func(l locale.Locale) *chart {
 		return recordChart(e, first, years, all, paths, slowest, unfinished, exportDate, l)
 	})
 }
 
-func recordChart(e snapshot.Event, first int, years []string, all []series, paths [][]recordMark, slowest float64, unfinished bool, exportDate time.Time, loc locale) *chart {
+func recordChart(e snapshot.Event, first int, years []string, all []series, paths [][]recordMark, slowest float64, unfinished bool, exportDate time.Time, loc locale.Locale) *chart {
 	unit, direction := "seconds", "Lower is faster."
 	if e.Format == "number" {
 		unit, direction = "moves", "Fewer is better."
 	}
 	text := func(v float64) string { return fmt.Sprintf("%.2f", v) }
-	axis := func(v float64) string { return loc.compactCount(int(v)) }
+	axis := func(v float64) string { return loc.CompactCount(int(v)) }
 	step := max(1, axisStep(slowest))
-	s := scale{text: func(v float64) string { return loc.decimal(text(v)) }, axis: axis, step: func(float64) float64 { return step }}
-	note := loc.text("Each step marks a new %s world record on its competition date, in %s. %s The CSV reports the record at each year-end.",
-		loc.eventInSentence(e), loc.text(unit), loc.text(direction))
+	s := scale{text: func(v float64) string { return loc.Decimal(text(v)) }, axis: axis, step: func(float64) float64 { return step }}
+	note := loc.Text("Each step marks a new %s world record on its competition date, in %s. %s The CSV reports the record at each year-end.",
+		eventInSentence(loc, e), loc.Text(unit), loc.Text(direction))
 	if unfinished {
-		note += " " + loc.text("%d data are year to date.", exportDate.Year())
+		note += " " + loc.Text("%d data are year to date.", exportDate.Year())
 	}
-	c := stepChart("How far has the world record fallen?", note, "blue", years, loc.series(all), s, analysisWidth)
+	c := stepChart("How far has the world record fallen?", note, "blue", years, localSeries(loc, all), s, analysisWidth)
 	top := axisTop(slowest, step)
 	// The first record can be slower than any of the annual values.
 	c.Grid = nil

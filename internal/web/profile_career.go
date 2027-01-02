@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strconv"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -20,7 +21,7 @@ type profileStanding struct {
 }
 
 // The first number of best is the single and the second is the average.
-func (p *profileIndex) standings(id string, best [][2]int32, selected int, l locale) []profileStanding {
+func (p *profileIndex) standings(id string, best [][2]int32, selected int, l locale.Locale) []profileStanding {
 	var all []profileStanding
 	for i, b := range best {
 		e, kind := p.data.Events[i], snapshot.Average
@@ -35,7 +36,7 @@ func (p *profileIndex) standings(id string, best [][2]int32, selected int, l loc
 		share := 100 * float64(n) / float64(len(results))
 		all = append(all, profileStanding{
 			Path: profilePath + id + "/" + e.ID + "#event-view", Icon: e.ID, Name: e.Name, Kind: kindName(kind),
-			Best: l.profileResult(e, kind, b[kind]), Share: l.percentText(profileShare(n, len(results))),
+			Best: profileResult(l, e, kind, b[kind]), Share: l.PercentText(profileShare(n, len(results))),
 			Beaten: round(100 - share), Current: i == selected, share: share,
 		})
 	}
@@ -43,7 +44,7 @@ func (p *profileIndex) standings(id string, best [][2]int32, selected int, l loc
 	return all
 }
 
-func (p *profileIndex) career(rows []uint32, best [][2]int32, l locale) ([]profileFact, *chart) {
+func (p *profileIndex) career(rows []uint32, best [][2]int32, l locale.Locale) ([]profileFact, *chart) {
 	if len(rows) == 0 {
 		return nil, nil
 	}
@@ -70,10 +71,10 @@ func (p *profileIndex) career(rows []uint32, best [][2]int32, l locale) ([]profi
 		}
 	}
 	facts := []profileFact{
-		{l.text("Competitions"), l.count(len(competitions))},
-		{l.text("Countries visited"), l.count(len(hosts))},
-		{l.text("Events"), l.count(events)},
-		{l.text("First year competing"), strconv.Itoa(first)},
+		{l.Text("Competitions"), l.Count(len(competitions))},
+		{l.Text("Countries visited"), l.Count(len(hosts))},
+		{l.Text("Events"), l.Count(events)},
+		{l.Text("First year competing"), strconv.Itoa(first)},
 	}
 	if len(counts) < 2 {
 		return facts, nil
@@ -84,14 +85,14 @@ func (p *profileIndex) career(rows []uint32, best [][2]int32, l locale) ([]profi
 		if n > counts[busiest] {
 			busiest = i
 		}
-		b := countBar(strconv.Itoa(first+i), n, l.text("competitions"))
-		b.Text = l.count(n)
+		b := countBar(strconv.Itoa(first+i), n, l.Text("competitions"))
+		b.Text = l.Count(n)
 		bars = append(bars, b)
 	}
 	c := factBars("by-year", "How many competitions each year?",
-		l.text("Each competition with a result entry counts once, whatever the events.")+l.unfinishedYear(data), "blue",
-		l.labels("Year", "Competitions"), bars)
+		l.Text("Each competition with a result entry counts once, whatever the events.")+localUnfinishedYear(l, data), "blue",
+		l.Labels("Year", "Competitions"), bars)
 	c.Name = "years"
-	c.Observation = l.text("Busiest year: %d (competitions: %s).", first+busiest, l.count(counts[busiest]))
+	c.Observation = l.Text("Busiest year: %d (competitions: %s).", first+busiest, l.Count(counts[busiest]))
 	return facts, c
 }

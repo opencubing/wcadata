@@ -7,6 +7,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/bryanlundberg/wcadata/internal/locale"
 )
 
 // SVG units, about one pixel on a card.
@@ -65,7 +67,7 @@ type chart struct {
 	Rows [][]string
 	More *link
 
-	localized func(locale) *chart
+	localized func(locale.Locale) *chart
 	forget    func() // drops the rows that only the CSV has, once it is made
 }
 
@@ -329,10 +331,10 @@ func textWidth(text string) float64 {
 }
 
 func columnChart(title, note, color string, names []string, values []int, unit string) *chart {
-	return (locale{Tag: "en"}).columnChart(title, note, color, names, values, unit)
+	return localColumnChart((locale.Locale{Tag: "en"}), title, note, color, names, values, unit)
 }
 
-func (l locale) columnChart(title, note, color string, names []string, values []int, unit string) *chart {
+func localColumnChart(l locale.Locale, title, note, color string, names []string, values []int, unit string) *chart {
 	highest := float64(slices.Max(values))
 	top := axisTop(highest, max(1, axisStep(highest)))
 	c := newSizedChart(title, note, color, chartWidth, chartHeight, columnInset, chartWidth-columnInset, plotTop, plotBottom, 0, 0, len(values), nil)
@@ -342,19 +344,19 @@ func (l locale) columnChart(title, note, color string, names []string, values []
 	for i, v := range values {
 		b := c.Bands[i]
 		width, y := max(0, min(b.Width-2, 24)), c.y(float64(v), top)
-		text := formatCount(v)
+		text := locale.FormatCount(v)
 		c.Columns = append(c.Columns, column{Path: columnPath(b.Middle, width, y, c.Bottom)})
 		if v > 0 {
 			labeled = append(labeled, i)
 		}
-		c.setTip(i, c.Top, 0, l.count(v), names[i])
+		c.setTip(i, c.Top, 0, l.Count(v), names[i])
 		c.Rows = append(c.Rows, []string{names[i], text})
 	}
 	slices.SortStableFunc(labeled, func(a, b int) int { return cmp.Compare(values[b], values[a]) })
 	for _, i := range labeled {
 		b := c.Bands[i]
 		y := c.y(float64(values[i]), top)
-		text := l.compactLabel(c.barCountText(values[i], 2.2*b.Width), values[i])
+		text := l.CompactLabel(c.barCountText(values[i], 2.2*b.Width), values[i])
 		// A label wider than its bar must not run over a taller neighbor.
 		half := c.barLabelWidth(text) / 2
 		if slices.ContainsFunc(labeled, func(j int) bool {
@@ -532,20 +534,5 @@ func (c *chart) spreadLabels() {
 	}
 }
 
-func compact(n int) string {
-	if n >= 10_000 {
-		return strconv.FormatFloat(float64(n)/1000, 'f', -1, 64) + "K"
-	}
-	return formatCount(n)
-}
-
 // One decimal keeps the pages small.
 func round(v float64) float64 { return math.Round(v*10) / 10 }
-
-func formatCount(n int) string {
-	s := strconv.Itoa(n)
-	for i := len(s) - 3; i > 0; i -= 3 {
-		s = s[:i] + "," + s[i:]
-	}
-	return s
-}

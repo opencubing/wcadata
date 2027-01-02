@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -147,10 +148,10 @@ func kindName(kind snapshot.Kind) string {
 }
 
 func (p *fastest) draw(data *snapshot.Snapshot) *chart {
-	return localizedChart(func(l locale) *chart { return p.localizedBars(data, l) })
+	return localizedChart(func(l locale.Locale) *chart { return p.localizedBars(data, l) })
 }
 
-func (p *fastest) localizedBars(data *snapshot.Snapshot, l locale) *chart {
+func (p *fastest) localizedBars(data *snapshot.Snapshot, l locale.Locale) *chart {
 	countries := p.countries[:min(len(p.countries), maxBars)]
 	unit := valueUnit(p.event, p.kind, countries[len(countries)-1].median)
 	var bars []bar
@@ -159,26 +160,26 @@ func (p *fastest) localizedBars(data *snapshot.Snapshot, l locale) *chart {
 		country := data.Countries[c.country]
 		indexes = append(indexes, c.country)
 		bars = append(bars, inCountry(data, c.country, bar{
-			Name:  l.region(country.ISO2, country.Name),
+			Name:  l.Region(country.ISO2, country.Name),
 			Value: c.median * unit.scale,
-			Text:  l.decimal(unit.format(c.median)),
+			Text:  l.Decimal(unit.format(c.median)),
 			Tip: []string{
-				l.text("median of its best %d", p.group),
-				l.text("%s best", l.decimal(unit.format(float64(c.fastest)))),
-				l.text("%s number %d", l.decimal(unit.format(float64(c.last))), p.group),
-				l.text("%s people", l.count(c.people)),
+				l.Text("median of its best %d", p.group),
+				l.Text("%s best", l.Decimal(unit.format(float64(c.fastest)))),
+				l.Text("%s number %d", l.Decimal(unit.format(float64(c.last))), p.group),
+				l.Text("%s people", l.Count(c.people)),
 			},
-			Row: []string{unit.format(float64(c.fastest)), unit.format(float64(c.last)), formatCount(c.people)},
+			Row: []string{unit.format(float64(c.fastest)), unit.format(float64(c.last)), locale.FormatCount(c.people)},
 		}))
 	}
 	highest := bars[len(bars)-1].Value
 	c := barChart("Fastest countries",
-		l.text("Compare the median %s result among each country's top %d competitors in %s. Results are in %s; lower is better.",
-			l.text(kindName(p.kind)), p.group, l.eventInSentence(p.event), l.text(unit.name)),
+		l.Text("Compare the median %s result among each country's top %d competitors in %s. Results are in %s; lower is better.",
+			l.Text(kindName(p.kind)), p.group, eventInSentence(l, p.event), l.Text(unit.name)),
 		bars, unit.step(highest))
 	c.ID = "fastest"
 	c.Name = "Fastest countries"
-	c.Head = []string{l.text("Country"), l.text("Median"), l.text("Best"), l.text("Number %d", p.group), l.text("People")}
+	c.Head = []string{l.Text("Country"), l.Text("Median"), l.Text("Best"), l.Text("Number %d", p.group), l.Text("People")}
 	for i, country := range countries {
 		c.Rows[i][1] = unit.format(country.median)
 	}

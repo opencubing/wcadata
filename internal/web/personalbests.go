@@ -1,6 +1,7 @@
 package web
 
 import (
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -70,24 +71,24 @@ func personalBests(data *snapshot.Snapshot, event int) (*chart, error) {
 		return nil, nil
 	}
 	e := data.Events[event]
-	return localizedChart(func(l locale) *chart {
+	return localizedChart(func(l locale.Locale) *chart {
 		var bars []bar
 		var shares []string
 		for g := range shown {
 			share := 100 * float64(improved[g]) / float64(visits[g])
-			shares = append(shares, percent(share, improved[g]))
+			shares = append(shares, locale.Percent(share, improved[g]))
 			bars = append(bars, bar{
-				Name: bestGroupName(g, l), Value: share, Text: l.percentage(share, improved[g]),
-				Tip: []string{l.text("set a new best"), l.text("%s of %s competitions", l.count(improved[g]), l.count(visits[g]))},
-				Row: []string{formatCount(improved[g]), formatCount(visits[g]), formatCount(people[g])},
+				Name: bestGroupName(g, l), Value: share, Text: l.Percentage(share, improved[g]),
+				Tip: []string{l.Text("set a new best"), l.Text("%s of %s competitions", l.Count(improved[g]), l.Count(visits[g]))},
+				Row: []string{locale.FormatCount(improved[g]), locale.FormatCount(visits[g]), locale.FormatCount(people[g])},
 			})
 		}
 		c := percentChart("How often do people beat their personal best?",
-			l.text("Share of competitions where a person beat their earlier best %s %s, by how many competitions with a valid result they had reached in the event. A first competition has nothing to beat, so it does not count. Each group has at least %d people, and one person can count several times in the wider groups.",
-				l.eventInSentence(e), l.text(kindName(kind)), minSample), "green", bars)
-		c.Head = l.labels("Competition", "Share with a new best", "New bests", "Competitions", "People")
+			l.Text("Share of competitions where a person beat their earlier best %s %s, by how many competitions with a valid result they had reached in the event. A first competition has nothing to beat, so it does not count. Each group has at least %d people, and one person can count several times in the wider groups.",
+				eventInSentence(l, e), l.Text(kindName(kind)), minSample), "green", bars)
+		c.Head = l.Labels("Competition", "Share with a new best", "New bests", "Competitions", "People")
 		last := bars[len(bars)-1]
-		c.Observation = l.text("People set a new best at %s of their second competitions, and at %s of those in the last group (%s).", bars[0].Text, last.Text, last.Name)
+		c.Observation = l.Text("People set a new best at %s of their second competitions, and at %s of those in the last group (%s).", bars[0].Text, last.Text, last.Name)
 		for i, share := range shares {
 			c.Rows[i][1] = share
 		}
@@ -95,16 +96,16 @@ func personalBests(data *snapshot.Snapshot, event int) (*chart, error) {
 	}), nil
 }
 
-func bestGroupName(g int, l locale) string {
+func bestGroupName(g int, l locale.Locale) string {
 	if g == len(bestGroups) {
-		return formatCount(bestGroups[g-1]+1) + "+"
+		return locale.FormatCount(bestGroups[g-1]+1) + "+"
 	}
 	first := 2
 	if g > 0 {
 		first = bestGroups[g-1] + 1
 	}
 	if first == bestGroups[g] {
-		return l.text(ordinal(first))
+		return l.Text(ordinal(first))
 	}
-	return formatCount(first) + "-" + formatCount(bestGroups[g])
+	return locale.FormatCount(first) + "-" + locale.FormatCount(bestGroups[g])
 }

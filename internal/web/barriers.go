@@ -5,6 +5,7 @@ import (
 	"math"
 	"strconv"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -18,7 +19,7 @@ var percentLines = scale{
 	name:  "percent",
 	value: func(v float64) float64 { return v },
 	text:  func(v float64) string { return fmt.Sprintf("%.1f%%", v) },
-	axis:  func(v float64) string { return formatCount(int(v)) + "%" },
+	axis:  func(v float64) string { return locale.FormatCount(int(v)) + "%" },
 	step:  func(highest float64) float64 { return max(1, axisStep(highest)) },
 }
 
@@ -103,40 +104,40 @@ func barriers(data *snapshot.Snapshot, event int) (*chart, error) {
 			all[i].values[j] = 100 * float64(n) / float64(len(stored))
 		}
 	}
-	c := localizedChart(func(l locale) *chart {
-		note := l.text("For each year, the share of competitors whose best %s %s was faster than each threshold. The thresholds stay fixed across all years.",
-			l.text(shortEvent(e)), l.text(kindName(kind)))
+	c := localizedChart(func(l locale.Locale) *chart {
+		note := l.Text("For each year, the share of competitors whose best %s %s was faster than each threshold. The thresholds stay fixed across all years.",
+			l.Text(shortEvent(e)), l.Text(kindName(kind)))
 		metrics := make([]series, len(all))
 		for i, limit := range limits {
-			metrics[i] = series{l.text("Under %s", l.decimal(limitTime(limit))), all[i].values}
+			metrics[i] = series{l.Text("Under %s", l.Decimal(limitTime(limit))), all[i].values}
 		}
-		c := linesChart("How many people are this fast?", note+l.unfinishedYear(data), "blue", years, metrics, l.percentScale(), analysisWidth, wideHeight, false)
+		c := linesChart("How many people are this fast?", note+localUnfinishedYear(l, data), "blue", years, metrics, percentScale(l), analysisWidth, wideHeight, false)
 		c.ID, c.Name, c.XName, c.Wide = "barriers", "This fast", "Year", true
-		c.Head[0] = l.text("Year")
+		c.Head[0] = l.Text("Year")
 		for i, limit := range limits {
-			c.Head[i+1] = l.text("Under %s", limitTime(limit))
+			c.Head[i+1] = l.Text("Under %s", limitTime(limit))
 		}
-		c.Head = append(c.Head, l.text("People"))
+		c.Head = append(c.Head, l.Text("People"))
 		labelYears(c, first)
 		if j := last - first; j >= 0 && j < len(totals) && totals[j] > 0 {
 			i := len(limits) / 2
-			c.Observation = l.text("In %d, %s of %s competitors with a valid result (%s) broke the %s threshold.",
-				last, l.count(under[i][j]), l.count(totals[j]), l.percentage(all[i].values[j], under[i][j]), l.decimal(limitTime(limits[i])))
+			c.Observation = l.Text("In %d, %s of %s competitors with a valid result (%s) broke the %s threshold.",
+				last, l.Count(under[i][j]), l.Count(totals[j]), l.Percentage(all[i].values[j], under[i][j]), l.Decimal(limitTime(limits[i])))
 		}
 
 		for j, name := range years {
 			tip, row := []string{name}, []string{name}
 			total := "none"
 			if totals[j] > 0 {
-				tip[0] = name + ": " + l.text("%s people", l.count(totals[j]))
-				total = formatCount(totals[j])
+				tip[0] = name + ": " + l.Text("%s people", l.Count(totals[j]))
+				total = locale.FormatCount(totals[j])
 			}
 			for i, metric := range metrics {
 				text := "none"
 				if v := metric.values[j]; !math.IsNaN(v) {
 					n := under[i][j]
-					tip = append(tip, fmt.Sprintf("%s: %s (%s)", metric.name, l.percentage(v, n), l.count(n)))
-					text = fmt.Sprintf("%s (%s)", percent(v, n), formatCount(n))
+					tip = append(tip, fmt.Sprintf("%s: %s (%s)", metric.name, l.Percentage(v, n), l.Count(n)))
+					text = fmt.Sprintf("%s (%s)", locale.Percent(v, n), locale.FormatCount(n))
 				}
 				row = append(row, text)
 			}

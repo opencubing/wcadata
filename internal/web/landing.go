@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -30,21 +31,21 @@ func factBars(id, title, note, color string, head []string, bars []bar) *chart {
 	return c
 }
 
-func localizedFacts(id, title, note, color string, head []string, rows []bar, display func(locale, *bar), observe func(locale, []bar) string) *chart {
+func localizedFacts(id, title, note, color string, head []string, rows []bar, display func(locale.Locale, *bar), observe func(locale.Locale, []bar) string) *chart {
 	if len(rows) == 0 {
 		return nil
 	}
-	return localizedChart(func(l locale) *chart {
+	return localizedChart(func(l locale.Locale) *chart {
 		bars := slices.Clone(rows)
 		for i := range bars {
 			b := &bars[i]
-			b.Name = l.text(b.Name)
-			b.Text = l.factValue(b.Text)
+			b.Name = l.Text(b.Name)
+			b.Text = factValue(l, b.Text)
 			if display != nil {
 				display(l, b)
 			}
 		}
-		c := factBars(id, title, l.text(note), color, l.labels(head...), bars)
+		c := factBars(id, title, l.Text(note), color, l.Labels(head...), bars)
 		for i, b := range rows {
 			c.Rows[i][1] = b.Text
 		}
@@ -53,23 +54,23 @@ func localizedFacts(id, title, note, color string, head []string, rows []bar, di
 	})
 }
 
-func (l locale) factValue(value string) string {
+func factValue(l locale.Locale, value string) string {
 	switch {
 	case strings.HasSuffix(value, "%"):
-		return l.percentText(value)
+		return l.PercentText(value)
 	case strings.HasSuffix(value, " times"):
-		return l.text("%s times", l.decimal(strings.TrimSuffix(value, " times")))
+		return l.Text("%s times", l.Decimal(strings.TrimSuffix(value, " times")))
 	case strings.HasSuffix(value, " pp"):
-		return l.text("%s pp", l.decimal(strings.TrimSuffix(value, " pp")))
+		return l.Text("%s pp", l.Decimal(strings.TrimSuffix(value, " pp")))
 	case strings.Contains(value, "."):
-		return l.decimal(value)
+		return l.Decimal(value)
 	default:
-		return l.groupedCount(value)
+		return l.GroupedCount(value)
 	}
 }
 
-func displayShare(l locale, b *bar) {
-	b.Tip = []string{l.text("%s of %s", l.groupedCount(b.Row[0]), l.groupedCount(b.Row[1]))}
+func displayShare(l locale.Locale, b *bar) {
+	b.Tip = []string{l.Text("%s of %s", l.GroupedCount(b.Row[0]), l.GroupedCount(b.Row[1]))}
 }
 
 func leadingFacts(bars []bar) []bar {
@@ -79,8 +80,8 @@ func leadingFacts(bars []bar) []bar {
 
 func shareBar(name string, n, total int) bar {
 	share := 100 * float64(n) / float64(total)
-	count, size := formatCount(n), formatCount(total)
-	return bar{Name: name, Value: share, Text: percent(share, n), Row: []string{count, size}, Tip: []string{count + " of " + size}}
+	count, size := locale.FormatCount(n), locale.FormatCount(total)
+	return bar{Name: name, Value: share, Text: locale.Percent(share, n), Row: []string{count, size}, Tip: []string{count + " of " + size}}
 }
 
 func signedBar(name string, value float64, unit string, row ...string) bar {
@@ -125,10 +126,10 @@ func landingSpeed(data *snapshot.Snapshot, year int) ([]*chart, error) {
 		if len(values) >= minSample {
 			if event.ID == "333" {
 				sample := samplesFromResults(values)
-				thresholds = localizedChart(func(l locale) *chart {
-					c := l.distributionChart(event, kind, sample)
+				thresholds = localizedChart(func(l locale.Locale) *chart {
+					c := distributionChart(l, event, kind, sample)
 					if kind == snapshot.Average {
-						c.Observation = l.subTenObservation(sample.subTen, sample.total)
+						c.Observation = subTenObservation(l, sample.subTen, sample.total)
 					}
 					return c
 				})
@@ -146,7 +147,7 @@ func landingSpeed(data *snapshot.Snapshot, year int) ([]*chart, error) {
 			median := middleResult(values)
 			ratio := median / float64(elite)
 			gaps = append(gaps, bar{Name: factEvent(event), Icon: event.ID, Value: ratio, Text: fmt.Sprintf("%.1f times", ratio),
-				Row: []string{kindName(kind), fmt.Sprintf("%.2f", median/100), fmt.Sprintf("%.2f", float64(elite)/100), formatCount(len(values))}})
+				Row: []string{kindName(kind), fmt.Sprintf("%.2f", median/100), fmt.Sprintf("%.2f", float64(elite)/100), locale.FormatCount(len(values))}})
 		}
 		clear(bestSingle)
 		from, to := yearResultRange(data, e, year)
@@ -168,7 +169,7 @@ func landingSpeed(data *snapshot.Snapshot, year int) ([]*chart, error) {
 			}
 		}
 		if len(shares) >= minSample {
-			b := signedBar(factEvent(event), medianChange(shares), "%", formatCount(len(shares)))
+			b := signedBar(factEvent(event), medianChange(shares), "%", locale.FormatCount(len(shares)))
 			b.Icon = event.ID
 			consistency = append(consistency, b)
 		}
@@ -176,17 +177,17 @@ func landingSpeed(data *snapshot.Snapshot, year int) ([]*chart, error) {
 	elite := localizedFacts("speed-elite-gap", "Where is the gap to the fastest 1% widest?",
 		"Median personal best divided by the time needed to reach the fastest 1%. Each event uses either averages or singles throughout. Includes timed events with at least 100 competitors.", "blue",
 		[]string{"Event", "Ratio", "Result type", "Median seconds", "Fastest 1% cutoff seconds", "Competitors"}, leadingFacts(gaps),
-		func(l locale, b *bar) {
+		func(l locale.Locale, b *bar) {
 			b.Row = slices.Clone(b.Row)
-			b.Row[0] = l.text(b.Row[0])
-		}, func(l locale, bars []bar) string {
-			return l.text("In %s, the median best took %s as long as the fastest 1%% cutoff.", bars[0].Name, bars[0].Text)
+			b.Row[0] = l.Text(b.Row[0])
+		}, func(l locale.Locale, bars []bar) string {
+			return l.Text("In %s, the median best took %s as long as the fastest 1%% cutoff.", bars[0].Name, bars[0].Text)
 		})
 	singles := localizedFacts("speed-single-gap", "Where does one great solve tell the least?",
 		"For each competitor, compare their best single with their best average in the same event. Bars show the median percentage by which the single is faster. Includes timed events with at least 100 paired results.", "orange",
 		[]string{"Event", "Median single advantage", "Competitors with both results"}, leadingFacts(consistency), nil,
-		func(l locale, bars []bar) string {
-			return l.text("%s has the largest gap shown: a typical competitor's best single was %s faster than their best average.", bars[0].Name, strings.TrimPrefix(bars[0].Text, "+"))
+		func(l locale.Locale, bars []bar) string {
+			return l.Text("%s has the largest gap shown: a typical competitor's best single was %s faster than their best average.", bars[0].Name, strings.TrimPrefix(bars[0].Text, "+"))
 		})
 	return present(thresholds, elite, singles), nil
 }

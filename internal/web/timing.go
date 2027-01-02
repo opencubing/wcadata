@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -28,26 +29,26 @@ func returnTiming(days []int, total int) *chart {
 	if running == 0 {
 		return nil
 	}
-	return localizedChart(func(l locale) *chart {
-		text := func(v float64) string { return l.percentText(fmt.Sprintf("%.1f%%", v)) }
+	return localizedChart(func(l locale.Locale) *chart {
+		text := func(v float64) string { return l.PercentText(fmt.Sprintf("%.1f%%", v)) }
 		c := lineChart("How soon do newcomers compete again?",
-			l.text("Cumulative share of newcomers who entered another competition on a later start date, among everyone whose debut was at least 90 days ago. Checkpoints are 15 days apart; the first later date counts, regardless of event or result."),
+			l.Text("Cumulative share of newcomers who entered another competition on a later start date, among everyone whose debut was at least 90 days ago. Checkpoints are 15 days apart; the first later date counts, regardless of event or result."),
 			"blue", names, []series{{name: "", values: shares}},
-			scale{text: text, axis: func(v float64) string { return l.percentText(fmt.Sprintf("%g%%", v)) }, step: axisStep})
-		c.Head = l.labels("Days since debut", "Cumulative share", "Returned by this day", "Eligible newcomers")
+			scale{text: text, axis: func(v float64) string { return l.PercentText(fmt.Sprintf("%g%%", v)) }, step: axisStep})
+		c.Head = l.Labels("Days since debut", "Cumulative share", "Returned by this day", "Eligible newcomers")
 		c.XName = "Days since debut"
 		for i := range c.Rows {
 			c.Rows[i][1] = fmt.Sprintf("%.1f%%", shares[i])
-			c.Rows[i] = append(c.Rows[i], formatCount(counts[i]), formatCount(total))
+			c.Rows[i] = append(c.Rows[i], locale.FormatCount(counts[i]), locale.FormatCount(total))
 			c.Bands[i].Focus = true
-			c.Bands[i].Text = l.text("Day %s: %s, %s of %s newcomers", names[i], text(shares[i]), l.count(counts[i]), l.count(total))
-			c.setTip(i, c.Top, 0, l.text("Day %s", names[i]), l.text("%s returned", text(shares[i])), l.text("%s of %s", l.count(counts[i]), l.count(total)))
+			c.Bands[i].Text = l.Text("Day %s: %s, %s of %s newcomers", names[i], text(shares[i]), l.Count(counts[i]), l.Count(total))
+			c.setTip(i, c.Top, 0, l.Text("Day %s", names[i]), l.Text("%s returned", text(shares[i])), l.Text("%s of %s", l.Count(counts[i]), l.Count(total)))
 			if i%2 == 0 {
 				c.Labels = append(c.Labels, label{c.Bands[i].Middle, c.Bottom + 16, names[i]})
 			}
 		}
-		c.Observation = l.text("By day 30, %s of %s newcomers had returned (%s). By day 90, that rose to %s (%s).",
-			l.count(counts[2]), l.count(total), text(shares[2]), l.count(running), text(shares[len(shares)-1]))
+		c.Observation = l.Text("By day 30, %s of %s newcomers had returned (%s). By day 90, that rose to %s (%s).",
+			l.Count(counts[2]), l.Count(total), text(shares[2]), l.Count(running), text(shares[len(shares)-1]))
 		return c
 	})
 }
@@ -86,37 +87,37 @@ func calendarSeasonality(data *snapshot.Snapshot, sizes []int) *chart {
 	if len(seasons) < 2 {
 		return nil
 	}
-	return localizedChart(func(l locale) *chart {
+	return localizedChart(func(l locale.Locale) *chart {
 		c := &chart{Title: "When is competition season around the world?", Color: "blue", Wide: true,
-			Note: l.text("Each cell is a month's share of its continent's competitions with results, pooled across %d to %d by start date. Darker cells mean a larger share on the same scale. Only single-country hosts and continents with at least 100 competitions are included.", first, last),
-			Head: l.labels("Host continent")}
+			Note: l.Text("Each cell is a month's share of its continent's competitions with results, pooled across %d to %d by start date. Darker cells mean a larger share on the same scale. Only single-country hosts and continents with at least 100 competitions are included.", first, last),
+			Head: l.Labels("Host continent")}
 		for i := range 12 {
 			name := time.Month(i + 1).String()
-			c.Head = append(c.Head, l.text(name))
-			c.HeatHeaders = append(c.HeatHeaders, heatHeading{Name: l.shortMonth(name)})
+			c.Head = append(c.Head, l.Text(name))
+			c.HeatHeaders = append(c.HeatHeaders, heatHeading{Name: l.ShortMonth(name)})
 		}
-		c.Head = append(c.Head, l.text("Competitions"))
+		c.Head = append(c.Head, l.Text("Competitions"))
 		highest := 0.0
 		for _, region := range seasons {
-			name := l.text(region.name)
+			name := l.Text(region.name)
 			row := []string{name}
 			var cells []heatCell
 			for m, n := range region.counts {
 				share := 100 * float64(n) / float64(region.total)
-				raw := percent(share, n)
-				text := l.percentText(raw)
-				detail := l.text("%s of %s competitions", l.count(n), l.count(region.total))
+				raw := locale.Percent(share, n)
+				text := l.PercentText(raw)
+				detail := l.Text("%s of %s competitions", l.Count(n), l.Count(region.total))
 				tone := max(0, min(4, int(share/2)-2))
-				row = append(row, fmt.Sprintf("%s (%s)", raw, formatCount(n)))
+				row = append(row, fmt.Sprintf("%s (%s)", raw, locale.FormatCount(n)))
 				cells = append(cells, heatCell{text, detail, tone})
 				if share > highest {
 					highest = share
-					c.Observation = l.text("The strongest monthly peak was %s in %s: %s of the continent's calendar (%s). If competitions were spread evenly, each month would account for about 8.3%%.",
-						l.text(time.Month(m+1).String()), name, text, detail)
+					c.Observation = l.Text("The strongest monthly peak was %s in %s: %s of the continent's calendar (%s). If competitions were spread evenly, each month would account for about 8.3%%.",
+						l.Text(time.Month(m+1).String()), name, text, detail)
 				}
 			}
 			c.Heat = append(c.Heat, cells)
-			c.Rows = append(c.Rows, append(row, formatCount(region.total)))
+			c.Rows = append(c.Rows, append(row, locale.FormatCount(region.total)))
 		}
 		return c
 	})

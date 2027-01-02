@@ -9,6 +9,7 @@ import (
 	"testing"
 	"unicode"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -104,7 +105,7 @@ func checkImage(t *testing.T, get func(string) *httptest.ResponseRecorder, addre
 }
 
 func TestShareFontsCoverTranslations(t *testing.T) {
-	locales, err := loadLocales()
+	locales, err := locale.Load()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -141,7 +142,7 @@ func BenchmarkShareImage(b *testing.B) {
 	}
 	c := columnChart("Speed", "Note", "blue", []string{"2024", "2025", "2026"}, []int{10, 20, 15}, "People")
 	for b.Loop() {
-		if _, err := painter.draw(b.Context(), c, locale{Tag: "en"}, "March 4, 2022"); err != nil {
+		if _, err := painter.draw(b.Context(), c, locale.Locale{Tag: "en"}, "March 4, 2022"); err != nil {
 			b.Fatal(err)
 		}
 	}

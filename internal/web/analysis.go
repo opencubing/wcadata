@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -37,10 +38,10 @@ func countryScatter(data *snapshot.Snapshot, f *fastest, target *scatterTarget) 
 	if f == nil || len(f.countries) < 2 {
 		return nil
 	}
-	return localizedChart(func(l locale) *chart { return l.countryScatter(data, f, target) })
+	return localizedChart(func(l locale.Locale) *chart { return localCountryScatter(l, data, f, target) })
 }
 
-func (l locale) countryScatter(data *snapshot.Snapshot, f *fastest, target *scatterTarget) *chart {
+func localCountryScatter(l locale.Locale, data *snapshot.Snapshot, f *fastest, target *scatterTarget) *chart {
 	unit := valueUnit(f.event, f.kind, f.countries[len(f.countries)-1].median)
 	points := make([]scatterPoint, 0, len(f.countries))
 	indexes := make([]int, 0, len(f.countries))
@@ -48,17 +49,17 @@ func (l locale) countryScatter(data *snapshot.Snapshot, f *fastest, target *scat
 		country := data.Countries[level.country]
 		indexes = append(indexes, level.country)
 		points = append(points, scatterPoint{
-			name: l.region(country.ISO2, country.Name),
+			name: l.Region(country.ISO2, country.Name),
 			x:    float64(level.people),
 			y:    level.median * unit.scale,
-			text: l.decimal(unit.format(level.median)),
+			text: l.Decimal(unit.format(level.median)),
 			tip: []string{
-				l.text("%s people", l.count(level.people)),
-				l.text("%s best", l.decimal(unit.format(float64(level.fastest)))),
-				l.text("median of its best %d", f.group),
+				l.Text("%s people", l.Count(level.people)),
+				l.Text("%s best", l.Decimal(unit.format(float64(level.fastest)))),
+				l.Text("median of its best %d", f.group),
 			},
 			row: []string{
-				formatCount(level.people),
+				locale.FormatCount(level.people),
 				unit.format(level.median),
 				unit.format(float64(level.fastest)),
 				strconv.Itoa(f.group),
@@ -67,17 +68,17 @@ func (l locale) countryScatter(data *snapshot.Snapshot, f *fastest, target *scat
 			icon:  strings.ToLower(country.ISO2),
 		})
 	}
-	c := l.logScatterChart(
+	c := localLogScatterChart(l,
 		"Which countries have many fast people?",
-		l.text("Each point compares a country's number of competitors with a valid %s %s and the median result of its top %d, in %s. Equal steps across the horizontal axis represent tenfold increases.",
-			l.eventInSentence(f.event), l.text(kindName(f.kind)), f.group, l.text(unit.name)),
-		"mixed", "Competitors with a valid result", func(v float64) string { return l.decimal(unit.axis(v)) }, points, target)
+		l.Text("Each point compares a country's number of competitors with a valid %s %s and the median result of its top %d, in %s. Equal steps across the horizontal axis represent tenfold increases.",
+			eventInSentence(l, f.event), l.Text(kindName(f.kind)), f.group, l.Text(unit.name)),
+		"mixed", "Competitors with a valid result", func(v float64) string { return l.Decimal(unit.axis(v)) }, points, target)
 	c.ID, c.Name = "countries", "Countries"
-	c.Head = l.labels("Country", "People", "Median", "Best", "Group size")
+	c.Head = l.Labels("Country", "People", "Median", "Best", "Group size")
 	c.Legend = continentLegend(data, indexes)
 	if target != nil {
 		c.Title = "Which countries combine a large scene with a fast top 100?"
-		c.Note += " " + l.text("Faster times are higher. The shaded quadrant uses two reference cuts, not an overall ranking.")
+		c.Note += " " + l.Text("Faster times are higher. The shaded quadrant uses two reference cuts, not an overall ranking.")
 	}
 	return c
 }
@@ -96,16 +97,16 @@ func highlightCountryDepth(data *snapshot.Snapshot, f *fastest, c *chart) {
 		return
 	}
 	pl, ca := f.countries[poland], f.countries[canada]
-	decorate := func(c *chart, l locale) {
-		c.Dots[poland].Tag, c.Dots[canada].Tag = l.region("PL", "Poland"), l.region("CA", "Canada")
+	decorate := func(c *chart, l locale.Locale) {
+		c.Dots[poland].Tag, c.Dots[canada].Tag = l.Region("PL", "Poland"), l.Region("CA", "Canada")
 		c.Dots[poland].TagLeft = c.Dots[poland].X <= c.Dots[canada].X
 		c.Dots[canada].TagLeft = !c.Dots[poland].TagLeft
-		c.Observation = l.text("Poland's top %d have a median of %s s, compared with %s s in Canada. Their pools of competitors with a valid average are %s and %s, respectively. This compares the top group, not the typical competitor.",
-			f.group, l.decimal(fmt.Sprintf("%.2f", pl.median/100)), l.decimal(fmt.Sprintf("%.2f", ca.median/100)), l.count(pl.people), l.count(ca.people))
+		c.Observation = l.Text("Poland's top %d have a median of %s s, compared with %s s in Canada. Their pools of competitors with a valid average are %s and %s, respectively. This compares the top group, not the typical competitor.",
+			f.group, l.Decimal(fmt.Sprintf("%.2f", pl.median/100)), l.Decimal(fmt.Sprintf("%.2f", ca.median/100)), l.Count(pl.people), l.Count(ca.people))
 	}
-	decorate(c, locale{Tag: "en"})
+	decorate(c, locale.Locale{Tag: "en"})
 	if build := c.localized; build != nil {
-		c.localized = func(l locale) *chart {
+		c.localized = func(l locale.Locale) *chart {
 			local := build(l)
 			decorate(local, l)
 			return local
@@ -114,10 +115,10 @@ func highlightCountryDepth(data *snapshot.Snapshot, f *fastest, c *chart) {
 }
 
 func logScatterChart(title, note, color, xName string, yAxis func(float64) string, points []scatterPoint, target *scatterTarget) *chart {
-	return (locale{Tag: "en"}).logScatterChart(title, note, color, xName, yAxis, points, target)
+	return localLogScatterChart((locale.Locale{Tag: "en"}), title, note, color, xName, yAxis, points, target)
 }
 
-func (l locale) logScatterChart(title, note, color, xName string, yAxis func(float64) string, points []scatterPoint, target *scatterTarget) *chart {
+func localLogScatterChart(l locale.Locale, title, note, color, xName string, yAxis func(float64) string, points []scatterPoint, target *scatterTarget) *chart {
 	const (
 		height = 276
 		left   = 64
@@ -163,7 +164,7 @@ func (l locale) logScatterChart(title, note, color, xName string, yAxis func(flo
 	}
 	for p := lo; p <= hi; p++ {
 		v := math.Pow(10, p)
-		c.Labels = append(c.Labels, label{x(v), bottom + 16, l.compactCount(int(v))})
+		c.Labels = append(c.Labels, label{x(v), bottom + 16, l.CompactCount(int(v))})
 	}
 	for i, p := range points {
 		x, y := x(p.x), y(p.y)

@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/bryanlundberg/wcadata/internal/locale"
 )
 
 // SVG units. The names under the bars are turned 45 degrees.
@@ -79,7 +81,7 @@ func barChart(title, note string, bars []bar, step float64) *chart {
 		text := b.Text
 		if ratio, ok := strings.CutSuffix(text, " times"); ok {
 			text = ratio + "\u00d7"
-		} else if n := int(b.Value); text == formatCount(n) {
+		} else if n := int(b.Value); text == locale.FormatCount(n) {
 			text = c.barCountText(n, barLabelSlots*slot)
 		}
 		c.addBarValue(i, y, zero, text)
@@ -120,7 +122,7 @@ func (c *chart) barLabelWidth(text string) float64 {
 }
 
 func (c *chart) barCountText(n int, width float64) string {
-	text := formatCount(n)
+	text := locale.FormatCount(n)
 	if n < 1000 || c.barLabelWidth(text) <= width {
 		return text
 	}

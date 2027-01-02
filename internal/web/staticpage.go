@@ -8,6 +8,8 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+
+	"github.com/bryanlundberg/wcadata/internal/locale"
 )
 
 type staticPage struct {
@@ -78,7 +80,7 @@ func (p staticPage) serve(w http.ResponseWriter, r *http.Request, etag string) {
 	if p.language != "" {
 		h.Set("Content-Language", p.language)
 		h.Add("Vary", "Accept-Encoding")
-		etag = (locale{Tag: p.language}).etag(etag)
+		etag = localETag((locale.Locale{Tag: p.language}), etag)
 		if acceptsGzip(r.Header.Values("Accept-Encoding")) {
 			gzipped = true
 			etag = strings.TrimSuffix(etag, `"`) + `-gzip"`

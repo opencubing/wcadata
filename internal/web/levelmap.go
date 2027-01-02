@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -78,33 +79,33 @@ func levelInOtherEvents(data *snapshot.Snapshot, cube int, uses []eventUse) (*ch
 	if len(bands) < 2 {
 		return nil, nil
 	}
-	return localizedChart(func(l locale) *chart {
+	return localizedChart(func(l locale.Locale) *chart {
 		c := &chart{Title: "What is your 3x3 level worth in other events?", Color: "orange", Wide: true,
-			Note: l.text("Find your best 3x3 average on the left and read across: each cell is the median best average of the people at that level, in seconds or minutes. The darker the cell, the more of them have an average in that event, so a pale one describes a few specialists. Cells with fewer than %d people are empty.", minSample),
-			Head: l.labels("Best 3x3 average")}
+			Note: l.Text("Find your best 3x3 average on the left and read across: each cell is the median best average of the people at that level, in seconds or minutes. The darker the cell, the more of them have an average in that event, so a pale one describes a few specialists. Cells with fewer than %d people are empty.", minSample),
+			Head: l.Labels("Best 3x3 average")}
 		for _, col := range columns {
-			name := l.text(shortEvent(col.event))
-			c.Head = append(c.Head, name, name+" ("+l.text("people")+")")
+			name := l.Text(shortEvent(col.event))
+			c.Head = append(c.Head, name, name+" ("+l.Text("people")+")")
 			c.HeatHeaders = append(c.HeatHeaders, heatHeading{name, col.event.ID})
 		}
-		c.Head = append(c.Head, l.text("People in row"))
+		c.Head = append(c.Head, l.Text("People in row"))
 		for _, i := range bands {
-			row := []string{l.secondsGroup(levelMapLimits, i)}
+			row := []string{secondsGroup(l, levelMapLimits, i)}
 			var cells []heatCell
 			for _, col := range columns {
 				in := col.cells[i]
 				if in.median == 0 {
-					row = append(row, "none", formatCount(in.people))
-					cells = append(cells, heatCell{Detail: l.text("Not enough data"), Tone: noTone})
+					row = append(row, "none", locale.FormatCount(in.people))
+					cells = append(cells, heatCell{Detail: l.Text("Not enough data"), Tone: noTone})
 					continue
 				}
 				share := 100 * float64(in.people) / float64(people[i])
-				row = append(row, timeText(in.median), formatCount(in.people))
-				cells = append(cells, heatCell{l.decimal(timeText(in.median)),
-					l.text("%s of %s people", l.count(in.people), l.count(people[i])) + " (" + l.percentage(share, in.people) + ")", min(4, int(share/20))})
+				row = append(row, timeText(in.median), locale.FormatCount(in.people))
+				cells = append(cells, heatCell{l.Decimal(timeText(in.median)),
+					l.Text("%s of %s people", l.Count(in.people), l.Count(people[i])) + " (" + l.Percentage(share, in.people) + ")", min(4, int(share/20))})
 			}
 			c.Heat = append(c.Heat, cells)
-			c.Rows = append(c.Rows, append(row, formatCount(people[i])))
+			c.Rows = append(c.Rows, append(row, locale.FormatCount(people[i])))
 		}
 		return c
 	}), nil
@@ -119,12 +120,12 @@ func groupOf(average int32, limits []int) int {
 	return i
 }
 
-func (l locale) secondsGroup(limits []int, i int) string {
+func secondsGroup(l locale.Locale, limits []int, i int) string {
 	switch i {
 	case 0:
-		return l.text("Under %s", strconv.Itoa(limits[0])+" s")
+		return l.Text("Under %s", strconv.Itoa(limits[0])+" s")
 	case len(limits):
-		return l.text("%s or more", strconv.Itoa(limits[i-1])+" s")
+		return l.Text("%s or more", strconv.Itoa(limits[i-1])+" s")
 	}
-	return l.text("%s to %s", strconv.Itoa(limits[i-1]), strconv.Itoa(limits[i])+" s")
+	return l.Text("%s to %s", strconv.Itoa(limits[i-1]), strconv.Itoa(limits[i])+" s")
 }

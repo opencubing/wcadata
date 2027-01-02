@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -52,25 +53,25 @@ func debutEvents(data *snapshot.Snapshot, uses []eventUse, first []uint32) *char
 	if len(entrants) < 2 {
 		return nil
 	}
-	return localizedChart(func(l locale) *chart {
+	return localizedChart(func(l locale.Locale) *chart {
 		var bars []bar
 		for _, e := range entrants {
-			b := shareBar(l.text(e.name), e.n, e.size)
-			b.Icon, b.Tip = e.id, []string{l.text("%s of %s", l.count(e.n), l.count(e.size))}
+			b := shareBar(l.Text(e.name), e.n, e.size)
+			b.Icon, b.Tip = e.id, []string{l.Text("%s of %s", l.Count(e.n), l.Count(e.size))}
 			bars = append(bars, b)
 		}
 		sortBars(bars)
 		raw := make([]string, len(bars))
 		for i := range bars {
 			raw[i] = bars[i].Text
-			bars[i].Text = l.percentText(bars[i].Text)
+			bars[i].Text = l.PercentText(bars[i].Text)
 		}
 		c := factBars("debut-events", "Which events do competitors enter on their first day?",
-			l.text("For each active event, the share of its competitors who entered it on their first WCA competition start date. Each person counts once per event, even without a valid result. Events need at least 100 competitors."),
-			"orange", l.labels("Event", "Share entering at debut", "Entered at debut", "Event competitors"), bars)
+			l.Text("For each active event, the share of its competitors who entered it on their first WCA competition start date. Each person counts once per event, even without a valid result. Events need at least 100 competitors."),
+			"orange", l.Labels("Event", "Share entering at debut", "Entered at debut", "Event competitors"), bars)
 		c.IndexLabel = "Events at debut"
 		firstBar, lastBar := bars[0], bars[len(bars)-1]
-		c.Observation = l.text("%s of %s competitors entered it at debut, versus %s for %s. These are shares of each event's own competitors, not shares of all newcomers.",
+		c.Observation = l.Text("%s of %s competitors entered it at debut, versus %s for %s. These are shares of each event's own competitors, not shares of all newcomers.",
 			firstBar.Text, firstBar.Name, lastBar.Text, lastBar.Name)
 		for i, share := range raw {
 			c.Rows[i][1] = share
@@ -120,23 +121,23 @@ func debutFollowup(data *snapshot.Snapshot, first []uint32) (*chart, *chart) {
 	if min(eligible[0], eligible[1]) < minSample {
 		return nil, timing
 	}
-	c := localizedChart(func(l locale) *chart {
-		names := l.labels("No valid single", "Valid single")
+	c := localizedChart(func(l locale.Locale) *chart {
+		names := l.Labels("No valid single", "Valid single")
 		var bars []bar
 		for i, name := range names {
 			b := shareBar(name, back[i], eligible[i])
-			b.Text = l.percentText(b.Text)
-			b.Tip = []string{l.text("%s of %s", l.count(back[i]), l.count(eligible[i]))}
+			b.Text = l.PercentText(b.Text)
+			b.Tip = []string{l.Text("%s of %s", l.Count(back[i]), l.Count(eligible[i]))}
 			bars = append(bars, b)
 		}
 		c := factBars("debut-return", "Do newcomers return after a debut without a valid single?",
-			l.text("Share who competed again on a later date within %d days, grouped by whether they recorded a valid single in any event at debut. Counts everyone whose debut was at least that long ago.", followupDays), "green",
-			l.labels("Debut outcome", "Returned within 90 days", "Returned", "Eligible newcomers"), bars)
+			l.Text("Share who competed again on a later date within %d days, grouped by whether they recorded a valid single in any event at debut. Counts everyone whose debut was at least that long ago.", followupDays), "green",
+			l.Labels("Debut outcome", "Returned within 90 days", "Returned", "Eligible newcomers"), bars)
 		c.IndexLabel = "Return after debut"
 		horizontalColumns(c)
-		c.Observation = l.text("%s of newcomers without a valid single returned, versus %s of those with one. The comparison does not tell us why they returned.", bars[0].Text, bars[1].Text)
+		c.Observation = l.Text("%s of newcomers without a valid single returned, versus %s of those with one. The comparison does not tell us why they returned.", bars[0].Text, bars[1].Text)
 		for i, b := range bars {
-			c.Rows[i][1] = percent(b.Value, back[i])
+			c.Rows[i][1] = locale.Percent(b.Value, back[i])
 		}
 		return c
 	})
@@ -186,22 +187,22 @@ func calendarBalance(data *snapshot.Snapshot, sizes []int) *chart {
 	}
 	slices.SortStableFunc(hosts, func(a, b hostSeason) int { return descending(b.busiest*a.total, a.busiest*b.total) })
 	hosts = hosts[:min(len(hosts), 10)]
-	return localizedChart(func(l locale) *chart {
+	return localizedChart(func(l locale.Locale) *chart {
 		var bars []bar
 		for _, host := range hosts {
-			b := shareBar(l.region(host.country.ISO2, host.country.Name), host.busiest, host.total)
-			b.Text = l.percentText(b.Text)
-			b.Icon, b.Tip = strings.ToLower(host.country.ISO2), []string{l.text("%s of %s", l.count(host.busiest), l.count(host.total))}
+			b := shareBar(l.Region(host.country.ISO2, host.country.Name), host.busiest, host.total)
+			b.Text = l.PercentText(b.Text)
+			b.Icon, b.Tip = strings.ToLower(host.country.ISO2), []string{l.Text("%s of %s", l.Count(host.busiest), l.Count(host.total))}
 			bars = append(bars, b)
 		}
 		c := factBars("calendar-balance", "Where is the competition calendar most evenly spread?",
-			l.text("Share of official competitions held in each country's three busiest calendar months, pooling %d to %d by competition start date. Lower means less concentrated. Shows the 10 least concentrated hosts with at least %d competitions.", first, last, minCompetitions), "blue",
-			l.labels("Host country", "Share in busiest three months", "Competitions in busiest months", "Competitions"), bars)
+			l.Text("Share of official competitions held in each country's three busiest calendar months, pooling %d to %d by competition start date. Lower means less concentrated. Shows the 10 least concentrated hosts with at least %d competitions.", first, last, minCompetitions), "blue",
+			l.Labels("Host country", "Share in busiest three months", "Competitions in busiest months", "Competitions"), bars)
 		c.IndexLabel = "Calendar balance"
-		c.Observation = l.text("In %s, the three busiest months accounted for just %s of competitions. An exactly even calendar would put 25%% in those months.", bars[0].Name, bars[0].Text)
+		c.Observation = l.Text("In %s, the three busiest months accounted for just %s of competitions. An exactly even calendar would put 25%% in those months.", bars[0].Name, bars[0].Text)
 		c.More = &link{Path: "/trends#months", Text: "See the global competition calendar"}
 		for i, host := range hosts {
-			c.Rows[i][1] = percent(bars[i].Value, host.busiest)
+			c.Rows[i][1] = locale.Percent(bars[i].Value, host.busiest)
 		}
 		return c
 	})
@@ -242,28 +243,28 @@ func visitsPerPerson(data *snapshot.Snapshot, sizes []int) *chart {
 		return nil
 	}
 	format := func(v float64) string { return fmt.Sprintf("%.2f", v) }
-	return localizedChart(func(l locale) *chart {
-		value := func(v float64) string { return l.decimal(format(v)) }
-		unit := scale{text: value, axis: func(v float64) string { return l.decimal(strconv.FormatFloat(v, 'f', -1, 64)) }, step: axisStep}
+	return localizedChart(func(l locale.Locale) *chart {
+		value := func(v float64) string { return l.Decimal(format(v)) }
+		unit := scale{text: value, axis: func(v float64) string { return l.Decimal(strconv.FormatFloat(v, 'f', -1, 64)) }, step: axisStep}
 		c := linesChart("Are active competitors entering more competitions?",
-			l.text("Each complete year's competition visits divided by its distinct competitors. Each person counts once per competition, even without a valid result. Years need 100 competitors; the line breaks when data are insufficient."), "blue",
-			names[firstSample:lastSample+1], []series{{l.text(mean.name), mean.values[firstSample : lastSample+1]}}, unit, analysisWidth, wideHeight, false)
+			l.Text("Each complete year's competition visits divided by its distinct competitors. Each person counts once per competition, even without a valid result. Years need 100 competitors; the line breaks when data are insufficient."), "blue",
+			names[firstSample:lastSample+1], []series{{l.Text(mean.name), mean.values[firstSample : lastSample+1]}}, unit, analysisWidth, wideHeight, false)
 		c.ID = "visits-per-person"
 		c.IndexLabel = "Visits per competitor"
-		c.Head = l.labels("Year", "Mean visits", "Competitor visits", "Active competitors")
+		c.Head = l.Labels("Year", "Mean visits", "Competitor visits", "Active competitors")
 		for i := range c.Rows {
 			y := i + firstSample
-			c.Rows[i] = append(c.Rows[i], formatCount(visits[y]), formatCount(people[y]))
+			c.Rows[i] = append(c.Rows[i], locale.FormatCount(visits[y]), locale.FormatCount(people[y]))
 			if people[y] >= minSample {
 				c.Rows[i][1] = format(mean.values[y])
-				c.setTip(i, c.Top, 0, names[y], l.text("%s per competitor", value(mean.values[y])),
-					l.text("%s visits", l.count(visits[y])), l.text("%s people", l.count(people[y])))
+				c.setTip(i, c.Top, 0, names[y], l.Text("%s per competitor", value(mean.values[y])),
+					l.Text("%s visits", l.Count(visits[y])), l.Text("%s people", l.Count(people[y])))
 			} else if l.Tag != "en" {
-				c.setTip(i, c.Top, 0, names[y], l.text("Not enough data"))
+				c.setTip(i, c.Top, 0, names[y], l.Text("Not enough data"))
 			}
 		}
 		c.localizeWideYears(first+firstSample, l)
-		c.Observation = l.text("In %s, active competitors averaged %s visits, versus %s in %s.", names[lastSample], value(mean.values[lastSample]), value(mean.values[firstSample]), names[firstSample])
+		c.Observation = l.Text("In %s, active competitors averaged %s visits, versus %s in %s.", names[lastSample], value(mean.values[lastSample]), value(mean.values[firstSample]), names[firstSample])
 		return c
 	})
 }

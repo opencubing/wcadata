@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strconv"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -70,25 +71,25 @@ func eventEntry(data *snapshot.Snapshot, uses []eventUse) *chart {
 	slices.SortStableFunc(entries, func(a, b entry) int {
 		return cmp.Or(cmp.Compare(a.median, b.median), cmp.Compare(share(b), share(a)))
 	})
-	return localizedChart(func(l locale) *chart {
+	return localizedChart(func(l locale.Locale) *chart {
 		var bars []bar
 		for _, e := range entries {
 			bars = append(bars, bar{
-				Name: l.text(factEvent(e.event)), Icon: e.event.ID, Value: e.median, Text: l.decimal(strconv.FormatFloat(e.median, 'f', -1, 64)),
-				Tip: []string{l.text("median competition"), l.text("%s of %s people at their first one", l.count(e.debut), l.count(e.people))},
-				Row: []string{percent(share(e), e.debut), formatCount(e.people)},
+				Name: l.Text(factEvent(e.event)), Icon: e.event.ID, Value: e.median, Text: l.Decimal(strconv.FormatFloat(e.median, 'f', -1, 64)),
+				Tip: []string{l.Text("median competition"), l.Text("%s of %s people at their first one", l.Count(e.debut), l.Count(e.people))},
+				Row: []string{locale.Percent(share(e), e.debut), locale.FormatCount(e.people)},
 			})
 		}
 		c := factBars("first-entry", "How long do people wait to try each event?",
-			l.text("Which competition of their career was the first where people entered each event; 1 is their debut. The bars show the median among everyone who debuted at least five years ago and entered the event within five years of their debut. Each event needs at least %d of them.", minSample),
-			"blue", l.labels("Event", "Median competition", "Share entering at debut", "People"), bars)
+			l.Text("Which competition of their career was the first where people entered each event; 1 is their debut. The bars show the median among everyone who debuted at least five years ago and entered the event within five years of their debut. Each event needs at least %d of them.", minSample),
+			"blue", l.Labels("Event", "Median competition", "Share entering at debut", "People"), bars)
 		for i, e := range entries {
 			c.Rows[i][1] = strconv.FormatFloat(e.median, 'f', -1, 64)
 		}
 		// Events that most people enter at debut say nothing about waiting.
 		waited := max(0, slices.IndexFunc(bars[:len(bars)-1], func(b bar) bool { return b.Value > 1 }))
 		first, last := bars[waited], bars[len(bars)-1]
-		c.Observation = l.text("Half of the people who entered %s had done so by competition number %s. For %s, it took until number %s.", first.Name, first.Text, last.Name, last.Text)
+		c.Observation = l.Text("Half of the people who entered %s had done so by competition number %s. For %s, it took until number %s.", first.Name, first.Text, last.Name, last.Text)
 		return c
 	})
 }

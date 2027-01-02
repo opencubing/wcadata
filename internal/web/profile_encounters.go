@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"sync"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -83,7 +84,7 @@ func sharedPath(id string, page int) string {
 	return path
 }
 
-func (p *profileIndex) encounters(person int, l locale) profileEncounters {
+func (p *profileIndex) encounters(person int, l locale.Locale) profileEncounters {
 	entries, total := p.sharedEntries(person, false)
 	out := p.encounterView(entries, total, l)
 	if total > sharedPhoneSize {
@@ -92,7 +93,7 @@ func (p *profileIndex) encounters(person int, l locale) profileEncounters {
 	return out
 }
 
-func (p *profileIndex) sharedPage(person, page int, l locale) (*sharedDirectory, bool) {
+func (p *profileIndex) sharedPage(person, page int, l locale.Locale) (*sharedDirectory, bool) {
 	entries, total := p.sharedEntries(person, true)
 	pages := max(1, (total+sharedPageSize-1)/sharedPageSize)
 	if page < 1 || page > pages {
@@ -102,7 +103,7 @@ func (p *profileIndex) sharedPage(person, page int, l locale) (*sharedDirectory,
 	last := min(first+sharedPageSize, total)
 	view := &sharedDirectory{
 		profileEncounters: p.encounterView(entries[first:last], total, l),
-		First:             l.count(first + 1), Last: l.count(last), Page: page, Pages: pages,
+		First:             l.Count(first + 1), Last: l.Count(last), Page: page, Pages: pages,
 	}
 	id := string(p.data.PersonID[person][:])
 	if page > 1 {
@@ -184,13 +185,13 @@ func (p *profileIndex) sharedEntries(person int, full bool) ([]sharedEntry, int)
 	return entries, total
 }
 
-func (p *profileIndex) encounterView(entries []sharedEntry, total int, l locale) profileEncounters {
-	out := profileEncounters{Total: l.count(total), Peers: make([]profilePeer, 0, len(entries))}
+func (p *profileIndex) encounterView(entries []sharedEntry, total int, l locale.Locale) profileEncounters {
+	out := profileEncounters{Total: l.Count(total), Peers: make([]profilePeer, 0, len(entries))}
 	for _, entry := range entries {
 		out.Peers = append(out.Peers, profilePeer{
 			profileCard: p.person(int(entry.person)), Count: int(entry.count),
 			Competition: p.data.CompetitionName.At(int(entry.latest)),
-			LastDate:    l.profileDate(p.data.CompetitionDate[entry.latest], "Jan 2006"),
+			LastDate:    localProfileDate(l, p.data.CompetitionDate[entry.latest], "Jan 2006"),
 		})
 	}
 	return out

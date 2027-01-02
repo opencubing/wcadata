@@ -28,12 +28,13 @@ The data is read-only and changes only when the WCA publishes an export. Everyth
 | `internal/export` | Download and parse the WCA export |
 | `internal/convert` | Turn the export into a snapshot, and check it against the official rankings |
 | `internal/snapshot` | Rankings, and the snapshot file: write it and map it into memory |
+| `internal/locale` | Translations, in `catalogs`, and how each language writes numbers and dates |
 | `internal/raster` | Draw shapes, text and our icons on an image |
 | `internal/web` | Routes, pages, and what each chart shows |
 | `internal/web/templates` | HTML templates, with the styles |
 | `internal/web/static` | Scripts, fonts, icons and images, served by their own name: a new file needs no list |
 
-Dependencies point one way: `web` -> `snapshot` <- `convert` -> `export`. `web` never sees the export format.
+Dependencies point one way: `web` -> `snapshot` <- `convert` -> `export`. `web` never sees the export format. `locale` and `raster` depend on no other package of ours.
 
 ## Data
 

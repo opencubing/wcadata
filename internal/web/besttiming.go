@@ -3,6 +3,7 @@ package web
 import (
 	"fmt"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -62,7 +63,7 @@ func bestTiming(data *snapshot.Snapshot, event int) *chart {
 	if total < minSample {
 		return nil
 	}
-	return localizedChart(func(l locale) *chart {
+	return localizedChart(func(l locale.Locale) *chart {
 		var bars []bar
 		half := 0
 		for i, n := range parts {
@@ -71,19 +72,19 @@ func bestTiming(data *snapshot.Snapshot, event int) *chart {
 			}
 			step := 100 / careerParts
 			share := 100 * float64(n) / float64(total)
-			bars = append(bars, bar{Name: fmt.Sprintf("%d-%d", i*step, (i+1)*step), Value: share, Text: l.percentage(share, n),
-				Tip: []string{l.text("%s of %s people", l.count(n), l.count(total))}, Row: []string{formatCount(n)}})
+			bars = append(bars, bar{Name: fmt.Sprintf("%d-%d", i*step, (i+1)*step), Value: share, Text: l.Percentage(share, n),
+				Tip: []string{l.Text("%s of %s people", l.Count(n), l.Count(total))}, Row: []string{locale.FormatCount(n)}})
 		}
 		c := factBars("best-timing", "When in a career do people set their best average?",
-			l.text("For people who have not competed in the last three years and had a valid 3x3 average at %d or more competitions: %s people. The time from their first to their last average is split into ten equal parts, and the bars show the part when their best one came.", minAverages, l.count(total)),
-			"green", l.labels("Percent of the career elapsed", "Share of people", "People"), bars)
+			l.Text("For people who have not competed in the last three years and had a valid 3x3 average at %d or more competitions: %s people. The time from their first to their last average is split into ten equal parts, and the bars show the part when their best one came.", minAverages, l.Count(total)),
+			"green", l.Labels("Percent of the career elapsed", "Share of people", "People"), bars)
 		c.XName = "Percent of the career elapsed"
 		c.Height += 16
 		for i, n := range parts {
-			c.Rows[i][1] = percent(100*float64(n)/float64(total), n)
+			c.Rows[i][1] = locale.Percent(100*float64(n)/float64(total), n)
 		}
-		share := func(n int) string { return l.percentage(100*float64(n)/float64(total), n) }
-		c.Observation = l.text("%s set their best average in the last tenth of their career, and %s in the first half. For %s it came at the very last competition where they had an average.",
+		share := func(n int) string { return l.Percentage(100*float64(n)/float64(total), n) }
+		c.Observation = l.Text("%s set their best average in the last tenth of their career, and %s in the first half. For %s it came at the very last competition where they had an average.",
 			bars[careerParts-1].Text, share(half), share(atEnd))
 		return c
 	})

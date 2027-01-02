@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -24,7 +25,7 @@ func landingRecords(data *snapshot.Snapshot, year int) []*chart {
 		name := factEvent(event)
 		if n := singles + averages; n > 0 {
 			b := countBar(name, n, "world-record results")
-			b.Icon, b.Row = event.ID, []string{formatCount(singles), formatCount(averages)}
+			b.Icon, b.Row = event.ID, []string{locale.FormatCount(singles), locale.FormatCount(averages)}
 			activity = append(activity, b)
 		}
 		if event.Format != "time" {
@@ -46,24 +47,24 @@ func landingRecords(data *snapshot.Snapshot, year int) []*chart {
 	}
 	frequency := localizedFacts("record-activity", "Which events saw the most world-record results?",
 		"Official results marked as world records by the WCA, counting single and average separately. A tied record counts when it is marked as such in the export.", "blue",
-		[]string{"Event", "Record results", "Singles", "Averages"}, leadingFacts(activity), func(l locale, b *bar) { b.Tip = l.labels("world-record results") },
-		func(l locale, bars []bar) string {
+		[]string{"Event", "Record results", "Singles", "Averages"}, leadingFacts(activity), func(l locale.Locale, b *bar) { b.Tip = l.Labels("world-record results") },
+		func(l locale.Locale, bars []bar) string {
 			b := bars[0]
-			return l.text("%s leads the chart with %s world-record results: %s singles and %s averages.", b.Name, b.Text, l.groupedCount(b.Row[0]), l.groupedCount(b.Row[1]))
+			return l.Text("%s leads the chart with %s world-record results: %s singles and %s averages.", b.Name, b.Text, l.GroupedCount(b.Row[0]), l.GroupedCount(b.Row[1]))
 		})
 	drought := localizedFacts("record-drought", "Which long-standing records finally fell?",
 		"The longest gap between strictly better world-best singles in each timed event, excluding marks set before the modern WCA era in 2003. A gap counts in the period when it ended.", "orange",
 		[]string{"Event", "Days the old mark stood", "Set on", "Beaten on"}, leadingFacts(droughts),
-		func(l locale, b *bar) { b.Tip = l.labels("days between marks") },
-		func(l locale, bars []bar) string {
+		func(l locale.Locale, b *bar) { b.Tip = l.Labels("days between marks") },
+		func(l locale.Locale, bars []bar) string {
 			b := bars[0]
 			set, beaten := b.Row[0], b.Row[1]
 			if l.Tag != "en" {
 				start, _ := time.Parse(time.DateOnly, set)
 				end, _ := time.Parse(time.DateOnly, beaten)
-				set, beaten = l.date(start), l.date(end)
+				set, beaten = l.Date(start), l.Date(end)
 			}
-			return l.text("The longest gap shown was %s days in %s, from %s to %s.", b.Text, b.Name, set, beaten)
+			return l.Text("The longest gap shown was %s days in %s, from %s to %s.", b.Text, b.Name, set, beaten)
 		})
 	note := "Percentage drop from the first recorded world-best single to the best on the export date. Includes timed events where the mark improved."
 	if year != 0 {
@@ -71,11 +72,11 @@ func landingRecords(data *snapshot.Snapshot, year int) []*chart {
 	}
 	improvement := localizedFacts("record-improvement", "Where did the world best move most?",
 		note, "blue", []string{"Event", "Reduction", "Starting seconds", "Ending seconds"}, leadingFacts(gains),
-		func(l locale, b *bar) {
-			b.Tip = []string{l.recordTime(b.Tip[0]), l.recordTime(b.Tip[1])}
-		}, func(l locale, bars []bar) string {
+		func(l locale.Locale, b *bar) {
+			b.Tip = []string{localRecordTime(l, b.Tip[0]), localRecordTime(l, b.Tip[1])}
+		}, func(l locale.Locale, bars []bar) string {
 			b := bars[0]
-			return l.text("%s went from %s to %s, a reduction of %s.", b.Name, b.Tip[0], b.Tip[1], b.Text)
+			return l.Text("%s went from %s to %s, a reduction of %s.", b.Name, b.Tip[0], b.Tip[1], b.Text)
 		})
 	if improvement != nil {
 		improvement.More = &link{Path: "https://www.worldcubeassociation.org/results/records", Text: "See official world records"}
@@ -83,11 +84,11 @@ func landingRecords(data *snapshot.Snapshot, year int) []*chart {
 	return present(frequency, drought, improvement)
 }
 
-func (l locale) recordTime(s string) string {
+func localRecordTime(l locale.Locale, s string) string {
 	if n, ok := strings.CutSuffix(s, " seconds"); ok {
-		return l.text("%s seconds", l.decimal(n))
+		return l.Text("%s seconds", l.Decimal(n))
 	}
-	return l.decimal(s)
+	return l.Decimal(s)
 }
 
 func recordTime(seconds float64) string {

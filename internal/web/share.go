@@ -13,6 +13,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/bryanlundberg/wcadata/internal/locale"
 )
 
 const (
@@ -35,16 +37,16 @@ func imagePath(csvPath string) string {
 
 // pictured puts a chart in the tags of its page. Other sites keep an image by its address,
 // so each export gets a new one.
-func (t shareTags) pictured(l locale, site, csvPath, exportDate string, c *chart) shareTags {
+func (t shareTags) pictured(l locale.Locale, site, csvPath, exportDate string, c *chart) shareTags {
 	t.Image = site + imagePath(csvPath) + "?v=" + exportDate
-	t.Alt = l.text("%s chart", l.text(c.Title))
+	t.Alt = l.Text("%s chart", l.Text(c.Title))
 	return t
 }
 
 // about makes the chart the subject of the link, not only its picture.
-func (t shareTags) about(l locale, c *chart) shareTags {
-	t.Title = l.text(c.Title) + " | " + t.Title
-	t.Description = l.text(c.Note)
+func (t shareTags) about(l locale.Locale, c *chart) shareTags {
+	t.Title = l.Text(c.Title) + " | " + t.Title
+	t.Description = l.Text(c.Note)
 	t.URL += "?" + chartParameter + "=" + c.ID
 	return t
 }
@@ -112,7 +114,7 @@ func (p staticPage) withTags(t *template.Template, tags shareTags) (staticPage, 
 	return changed, err
 }
 
-func (s *sharePainter) serve(w http.ResponseWriter, r *http.Request, c *chart, l locale, etag, exportDate string) {
+func (s *sharePainter) serve(w http.ResponseWriter, r *http.Request, c *chart, l locale.Locale, etag, exportDate string) {
 	w.Header().Set("Cache-Control", "public, max-age=86400")
 	w.Header().Set("ETag", etag)
 	w.Header().Set("Content-Type", "image/png")
@@ -151,12 +153,12 @@ func pageCharts(pages []page) map[string]*chart {
 
 // addShareImages serves the charts of the pages that are the same for everyone. They are drawn
 // when somebody asks, because there are tens of thousands and few are ever shared.
-func addShareImages(mux *http.ServeMux, painter *sharePainter, charts map[string]*chart, locales []locale, etag string, date func(locale) string) {
+func addShareImages(mux *http.ServeMux, painter *sharePainter, charts map[string]*chart, locales []locale.Locale, etag string, date func(locale.Locale) string) {
 	for _, l := range locales {
-		if l.Tag != "en" && len(l.pages) == 0 {
+		if l.Tag != "en" && len(l.Translated) == 0 {
 			continue
 		}
-		prefix := chartImagePrefix + strings.TrimPrefix(l.csvPath(chartDataPrefix), chartDataPrefix)
+		prefix := chartImagePrefix + strings.TrimPrefix(csvPath(l, chartDataPrefix), chartDataPrefix)
 		mux.HandleFunc("GET "+prefix, func(w http.ResponseWriter, r *http.Request) {
 			name, isImage := strings.CutSuffix(strings.TrimPrefix(r.URL.Path, prefix), ".png")
 			c := charts[chartDataPrefix+name+".csv"]
@@ -165,9 +167,9 @@ func addShareImages(mux *http.ServeMux, painter *sharePainter, charts map[string
 				return
 			}
 			if l.Tag != "en" {
-				c = l.localizeChart(c)
+				c = localizeChart(l, c)
 			}
-			painter.serve(w, r, c, l, l.etag(etag), date(l))
+			painter.serve(w, r, c, l, localETag(l, etag), date(l))
 		})
 	}
 }

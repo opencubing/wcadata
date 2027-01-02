@@ -3,6 +3,8 @@ package web
 import (
 	"fmt"
 	"testing"
+
+	"github.com/bryanlundberg/wcadata/internal/locale"
 )
 
 func TestPersonalBests(t *testing.T) {
@@ -46,7 +48,7 @@ func TestPersonalBests(t *testing.T) {
 func TestBestGroupNames(t *testing.T) {
 	var names []string
 	for g := range len(bestGroups) + 1 {
-		names = append(names, bestGroupName(g, locale{Tag: "en"}))
+		names = append(names, bestGroupName(g, locale.Locale{Tag: "en"}))
 	}
 	if got, want := fmt.Sprint(names), "[2nd 3rd 4th 5th 6-10 11-20 21-30 31-50 51-100 101+]"; got != want {
 		t.Errorf("got %s, want %s", got, want)

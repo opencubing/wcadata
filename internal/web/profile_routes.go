@@ -10,21 +10,22 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/bryanlundberg/wcadata/internal/locale"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
-func addProfileRoutes(mux *http.ServeMux, index *profileIndex, people *personSearch, render func(page) ([]byte, error), l locale, etag string, compare bool, exportDate string, sendImage sendChart) {
+func addProfileRoutes(mux *http.ServeMux, index *profileIndex, people *personSearch, render func(page) ([]byte, error), l locale.Locale, etag string, compare bool, exportDate string, sendImage sendChart) {
 	compressors := sync.Pool{New: func() any {
 		writer, _ := gzip.NewWriterLevel(io.Discard, gzip.BestSpeed) // only an unknown level fails
 		return writer
 	}}
 	landing := profileView{Examples: index.examples(), Compare: compare}
-	search := l.href(levelPath + "/search")
-	localProfilePath := l.href(profilePath)
+	search := href(l, levelPath+"/search")
+	localProfilePath := href(l, profilePath)
 	notFound := func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("X-Robots-Tag", "noindex")
 		w.Header().Set("Content-Language", l.Tag)
-		http.Error(w, l.text("Page not found"), http.StatusNotFound)
+		http.Error(w, l.Text("Page not found"), http.StatusNotFound)
 	}
 	sendProfile := func(w http.ResponseWriter, r *http.Request, address string, status int, view *profileView) {
 		lookup := r.URL.Path == search || r.Method == http.MethodPost
@@ -51,20 +52,20 @@ func addProfileRoutes(mux *http.ServeMux, index *profileIndex, people *personSea
 			w.WriteHeader(http.StatusNotModified)
 			return
 		}
-		title := l.text(profileName)
+		title := l.Text(profileName)
 		if view.Person != nil {
 			title = view.Person.Name + " - " + title
 		}
 		if view.Directory != nil {
-			title = l.text("Competitions in common - %s", title)
+			title = l.Text("Competitions in common - %s", title)
 		}
 		if view.Duel != nil {
-			title = l.text("Comparison: %s", view.Duel.title())
+			title = l.Text("Comparison: %s", view.Duel.title())
 		}
 		body, err := render(page{Title: title, Canonical: address, Section: profileName, Profile: view, NoIndex: noindex, Shared: shared})
 		if err != nil {
 			log.Printf("render %s: %v", address, err)
-			http.Error(w, l.text("Could not render profile"), http.StatusInternalServerError)
+			http.Error(w, l.Text("Could not render profile"), http.StatusInternalServerError)
 			return
 		}
 		if gzipped {
@@ -73,7 +74,7 @@ func addProfileRoutes(mux *http.ServeMux, index *profileIndex, people *personSea
 			compressors.Put(writer)
 			if err != nil {
 				log.Printf("compress %s: %v", address, err)
-				http.Error(w, l.text("Could not render profile"), http.StatusInternalServerError)
+				http.Error(w, l.Text("Could not render profile"), http.StatusInternalServerError)
 				return
 			}
 			w.Header().Set("Content-Encoding", "gzip")
@@ -108,7 +109,7 @@ func addProfileRoutes(mux *http.ServeMux, index *profileIndex, people *personSea
 			if event != "" && slices.ContainsFunc(index.data.Events, func(e snapshot.Event) bool { return e.ID == event }) {
 				address += "/" + event
 			}
-			http.Redirect(w, r, l.href(address), http.StatusMovedPermanently)
+			http.Redirect(w, r, href(l, address), http.StatusMovedPermanently)
 			return
 		}
 		view := landing
@@ -151,7 +152,7 @@ func addProfileRoutes(mux *http.ServeMux, index *profileIndex, people *personSea
 		}
 		address := sharedPath(id, page)
 		if raw != id || query.Has("page") && (page == 1 || query.Get("page") != strconv.Itoa(page)) {
-			http.Redirect(w, r, l.href(address), http.StatusMovedPermanently)
+			http.Redirect(w, r, href(l, address), http.StatusMovedPermanently)
 			return
 		}
 		peers, ok := index.sharedPage(person, page, l)
@@ -163,7 +164,7 @@ func addProfileRoutes(mux *http.ServeMux, index *profileIndex, people *personSea
 		sendProfile(w, r, address, http.StatusOK, &profileView{Person: &card, Directory: peers})
 	})
 	addDuelRoutes(mux, index, people, sendProfile, notFound, l, etag, exportDate, sendImage)
-	serveCharts(mux, l.csvPath("/chart-data"+profilePath)+"{id}/{file}", func(r *http.Request, name string) []*chart {
+	serveCharts(mux, csvPath(l, "/chart-data"+profilePath)+"{id}/{file}", func(r *http.Request, name string) []*chart {
 		id := r.PathValue("id")
 		if cleanWCAID(id) != id || id == "" {
 			return nil
@@ -182,7 +183,7 @@ func addProfileRoutes(mux *http.ServeMux, index *profileIndex, people *personSea
 }
 
 // serveCharts serves the data and the images of the charts that are built for each request.
-func serveCharts(mux *http.ServeMux, pattern string, build func(r *http.Request, name string) []*chart, notFound http.HandlerFunc, l locale, etag, exportDate string, sendImage sendChart) {
+func serveCharts(mux *http.ServeMux, pattern string, build func(r *http.Request, name string) []*chart, notFound http.HandlerFunc, l locale.Locale, etag, exportDate string, sendImage sendChart) {
 	find := func(r *http.Request, extension string) *chart {
 		name, ok := strings.CutSuffix(r.PathValue("file"), extension)
 		if !ok {
@@ -203,7 +204,7 @@ func serveCharts(mux *http.ServeMux, pattern string, build func(r *http.Request,
 		body, err := chartCSV(c)
 		if err != nil {
 			log.Printf("export profile chart: %v", err)
-			http.Error(w, l.text("Could not export chart"), http.StatusInternalServerError)
+			http.Error(w, l.Text("Could not export chart"), http.StatusInternalServerError)
 			return
 		}
 		serveCSV(w, r, body, etag, exportDate, l)
