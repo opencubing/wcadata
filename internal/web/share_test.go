@@ -7,10 +7,8 @@ import (
 	"regexp"
 	"strings"
 	"testing"
-	"unicode"
 
-	"github.com/bryanlundberg/wcadata/internal/chart"
-	"github.com/bryanlundberg/wcadata/internal/locale"
+	"github.com/bryanlundberg/wcadata/internal/sharecard"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
 )
 
@@ -100,51 +98,7 @@ func checkImage(t *testing.T, get func(string) *httptest.ResponseRecorder, addre
 	if w.Code != 200 || w.Header().Get("Content-Type") != "image/png" {
 		t.Fatalf("%s: status %d, type %s", address, w.Code, w.Header().Get("Content-Type"))
 	}
-	if size, err := png.DecodeConfig(w.Body); err != nil || size.Width != shareWidth || size.Height != shareHeight {
+	if size, err := png.DecodeConfig(w.Body); err != nil || size.Width != sharecard.Width || size.Height != sharecard.Height {
 		t.Errorf("%s: image of %dx%d, error %v", address, size.Width, size.Height, err)
-	}
-}
-
-func TestShareFontsCoverTranslations(t *testing.T) {
-	locales, err := locale.Load()
-	if err != nil {
-		t.Fatal(err)
-	}
-	painter, err := newSharePainter("https://example.com")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, l := range locales {
-		f := painter.font(l, "inter-400", 20)
-		missing := map[rune]bool{}
-		for _, texts := range []map[string]string{l.Messages, l.Regions} {
-			for _, text := range texts {
-				for _, r := range text {
-					// The Turkish arrow is in an observation, and the images have none.
-					if unicode.IsGraphic(r) && r != '→' && !f.Has(string(r)) {
-						missing[r] = true
-					}
-				}
-			}
-		}
-		for r := range missing {
-			t.Errorf("%s: no typeface for %q", l.Tag, r)
-		}
-		if f.Err() != nil {
-			t.Error(f.Err())
-		}
-	}
-}
-
-func BenchmarkShareImage(b *testing.B) {
-	painter, err := newSharePainter("https://example.com")
-	if err != nil {
-		b.Fatal(err)
-	}
-	c := chart.Columns("Speed", "Note", "blue", []string{"2024", "2025", "2026"}, []int{10, 20, 15}, "People")
-	for b.Loop() {
-		if _, err := painter.draw(b.Context(), c, locale.Locale{Tag: "en"}, "March 4, 2022"); err != nil {
-			b.Fatal(err)
-		}
 	}
 }
