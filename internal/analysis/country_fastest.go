@@ -1,0 +1,208 @@
+package analysis
+
+import (
+	"cmp"
+	"fmt"
+	"math"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/bryanlundberg/wcadata/internal/chart"
+	"github.com/bryanlundberg/wcadata/internal/locale"
+	"github.com/bryanlundberg/wcadata/internal/snapshot"
+)
+
+const (
+	MaxBars         = 20
+	enoughCountries = 10
+)
+
+// Events with few competitors need a smaller group.
+var groupSizes = []int{100, 50, 25, 10}
+
+var ShortNames = map[string]string{
+	"222": "2x2", "333": "3x3", "444": "4x4", "555": "5x5", "666": "6x6", "777": "7x7",
+	"333bf": "3BLD", "444bf": "4BLD", "555bf": "5BLD", "333mbf": "MBLD", "333fm": "FMC", "333oh": "OH",
+	"clock": "Clock", "minx": "Mega", "pyram": "Pyra", "skewb": "Skewb", "sq1": "SQ-1", "fto": "FTO",
+	"333ft": "Feet", "magic": "Magic", "mmagic": "M. Magic",
+}
+
+type Fastest struct {
+	Path    string
+	Event   string
+	Events  []Link
+	Kinds   []Link
+	Chart   *chart.Chart
+	Scatter *chart.Chart
+
+	WCAEvent  snapshot.Event
+	Kind      snapshot.Kind
+	Group     int
+	countries []countryLevel
+}
+
+// In the units of the export.
+type countryLevel struct {
+	country       int
+	median        float64
+	fastest, last int32
+	people        int
+}
+
+func compareCountries(data *snapshot.Snapshot, ranking snapshot.Ranking, kind snapshot.Kind, enough int, include func(snapshot.Country) bool) (group int, countries []countryLevel) {
+	values := data.Values(kind)
+	best := make([][]int32, len(data.Countries))
+	people := make([]int, len(data.Countries))
+	for i, result := range ranking.Result {
+		c := ranking.Country(i)
+		people[c]++
+		if len(best[c]) < groupSizes[0] {
+			best[c] = append(best[c], values[result])
+		}
+	}
+	for _, group = range groupSizes {
+		countries = countries[:0]
+		for c, v := range best {
+			if len(v) < group || !include(data.Countries[c]) {
+				continue
+			}
+			countries = append(countries, countryLevel{
+				country: c,
+				median:  float64(v[(group-1)/2]+v[group/2]) / 2,
+				fastest: v[0], last: v[group-1],
+				people: people[c],
+			})
+		}
+		if len(countries) >= enough {
+			break
+		}
+	}
+	if len(countries) < 2 {
+		return 0, nil
+	}
+	slices.SortFunc(countries, func(a, b countryLevel) int {
+		return cmp.Or(cmp.Compare(a.median, b.median), cmp.Compare(data.Countries[a.country].Name, data.Countries[b.country].Name))
+	})
+	return group, countries
+}
+
+func BuildFastest(data *snapshot.Snapshot) ([]*Fastest, error) {
+	var pages []*Fastest
+	for i, e := range data.Events {
+		// A multi-blind result is not an amount, so it has no median.
+		if e.Format == "multi" {
+			continue
+		}
+		for _, kind := range []snapshot.Kind{snapshot.Single, snapshot.Average} {
+			ranking, err := data.Ranking(i, kind, 0)
+			if err != nil {
+				return nil, err
+			}
+			group, countries := compareCountries(data, ranking, kind, enoughCountries, func(snapshot.Country) bool { return true })
+			if len(countries) == 0 {
+				continue
+			}
+			p := &Fastest{Event: e.Name, WCAEvent: e, Kind: kind, Group: group, countries: countries}
+			p.Path = "/countries/fastest/" + e.ID + "/" + KindName(kind)
+			p.Chart = p.draw(data)
+			pages = append(pages, p)
+		}
+	}
+	for _, p := range pages {
+		p.link(pages)
+	}
+	return pages, nil
+}
+
+func (p *Fastest) link(pages []*Fastest) {
+	for _, to := range pages {
+		if to.WCAEvent.ID == p.WCAEvent.ID {
+			text := "Single"
+			if to.Kind == snapshot.Average {
+				text = "Average"
+			}
+			p.Kinds = append(p.Kinds, Link{Path: to.Path, Text: text, Current: to == p})
+		}
+		l := Link{Path: to.Path, Text: cmp.Or(ShortNames[to.WCAEvent.ID], to.Event), Title: to.Event, Current: to.WCAEvent.ID == p.WCAEvent.ID}
+		if n := len(p.Events); n > 0 && p.Events[n-1].Title == to.Event {
+			if to.Kind == p.Kind {
+				p.Events[n-1] = l
+			}
+		} else {
+			p.Events = append(p.Events, l)
+		}
+	}
+}
+
+func KindName(kind snapshot.Kind) string {
+	if kind == snapshot.Average {
+		return "average"
+	}
+	return "single"
+}
+
+func (p *Fastest) draw(data *snapshot.Snapshot) *chart.Chart {
+	return chart.Localized(func(l locale.Locale) *chart.Chart { return p.localizedBars(data, l) })
+}
+
+func (p *Fastest) localizedBars(data *snapshot.Snapshot, l locale.Locale) *chart.Chart {
+	countries := p.countries[:min(len(p.countries), MaxBars)]
+	unit := valueUnit(p.WCAEvent, p.Kind, countries[len(countries)-1].median)
+	var bars []chart.Bar
+	var indexes []int
+	for _, c := range countries {
+		country := data.Countries[c.country]
+		indexes = append(indexes, c.country)
+		bars = append(bars, inCountry(data, c.country, chart.Bar{
+			Name:  l.Region(country.ISO2, country.Name),
+			Value: c.median * unit.scale,
+			Text:  l.Decimal(unit.format(c.median)),
+			Tip: []string{
+				l.Text("median of its best %d", p.Group),
+				l.Text("%s best", l.Decimal(unit.format(float64(c.fastest)))),
+				l.Text("%s number %d", l.Decimal(unit.format(float64(c.last))), p.Group),
+				l.Text("%s people", l.Count(c.people)),
+			},
+			Row: []string{unit.format(float64(c.fastest)), unit.format(float64(c.last)), locale.FormatCount(c.people)},
+		}))
+	}
+	highest := bars[len(bars)-1].Value
+	c := chart.Bars("Fastest countries",
+		l.Text("Compare the median %s result among each country's top %d competitors in %s. Results are in %s; lower is better.",
+			l.Text(KindName(p.Kind)), p.Group, EventInSentence(l, p.WCAEvent), l.Text(unit.name)),
+		bars, unit.step(highest))
+	c.ID = "fastest"
+	c.Name = "Fastest countries"
+	c.Head = []string{l.Text("Country"), l.Text("Median"), l.Text("Best"), l.Text("Number %d", p.Group), l.Text("People")}
+	for i, country := range countries {
+		c.Rows[i][1] = unit.format(country.median)
+	}
+	c.Legend = continentLegend(data, indexes)
+	return c
+}
+
+type unit struct {
+	name   string
+	scale  float64              // turns a value of the export into the axis unit
+	format func(float64) string // takes a value of the export
+	axis   func(float64) string // takes a value of the axis
+	step   func(float64) float64
+}
+
+func valueUnit(e snapshot.Event, kind snapshot.Kind, highest float64) unit {
+	whole := func(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) }
+	switch {
+	case e.Format == "number" && kind == snapshot.Average: // moves times 100
+		return unit{"moves", 0.01, func(v float64) string { return fmt.Sprintf("%.2f", math.Round(v)/100) }, whole, chart.AxisStep}
+	case e.Format == "number":
+		return unit{"moves", 1, whole, whole, chart.AxisStep}
+	case highest < 60_00: // centiseconds
+		return unit{"seconds", 0.01, func(v float64) string { return fmt.Sprintf("%.2f", math.Round(v)/100) }, whole, chart.AxisStep}
+	}
+	return unit{"minutes and seconds", 0.01,
+		func(v float64) string { return chart.Clock(v / 100) }, chart.Clock,
+		chart.ClockStep}
+}
+
+func slug(name string) string { return strings.ReplaceAll(strings.ToLower(name), " ", "-") }

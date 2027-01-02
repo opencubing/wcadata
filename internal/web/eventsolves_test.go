@@ -6,17 +6,18 @@ import (
 	"testing"
 
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
+	"github.com/bryanlundberg/wcadata/internal/snapshot/snapshottest"
 )
 
 func TestEventSolveDownloads(t *testing.T) {
-	data := sectionsSnapshot(4, []uint32{20210101, 20220101}, []testResult{
-		{0, 0, 0, 900, 1000, snapshot.FirstRound},
-		{0, 0, 0, 800, 0, snapshot.FinalRound},
-		{0, 1, 0, 900, -1, 0},
-		{0, 1, 1, 1200, 0, 0},
-		{0, 1, 2, -1, -1, 0},
-		{1, 1, 1, 500, 0, 0},
-		{2, 0, 1, 1800, 0, 0},
+	data := snapshottest.Build(4, []uint32{20210101, 20220101}, []snapshottest.Result{
+		{Event: 0, Competition: 0, Person: 0, Single: 900, Average: 1000, Flags: snapshot.FirstRound},
+		{Event: 0, Competition: 0, Person: 0, Single: 800, Average: 0, Flags: snapshot.FinalRound},
+		{Event: 0, Competition: 1, Person: 0, Single: 900, Average: -1, Flags: 0},
+		{Event: 0, Competition: 1, Person: 1, Single: 1200, Average: 0, Flags: 0},
+		{Event: 0, Competition: 1, Person: 2, Single: -1, Average: -1, Flags: 0},
+		{Event: 1, Competition: 1, Person: 1, Single: 500, Average: 0, Flags: 0},
+		{Event: 2, Competition: 0, Person: 1, Single: 1800, Average: 0, Flags: 0},
 	})
 	data.Countries = append(data.Countries, snapshot.Country{ISO2: "FR", Name: "Cland", Continent: 0})
 	data.CompetitionCountry = []uint16{1, 0}

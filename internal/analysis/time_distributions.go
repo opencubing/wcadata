@@ -1,0 +1,177 @@
+package analysis
+
+import (
+	"fmt"
+	"maps"
+	"slices"
+	"sort"
+	"strconv"
+	"strings"
+
+	"github.com/bryanlundberg/wcadata/internal/chart"
+	"github.com/bryanlundberg/wcadata/internal/locale"
+	"github.com/bryanlundberg/wcadata/internal/snapshot"
+)
+
+const timeDistributionID = "time-distribution"
+
+type TimeDistributions struct {
+	event      snapshot.Event
+	Kind       snapshot.Kind
+	bounds     chart.YearSpan
+	lastYear   int
+	unfinished bool
+	samples    map[chart.YearSpan]barrierSample
+}
+
+type annualBestTime struct {
+	person uint32
+	time   int32
+}
+
+func buildTimeDistributions(data *snapshot.Snapshot, event int, kind snapshot.Kind) (*TimeDistributions, error) {
+	values := data.Values(kind)
+	unique := make(map[int32]int)
+	annual := make([][]annualBestTime, max(0, data.LastYear-data.FirstYear+1))
+	for i := range annual {
+		rank, err := data.Ranking(event, kind, data.FirstYear+i)
+		if err != nil {
+			return nil, err
+		}
+		for j, r := range rank.Result {
+			if rank.WorldBest(j) {
+				value := values[r]
+				unique[value] = 0
+				annual[i] = append(annual[i], annualBestTime{data.ResultPerson[r], value})
+			}
+		}
+	}
+	first := slices.IndexFunc(annual, func(year []annualBestTime) bool { return len(year) != 0 })
+	if first < 0 {
+		return nil, nil
+	}
+	last := len(annual) - 1
+	for len(annual[last]) == 0 {
+		last--
+	}
+	bounds := chart.YearSpan{First: data.FirstYear + first, Last: data.FirstYear + last}
+	annual = annual[first : last+1]
+	// Compress times to bucket indexes so even exceptionally slow results fit a small histogram.
+	times := slices.Sorted(maps.Keys(unique))
+	for i, value := range times {
+		unique[value] = i + 1
+	}
+	for _, year := range annual {
+		for i := range year {
+			year[i].time = int32(unique[year[i].time])
+		}
+	}
+	d := &TimeDistributions{
+		event: data.Events[event], Kind: kind, bounds: bounds, lastYear: data.LastYear,
+		unfinished: unfinishedYear(data) != "", samples: make(map[chart.YearSpan]barrierSample),
+	}
+	best := make([]int32, len(data.PersonID))
+	frequency, cumulative := make([]int, len(times)+1), make([]int, len(times)+1)
+	for from := range annual {
+		clear(best)
+		clear(frequency)
+		total := 0
+		for to := from; to < len(annual); to++ {
+			for _, entry := range annual[to] {
+				old := best[entry.person]
+				if old == 0 || entry.time < old {
+					if old == 0 {
+						total++
+					} else {
+						frequency[old]--
+					}
+					frequency[entry.time]++
+					best[entry.person] = entry.time
+				}
+			}
+			if total < minBarrierPeople {
+				continue
+			}
+			for j := 1; j < len(cumulative); j++ {
+				cumulative[j] = cumulative[j-1] + frequency[j]
+			}
+			span := chart.YearSpan{First: bounds.First + from, Last: bounds.First + to}
+			countUnder := func(limit int) int {
+				return cumulative[sort.Search(len(times), func(b int) bool { return int(times[b]) >= limit })]
+			}
+			sample := sampleBarriers(total, func(i int) int {
+				bucket := sort.Search(len(times), func(b int) bool { return cumulative[b+1] > i })
+				return int(times[bucket])
+			}, countUnder)
+			if d.event.ID == "333" && d.Kind == snapshot.Average {
+				sample.subTen = countUnder(tenSeconds)
+			}
+			d.samples[span] = sample
+		}
+	}
+	if len(d.samples) == 0 {
+		return nil, nil
+	}
+	return d, nil
+}
+
+func (d *TimeDistributions) Chart(span chart.YearSpan, l locale.Locale) *chart.Chart {
+	sample, ok := d.samples[span]
+	if !ok {
+		return nil
+	}
+	c := distributionChart(l, d.event, d.Kind, sample)
+	c.ID, c.Name, c.Title = timeDistributionID, "Time distribution", "How fast are competitors?"
+	c.Subject = chart.Subject{Icon: d.event.ID, Name: d.event.Name}
+	if d.event.ID == "333" && d.Kind == snapshot.Average {
+		c.Observation = subTenObservation(l, sample.subTen, sample.total)
+	}
+	c.CSVPath = ChartDataPrefix + "events/" + d.event.ID + "/" + c.ID
+	switch {
+	case span == d.bounds:
+		c.Note += " " + l.Text("All time (%d to %d).", span.First, span.Last)
+	case span.First == span.Last:
+		c.Note += " " + l.Text("Period: %d.", span.First)
+		c.CSVPath += "-" + span.Key()
+	default:
+		c.Note += " " + l.Text("Period: %d to %d.", span.First, span.Last)
+		c.CSVPath += "-" + span.Key()
+	}
+	c.Note += " " + l.Text("Each competitor counts once, with their best result in this period.")
+	if span.Last == d.lastYear && d.unfinished {
+		c.Note += " " + l.Text("%d data are year to date.", d.lastYear)
+	}
+	c.CSVPath = CSVPath(l, c.CSVPath+".csv")
+	return c
+}
+
+func (d *TimeDistributions) AddCSV(files map[string][]byte, l locale.Locale) error {
+	for span := range d.samples {
+		c := d.Chart(span, l)
+		body, err := chart.CSV(c)
+		if err != nil {
+			return err
+		}
+		files[c.CSVPath] = body
+		if span.First == span.Last && slices.Contains(landingYears, span.First) {
+			legacy := fmt.Sprintf("%sevents/%s/barriers-%d.csv", ChartDataPrefix, d.event.ID, span.First)
+			files[CSVPath(l, legacy)] = body
+		}
+	}
+	return nil
+}
+
+func (d *TimeDistributions) ParsePeriod(key string) (chart.YearSpan, bool) {
+	if key == "all" {
+		return d.bounds, true
+	}
+	first, last, ok := strings.Cut(key, "-")
+	if !ok || len(first) != 4 || len(last) != 4 {
+		return chart.YearSpan{}, false
+	}
+	start, err1 := strconv.Atoi(first)
+	end, err2 := strconv.Atoi(last)
+	span := chart.YearSpan{First: start, Last: end}
+	return span, err1 == nil && err2 == nil && span.Key() == key &&
+		start >= d.bounds.First && start <= end && end <= d.bounds.Last
+}

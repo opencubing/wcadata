@@ -3,18 +3,19 @@ package web
 import (
 	"encoding/json"
 	"encoding/xml"
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/bryanlundberg/wcadata/internal/snapshot/snapshottest"
 )
 
 func TestSearchDiscovery(t *testing.T) {
 	const site = "https://example.com"
-	h, err := New(rangeSnapshot(), "v1", site+"/")
+	h, err := New(snapshottest.Ranges(), "v1", site+"/")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -82,27 +83,9 @@ func englishPath(path string) string {
 	return path
 }
 
-func TestSimilarCountries(t *testing.T) {
-	var pages []*countryPage
-	for i := range 10 {
-		pages = append(pages, &countryPage{section: section{Path: fmt.Sprint("/countries/", i)}})
-	}
-	linkSimilarCountries(pages)
-	for i, want := range map[int]string{0: "123456", 5: "234678", 9: "345678"} {
-		got := ""
-		for _, l := range pages[i].Index[0].Links {
-			got += strings.TrimPrefix(l.Path, "/countries/")
-		}
-		if got != want {
-			t.Errorf("country %d links to %s, want %s", i, got, want)
-		}
-	}
-	linkSimilarCountries(pages[:1])
-}
-
 func TestSearchMetadata(t *testing.T) {
 	const site = "https://example.com"
-	h, err := New(rangeSnapshot(), "v1", site)
+	h, err := New(snapshottest.Ranges(), "v1", site)
 	if err != nil {
 		t.Fatal(err)
 	}

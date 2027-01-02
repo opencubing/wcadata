@@ -24,7 +24,7 @@ WCA Analysis turns the official results of speedcubing competitions into charts 
 
 ## Structure
 
-The menu has Events, Countries, People, Trends and About, and "Cubing Profile" as a button. A profile opens by public WCA ID and analyzes the person's official history rather than reproducing their WCA results list. A profile leads to a page that compares that person with another one, chosen by name or WCA ID: how both improved, how they did at the same competitions and who is ahead in each event. It compares two people and no more, so that it does not become a ranking. The separate result comparator needs no ID. A new chart goes in the section of its subject.
+The menu has Events, Countries, People, Trends and About, and "Cubing Profile" as a button. A profile opens by public WCA ID and analyzes the person's official history rather than reproducing their WCA results list. A profile leads to a page that compares that person with another one, chosen by name or WCA ID: how both improved, how they did at the same competitions and who is ahead in each event. It compares two people and no more, so that it does not become a ranking. The separate result comparator needs no ID. A new chart goes in the section of its subject. Its code goes in `internal/analysis`, in a file named after that section.
 
 Header shortcuts are curated, not a mirror of every chart. The People panel ends with ten well-known competitors, chosen by hand from several countries and not by rank; one who leaves the export leaves the menu. The Countries panel ends the same way, with ten countries that are fast or have many competitors. A panel can name a planned research topic, but it must not have dummy results, a fake link or a promise of a date.
 

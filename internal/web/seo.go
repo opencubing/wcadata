@@ -10,6 +10,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/bryanlundberg/wcadata/internal/analysis"
 )
 
 func siteOrigin(site string) (string, error) {
@@ -23,10 +25,10 @@ func siteOrigin(site string) (string, error) {
 }
 
 // parentOf gives the overview page of an event or a country.
-func parentOf(p page) *link {
+func parentOf(p page) *analysis.Link {
 	overview := "/" + strings.ToLower(p.Section)
 	if (p.Section == "Events" || p.Section == "Countries") && strings.HasPrefix(p.Canonical, overview+"/") {
-		return &link{Path: overview, Text: p.Section}
+		return &analysis.Link{Path: overview, Text: p.Section}
 	}
 	return nil
 }
@@ -57,7 +59,7 @@ func addSearchRoutes(mux *http.ServeMux, pages map[string]staticPage, site, etag
 		body       []byte
 	}{
 		{"sitemap.xml", "application/xml; charset=utf-8", append([]byte(xml.Header), body...)},
-		{"robots.txt", "text/plain; charset=utf-8", []byte("User-agent: *\nAllow: /\nDisallow: " + chartDataPrefix + "\nDisallow: " + chartRangePrefix + "\nDisallow: " + searchPrefix + "\n\nSitemap: " + site + "/sitemap.xml\n")},
+		{"robots.txt", "text/plain; charset=utf-8", []byte("User-agent: *\nAllow: /\nDisallow: " + analysis.ChartDataPrefix + "\nDisallow: " + analysis.ChartRangePrefix + "\nDisallow: " + searchPrefix + "\n\nSitemap: " + site + "/sitemap.xml\n")},
 	} {
 		mux.HandleFunc("GET /"+asset.name, func(w http.ResponseWriter, r *http.Request) {
 			setCache(w.Header())

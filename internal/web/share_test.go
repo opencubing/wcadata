@@ -8,8 +8,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/bryanlundberg/wcadata/internal/analysis"
 	"github.com/bryanlundberg/wcadata/internal/sharecard"
 	"github.com/bryanlundberg/wcadata/internal/snapshot"
+	"github.com/bryanlundberg/wcadata/internal/snapshot/snapshottest"
 )
 
 func metaTag(t *testing.T, body, property string) string {
@@ -22,7 +24,7 @@ func metaTag(t *testing.T, body, property string) string {
 }
 
 func TestLinkToChart(t *testing.T) {
-	h, err := New(testSnapshot(), "v1", "https://example.com")
+	h, err := New(snapshottest.Small(), "v1", "https://example.com")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -64,9 +66,9 @@ func TestLinkToChart(t *testing.T) {
 }
 
 func TestLinkToProfileChart(t *testing.T) {
-	data := sectionsSnapshot(2, []uint32{20200103, 20210116, 20220309}, []testResult{
-		{0, 0, 0, 900, 1000, 0}, {0, 0, 1, 1100, 1250, 0},
-		{0, 1, 0, 800, 950, 0}, {0, 2, 0, 700, 900, 0},
+	data := snapshottest.Build(2, []uint32{20200103, 20210116, 20220309}, []snapshottest.Result{
+		{Event: 0, Competition: 0, Person: 0, Single: 900, Average: 1000, Flags: 0}, {Event: 0, Competition: 0, Person: 1, Single: 1100, Average: 1250, Flags: 0},
+		{Event: 0, Competition: 1, Person: 0, Single: 800, Average: 950, Flags: 0}, {Event: 0, Competition: 2, Person: 0, Single: 700, Average: 900, Flags: 0},
 	})
 	data.PersonID = []snapshot.PersonID{snapshot.PersonID([]byte("2020TEST01")), snapshot.PersonID([]byte("2020TEST02"))}
 	h, err := New(data, "v1", "https://example.com")
@@ -78,7 +80,7 @@ func TestLinkToProfileChart(t *testing.T) {
 		h.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
 		return w
 	}
-	address := profilePath + string(data.PersonID[0][:])
+	address := analysis.ProfilePath + string(data.PersonID[0][:])
 	page := get(address).Body.String()
 	checkImage(t, get, metaTag(t, page, "og:image"))
 	shared := get(address + "?chart=progress").Body.String()

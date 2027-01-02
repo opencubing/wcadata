@@ -3,172 +3,151 @@ package web
 import (
 	"slices"
 
+	"github.com/bryanlundberg/wcadata/internal/analysis"
 	"github.com/bryanlundberg/wcadata/internal/chart"
-	"github.com/bryanlundberg/wcadata/internal/locale"
 )
 
 type menuItem struct {
 	Path, Text string
-	Groups     []group
-	Links      []link
-	Quick      []link
-	Profiles   group
+	Groups     []analysis.Group
+	Links      []analysis.Link
+	Quick      []analysis.Link
+	Profiles   analysis.Group
 }
 
-// ID is its anchor in the page of its section, or empty if it is not there.
-type group struct {
-	ID, Name string
-	Links    []link
-	More     *link
-}
-
-func buildMenu(sections []*section, events []*eventPage, countries []*countryPage, continents []*continentPage) (menu []menuItem, level *link) {
-	level = &link{Path: levelPath, Text: profileName}
+func buildMenu(sections []*analysis.Section, events []*analysis.EventPage, countries []*analysis.CountryPage, continents []*analysis.ContinentPage) (menu []menuItem, level *analysis.Link) {
+	level = &analysis.Link{Path: analysis.LevelPath, Text: analysis.ProfileName}
 	for _, s := range sections {
-		if s.Name == compareName || s.Path == continentsPath {
+		if s.Name == analysis.CompareName || s.Path == analysis.ContinentsPath {
 			continue
 		}
 		item := menuItem{Path: s.Path, Text: s.Name}
 		switch s.Path {
 		case "/events":
-			item.Quick = menuCharts(s, link{Path: "popular", Text: "Participation by event"})
-			item.Groups = []group{
-				{"", "Across events", menuCharts(s,
-					link{Path: "debut-events", Text: "Events at a first competition"}, link{Path: "first-entry", Text: "First time in an event"}, link{Path: "together", Text: "Which events go together?"},
-					link{Path: "growing", Text: "Growing events"}, link{Path: "failed", Text: "Result reliability"},
-					link{Path: "level-map", Text: "Your level in other events"}, link{Path: "faster", Text: "Which events got faster?"}, link{Path: "distance", Text: "Distance from the world best"},
-					link{Path: "top-age", Text: "Age of the top 100"}, link{Path: "gap", Text: "Singles vs averages"}), nil},
-				{"", "Records and finals", menuCharts(s,
-					link{Path: "record-activity", Text: "Records by event"}, link{Path: "record-drought", Text: "Longest-standing records"},
-					link{Path: "record-improvement", Text: "Biggest record gains"}, link{Path: "closest-finals", Text: "Closest finals"}, link{Path: "finals-leaders", Text: "First-round leaders"},
-					link{Path: "finals-dnf", Text: "DNFs in finals"}), nil},
-				{"", "Event profiles", menuEvents(events), nil},
-				{"", "Attempt volume", menuCharts(s, link{Path: "solves-by-country", Text: "Attempts by country"}, link{Path: "solves-by-continent", Text: "Attempts by continent"}, link{Path: "solves-by-person", Text: "Attempts by competitor"}), nil},
+			item.Quick = menuCharts(s, analysis.Link{Path: "popular", Text: "Participation by event"})
+			item.Groups = []analysis.Group{
+				{ID: "", Name: "Across events", Links: menuCharts(s,
+					analysis.Link{Path: "debut-events", Text: "Events at a first competition"}, analysis.Link{Path: "first-entry", Text: "First time in an event"}, analysis.Link{Path: "together", Text: "Which events go together?"},
+					analysis.Link{Path: "growing", Text: "Growing events"}, analysis.Link{Path: "failed", Text: "Result reliability"},
+					analysis.Link{Path: "level-map", Text: "Your level in other events"}, analysis.Link{Path: "faster", Text: "Which events got faster?"}, analysis.Link{Path: "distance", Text: "Distance from the world best"},
+					analysis.Link{Path: "top-age", Text: "Age of the top 100"}, analysis.Link{Path: "gap", Text: "Singles vs averages"}), More: nil},
+				{ID: "", Name: "Records and finals", Links: menuCharts(s,
+					analysis.Link{Path: "record-activity", Text: "Records by event"}, analysis.Link{Path: "record-drought", Text: "Longest-standing records"},
+					analysis.Link{Path: "record-improvement", Text: "Biggest record gains"}, analysis.Link{Path: "closest-finals", Text: "Closest finals"}, analysis.Link{Path: "finals-leaders", Text: "First-round leaders"},
+					analysis.Link{Path: "finals-dnf", Text: "DNFs in finals"}), More: nil},
+				{ID: "", Name: "Event profiles", Links: menuEvents(events), More: nil},
+				{ID: "", Name: "Attempt volume", Links: menuCharts(s, analysis.Link{Path: "solves-by-country", Text: "Attempts by country"}, analysis.Link{Path: "solves-by-continent", Text: "Attempts by continent"}, analysis.Link{Path: "solves-by-person", Text: "Attempts by competitor"}), More: nil},
 			}
 		case "/countries":
-			item.Quick = menuCharts(s, link{Path: "fastest", Text: "Fastest countries"})
-			item.Groups = []group{
-				{"", "Competitive depth", menuCharts(s, link{Path: "size", Text: "Participation and speed"}, link{Path: "top", Text: "World top 100 by country"}, link{Path: "top-history", Text: "World top 100 over time"}, link{Path: "elite-share", Text: "3x3 elite by continent"}, link{Path: "winning", Text: "Winning average by country"}), nil},
-				{"", "Continents", menuContinents(sections, continents), nil},
-				{"", "Local participation", menuCharts(s, link{Path: "visitors", Text: "International competitions"}, link{Path: "calendar-balance", Text: "Calendar balance"}, link{Path: "growing", Text: "Growing scenes"}, link{Path: "staying", Text: "Who keeps competing?"}, link{Path: "abroad", Text: "Competing abroad"}, link{Path: "standout-events", Text: "Standout events"}), nil},
+			item.Quick = menuCharts(s, analysis.Link{Path: "fastest", Text: "Fastest countries"})
+			item.Groups = []analysis.Group{
+				{ID: "", Name: "Competitive depth", Links: menuCharts(s, analysis.Link{Path: "size", Text: "Participation and speed"}, analysis.Link{Path: "top", Text: "World top 100 by country"}, analysis.Link{Path: "top-history", Text: "World top 100 over time"}, analysis.Link{Path: "elite-share", Text: "3x3 elite by continent"}, analysis.Link{Path: "winning", Text: "Winning average by country"}), More: nil},
+				{ID: "", Name: "Continents", Links: menuContinents(sections, continents), More: nil},
+				{ID: "", Name: "Local participation", Links: menuCharts(s, analysis.Link{Path: "visitors", Text: "International competitions"}, analysis.Link{Path: "calendar-balance", Text: "Calendar balance"}, analysis.Link{Path: "growing", Text: "Growing scenes"}, analysis.Link{Path: "staying", Text: "Who keeps competing?"}, analysis.Link{Path: "abroad", Text: "Competing abroad"}, analysis.Link{Path: "standout-events", Text: "Standout events"}), More: nil},
 			}
 			item.Profiles = menuCountries(countries)
 		case "/people":
-			item.Quick = []link{*level}
-			item.Groups = []group{
-				{"", "Getting started", menuCharts(s, link{Path: "return-timing", Text: "When newcomers come back"}, link{Path: "debut-return", Text: "Return after debut"}, link{Path: "times", Text: "Competitions per person"}), nil},
-				{"", "Performance", menuCharts(s, link{Path: "practice", Text: "Results across visits"}, link{Path: "personal-bests", Text: "Personal bests by experience"}, link{Path: "debut-level", Text: "Progress in two years"}, link{Path: "breaking", Text: "Breaking 20, 15 and 10 seconds"}, link{Path: "comebacks", Text: "Back after two years"}, link{Path: "best-timing", Text: "When the best comes"}, link{Path: "reaching-final", Text: "Getting into the final"}, link{Path: "finals", Text: "First rounds and finals"}, link{Path: "events", Text: "Events per person"}), nil},
-				{"", "Career totals", menuCharts(s, link{Path: "podiums", Text: "Reaching a podium"}, link{Path: "competitions", Text: "Most competitions attended"}, link{Path: "records", Text: "World records"}, link{Path: "dnfs", Text: "DNF volume"}), nil},
+			item.Quick = []analysis.Link{*level}
+			item.Groups = []analysis.Group{
+				{ID: "", Name: "Getting started", Links: menuCharts(s, analysis.Link{Path: "return-timing", Text: "When newcomers come back"}, analysis.Link{Path: "debut-return", Text: "Return after debut"}, analysis.Link{Path: "times", Text: "Competitions per person"}), More: nil},
+				{ID: "", Name: "Performance", Links: menuCharts(s, analysis.Link{Path: "practice", Text: "Results across visits"}, analysis.Link{Path: "personal-bests", Text: "Personal bests by experience"}, analysis.Link{Path: "debut-level", Text: "Progress in two years"}, analysis.Link{Path: "breaking", Text: "Breaking 20, 15 and 10 seconds"}, analysis.Link{Path: "comebacks", Text: "Back after two years"}, analysis.Link{Path: "best-timing", Text: "When the best comes"}, analysis.Link{Path: "reaching-final", Text: "Getting into the final"}, analysis.Link{Path: "finals", Text: "First rounds and finals"}, analysis.Link{Path: "events", Text: "Events per person"}), More: nil},
+				{ID: "", Name: "Career totals", Links: menuCharts(s, analysis.Link{Path: "podiums", Text: "Reaching a podium"}, analysis.Link{Path: "competitions", Text: "Most competitions attended"}, analysis.Link{Path: "records", Text: "World records"}, analysis.Link{Path: "dnfs", Text: "DNF volume"}), More: nil},
 			}
 		case "/trends":
-			item.Quick = menuCharts(s, link{Path: "held", Text: "Competitions held"})
-			item.Groups = []group{
-				{"", "Participation", menuCharts(s, link{Path: "competitors", Text: "New and returning competitors"}, link{Path: "experience", Text: "Experience of the field"}, link{Path: "first-timers", Text: "First-timers per competition"}, link{Path: "visits-per-person", Text: "Visits per competitor"}, link{Path: "staying", Text: "Long-term retention"}), nil},
-				{"", "Competition calendar", menuCharts(s, link{Path: "months", Text: "Competitions by month"}, link{Path: "seasonality", Text: "Seasons by continent"}, link{Path: "size", Text: "Competition size"}, link{Path: "events-held", Text: "Events per competition"}), nil},
-				{"", "Global reach", menuCharts(s, link{Path: "reach", Text: "Countries represented"}, link{Path: "gender", Text: "Women in competition"}), nil},
+			item.Quick = menuCharts(s, analysis.Link{Path: "held", Text: "Competitions held"})
+			item.Groups = []analysis.Group{
+				{ID: "", Name: "Participation", Links: menuCharts(s, analysis.Link{Path: "competitors", Text: "New and returning competitors"}, analysis.Link{Path: "experience", Text: "Experience of the field"}, analysis.Link{Path: "first-timers", Text: "First-timers per competition"}, analysis.Link{Path: "visits-per-person", Text: "Visits per competitor"}, analysis.Link{Path: "staying", Text: "Long-term retention"}), More: nil},
+				{ID: "", Name: "Competition calendar", Links: menuCharts(s, analysis.Link{Path: "months", Text: "Competitions by month"}, analysis.Link{Path: "seasonality", Text: "Seasons by continent"}, analysis.Link{Path: "size", Text: "Competition size"}, analysis.Link{Path: "events-held", Text: "Events per competition"}), More: nil},
+				{ID: "", Name: "Global reach", Links: menuCharts(s, analysis.Link{Path: "reach", Text: "Countries represented"}, analysis.Link{Path: "gender", Text: "Women in competition"}), More: nil},
 			}
 		}
-		item.Groups = slices.DeleteFunc(item.Groups, func(g group) bool { return len(g.Links) == 0 })
+		item.Groups = slices.DeleteFunc(item.Groups, func(g analysis.Group) bool { return len(g.Links) == 0 })
 		menu = append(menu, item)
 	}
-	return append(menu, menuItem{Path: aboutPath, Text: "About",
-		Links: []link{
-			{Path: aboutPath, Text: "About WCA Analysis"},
-			{Path: aboutPath + "#methodology", Text: "Methodology"},
+	return append(menu, menuItem{Path: analysis.AboutPath, Text: "About",
+		Links: []analysis.Link{
+			{Path: analysis.AboutPath, Text: "About WCA Analysis"},
+			{Path: analysis.AboutPath + "#methodology", Text: "Methodology"},
 			{Path: "/data-sources", Text: "Data sources"},
 		},
-		Quick: []link{{Path: "/data-sources", Text: "Data sources"}},
-		Groups: []group{
-			{"", "Project and data", []link{
-				{Path: aboutPath + "#methodology", Text: "Methodology"},
-				{Path: aboutPath + "#data", Text: "How we use the WCA export"},
-			}, nil},
-			{"", "Site policies", []link{
+		Quick: []analysis.Link{{Path: "/data-sources", Text: "Data sources"}},
+		Groups: []analysis.Group{
+			{ID: "", Name: "Project and data", Links: []analysis.Link{
+				{Path: analysis.AboutPath + "#methodology", Text: "Methodology"},
+				{Path: analysis.AboutPath + "#data", Text: "How we use the WCA export"},
+			}, More: nil},
+			{ID: "", Name: "Site policies", Links: []analysis.Link{
 				{Path: "/terms-of-use", Text: "Terms of use"},
 				{Path: "/privacy-policy", Text: "Privacy policy"},
-			}, nil},
+			}, More: nil},
 		},
 	}), level
 }
 
-func (p *profileIndex) menuPeople() group {
-	people := group{Name: "Competitor profiles"}
-	for _, id := range []string{
-		"2012PARK03", "2019WANY36", "2009ZEMD01", "2016KOLA02", "2023GENG02",
-		"2021ZAJD03", "2017GARR05", "2014SEBA01", "2015BORR01", "2016CHAP04",
-	} {
-		if i, ok := p.find(id); ok {
-			c := p.person(i)
-			people.Links = append(people.Links, link{Path: profilePath + c.ID, Text: locale.WithoutLocalName(c.Name), Icon: c.Flag()})
-		}
-	}
-	return people
-}
-
-func menuCharts(s *section, links ...link) []link {
-	var found []link
+func menuCharts(s *analysis.Section, links ...analysis.Link) []analysis.Link {
+	var found []analysis.Link
 	for _, l := range links {
 		if slices.ContainsFunc(s.Charts, func(c *chart.Chart) bool { return c.ID == l.Path }) {
-			found = append(found, link{Path: s.Path + "#" + l.Path, Text: l.Text})
+			found = append(found, analysis.Link{Path: s.Path + "#" + l.Path, Text: l.Text})
 		}
 	}
 	return found
 }
 
-func menuContinents(sections []*section, pages []*continentPage) []link {
-	var links []link
+func menuContinents(sections []*analysis.Section, pages []*analysis.ContinentPage) []analysis.Link {
+	var links []analysis.Link
 	for _, p := range pages {
-		links = append(links, link{Path: p.Path, Text: p.Heading})
+		links = append(links, analysis.Link{Path: p.Path, Text: p.Heading})
 	}
-	i := slices.IndexFunc(sections, func(s *section) bool { return s.Path == continentsPath })
+	i := slices.IndexFunc(sections, func(s *analysis.Section) bool { return s.Path == analysis.ContinentsPath })
 	if i < 0 {
 		return links
 	}
-	links = append(links, link{Path: continentsPath, Text: "Compare the continents"})
+	links = append(links, analysis.Link{Path: analysis.ContinentsPath, Text: "Compare the continents"})
 	for _, c := range sections[i].Charts {
-		links = append(links, link{Path: continentsPath + "#" + c.ID, Text: c.Name})
+		links = append(links, analysis.Link{Path: analysis.ContinentsPath + "#" + c.ID, Text: c.Name})
 	}
 	return links
 }
 
-func menuEvents(events []*eventPage) []link {
-	links := make([]link, 0, len(events))
+func menuEvents(events []*analysis.EventPage) []analysis.Link {
+	links := make([]analysis.Link, 0, len(events))
 	for _, p := range events {
-		links = append(links, link{Path: p.Path, Text: shortEvent(p.event)})
+		links = append(links, analysis.Link{Path: p.Path, Text: analysis.ShortEvent(p.Event)})
 	}
 	return links
 }
 
-func menuCountries(countries []*countryPage) group {
-	profiles := group{Name: "Country profiles"}
+func menuCountries(countries []*analysis.CountryPage) analysis.Group {
+	profiles := analysis.Group{Name: "Country profiles"}
 	for _, slug := range []string{
 		"china", "united-states", "poland", "australia", "canada",
 		"philippines", "united-kingdom", "india", "mexico", "brazil",
 	} {
 		for _, p := range countries {
 			if p.Path == "/countries/"+slug {
-				profiles.Links = append(profiles.Links, link{Path: p.Path, Text: p.Heading, Icon: p.Icon})
+				profiles.Links = append(profiles.Links, analysis.Link{Path: p.Path, Text: p.Heading, Icon: p.Icon})
 			}
 		}
 	}
 	return profiles
 }
 
-func buildFooter(menu []menuItem, events []*eventPage) []group {
-	explore, main, about := group{Name: "Explore"}, group{Name: "Main events"}, group{Name: "About"}
+func buildFooter(menu []menuItem, events []*analysis.EventPage) []analysis.Group {
+	explore, main, about := analysis.Group{Name: "Explore"}, analysis.Group{Name: "Main events"}, analysis.Group{Name: "About"}
 	for _, item := range menu {
-		if item.Path == aboutPath {
+		if item.Path == analysis.AboutPath {
 			about.Links = item.Links
 			continue
 		}
-		explore.Links = append(explore.Links, link{Path: item.Path, Text: item.Text})
+		explore.Links = append(explore.Links, analysis.Link{Path: item.Path, Text: item.Text})
 	}
-	for _, id := range featuredEvents {
+	for _, id := range analysis.FeaturedEvents {
 		for _, p := range events {
-			if p.event.ID == id {
-				main.Links = append(main.Links, link{Path: p.Path, Text: shortEvent(p.event)})
+			if p.Event.ID == id {
+				main.Links = append(main.Links, analysis.Link{Path: p.Path, Text: analysis.ShortEvent(p.Event)})
 			}
 		}
 	}
-	return slices.DeleteFunc([]group{explore, main, about}, func(g group) bool { return len(g.Links) == 0 })
+	return slices.DeleteFunc([]analysis.Group{explore, main, about}, func(g analysis.Group) bool { return len(g.Links) == 0 })
 }
