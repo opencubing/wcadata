@@ -25,35 +25,6 @@ import (
 //go:embed templates/*.html
 var templates embed.FS
 
-type page struct {
-	Title       string
-	Description string
-	Version     string
-	Canonical   string // path, empty when the page does not exist
-	Site        string
-	Language    string
-	Languages   []languageLink
-	NoIndex     bool
-	ExportDate  string
-	Home        *analysis.Home
-	Countries   *analysis.Fastest
-	Charts      *analysis.Section
-	Profile     *analysis.ProfileView
-	About       bool
-	Legal       string
-	Shared      *chart.Chart // the one that the link is about, if any
-	Share       shareTags
-	Operator    Operator
-
-	Section string
-	Parent  *analysis.Link
-	Menu    []menuItem
-	Level   *analysis.Link
-	Footer  []analysis.Group
-
-	metadata func(locale.Locale) (string, string)
-}
-
 type Operator struct {
 	Name         string
 	PrivacyEmail string
@@ -141,80 +112,8 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 		return nil, fmt.Errorf("prepare chart images: %w", err)
 	}
 
-	all := []page{
-		{Title: analysis.ProfileName, Canonical: analysis.LevelPath, Description: "Look up a WCA ID to see how a competitor's results compare with the world and how their times have changed.", Section: analysis.ProfileName, Profile: &analysis.ProfileView{Examples: c.profiles.Examples(), Compare: c.canCompare()}},
-		{Title: "About", Canonical: analysis.AboutPath, Description: "Learn how WCA Analysis turns official speedcubing results into independent comparisons, distributions and trends.", Section: "About", About: true},
-		{Title: "Terms of use", Canonical: "/terms-of-use", Description: "Read the terms for using and sharing charts and data from WCA Analysis.", Section: "About", Legal: "terms"},
-		{Title: "Data sources", Canonical: "/data-sources", Description: "See which WCA results export powers the charts, what it contains, and how to credit the source.", Section: "About", Legal: "data"},
-		{Title: "Privacy policy", Canonical: "/privacy-policy", Description: "See how WCA Analysis handles visitor and public competition data, and how to request a correction or removal.", Section: "About", Legal: "privacy"},
-	}
-	for address, h := range c.homes {
-		metadata := func(l locale.Locale) (string, string) {
-			if h.Year != 0 {
-				return l.Text("%d speedcubing statistics", h.Year), h.Describe(l)
-			}
-			return l.Text("Speedcubing statistics and charts"), h.Describe(l)
-		}
-		title, description := metadata(locales[0])
-		all = append(all, page{Title: title, Description: description, Canonical: address, Home: h, metadata: metadata})
-	}
-	for _, p := range c.fastest {
-		metadata := func(l locale.Locale) (string, string) {
-			name, kind := analysis.EventInSentence(l, p.WCAEvent), l.Text(analysis.KindName(p.Kind))
-			return l.Text("Fastest countries in %s, by %s", name, kind),
-				l.Text("Compare countries in %s using the median of their top %d competitors' best %s results, not just the fastest person.", name, p.Group, kind)
-		}
-		title, description := metadata(locales[0])
-		all = append(all, page{Title: title, Description: description, Canonical: p.Path, Section: "Countries", Countries: p, metadata: metadata})
-	}
-	for _, s := range c.sections {
-		all = append(all, page{Title: s.Heading, Description: s.Intro, Canonical: s.Path, Section: s.Name, Charts: s})
-	}
-	for _, p := range c.events {
-		metadata := func(l locale.Locale) (string, string) {
-			if p.Event.ID == "333" && p.Distributions != nil && p.Distributions.Kind == snapshot.Average {
-				return l.Text("3x3 speedcubing statistics: times and percentiles"),
-					l.Text("See how 3x3 speedcubing times are distributed in official WCA competitions, how rare a sub-10 average is, and how participation has changed.")
-			}
-			name := l.Text(p.Event.Name)
-			return l.Text("%s statistics", name),
-				l.Text("Explore %s competition results, participation and valid attempt counts from the official WCA export.", name)
-		}
-		title, description := metadata(locales[0])
-		all = append(all, page{Title: title, Description: description, Canonical: p.Path, Section: p.Name, Charts: &p.Section, metadata: metadata})
-	}
-	for _, p := range c.countries {
-		metadata := func(l locale.Locale) (string, string) {
-			name := l.Region(p.Icon, p.Heading)
-			return l.Text("%s speedcubing statistics", name),
-				l.Text("Explore speedcubing in %s: see who competes, which events they enter and how participation changes, using official WCA results.", name)
-		}
-		title, description := metadata(locales[0])
-		all = append(all, page{Title: title, Description: description, Canonical: p.Path, Section: p.Name, Charts: &p.Section, metadata: metadata})
-	}
-	for _, p := range c.continents {
-		metadata := func(l locale.Locale) (string, string) {
-			name := l.Text(p.Heading)
-			return l.Text("%s speedcubing statistics", name),
-				l.Text("%s: the fastest speedcubers, the competitors of each country and the best result in every event, from official WCA results.", name)
-		}
-		title, description := metadata(locales[0])
-		all = append(all, page{Title: title, Description: description, Canonical: p.Path, Section: p.Name, Charts: &p.Section, metadata: metadata})
-	}
-	for _, l := range locales[1:] {
-		if l.Translated["/countries/*"] {
-			for _, p := range all {
-				if strings.HasPrefix(p.Canonical, "/countries/") {
-					l.Translated[p.Canonical] = true
-				}
-			}
-		}
-		for address := range l.Translated {
-			if !slices.ContainsFunc(all, func(p page) bool { return p.Canonical == address }) {
-				delete(l.Translated, address)
-			}
-		}
-	}
+	all := c.pages()
+	keepTranslated(locales, all)
 	paths := c.iconPaths()
 	pages := make(map[string]staticPage, len(all))
 	pageCompressor, err := gzip.NewWriterLevel(io.Discard, gzip.BestSpeed)
@@ -447,22 +346,6 @@ func NewWithOperator(data *snapshot.Snapshot, version, site string, operator Ope
 		h.Set("Content-Security-Policy", "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://avatars.worldcubeassociation.org; connect-src 'self' https://www.worldcubeassociation.org https://cloudflareinsights.com; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 		mux.ServeHTTP(w, r)
 	}), nil
-}
-
-func (p page) charts() []*chart.Chart {
-	switch {
-	case p.Home != nil:
-		charts := slices.Clone(p.Home.Cards)
-		for _, topic := range p.Home.Analysis {
-			charts = append(charts, topic.Charts...)
-		}
-		return charts
-	case p.Countries != nil:
-		return analysis.Present(p.Countries.Chart, p.Countries.Scatter)
-	case p.Charts != nil:
-		return slices.Concat(p.Charts.Cards, p.Charts.Charts)
-	}
-	return nil
 }
 
 func send(w http.ResponseWriter, status int, body []byte) {
